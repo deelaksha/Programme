@@ -1,0 +1,367 @@
+'use client';
+
+import Link from 'next/link';
+import { useMemo, useState } from 'react';
+import { CaseSensitive, CircleOff, MousePointerClick, Hash, Pi, Ruler, ToggleRight, type LucideIcon } from 'lucide-react';
+import { Highlighted } from './CodeEditor';
+import { Inline } from './Inline';
+
+const VIZ_TITLE: Record<string, string> = {
+  pipeline: 'From source code to running program', mainAnatomy: 'Anatomy of main()', sizes: 'Size of each type in memory',
+  bits: 'Bit explorer', float: 'Float precision visualiser', ascii: 'ASCII table', family: '',
+};
+
+export function Visual({ name }: { name: string }) {
+  const body = (() => {
+    switch (name) {
+      case 'pipeline': return <Pipeline />;
+      case 'mainAnatomy': return <MainAnatomy />;
+      case 'sizes': return <Sizes />;
+      case 'bits': return <BitExplorer />;
+      case 'float': return <FloatViz />;
+      case 'ascii': return <Ascii />;
+      case 'family': return <Family />;
+      default: return null;
+    }
+  })();
+  if (!VIZ_TITLE[name]) return body;
+  return (
+    <div className="viz-frame">
+      <div className="viz-label"><MousePointerClick size={14} /> Interactive <span>·</span> <b>{VIZ_TITLE[name]}</b></div>
+      {body}
+    </div>
+  );
+}
+
+/* ───────────── Build pipeline ───────────── */
+
+const STAGES = [
+  { name: 'Source', file: 'hello.c', text: 'The code **you** write. It still contains `#include <stdio.h>`, which the compiler cannot understand yet.',
+    code: '#include <stdio.h>\n\nint main(void)\n{\n    printf("Hello\\n");\n    return 0;\n}' },
+  { name: 'Preprocessor', file: 'hello.i', text: 'Every `#include` line is **replaced by the whole header file**. For `stdio.h` that is about 800 lines, mostly declarations like the one for `printf`. Comments are removed too.',
+    code: '/* ...hundreds of lines from stdio.h... */\nextern int printf(const char *format, ...);\n/* ... */\n\nint main(void)\n{\n    printf("Hello\\n");\n    return 0;\n}' },
+  { name: 'Compiler', file: 'hello.o', text: 'The compiler checks your code (types, syntax) and **translates it to machine code**. Because the header declared `printf`, it knows the call is valid, but leaves a "fill in later" slot for its address.',
+    code: 'main:\n    lea  rdi, .LC0      ; address of "Hello"\n    call puts           ; <- address unknown yet\n    mov  eax, 0         ; return value 0\n    ret' },
+  { name: 'Linker', file: 'hello', text: 'The linker joins your object file with the **C standard library** (libc), where the real `printf` code lives, and fills in every missing address. The result is a program you can run.',
+    code: '$ gcc hello.c -o hello\n$ ./hello\nHello' },
+];
+
+function Pipeline() {
+  const [i, setI] = useState(0);
+  const s = STAGES[i];
+  return (
+    <div className="viz">
+      <div className="pipe">
+        {STAGES.map((st, k) => (
+          <div key={st.name} className="pipe-step">
+            <button className={`pipe-node ${k === i ? 'on' : ''} ${k < i ? 'done' : ''}`} onClick={() => setI(k)}>
+              <span className="pipe-num">{k + 1}</span>
+              <span className="pipe-name">{st.name}</span>
+              <span className="pipe-file">{st.file}</span>
+            </button>
+            {k < STAGES.length - 1 && <span className={`pipe-arrow ${k < i ? 'done' : ''}`} aria-hidden>→</span>}
+          </div>
+        ))}
+      </div>
+      <div className="pipe-detail">
+        <p><Inline text={s.text} /></p>
+        <pre className="mini-code"><Highlighted code={s.code} /></pre>
+        <div className="viz-nav">
+          <button className="ghost-dark" disabled={i === 0} onClick={() => setI(i - 1)}>← Back</button>
+          <span className="muted">Stage {i + 1} of {STAGES.length}</span>
+          <button className="ghost-dark" disabled={i === STAGES.length - 1} onClick={() => setI(i + 1)}>Next stage →</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ───────────── main() anatomy ───────────── */
+
+const PARTS: Record<string, { label: string; text: string }> = {
+  ret: { label: 'Return type: int', text: '`main` gives back an **integer** to the operating system when it finishes. That number is the exit status.' },
+  name: { label: 'Function name: main', text: 'The special name the system looks for. Every program has **exactly one** `main`, and it is where execution begins.' },
+  params: { label: 'Parameter list: (void)', text: '`void` here means "this function takes **no arguments**". The alternative form `(int argc, char *argv[])` receives command-line arguments.' },
+  open: { label: 'Opening brace {', text: 'Marks the **start of the function body**. Everything between `{` and `}` is what main does.' },
+  stmt: { label: 'A statement', text: 'An instruction: here, call `printf` to print text. Statements run **top to bottom**, one after another.' },
+  semi: { label: 'Semicolon ;', text: 'Every statement **ends with a semicolon**. Forgetting it is the most common beginner compile error.' },
+  retStmt: { label: 'return 0', text: 'Ends `main` immediately and sends **0** ("success") back to the operating system. Non-zero means failure.' },
+  close: { label: 'Closing brace }', text: 'Marks the **end of the function body**. Reaching it in `main` acts like `return 0;`.' },
+};
+
+function MainAnatomy() {
+  const [active, setActive] = useState('ret');
+  const P = ({ id, children }: { id: string; children: React.ReactNode }) => (
+    <span className={`part ${active === id ? 'on' : ''}`} onMouseEnter={() => setActive(id)} onClick={() => setActive(id)} onFocus={() => setActive(id)} tabIndex={0}>{children}</span>
+  );
+  return (
+    <div className="viz anatomy">
+      <pre className="anatomy-code">
+        <P id="ret"><span className="tk-type">int</span></P> <P id="name"><span className="tk-fn">main</span></P><P id="params">(<span className="tk-type">void</span>)</P>{'\n'}
+        <P id="open">{'{'}</P>{'\n'}
+        {'    '}<P id="stmt"><span className="tk-fn">printf</span>(<span className="tk-str">&quot;Hi</span><span className="tk-esc">\n</span><span className="tk-str">&quot;</span>)</P><P id="semi">;</P>{'\n'}
+        {'    '}<P id="retStmt"><span className="tk-kw">return</span> <span className="tk-num">0</span></P><P id="semi">;</P>{'\n'}
+        <P id="close">{'}'}</P>
+      </pre>
+      <div className="anatomy-info">
+        <div className="anatomy-label">{PARTS[active].label}</div>
+        <p><Inline text={PARTS[active].text} /></p>
+        <div className="anatomy-chips">
+          {Object.entries(PARTS).map(([k, v]) => (
+            <button key={k} className={`chip ${active === k ? 'on' : ''}`} onClick={() => setActive(k)}>{v.label.split(':')[0]}</button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ───────────── Type sizes ───────────── */
+
+const SIZES: { type: string; bytes: number; kind: 'char' | 'int' | 'float' | 'bool' }[] = [
+  { type: 'char', bytes: 1, kind: 'char' },
+  { type: 'bool', bytes: 1, kind: 'bool' },
+  { type: 'short', bytes: 2, kind: 'int' },
+  { type: 'int', bytes: 4, kind: 'int' },
+  { type: 'long', bytes: 8, kind: 'int' },
+  { type: 'long long', bytes: 8, kind: 'int' },
+  { type: 'float', bytes: 4, kind: 'float' },
+  { type: 'double', bytes: 8, kind: 'float' },
+  { type: 'long double', bytes: 16, kind: 'float' },
+];
+
+function Sizes() {
+  const [hover, setHover] = useState<string | null>(null);
+  return (
+    <div className="viz">
+      <div className="legend">
+        <span><i className="sw char" />character</span>
+        <span><i className="sw bool" />boolean</span>
+        <span><i className="sw int" />integer</span>
+        <span><i className="sw float" />floating point</span>
+      </div>
+      <div className="sizes">
+        {SIZES.map(s => (
+          <div key={s.type} className={`size-row ${hover && hover !== s.type ? 'dim' : ''}`} onMouseEnter={() => setHover(s.type)} onMouseLeave={() => setHover(null)}>
+            <code className="size-type">{s.type}</code>
+            <div className="bytes">
+              {Array.from({ length: s.bytes }, (_, i) => <span key={i} className={`byte ${s.kind}`} style={{ animationDelay: `${i * 30}ms` }} />)}
+            </div>
+            <span className="size-num">{s.bytes} B · {s.bytes * 8} bits</span>
+          </div>
+        ))}
+      </div>
+      <p className="muted small">Each additional byte multiplies the number of possible values by 256. A 1-byte type has 256 patterns; a 4-byte type has about 4.3 billion.</p>
+    </div>
+  );
+}
+
+/* ───────────── Bit explorer ───────────── */
+
+const BIT_TYPES = [
+  { name: 'unsigned char', bits: 8, signed: false },
+  { name: 'signed char', bits: 8, signed: true },
+  { name: 'unsigned short', bits: 16, signed: false },
+  { name: 'short', bits: 16, signed: true },
+  { name: 'unsigned int', bits: 32, signed: false },
+  { name: 'int', bits: 32, signed: true },
+];
+
+function BitExplorer() {
+  const [ti, setTi] = useState(1);
+  const [raw, setRaw] = useState(5n); // unsigned bit pattern
+  const [input, setInput] = useState('5');
+  const t = BIT_TYPES[ti];
+  const n = BigInt(t.bits);
+  const mod = 1n << n;
+  const pattern = ((raw % mod) + mod) % mod;
+  const unsignedVal = pattern;
+  const signedVal = pattern >= mod / 2n ? pattern - mod : pattern;
+  const shown = t.signed ? signedVal : unsignedVal;
+  const min = t.signed ? -(mod / 2n) : 0n;
+  const max = t.signed ? mod / 2n - 1n : mod - 1n;
+
+  function set(v: bigint) {
+    const p = ((v % mod) + mod) % mod;
+    setRaw(p);
+    setInput(String(t.signed ? (p >= mod / 2n ? p - mod : p) : p));
+  }
+  function onType(s: string) {
+    setInput(s);
+    if (/^-?\d+$/.test(s.trim())) setRaw(BigInt(s.trim()));
+  }
+  function changeType(k: number) {
+    setTi(k);
+    const nt = BIT_TYPES[k], m = 1n << BigInt(nt.bits);
+    const p = ((pattern % m) + m) % m;
+    setRaw(p);
+    setInput(String(nt.signed ? (p >= m / 2n ? p - m : p) : p));
+  }
+
+  const typedOut = /^-?\d+$/.test(input.trim()) && (BigInt(input.trim()) < min || BigInt(input.trim()) > max);
+  const bits = Array.from({ length: t.bits }, (_, i) => (pattern >> BigInt(t.bits - 1 - i)) & 1n);
+
+  return (
+    <div className="viz">
+      <div className="bit-controls">
+        <div className="seg">
+          {BIT_TYPES.map((b, k) => <button key={b.name} className={k === ti ? 'on' : ''} onClick={() => changeType(k)}>{b.name}</button>)}
+        </div>
+        <div className="bit-input">
+          <button className="step" onClick={() => set(pattern - 1n)} aria-label="minus one">−1</button>
+          <input value={input} onChange={e => onType(e.target.value)} inputMode="numeric" aria-label="value" />
+          <button className="step" onClick={() => set(pattern + 1n)} aria-label="plus one">+1</button>
+          <button className="ghost-dark" onClick={() => set(max)}>max</button>
+          <button className="ghost-dark" onClick={() => set(min)}>min</button>
+        </div>
+      </div>
+      {typedOut && <div className="bit-warn">{input} does not fit in <code>{t.name}</code> ({String(min)} to {String(max)}). Only the low {t.bits} bits are kept, giving <b>{String(shown)}</b>.</div>}
+      <div className={`bits b${t.bits}`}>
+        {bits.map((b, i) => {
+          const pos = t.bits - 1 - i;
+          const isSign = t.signed && pos === t.bits - 1;
+          return (
+            <button key={i} className={`bit ${b ? 'one' : ''} ${isSign ? 'sign' : ''} ${pos % 8 === 7 && i ? 'byte-start' : ''}`}
+              onClick={() => set(pattern ^ (1n << BigInt(pos)))}
+              title={`bit ${pos}: worth ${isSign ? '-' : ''}${2n ** BigInt(pos)}`}>
+              <span className="bit-v">{String(b)}</span>
+              {t.bits <= 16 && <span className="bit-w">{isSign ? '−' : ''}{fmtPow(pos)}</span>}
+            </button>
+          );
+        })}
+      </div>
+      <div className="bit-readout">
+        <div><span className="muted">as {t.name}</span><b className="big">{String(shown)}</b></div>
+        <div className={t.signed ? '' : 'faded'}><span className="muted">same bits as signed</span><b>{String(signedVal)}</b></div>
+        <div className={t.signed ? 'faded' : ''}><span className="muted">same bits as unsigned</span><b>{String(unsignedVal)}</b></div>
+        <div><span className="muted">hex</span><b>0x{pattern.toString(16).toUpperCase().padStart(t.bits / 4, '0')}</b></div>
+      </div>
+      <p className="muted small">Click a bit to flip it. Press +1 at <b>max</b> to watch the value wrap around.{t.signed && ' The red bit is the sign bit: it is worth a large negative amount.'}</p>
+    </div>
+  );
+}
+
+function fmtPow(p: number) { const v = 2 ** p; return v >= 1024 ? `2^${p}` : String(v); }
+
+/* ───────────── Float precision ───────────── */
+
+function FloatViz() {
+  const [input, setInput] = useState('0.1');
+  const x = Number(input);
+  const valid = input.trim() !== '' && Number.isFinite(x);
+
+  const info = useMemo(() => {
+    if (!valid) return null;
+    const f = Math.fround(x);
+    const dv = new DataView(new ArrayBuffer(4));
+    dv.setFloat32(0, x);
+    const u = dv.getUint32(0);
+    const bits = u.toString(2).padStart(32, '0');
+    const exp = (u >>> 23) & 0xff;
+    return { f, bits, sign: u >>> 31, exp, mant: u & 0x7fffff };
+  }, [x, valid]);
+
+  const show = (v: number) => {
+    if (!Number.isFinite(v)) return String(v);
+    const s = v.toPrecision(21);
+    return s.includes('e') ? s : s.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+  };
+
+  return (
+    <div className="viz">
+      <div className="float-input">
+        <label>Type a number <input value={input} onChange={e => setInput(e.target.value)} inputMode="decimal" /></label>
+        <div className="presets">{['0.1', '0.5', '3.14159', '16777217', '1e-7', '1e39'].map(p => <button key={p} className="chip" onClick={() => setInput(p)}>{p}</button>)}</div>
+      </div>
+      {info ? (
+        <>
+          <div className="float-rows">
+            <div className="float-row"><span className="tag float">float</span><code>{show(info.f)}</code><span className={info.f === x ? 'exact' : 'inexact'}>{info.f === x ? 'exact' : `off by ${Math.abs(info.f - x).toExponential(2)}`}</span></div>
+            <div className="float-row"><span className="tag double">double</span><code>{show(x)}</code><span className="muted small">JavaScript numbers are doubles too</span></div>
+          </div>
+          <div className="fbits">
+            <div className="fbits-row">
+              <span className="fseg s">{info.bits[0]}</span>
+              <span className="fseg e">{info.bits.slice(1, 9)}</span>
+              <span className="fseg m">{info.bits.slice(9)}</span>
+            </div>
+            <div className="fbits-row labels">
+              <span className="fseg s">sign</span>
+              <span className="fseg e">exponent (8 bits)</span>
+              <span className="fseg m">mantissa (23 bits)</span>
+            </div>
+          </div>
+          <p className="formula">
+            {info.exp === 255 ? <>Exponent all ones → <b>{Number.isNaN(info.f) ? 'NaN' : 'infinity'}</b> (too big for float)</>
+              : info.exp === 0 ? <>Exponent zero → zero or a tiny "subnormal" number</>
+              : <>value = (−1)<sup>{info.sign}</sup> × 1.{info.mant.toString(2).padStart(23, '0').replace(/0+$/, '') || '0'}<sub>2</sub> × 2<sup>{info.exp - 127}</sup></>}
+          </p>
+          <p className="muted small">A float has only 23 mantissa bits, so most decimals (like 0.1) can only be stored approximately. Above 16,777,216 a float cannot even hold every whole number.</p>
+        </>
+      ) : <p className="muted">Enter a valid number.</p>}
+    </div>
+  );
+}
+
+/* ───────────── ASCII table ───────────── */
+
+const SPECIAL: [number, string, string][] = [[0, '\\0', 'null'], [9, '\\t', 'tab'], [10, '\\n', 'newline'], [13, '\\r', 'return'], [32, "' '", 'space']];
+
+function Ascii() {
+  const [code, setCode] = useState(65);
+  const special = SPECIAL.find(s => s[0] === code);
+  const glyph = special ? special[1] : String.fromCharCode(code);
+  return (
+    <div className="viz ascii">
+      <div className="ascii-grid">
+        {SPECIAL.map(([c, g]) => <button key={c} className={`ac sp ${code === c ? 'on' : ''}`} onClick={() => setCode(c)}>{g}</button>)}
+        {Array.from({ length: 94 }, (_, i) => i + 33).map(c => {
+          const g = String.fromCharCode(c);
+          const grp = /[A-Z]/.test(g) ? 'up' : /[a-z]/.test(g) ? 'lo' : /[0-9]/.test(g) ? 'dg' : '';
+          return <button key={c} className={`ac ${grp} ${code === c ? 'on' : ''}`} onClick={() => setCode(c)}>{g}</button>;
+        })}
+      </div>
+      <div className="ascii-card">
+        <div className="ascii-glyph">{glyph}</div>
+        <div className="ascii-name">{special ? special[2] : /[A-Za-z]/.test(glyph) ? 'letter' : /\d/.test(glyph) ? 'digit character' : 'symbol'}</div>
+        <dl>
+          <dt>decimal</dt><dd>{code}</dd>
+          <dt>hex</dt><dd>0x{code.toString(16).toUpperCase().padStart(2, '0')}</dd>
+          <dt>binary</dt><dd>{code.toString(2).padStart(8, '0')}</dd>
+        </dl>
+        <pre className="mini-code"><Highlighted code={`char c = ${special ? (code === 32 ? "' '" : `'${special[1]}'`) : glyph === "'" || glyph === '\\' ? `'\\${glyph}'` : `'${glyph}'`}; // ${code}`} /></pre>
+        {/[0-9]/.test(glyph) && <p className="small muted">The character &apos;{glyph}&apos; is {code}, not {glyph}. Use <code className="ic">c - &apos;0&apos;</code> to get the digit value.</p>}
+        {/[A-Za-z]/.test(glyph) && <p className="small muted">Upper and lower case differ by exactly 32: &apos;{glyph}&apos; ↔ &apos;{String.fromCharCode(code ^ 32)}&apos;.</p>}
+      </div>
+    </div>
+  );
+}
+
+/* ───────────── Type family cards ───────────── */
+
+const FAMILY: { name: string; Icon: LucideIcon; color: string; types: string[]; what: string; ex: string; href: string }[] = [
+  { name: 'Character', Icon: CaseSensitive, color: '#f08c00', types: ['char', 'signed char', 'unsigned char'], what: 'One letter, digit or symbol, stored as a small number.', ex: "'A'", href: 'char' },
+  { name: 'Integer', Icon: Hash, color: '#3b5bdb', types: ['short', 'int', 'long', 'long long', 'unsigned …'], what: 'Whole numbers, positive or negative, in four sizes.', ex: '42', href: 'int' },
+  { name: 'Floating point', Icon: Pi, color: '#0c8599', types: ['float', 'double', 'long double'], what: 'Numbers with a decimal point, stored approximately.', ex: '3.14', href: 'float' },
+  { name: 'Boolean', Icon: ToggleRight, color: '#ae3ec9', types: ['_Bool', 'bool'], what: 'Just two values: true (1) or false (0).', ex: 'true', href: 'bool' },
+  { name: 'No value', Icon: CircleOff, color: '#495057', types: ['void'], what: 'Means "nothing": no return value or no parameters.', ex: 'void f(void)', href: 'void' },
+  { name: 'Exact width', Icon: Ruler, color: '#2f9e44', types: ['int8_t', 'uint32_t', 'int64_t', 'size_t'], what: 'Integers with a guaranteed size, from <stdint.h>.', ex: 'uint8_t', href: 'stdint' },
+];
+
+function Family() {
+  return (
+    <div className="family">
+      {FAMILY.map(({ name, Icon, color, types, what, ex, href }) => (
+        <Link key={name} href={`/learn/${href}`} className="fam" style={{ ['--fc' as string]: color }}>
+          <div className="fam-top">
+            <span className="fam-icon"><Icon size={20} /></span>
+            <b>{name}</b>
+            <code className="fam-ex">{ex}</code>
+          </div>
+          <p>{what}</p>
+          <div className="fam-types">{types.map(t => <code key={t}>{t}</code>)}</div>
+        </Link>
+      ))}
+    </div>
+  );
+}
