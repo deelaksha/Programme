@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { CaseSensitive, CircleOff, MousePointerClick, Hash, Pi, Ruler, ToggleRight, type LucideIcon } from 'lucide-react';
+import { ArrowRight, CaseSensitive, CircleOff, MousePointerClick, Hash, Pi, Ruler, ToggleRight, type LucideIcon } from 'lucide-react';
 import { Highlighted } from './CodeEditor';
 import { Inline } from './Inline';
 
@@ -350,6 +350,8 @@ const FAMILY: { name: string; Icon: LucideIcon; color: string; types: string[]; 
 
 function Family() {
   return (
+    <>
+    <Link href="/types" className="family-all">See every individual type as a card <ArrowRight size={15} /></Link>
     <div className="family">
       {FAMILY.map(({ name, Icon, color, types, what, ex, href }) => (
         <Link key={name} href={`/learn/${href}`} className="fam" style={{ ['--fc' as string]: color }}>
@@ -363,5 +365,6 @@ function Family() {
         </Link>
       ))}
     </div>
+    </>
   );
 }

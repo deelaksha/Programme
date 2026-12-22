@@ -1,12 +1,5 @@
-import { Sidebar } from '@/components/Sidebar';
-import { ViewControls } from '@/components/ViewControls';
+import { CourseShell } from '@/components/CourseShell';
 
 export default function LearnLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="shell">
-      <Sidebar />
-      <ViewControls withFocus />
-      <main className="main">{children}</main>
-    </div>
-  );
+  return <CourseShell>{children}</CourseShell>;
 }

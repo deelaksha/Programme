@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Check, ChevronRight, Cpu, Menu } from 'lucide-react';
+import { Boxes, Check, ChevronRight, Cpu, Menu } from 'lucide-react';
 import { LESSONS } from '@/lib/lessons';
-import { slug } from '@/lib/slug';
+import { CATALOGS, catalogHref } from '@/lib/catalog';
 import { LessonIcon } from './icons';
 
 export function Sidebar() {
@@ -17,7 +17,8 @@ export function Sidebar() {
   useEffect(() => {
     const load = () => {
       setVisited(new Set(JSON.parse(localStorage.getItem('clearn:visited') ?? '[]')));
-      setDone(new Set(JSON.parse(localStorage.getItem('clearn:done') ?? '[]')));
+      // only lessons count towards course progress (reference pages record 'ref:...' ids)
+      setDone(new Set((JSON.parse(localStorage.getItem('clearn:done') ?? '[]') as string[]).filter(id => LESSONS.some(l => l.id === id))));
     };
     load();
     window.addEventListener('clearn:visited', load);
@@ -27,7 +28,7 @@ export function Sidebar() {
   useEffect(() => setOpen(false), [path]);
 
   const groups = [...new Set(LESSONS.map(l => l.group))];
-  const current = LESSONS.find(l => path === `/learn/${l.id}`);
+  const current = LESSONS.find(l => path === `/learn/${l.id}` || path.startsWith(`/learn/${l.id}/`));
   // Parent groups: the one holding the current lesson is always open; others toggle.
   const [closed, setClosed] = useState<Set<string>>(new Set());
   const toggle = (g: string) => setClosed(c => { const n = new Set(c); if (n.has(g)) n.delete(g); else n.add(g); return n; });
@@ -45,6 +46,18 @@ export function Sidebar() {
           <div className="progress"><span style={{ width: `${(done.size / LESSONS.length) * 100}%` }} /></div>
           <small>A lesson counts as done once you run one of its examples.</small>
         </div>
+        <div className="side-ref">
+          <div className="side-title">Reference cards</div>
+          <Link href="/types" className={`side-ref-link ${path === '/types' ? 'on' : ''}`} style={{ ['--lc' as string]: '#0ca678' }}>
+            <span className="side-ref-icon"><Boxes size={14} /></span>Data types
+          </Link>
+          {CATALOGS.map(c => (
+            <Link key={c.id} href={catalogHref(c.id)} className={`side-ref-link ${path.startsWith(catalogHref(c.id)) ? 'on' : ''}`} style={{ ['--lc' as string]: c.color }}>
+              <span className="side-ref-icon"><LessonIcon name={c.icon} size={14} /></span>{c.title}
+            </Link>
+          ))}
+        </div>
+        <div className="side-title tree-label">Lessons</div>
         <nav className="tree">
           {groups.map((g, gi) => {
             const kids = LESSONS.map((l, i) => ({ l, i })).filter(x => x.l.group === g);
@@ -62,7 +75,6 @@ export function Sidebar() {
                   <div className="tree-children">
                     {kids.map(({ l, i }) => {
                       const on = current?.id === l.id;
-                      const sections = l.blocks.flatMap(b => (b.t === 'h' ? [b.text] : []));
                       return (
                         <div key={l.id} className="tree-child">
                           <Link href={`/learn/${l.id}`} className={`side-link ${on ? 'on' : ''}`}>
@@ -71,11 +83,6 @@ export function Sidebar() {
                             {done.has(l.id) ? <Check size={15} strokeWidth={3} className="side-check" aria-label="done" />
                               : visited.has(l.id) ? <span className="side-dot" title="Opened, not run yet" /> : null}
                           </Link>
-                          {on && sections.length > 0 && (
-                            <div className="tree-sections" style={{ ['--lc' as string]: l.color }}>
-                              {sections.map(h => <a key={h} href={`#${slug(h)}`} onClick={() => setOpen(false)}>{h}</a>)}
-                            </div>
-                          )}
                         </div>
                       );
                     })}

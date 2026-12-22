@@ -5,6 +5,8 @@ import { Highlighted } from '@/components/CodeEditor';
 import { LessonIcon } from '@/components/icons';
 import { ViewControls } from '@/components/ViewControls';
 import { GROUPS, LESSONS } from '@/lib/lessons';
+import { CATALOGS, catalogHref, flatItems } from '@/lib/catalog';
+import { typeFamilies } from '@/lib/typeIndex';
 
 const HERO = `#include <stdio.h>
 
@@ -43,7 +45,7 @@ export default function Home() {
           <p>Start with how a C program is put together, then meet every basic data type. Each lesson explains the idea in plain words, shows it visually, and gives you real code you can edit and run right in the page.</p>
           <div className="hero-cta">
             <Link href={`/learn/${LESSONS[0].id}`} className="btn-primary">Start lesson 1 <ArrowRight size={17} /></Link>
-            <Link href="/learn/types-overview" className="btn-secondary">Jump to data types</Link>
+            <Link href="/types" className="btn-secondary">Browse all data types</Link>
           </div>
           <div className="stats">
             <div><b>{LESSONS.length}</b><span>lessons</span></div>
@@ -66,6 +68,28 @@ export default function Home() {
             <p>{text}</p>
           </div>
         ))}
+      </section>
+
+      <section className="home-group">
+        <div className="group-head">
+          <span className="group-n">Cards</span>
+          <h2>Reference cards</h2>
+          <p>Every item as a card that opens its own page. Use these to look something up quickly.</p>
+        </div>
+        <div className="cards">
+          {[{ id: 'types', href: '/types', title: 'Data types', icon: 'Boxes', color: '#0ca678', blurb: 'Every C type: size, range, printf code and an example.', n: typeFamilies().reduce((a, f) => a + f.types.length, 0) },
+            ...CATALOGS.map(c => ({ id: c.id, href: catalogHref(c.id), title: c.title, icon: c.icon, color: c.color, blurb: c.blurb, n: flatItems(c).length }))].map(r => (
+            <Link key={r.id} href={r.href} className="card" style={{ '--lc': r.color } as CSSProperties}>
+              <div className="card-top">
+                <span className="card-icon"><LessonIcon name={r.icon} size={22} /></span>
+                <span className="card-num">{r.n} cards</span>
+              </div>
+              <b>{r.title}</b>
+              <span className="card-desc">{r.blurb}</span>
+              <span className="card-meta"><ArrowRight size={16} className="card-go" /></span>
+            </Link>
+          ))}
+        </div>
       </section>
 
       {groups.map((g, gi) => (

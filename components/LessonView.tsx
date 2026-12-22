@@ -2,42 +2,150 @@
 
 import Link from 'next/link';
 import { useEffect, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, ListChecks, ChevronRight, Clock, Code2, FlaskConical, Info, Lightbulb, MousePointerClick, Target, TriangleAlert, Trophy } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, Clock, Code2, FlaskConical, Info, Layers, Lightbulb, ListChecks, MousePointerClick, Play, Target, TriangleAlert, Trophy, Zap } from 'lucide-react';
 import { EXPECTED } from '@/lib/expected';
 import { LESSONS, type Block, type Lesson } from '@/lib/lessons';
+import { lessonParts, partHref, partKey } from '@/lib/parts';
 import { CodeBlock, CodeEditor } from './CodeEditor';
 import { LessonIcon } from './icons';
 import { Inline } from './Inline';
+import { TypeCard } from './TypeCard';
 import { UseCards } from './UseCards';
 import { Visual } from './Visuals';
 
-import { slug } from '@/lib/slug';
+/* ───────────── shared state helpers ───────────── */
 
-export function LessonView({ lesson }: { lesson: Lesson }) {
+function readSet(key: string) {
+  return new Set(JSON.parse(localStorage.getItem(key) ?? '[]') as string[]);
+}
+
+/** Pages (lessonId/partSlug) the learner has opened; updates live when another page records a visit. */
+function useVisitedParts() {
+  const [seen, setSeen] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    const load = () => setSeen(readSet('clearn:parts'));
+    load();
+    window.addEventListener('clearn:visited', load);
+    return () => window.removeEventListener('clearn:visited', load);
+  }, []);
+  return seen;
+}
+
+function recordVisit(lessonId: string, partSlug?: string) {
+  const lessons = readSet('clearn:visited');
+  lessons.add(lessonId);
+  localStorage.setItem('clearn:visited', JSON.stringify([...lessons]));
+  if (partSlug) {
+    const parts = readSet('clearn:parts');
+    parts.add(partKey(lessonId, partSlug));
+    localStorage.setItem('clearn:parts', JSON.stringify([...parts]));
+  }
+  window.dispatchEvent(new Event('clearn:visited'));
+}
+
+const countOf = (blocks: { b: Block }[], t: Block['t']) => blocks.filter(x => x.b.t === t).length;
+
+/* ───────────── lesson overview page: /learn/[id] ───────────── */
+
+export function LessonHub({ lesson }: { lesson: Lesson }) {
   const idx = LESSONS.findIndex(l => l.id === lesson.id);
-  const prev = LESSONS[idx - 1];
-  const next = LESSONS[idx + 1];
-  const headings = lesson.blocks.filter((b): b is Extract<Block, { t: 'h' }> => b.t === 'h').map(b => b.text);
+  const parts = lessonParts(lesson);
+  const seen = useVisitedParts();
   const nExamples = lesson.blocks.filter(b => b.t === 'example').length;
   const nVisuals = lesson.blocks.filter(b => b.t === 'visual').length;
-  const [activeH, setActiveH] = useState<string | null>(null);
+  const firstUnseen = parts.find(p => !seen.has(partKey(lesson.id, p.slug))) ?? parts[0];
+  const started = parts.some(p => seen.has(partKey(lesson.id, p.slug)));
 
-  useEffect(() => {
-    const done = new Set(JSON.parse(localStorage.getItem('clearn:visited') ?? '[]') as string[]);
-    done.add(lesson.id);
-    localStorage.setItem('clearn:visited', JSON.stringify([...done]));
-    window.dispatchEvent(new Event('clearn:visited'));
-  }, [lesson.id]);
+  useEffect(() => recordVisit(lesson.id), [lesson.id]);
 
-  useEffect(() => {
-    const els = headings.map(h => document.getElementById(slug(h))).filter(Boolean) as HTMLElement[];
-    const io = new IntersectionObserver(es => {
-      const vis = es.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (vis[0]) setActiveH(vis[0].target.id);
-    }, { rootMargin: '0px 0px -70% 0px' });
-    els.forEach(e => io.observe(e));
-    return () => io.disconnect();
-  }, [lesson.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className="lesson-wrap single" style={{ '--lc': lesson.color } as CSSProperties}>
+      <article className="lesson">
+        <header className="lesson-hero">
+          <div className="lesson-hero-icon"><LessonIcon name={lesson.icon} size={34} strokeWidth={1.8} /></div>
+          <div className="lesson-hero-text">
+            <div className="crumb"><BookOpen size={14} /> {lesson.group} <ChevronRight size={13} /> Lesson {idx + 1} of {LESSONS.length}</div>
+            <h1>{lesson.title}</h1>
+            <p className="tagline">{lesson.tagline}</p>
+            <div className="meta-chips">
+              <span><Layers size={15} /> {parts.length} short pages</span>
+              <span><Clock size={15} /> {lesson.minutes} min</span>
+              <span><Code2 size={15} /> {nExamples} runnable examples</span>
+              {nVisuals > 0 && <span><MousePointerClick size={15} /> {nVisuals} interactive</span>}
+            </div>
+            <Link href={partHref(lesson.id, firstUnseen.slug)} className="hub-start">
+              <Play size={15} fill="currentColor" /> {started ? `Continue: ${firstUnseen.title}` : 'Start the lesson'}
+            </Link>
+          </div>
+        </header>
+
+        <h2 className="hub-title">In this lesson</h2>
+        <ol className="hub-parts">
+          {parts.map((p, i) => {
+            const done = seen.has(partKey(lesson.id, p.slug));
+            const ex = countOf(p.blocks, 'example'), viz = countOf(p.blocks, 'visual');
+            return (
+              <li key={p.slug}>
+                <Link href={partHref(lesson.id, p.slug)} className={`hub-part ${done ? 'seen' : ''} ${p.kind}`}>
+                  <span className="hub-n">{done ? <Check size={15} strokeWidth={3} /> : i + 1}</span>
+                  <span className="hub-name">{p.title}</span>
+                  <span className="hub-tags">
+                    {ex > 0 && <span><Code2 size={13} /> example</span>}
+                    {viz > 0 && <span><MousePointerClick size={13} /> interactive</span>}
+                    {p.kind === 'summary' && <span><ListChecks size={13} /> recap</span>}
+                  </span>
+                  <ArrowRight size={16} className="hub-go" />
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+
+        <LessonPager lesson={lesson} />
+      </article>
+    </div>
+  );
+}
+
+function LessonPager({ lesson }: { lesson: Lesson }) {
+  const idx = LESSONS.findIndex(l => l.id === lesson.id);
+  const prev = LESSONS[idx - 1], next = LESSONS[idx + 1];
+  return (
+    <nav className="pager">
+      {prev ? (
+        <Link href={`/learn/${prev.id}`} className="pager-card">
+          <ArrowLeft size={18} className="pager-arrow" />
+          <span className="pager-icon" style={{ '--lc': prev.color } as CSSProperties}><LessonIcon name={prev.icon} size={18} /></span>
+          <span className="pager-text"><small>Previous lesson</small><b>{prev.title}</b></span>
+        </Link>
+      ) : <span />}
+      {next ? (
+        <Link href={`/learn/${next.id}`} className="pager-card next">
+          <span className="pager-text"><small>Next lesson</small><b>{next.title}</b></span>
+          <span className="pager-icon" style={{ '--lc': next.color } as CSSProperties}><LessonIcon name={next.icon} size={18} /></span>
+          <ArrowRight size={18} className="pager-arrow" />
+        </Link>
+      ) : (
+        <div className="pager-card done">
+          <span className="pager-text"><small>Course complete</small><b>You covered every basic data type</b></span>
+          <Trophy size={26} />
+        </div>
+      )}
+    </nav>
+  );
+}
+
+/* ───────────── one sub-topic page: /learn/[id]/[part] ───────────── */
+
+export function PartView({ lesson, partSlug }: { lesson: Lesson; partSlug: string }) {
+  const parts = lessonParts(lesson);
+  const pi = parts.findIndex(p => p.slug === partSlug);
+  const part = parts[pi];
+  const seen = useVisitedParts();
+  const li = LESSONS.findIndex(l => l.id === lesson.id);
+  const nextLesson = LESSONS[li + 1], prevLesson = LESSONS[li - 1];
+
+  useEffect(() => recordVisit(lesson.id, partSlug), [lesson.id, partSlug]);
 
   const [readPct, setReadPct] = useState(0);
   useEffect(() => {
@@ -49,52 +157,67 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
-  }, [lesson.id]);
+  }, [partSlug]);
 
-  let exampleNo = 0, sectionNo = 0;
-  const accent = { '--lc': lesson.color } as CSSProperties;
+  // Example numbers run through the whole lesson, so "Example 3" means the same thing on every page.
+  const exampleNo = new Map<number, number>();
+  lesson.blocks.forEach((b, i) => { if (b.t === 'example') exampleNo.set(i, exampleNo.size + 1); });
+  const firstExampleOnPage = part.blocks.find(x => x.b.t === 'example')?.idx;
+
+  const prev = parts[pi - 1], next = parts[pi + 1];
 
   return (
-    <div className="lesson-wrap" style={accent}>
+    <div className="lesson-wrap" style={{ '--lc': lesson.color } as CSSProperties}>
       <div className="read-progress" aria-hidden><span style={{ width: `${readPct}%` }} /></div>
       <article className="lesson">
-        <header className="lesson-hero">
-          <div className="lesson-hero-icon"><LessonIcon name={lesson.icon} size={34} strokeWidth={1.8} /></div>
-          <div className="lesson-hero-text">
-            <div className="crumb"><BookOpen size={14} /> {lesson.group} <ChevronRight size={13} /> Lesson {idx + 1} of {LESSONS.length}</div>
-            <h1>{lesson.title}</h1>
-            <p className="tagline">{lesson.tagline}</p>
-            <div className="meta-chips">
-              <span><Clock size={15} /> {lesson.minutes} min read</span>
-              <span><Code2 size={15} /> {nExamples} runnable example{nExamples === 1 ? '' : 's'}</span>
-              {nVisuals > 0 && <span><MousePointerClick size={15} /> {nVisuals} interactive visual{nVisuals === 1 ? '' : 's'}</span>}
-            </div>
+        <header className="part-head">
+          <div className="crumb">
+            <span className="part-icon"><LessonIcon name={lesson.icon} size={14} /></span>
+            <Link href={`/learn/${lesson.id}`}>{lesson.title}</Link>
+            <ChevronRight size={13} /> Page {pi + 1} of {parts.length}
+          </div>
+          <h1>{part.kind === 'intro' ? lesson.title : part.title}</h1>
+          {part.kind === 'intro' && <p className="tagline">{lesson.tagline}</p>}
+          <div className="part-steps" aria-label="pages in this lesson">
+            {parts.map((p, i) => (
+              <Link key={p.slug} href={partHref(lesson.id, p.slug)} title={p.title}
+                className={`${i === pi ? 'on' : ''} ${seen.has(partKey(lesson.id, p.slug)) ? 'seen' : ''}`} />
+            ))}
           </div>
         </header>
 
-        {lesson.blocks.map((b, i) => {
-          if (b.t === 'example') exampleNo++;
-          if (b.t === 'h') sectionNo++;
-          return <BlockView key={`${lesson.id}-${i}`} b={b} id={`${lesson.id}-${i}`} lessonId={lesson.id} n={b.t === 'h' ? sectionNo : exampleNo} />;
-        })}
-
-        <section className="keypoints">
-          <div className="keypoints-title"><ListChecks size={18} /> Key points to remember</div>
-          <ol>{lesson.keyPoints.map((k, i) => <li key={i}><Inline text={k} /></li>)}</ol>
-        </section>
+        {part.kind === 'summary' ? (
+          <section className="keypoints">
+            <div className="keypoints-title"><ListChecks size={18} /> Key points to remember</div>
+            <ol>{lesson.keyPoints.map((k, i) => <li key={i}><Inline text={k} /></li>)}</ol>
+          </section>
+        ) : part.blocks.map(({ b, idx }) => (
+          <BlockView key={`${lesson.id}-${idx}`} b={b} id={`${lesson.id}-${idx}`} lessonId={lesson.id}
+            n={exampleNo.get(idx) ?? 0} showHint={idx === firstExampleOnPage} />
+        ))}
 
         <nav className="pager">
           {prev ? (
-            <Link href={`/learn/${prev.id}`} className="pager-card">
+            <Link href={partHref(lesson.id, prev.slug)} className="pager-card">
               <ArrowLeft size={18} className="pager-arrow" />
-              <span className="pager-icon" style={{ '--lc': prev.color } as CSSProperties}><LessonIcon name={prev.icon} size={18} /></span>
               <span className="pager-text"><small>Previous</small><b>{prev.title}</b></span>
+            </Link>
+          ) : prevLesson ? (
+            <Link href={`/learn/${prevLesson.id}`} className="pager-card">
+              <ArrowLeft size={18} className="pager-arrow" />
+              <span className="pager-icon" style={{ '--lc': prevLesson.color } as CSSProperties}><LessonIcon name={prevLesson.icon} size={18} /></span>
+              <span className="pager-text"><small>Previous lesson</small><b>{prevLesson.title}</b></span>
             </Link>
           ) : <span />}
           {next ? (
-            <Link href={`/learn/${next.id}`} className="pager-card next">
-              <span className="pager-text"><small>Up next</small><b>{next.title}</b></span>
-              <span className="pager-icon" style={{ '--lc': next.color } as CSSProperties}><LessonIcon name={next.icon} size={18} /></span>
+            <Link href={partHref(lesson.id, next.slug)} className="pager-card next">
+              <span className="pager-text"><small>Next · {pi + 2} of {parts.length}</small><b>{next.title}</b></span>
+              <ArrowRight size={18} className="pager-arrow" />
+            </Link>
+          ) : nextLesson ? (
+            <Link href={`/learn/${nextLesson.id}`} className="pager-card next">
+              <span className="pager-text"><small>Lesson finished · next lesson</small><b>{nextLesson.title}</b></span>
+              <span className="pager-icon" style={{ '--lc': nextLesson.color } as CSSProperties}><LessonIcon name={nextLesson.icon} size={18} /></span>
               <ArrowRight size={18} className="pager-arrow" />
             </Link>
           ) : (
@@ -106,30 +229,26 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
         </nav>
       </article>
 
-      {headings.length > 0 && (
-        <aside className="toc">
-          <div className="toc-title">On this page</div>
-          {headings.map((h, i) => (
-            <a key={h} href={`#${slug(h)}`} className={activeH === slug(h) ? 'on' : ''}>
-              <span className="toc-n">{i + 1}</span>{h}
-            </a>
-          ))}
-        </aside>
-      )}
+      <aside className="toc">
+        <div className="toc-title">In this lesson</div>
+        {parts.map((p, i) => (
+          <Link key={p.slug} href={partHref(lesson.id, p.slug)} className={i === pi ? 'on' : ''}>
+            <span className="toc-n">{seen.has(partKey(lesson.id, p.slug)) ? <Check size={11} strokeWidth={3} /> : i + 1}</span>{p.title}
+          </Link>
+        ))}
+      </aside>
     </div>
   );
 }
 
+/* ───────────── content blocks ───────────── */
+
 const NOTE_ICON = { info: Info, tip: Lightbulb, warn: TriangleAlert };
 
-function BlockView({ b, id, lessonId, n }: { b: Block; id: string; lessonId: string; n: number }) {
+export function BlockView({ b, id, lessonId, n, showHint }: { b: Block; id: string; lessonId: string; n: number; showHint: boolean }) {
   switch (b.t) {
     case 'p': return <p className="para"><Inline text={b.text} /></p>;
-    case 'h': return (
-      <h2 id={slug(b.text)} className="sec">
-        <span className="sec-n">{String(n).padStart(2, '0')}</span>{b.text}
-      </h2>
-    );
+    case 'h': return <h2 className="sec">{b.text}</h2>;
     case 'list': return (
       <ul className="points">
         {b.items.map((it, i) => <li key={i}><span className="pt"><ChevronRight size={14} strokeWidth={3} /></span><span><Inline text={it} /></span></li>)}
@@ -158,17 +277,18 @@ function BlockView({ b, id, lessonId, n }: { b: Block; id: string; lessonId: str
     case 'code': return <CodeBlock code={b.code} caption={b.caption} />;
     case 'visual': return <Visual name={b.name} />;
     case 'uses': return <UseCards items={b.items} />;
+    case 'typecard': { const { t: _t, ...card } = b; return <TypeCard {...card} />; }
     case 'example': return (
-      <section className="example">
+      <section className={`example ${b.edge ? 'edge' : ''}`}>
         <div className="example-head">
-          <span className="example-badge"><FlaskConical size={18} /></span>
+          <span className="example-badge">{b.edge ? <Zap size={18} /> : <FlaskConical size={18} />}</span>
           <div>
-            <span className="example-n">Example {n} · editable</span>
+            <span className="example-n">{b.edge ? 'Edge case · predict the output, then run' : `Example ${n} · editable`}</span>
             <h3>{b.title}</h3>
             <p><Inline text={b.explain} /></p>
           </div>
         </div>
-        <CodeEditor id={id} lessonId={lessonId} initialCode={b.code} initialStdin={b.stdin} initialArgs={b.args} expected={EXPECTED[id]} showHint={n === 1} />
+        <CodeEditor id={id} lessonId={lessonId} initialCode={b.code} initialStdin={b.stdin} initialArgs={b.args} expected={EXPECTED[id]} showHint={showHint} />
         {b.tryThis && (
           <div className="try">
             <div className="try-title"><Target size={16} /> Try this yourself</div>
@@ -179,3 +299,4 @@ function BlockView({ b, id, lessonId, n }: { b: Block; id: string; lessonId: str
     );
   }
 }
+

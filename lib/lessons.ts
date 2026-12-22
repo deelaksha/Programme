@@ -5,7 +5,9 @@ export type Block =
   | { t: 'note'; tone: 'tip' | 'warn' | 'info'; title: string; text: string }
   | { t: 'table'; head: string[]; rows: string[][] }
   | { t: 'code'; code: string; caption?: string }
-  | { t: 'example'; title: string; explain: string; code: string; stdin?: string; args?: string; tryThis?: string[] }
+  /** edge: a lesser-known scenario, shown with an "Edge case" label; learners predict the output before running. */
+  | { t: 'example'; title: string; explain: string; code: string; stdin?: string; args?: string; tryThis?: string[]; edge?: boolean }
+  | { t: 'typecard'; name: string; kind: 'char' | 'int' | 'float' | 'bool'; bytes: number; range: string; printf: string; scanf?: string; literal: string; header?: string; note?: string }
   | { t: 'uses'; items: { icon: string; title: string; text: string }[] }
   | { t: 'visual'; name: 'pipeline' | 'mainAnatomy' | 'sizes' | 'bits' | 'float' | 'ascii' | 'family' };
 
@@ -52,6 +54,7 @@ export const LESSONS: Lesson[] = [
       { t: 'p', text: 'Your source file goes through four stages before it becomes a program. Click each stage to see what it does.' },
       { t: 'visual', name: 'pipeline' },
       { t: 'note', tone: 'info', title: 'Headers declare, libraries define', text: 'A header only *announces* that `printf` exists and what arguments it takes (a **declaration**). The real machine code for `printf` lives in the C library, which the **linker** attaches at the end.' },
+      { t: 'h', text: "Your first program" },
       { t: 'example', title: 'Your first program', explain: 'Without `#include <stdio.h>` the compiler would not know what `printf` is. Run it, then delete the first line and run again to see the error.',
         code: `#include <stdio.h>
 
@@ -84,6 +87,7 @@ int main(void)
         ['`<errno.h>`', 'Error codes', '`errno`, `EDOM`, `ERANGE`'],
         ['`<complex.h>`', 'Complex numbers', '`I`, `creal`, `cabs`'],
       ] },
+      { t: 'h', text: "Using several headers" },
       { t: 'example', title: 'Using several headers', explain: 'Each header unlocks a different set of tools. `sqrt` needs `<math.h>`, `toupper` needs `<ctype.h>`, `strlen` needs `<string.h>`.',
         code: `#include <stdio.h>
 #include <math.h>
@@ -112,6 +116,7 @@ int square(int x);        // a declaration (prototype)
 
 #endif` },
       { t: 'p', text: 'The **include guard** (`#ifndef` … `#define` … `#endif`) stops the same header from being pasted twice when several files include it. Most compilers also accept the shorter `#pragma once`.' },
+      { t: 'h', text: "Declaration vs definition" },
       { t: 'example', title: 'Declaration vs definition', explain: 'This one file plays both roles. The top part is what a header contains (a promise that `square` exists); the bottom part is what a `.c` file or library contains (the real code).',
         code: `#include <stdio.h>
 
@@ -189,6 +194,18 @@ int main(void)
     return 3;
 }
 `, tryThis: ['Change the return value and watch the exit code badge change.', 'Use EXIT_SUCCESS / EXIT_FAILURE: add #include <stdlib.h> and return EXIT_FAILURE;'] },
+      { t: 'example', edge: true, title: "What does return 256 report?", explain: "On Linux and macOS the exit status is only 8 bits (0 to 255): the shell sees `status & 0xFF`. So 256 becomes **0**, which means *success*, even though the program meant to fail. Likewise `return -1;` shows up as 255. Keep exit codes between 0 and 125.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    int status = 256;
+
+    printf("returning %d...\\n", status);
+    return status;               // the OS keeps only the low 8 bits
+}
+`, tryThis: ["Return 257, then -1, and read the exit code badge each time."] },
+      { t: 'h', text: "Other ways to end a program" },
       { t: 'table', head: ['Way to end', 'Needs', 'Meaning'], rows: [
         ['`return 0;` / `return EXIT_SUCCESS;`', '`<stdlib.h>` for the name', 'Success'],
         ['`return 1;` / `return EXIT_FAILURE;`', '`<stdlib.h>` for the name', 'Failure'],
@@ -196,6 +213,14 @@ int main(void)
         ['Reaching the final `}` of main', '–', 'Same as `return 0;` (C99 and later)'],
       ] },
       { t: 'note', tone: 'tip', title: 'Check the exit code yourself', text: 'In a Linux or macOS terminal, run your program and then type `echo $?` to print the exit code it returned.' },
+      { t: 'example', edge: true, title: "main with no return statement", explain: "Since C99, reaching the closing `}` of `main` is the same as `return 0;`, so the exit code is **0** and gcc does not warn. This rule is special to `main`: any other `int` function that falls off its end returns garbage (gcc warns with `-Wall`).",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    printf("no return statement below\\n");
+}
+`, tryThis: ["Add return 4; before the closing brace and compare the exit code."] },
       { t: 'h', text: 'Statements run top to bottom' },
       { t: 'example', title: 'Order of execution', explain: 'Statements inside `main` run in order. Nothing after `return` runs.',
         code: `#include <stdio.h>
@@ -245,6 +270,7 @@ int main(int argc, char *argv[])
     return 0;
 }
 ` },
+      { t: 'h', text: "Arguments are strings" },
       { t: 'p', text: 'Every argument arrives as a **string**, even if it looks like a number. Convert it with `atoi` (to `int`) or `atof` (to `double`) from `<stdlib.h>`. `argv[argc]` is always `NULL`, marking the end of the list.' },
       { t: 'example', title: 'Turning arguments into numbers', explain: 'With fewer than two arguments the program prints how to use it and returns `EXIT_FAILURE`. Try deleting the arguments.', args: '12 30',
         code: `#include <stdio.h>
@@ -263,6 +289,25 @@ int main(int argc, char *argv[])
 }
 `, tryThis: ['Change the arguments to 7 abc. What does atoi("abc") give?'] },
       { t: 'note', tone: 'tip', title: 'Remember', text: 'Exactly one `main` per program. Curly braces `{ }` mark its body. Every statement ends with `;`.' },
+      { t: 'example', edge: true, title: "Is 10 less than 9?", args: "10 9", explain: "Compared as **strings** with `strcmp`, \"10\" comes before \"9\" because the first characters `'1'` and `'9'` decide it, exactly like dictionary order. Compared as **numbers** after `atoi`, 10 is bigger. Sorting file names like `img10.png` / `img9.png` runs into the same thing.",
+        code: `#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+int main(int argc, char *argv[])
+{
+    if (argc < 3) {
+        printf("give two numbers\\n");
+        return 1;
+    }
+    int a = atoi(argv[1]), b = atoi(argv[2]);
+
+    printf("as strings: %s %s %s\\n", argv[1],
+           strcmp(argv[1], argv[2]) < 0 ? "<" : ">=", argv[2]);
+    printf("as numbers: %d %s %d\\n", a, a < b ? "<" : ">=", b);
+    return 0;
+}
+`, tryThis: ["Change the arguments to 100 20. Which comparison is right?"] },
       { t: 'h', text: 'Real-world use' },
       { t: 'uses', items: [{"icon": "Terminal", "title": "Every command-line tool", "text": "`ls -l`, `grep error log.txt` and `git commit` are C-style programs: `main` reads `argv` to know what you asked for."}, {"icon": "Workflow", "title": "Scripts and CI pipelines", "text": "`make` and CI systems stop the build when a program returns non-zero. That is how a failing test fails the whole build."}, {"icon": "Server", "title": "Servers and daemons", "text": "Web servers such as nginx start in `main`, read their options, then run until stopped."}] },
       { t: 'example', title: "A tiny command-line calculator", explain: "Works like a real Unix tool: reads `argv`, prints errors to `stderr`, and returns different exit codes for different problems. Edit the **arguments** box.", args: "12 x 4",
@@ -356,6 +401,7 @@ char   grade  = 'A';` },
         ['`%p`', 'a pointer (memory address)', '0x7ffd5c3a'],
         ['`%%`', 'a literal percent sign', '%'],
       ] },
+      { t: 'h', text: "Width, padding and precision" },
       { t: 'table', head: ['Modifier', 'Effect', 'Example', 'Output'], rows: [
         ['width', 'minimum characters, right-aligned', '`%5d`', '`   42`'],
         ['`-`', 'left-align inside the width', '`%-5d|`', '`42   |`'],
@@ -383,6 +429,7 @@ int main(void)
 }
 `, tryThis: ['Print x with %10.1f and %-10.1f| to compare alignment.'] },
       { t: 'note', tone: 'warn', title: 'scanf is stricter than printf', text: '`scanf` needs the **address** of the variable (`&x`), and it needs `%lf` for a `double` (`%f` is for `float`). `printf` uses `%f` for both because a `float` is converted to `double` when passed to it.' },
+      { t: 'h', text: "Check sizes on your machine: sizeof" },
       { t: 'example', title: 'Ask the machine: sizeof', explain: '`sizeof(type)` gives the size in bytes. Its result has type `size_t`, printed with `%zu`.',
         code: `#include <stdio.h>
 #include <stdbool.h>
@@ -401,6 +448,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Add a line for unsigned int. Is it different from int?', 'Declare int x; and print sizeof x (no parentheses needed for variables).'] },
+      { t: 'h', text: "Exact limits: <limits.h> and <float.h>" },
       { t: 'example', title: 'Exact limits from <limits.h> and <float.h>', explain: 'Instead of memorising ranges, use the constants the library provides.',
         code: `#include <stdio.h>
 #include <limits.h>
@@ -481,6 +529,22 @@ typedef   union     unsigned  void      volatile  while
 _Alignas  _Alignof  _Atomic   _Bool     _Complex  _Generic  _Imaginary
 _Noreturn _Static_assert      _Thread_local` },
       { t: 'note', tone: 'warn', title: 'Always initialise', text: 'A local variable that is declared but not given a value holds **garbage**: whatever bits were left in that memory. Reading it is undefined behaviour. gcc warns with `-Wall` ("may be used uninitialized").' },
+      { t: 'example', edge: true, title: "Which variables start at zero?", explain: "Variables with **static storage** (file scope, or marked `static`) are set to 0 automatically. Ordinary locals are not: without `= 0`, `local` would hold leftover garbage, reading it is undefined behaviour, and gcc `-Wall` warns that it *is used uninitialized*. That is why this program initialises it.",
+        code: `#include <stdio.h>
+
+int global_count;                // file scope: always starts at 0
+
+int main(void)
+{
+    static int calls;            // static: also starts at 0
+    int local = 0;               // local: garbage unless you set it
+
+    printf("global_count = %d\\n", global_count);
+    printf("calls        = %d\\n", calls);
+    printf("local        = %d\\n", local);
+    return 0;
+}
+`, tryThis: ["Remove = 0 from local and read gcc's warning (the value printed may be anything)."] },
       { t: 'h', text: 'Scope: where a variable exists' },
       { t: 'p', text: 'A variable declared inside `{ }` exists only inside those braces (**block scope**). One declared outside every function exists for the whole file (**file scope**, often called a global). An inner variable with the same name hides the outer one.' },
       { t: 'example', title: 'Block scope and shadowing', explain: 'The inner `x` is a brand-new variable. When its block ends, the outer `x` is visible again.',
@@ -500,6 +564,25 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Try to print the inner x after its closing brace. Read the error.'] },
+      { t: 'example', edge: true, title: "Which total does the loop change?", explain: "The `int total = 0;` inside the loop body is a **new** variable that hides the outer one and is re-created (at 0) on every pass. All the additions go into it and vanish at the closing brace, so the outer `total` stays **0**. Likewise the loop's own `int i` leaves the outer `i` at 100. gcc's `-Wshadow` (not part of `-Wall`) warns about both.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    int i = 100;
+    for (int i = 0; i < 3; i++)         // a new i, local to the loop
+        printf("loop i = %d\\n", i);
+    printf("after loop, i = %d\\n", i);
+
+    int total = 0;
+    for (int k = 1; k <= 3; k++) {
+        int total = 0;                  // shadows the outer total!
+        total += k;
+    }
+    printf("total = %d (expected 6)\\n", total);
+    return 0;
+}
+`, tryThis: ["Delete the word int inside the second loop and run again."] },
       { t: 'h', text: 'Literals: values written in code' },
       { t: 'p', text: 'A **literal** is a value typed directly into the source. Literals have types too, and a suffix or prefix changes that type.' },
       { t: 'table', head: ['Literal', 'Type', 'Note'], rows: [
@@ -647,6 +730,7 @@ char newline = '\\n';   // an escape sequence, stored as 10` },
       { t: 'h', text: 'Explore the ASCII table' },
       { t: 'p', text: 'Click any character to see the number C actually stores.' },
       { t: 'visual', name: 'ascii' },
+      { t: 'h', text: "Same bits, two views" },
       { t: 'example', title: 'Same bits, two views', explain: '`%c` prints the variable as a character, `%d` prints the very same value as a number.',
         code: `#include <stdio.h>
 
@@ -688,11 +772,154 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Try signed char s = 127; s = s + 1; and print it.'] },
+      { t: 'h', text: "char" },
+      { t: 'typecard', name: "char", kind: "char", bytes: 1, range: "-128 to 127 or 0 to 255", printf: "%c (as a letter), %d (as a number)", scanf: "%c", literal: "'A'", note: "Signed on x86 Linux and Windows, unsigned on most ARM systems." },
+      { t: 'p', text: "Plain `char` is the type for **text**. Every string in C is an array of `char` ending with `'\\0'`. Whether a plain `char` can be negative is left to the compiler, so use it for characters, not for arithmetic." },
+      { t: 'note', tone: 'tip', title: 'Where it is used', text: "Letters, words, file names, user input, any text." },
+      { t: 'example', title: "Text is just chars", explain: "A string literal is stored as `char`s plus a terminating `'\\0'`. `CHAR_MIN` tells you whether plain `char` is signed here.",
+        code: `#include <stdio.h>
+#include <limits.h>
+
+int main(void)
+{
+    char word[] = { 'C', 'o', 'd', 'e', '\\0' };   // same as "Code"
+
+    printf("word = %s\\n", word);
+    printf("letters = %zu, bytes = %zu (incl. '\\\\0')\\n", sizeof word - 1, sizeof word);
+    printf("plain char range here: %d to %d\\n", CHAR_MIN, CHAR_MAX);
+    printf("char is %s on this machine\\n", CHAR_MIN < 0 ? "signed" : "unsigned");
+    return 0;
+}
+`, tryThis: ["Change 'C' to 'K' and run."] },
+      { t: 'example', edge: true, title: "What type is c + 1?", explain: "Arithmetic on a `char` is done in `int`: `c + 1` is the int 98, which `%c` shows as `b` and `%d` shows as `98`. That is why `sizeof(c + 1)` is 4, not 1. Letters are consecutive in ASCII, so `'z' - 'a'` is 25.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    char c = 'a';
+
+    printf("c + 1 as %%c : %c\\n", c + 1);
+    printf("c + 1 as %%d : %d\\n", c + 1);
+    printf("sizeof c      = %zu\\n", sizeof c);
+    printf("sizeof(c + 1) = %zu\\n", sizeof(c + 1));
+    printf("'z' - 'a'     = %d\\n", 'z' - 'a');
+    return 0;
+}
+`, tryThis: ["Print c - 32 with %c. Why does it give an uppercase letter?"] },
+      { t: 'example', edge: true, title: "Is the byte 0xE9 negative?", explain: "On x86-64 Linux plain `char` is signed, so the byte 0xE9 reads as **-23** and `c == 233` is false. On ARM Linux (Raspberry Pi, Android phones) plain `char` is unsigned and the same code prints 233 and yes. Convert to `unsigned char` whenever you treat a `char` as a byte value.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    char c     = (char)0xE9;     // the byte for 'e acute' in Latin-1
+    int  latin = 0xE9;           // 233
+
+    printf("c as a number    = %d\\n", c);
+    printf("c == 233 ?         %s\\n", c == latin ? "yes" : "no");
+    printf("(unsigned char)c = %d\\n", (unsigned char)c);
+    return 0;
+}
+`, tryThis: ["Change char c to unsigned char c and run again."] },
+      { t: 'h', text: "signed char" },
+      { t: 'typecard', name: "signed char", kind: "char", bytes: 1, range: "-128 to 127", printf: "%hhd", scanf: "%hhd", literal: "(signed char)-5", header: "<limits.h>: SCHAR_MIN, SCHAR_MAX" },
+      { t: 'p', text: "`signed char` is the smallest **signed integer** in C: one byte that can hold negative numbers. Write `signed` explicitly when you want tiny numbers rather than letters." },
+      { t: 'note', tone: 'tip', title: 'Where it is used', text: "Small signed values in memory-tight code: temperature changes, sensor offsets, game tile movements (-1, 0, +1)." },
+      { t: 'example', title: "Tiny signed numbers", explain: "`%hhd` prints a `signed char` as a number.",
+        code: `#include <stdio.h>
+#include <limits.h>
+
+int main(void)
+{
+    signed char moves[] = { -1, 0, 1, -3, 5 };     // steps in a grid game
+    int position = 10;
+
+    for (int i = 0; i < 5; i++) {
+        position += moves[i];
+        printf("move %+hhd -> position %d\\n", moves[i], position);
+    }
+    printf("range: %d to %d\\n", SCHAR_MIN, SCHAR_MAX);
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "127 + 1: printed vs stored", explain: "`s + 1` is computed as an `int`, so printing it directly gives **128**. Storing 128 back into a `signed char` cannot work: gcc keeps the low 8 bits and you get **-128**. That conversion is implementation-defined (this is gcc on x86-64 Linux), not undefined behaviour like overflowing an `int`.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    signed char s = 127;
+    signed char t = s + 1;       // 128 does not fit back into a signed char
+
+    printf("s + 1       = %d\\n", s + 1);
+    printf("stored in t = %d\\n", t);
+    return 0;
+}
+`, tryThis: ["Start with s = -128 and compute s - 1 instead."] },
+      { t: 'example', edge: true, title: "What does %hhd do to 300?", explain: "The `hh` length modifier tells `printf` to convert the value to `signed char` (`%hhu`: `unsigned char`) before printing, so only the low 8 bits survive: 300 - 256 = **44**. With 200, `%hhd` would print -56 while `%hhu` prints 200.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    int n = 300;
+
+    printf("%%d   : %d\\n", n);
+    printf("%%hhd : %hhd\\n", n);    // printf converts to signed char first
+    printf("%%hhu : %hhu\\n", n);
+    return 0;
+}
+`, tryThis: ["Set n = 200 and compare %hhd with %hhu."] },
+      { t: 'h', text: "unsigned char" },
+      { t: 'typecard', name: "unsigned char", kind: "char", bytes: 1, range: "0 to 255", printf: "%hhu, %02X (hex byte)", scanf: "%hhu", literal: "(unsigned char)200", header: "<limits.h>: UCHAR_MAX" },
+      { t: 'p', text: "`unsigned char` is C's **byte**: 8 bits, values 0 to 255, never negative. Any object in memory can be viewed as a sequence of `unsigned char`." },
+      { t: 'note', tone: 'tip', title: 'Where it is used', text: "Raw bytes: files, network packets, image pixels (one byte per colour channel), encryption." },
+      { t: 'example', title: "Looking at the bytes of an int", explain: "Viewing an `int` through an `unsigned char *` shows its 4 bytes. x86 stores the lowest byte first (little-endian).",
+        code: `#include <stdio.h>
+#include <limits.h>
+
+int main(void)
+{
+    int n = 0x12345678;
+    unsigned char *bytes = (unsigned char *)&n;
+
+    for (size_t i = 0; i < sizeof n; i++)
+        printf("byte %zu: 0x%02X\\n", i, bytes[i]);
+    printf("range: 0 to %d\\n", UCHAR_MAX);
+    return 0;
+}
+`, tryThis: ["Change n to 1 and see where the 01 byte ends up."] },
+      { t: 'example', edge: true, title: "Flipping the bits of 0x0F", explain: "`~` works on the promoted `int`, so all 32 bits flip, not just 8: the result is **-16** (0xFFFFFFF0). Cast back to `unsigned char` to get the byte you wanted, 0xF0 = 240. For the same reason `~b == 0xF0` is false, and gcc warns about such comparisons.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    unsigned char b = 0x0F;
+    int flipped = ~b;                        // b is promoted to int first
+    unsigned char byte = (unsigned char)~b;  // keep only the low 8 bits
+
+    printf("~b as int  = %d (0x%X)\\n", flipped, (unsigned)flipped);
+    printf("~b as byte = %d (0x%02X)\\n", byte, byte);
+    return 0;
+}
+`, tryThis: ["Try b = 0 instead."] },
+      { t: 'example', edge: true, title: "3 - 5 with unsigned chars", explain: "Both bytes are promoted to `int` before subtracting, so `a - b` is **-2** and the test `a - b < 0` really is true. Only when the result is stored back into an `unsigned char` does it wrap, to 254. With `unsigned int` the subtraction itself would wrap.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    unsigned char a = 3, b = 5;
+    unsigned char stored = a - b;        // squeezed back into 8 bits
+
+    printf("a - b      = %d\\n", a - b);
+    printf("stored     = %d\\n", stored);
+    printf("a - b < 0 ?  %s\\n", a - b < 0 ? "yes" : "no");
+    return 0;
+}
+`, tryThis: ["Change both variables to unsigned int and print a - b with %u."] },
       { t: 'h', text: 'Escape sequences' },
       { t: 'table', head: ['Write', 'Meaning', 'ASCII'], rows: [
         ['`\\n`', 'New line', '10'], ['`\\t`', 'Tab', '9'], ['`\\\\`', 'Backslash', '92'],
         ['`\\\'`', 'Single quote', '39'], ['`\\"`', 'Double quote', '34'], ['`\\0`', 'Null character (ends strings)', '0'],
       ] },
+      { t: 'h', text: "Reading a character with scanf" },
       { t: 'example', title: 'Read a character from input', explain: 'Type a character in the **stdin** box below the editor, then run. `scanf` with `%c` reads one character.',
         stdin: 'k',
         code: `#include <stdio.h>
@@ -796,6 +1023,7 @@ int main(void)
         ['`long long`', '`long long int`', '8', '`%lld`', '`LL` → `100LL`'],
       ] },
       { t: 'p', text: '`int` is the default choice: the machine handles it fastest. Reach for `long long` when numbers can exceed about 2.1 billion (population counts, file sizes, milliseconds since 1970).' },
+      { t: 'h', text: "Declaring and printing integers" },
       { t: 'example', title: 'Declaring and printing integers', explain: 'Each type needs its matching format specifier. Using the wrong one gives garbage output and a compiler warning.',
         code: `#include <stdio.h>
 
@@ -813,6 +1041,200 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Change %lld to %d on the last printf. Read the warning gcc gives you.', 'Store 8100000000 in an int. What happens?'] },
+      { t: 'h', text: "short" },
+      { t: 'typecard', name: "short", kind: "int", bytes: 2, range: "-32,768 to 32,767", printf: "%hd", scanf: "%hd", literal: "(short)1000", header: "<limits.h>: SHRT_MIN, SHRT_MAX" },
+      { t: 'p', text: "`short` (or `short int`) is a 2-byte integer. It saves memory when you store many values that stay small; in calculations it is promoted to `int` anyway." },
+      { t: 'note', tone: 'tip', title: 'Where it is used', text: "16-bit audio samples (CD audio), sensor readings, large arrays of small numbers." },
+      { t: 'example', title: "Clipping an audio sample", explain: "Doubling a loud sample does not fit in a `short`, so audio code clips it to `SHRT_MAX`.",
+        code: `#include <stdio.h>
+#include <limits.h>
+
+int main(void)
+{
+    short sample  = 30000;                       // one 16-bit audio sample
+    int   louder  = sample * 2;                  // calculated as int: 60000
+    short clipped = louder > SHRT_MAX ? SHRT_MAX : (short)louder;
+
+    printf("sample  = %hd\\n", sample);
+    printf("x2      = %d (too big for short)\\n", louder);
+    printf("clipped = %hd\\n", clipped);
+    printf("sizeof(short) = %zu, range %d..%d\\n", sizeof(short), SHRT_MIN, SHRT_MAX);
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "short at its maximum, plus one", explain: "`x++` computes 32768 as an `int` (no overflow there) and converts it back to `short`. That conversion is implementation-defined; gcc keeps the low 16 bits, giving **-32768**. With an `int` at `INT_MAX`, `x++` would be undefined behaviour instead.",
+        code: `#include <stdio.h>
+#include <limits.h>
+
+int main(void)
+{
+    short x = SHRT_MAX;
+    x++;                         // x = x + 1: done in int, then stored back
+
+    printf("SHRT_MAX + 1 in a short = %hd\\n", x);
+    printf("SHRT_MAX + 1 as an int  = %d\\n", SHRT_MAX + 1);
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "300 times 300 in shorts", explain: "`a * b` is computed in `int` (that is what `sizeof(a * b)` = 4 shows), so the product **90000** is correct. Storing it in a `short` keeps the low 16 bits: 90000 - 65536 = **24464** on gcc.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    short a = 300, b = 300;
+    int   p = a * b;             // computed as int: fits
+    short s = a * b;             // 90000 squeezed into 16 bits
+
+    printf("a * b as int   = %d\\n", p);
+    printf("a * b as short = %hd\\n", s);
+    printf("sizeof(a * b)  = %zu\\n", sizeof(a * b));
+    return 0;
+}
+`, tryThis: ["Try a = 200, b = 200. Does the short still lose the value?"] },
+      { t: 'h', text: "int" },
+      { t: 'typecard', name: "int", kind: "int", bytes: 4, range: "-2,147,483,648 to 2,147,483,647", printf: "%d or %i", scanf: "%d", literal: "42", header: "<limits.h>: INT_MIN, INT_MAX" },
+      { t: 'p', text: "`int` is the **default integer**: the size the processor handles most naturally. The standard only promises 16 bits, but every modern desktop and phone uses 32." },
+      { t: 'note', tone: 'tip', title: 'Where it is used', text: "Loop counters, array indexes, scores, ages, menu choices: almost every whole number in everyday code." },
+      { t: 'example', title: "Summing with int", explain: "A classic loop. `INT_MAX` shows the ceiling you must stay under.",
+        code: `#include <stdio.h>
+#include <limits.h>
+
+int main(void)
+{
+    int sum = 0;
+    for (int i = 1; i <= 100; i++)
+        sum += i;
+
+    printf("1 + 2 + ... + 100 = %d\\n", sum);
+    printf("sizeof(int) = %zu, range %d..%d\\n", sizeof(int), INT_MIN, INT_MAX);
+    printf("INT_MAX is about %.2f billion\\n", INT_MAX / 1e9);
+    return 0;
+}
+`, tryThis: ["Sum up to 100000 instead. Does it still fit?"] },
+      { t: 'example', edge: true, title: "Is -7 odd?", explain: "Since C99 `/` rounds toward zero, so `%` takes the sign of the **left** operand: `-7 % 2` is **-1**. The common test `n % 2 == 1` therefore calls -7 even. Test `n % 2 != 0` instead. `7 % -2` is 1.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    int n = -7;
+
+    printf("-7 %% 2 = %d\\n", n % 2);
+    printf("n %% 2 == 1 -> %s\\n", n % 2 == 1 ? "odd" : "even?!");
+    printf("n %% 2 != 0 -> %s\\n", n % 2 != 0 ? "odd" : "even");
+    printf("7 %% -2 = %d\\n", 7 % -2);
+    return 0;
+}
+`, tryThis: ["Print -7 / 2 and check that (-7 / 2) * 2 + (-7 % 2) gives back -7."] },
+      { t: 'example', edge: true, title: "3 out of 4 as a percentage", explain: "Both lines use the same numbers, but `*` and `/` run left to right. `3 / 4` is 0 in integer maths, so the first line gives **0**. Multiplying first keeps the information: **75**. (Just make sure `done * 100` cannot overflow.)",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    int done = 3, total = 4;
+
+    printf("done / total * 100 = %d%%\\n", done / total * 100);
+    printf("done * 100 / total = %d%%\\n", done * 100 / total);
+    return 0;
+}
+`, tryThis: ["Try done = 2, total = 3. Which line is closer to 66.7?"] },
+      { t: 'h', text: "long" },
+      { t: 'typecard', name: "long", kind: "int", bytes: 8, range: "about ±9.22 × 10¹⁸ (64-bit Linux/macOS)", printf: "%ld", scanf: "%ld", literal: "42L", header: "<limits.h>: LONG_MIN, LONG_MAX", note: "Only 4 bytes on 64-bit Windows, so prefer long long or int64_t for portable code." },
+      { t: 'p', text: "`long` (or `long int`) is at least 32 bits. On 64-bit Linux and macOS it is 64 bits, which is why many Unix APIs use it." },
+      { t: 'note', tone: 'tip', title: 'Where it is used', text: "Unix timestamps (`time_t` is a long on Linux), file offsets, sizes larger than 2 GB." },
+      { t: 'example', title: "Big file sizes", explain: "5 GB does not fit in an `int`, but it fits easily in a 64-bit `long`. The `L` suffix makes the whole calculation happen in `long`.",
+        code: `#include <stdio.h>
+#include <limits.h>
+
+int main(void)
+{
+    long file_size = 5L * 1024 * 1024 * 1024;     // 5 GB
+    long seconds_per_century = 100L * 365 * 24 * 60 * 60;
+
+    printf("5 GB = %ld bytes\\n", file_size);
+    printf("seconds in a century = %ld\\n", seconds_per_century);
+    printf("sizeof(long) = %zu, LONG_MAX = %ld\\n", sizeof(long), LONG_MAX);
+    return 0;
+}
+`, tryThis: ["Remove the L from 5L. Read the overflow warning."] },
+      { t: 'example', edge: true, title: "How big is long, really?", explain: "On 64-bit Linux and macOS (the **LP64** model) `long` is 8 bytes. On 64-bit Windows (**LLP64**) it is only 4 bytes with `LONG_MAX` = 2,147,483,647, so 3 billion would not fit there. Portable code uses `long long` or `int64_t` for big values.",
+        code: `#include <stdio.h>
+#include <limits.h>
+
+int main(void)
+{
+    long big = 3000000000L;              // 3 billion
+
+    printf("sizeof(long)      = %zu\\n", sizeof(long));
+    printf("sizeof(long long) = %zu\\n", sizeof(long long));
+    printf("LONG_MAX          = %ld\\n", LONG_MAX);
+    printf("big               = %ld\\n", big);
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "30 days in milliseconds", explain: "`long ms = days * 24 * 60 * 60 * 1000;` looks safe, but the right-hand side is computed entirely in `int`, and 2,592,000,000 overflows it (undefined behaviour) **before** it reaches the `long`. gcc's `__builtin_mul_overflow` confirms it. One `L` operand makes the whole product `long`.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    int days = 30;
+    int check;
+
+    // days * 86400000 in int would overflow before reaching a long
+    int overflow = __builtin_mul_overflow(days, 86400000, &check);
+    printf("overflows int? %s\\n", overflow ? "yes" : "no");
+
+    long ms = days * 86400000L;          // L makes the multiplication long
+    printf("30 days = %ld ms\\n", ms);
+    return 0;
+}
+`, tryThis: ["Try days = 24. Does it still overflow an int?"] },
+      { t: 'h', text: "long long" },
+      { t: 'typecard', name: "long long", kind: "int", bytes: 8, range: "about ±9.22 × 10¹⁸", printf: "%lld", scanf: "%lld", literal: "42LL", header: "<limits.h>: LLONG_MIN, LLONG_MAX" },
+      { t: 'p', text: "`long long` (C99) is guaranteed to be **at least 64 bits on every system**, including Windows. Use it whenever values can pass about 2 billion." },
+      { t: 'note', tone: 'tip', title: 'Where it is used', text: "Large counters, money in cents for big totals, factorials and combinatorics, database row ids." },
+      { t: 'example', title: "Factorials", explain: "20! is about 2.4 × 10¹⁸, the largest factorial that fits in a `long long`.",
+        code: `#include <stdio.h>
+#include <limits.h>
+
+int main(void)
+{
+    long long f = 1;
+    for (int n = 1; n <= 20; n++) {
+        f *= n;
+        if (n >= 16)
+            printf("%2d! = %lld\\n", n, f);
+    }
+    printf("LLONG_MAX = %lld\\n", LLONG_MAX);
+    printf("21! would overflow\\n");
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "What type is 2147483648?", explain: "A decimal literal without a suffix gets the first type that can hold it: `int`, then `long`, then `long long`. So 2147483647 is a 4-byte `int` but 2147483648 silently becomes 8 bytes. Shifts are different: `1 << 40` shifts an `int` (gcc warns; it is undefined), while `1LL << 40` is fine.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    printf("sizeof 2147483647 = %zu\\n", sizeof 2147483647);
+    printf("sizeof 2147483648 = %zu\\n", sizeof 2147483648);
+    printf("sizeof 1LL        = %zu\\n", sizeof 1LL);
+    printf("1LL << 40         = %lld\\n", 1LL << 40);
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "Can a double hold every long long?", explain: "A `double` has 53 bits of precision, so above 2^53 (9,007,199,254,740,992) it cannot represent every integer. 2^53 + 1 rounds to 9,007,199,254,740,992 and the round trip loses 1. JavaScript numbers are doubles, which is why big ids are sent to web pages as strings.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    long long big = 9007199254740993LL;      // 2^53 + 1
+    double    d   = (double)big;
+
+    printf("long long : %lld\\n", big);
+    printf("as double : %.0f\\n", d);
+    printf("back      : %lld\\n", (long long)d);
+    return 0;
+}
+`, tryThis: ["Try 9007199254740994LL. Is that one exact?"] },
       { t: 'h', text: 'Writing integer literals' },
       { t: 'code', code: `int dec = 255;      // decimal
 int oct = 0377;     // octal: starts with 0      → 255
@@ -846,6 +1268,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Use the remainder to check if a number is even: n % 2 == 0.'] },
+      { t: 'h', text: "Reading integers with scanf" },
       { t: 'example', title: 'Reading an integer', explain: 'Type two numbers separated by a space into stdin, then run.', stdin: '40 2',
         code: `#include <stdio.h>
 
@@ -892,6 +1315,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ["Split the bill between 7 people."] },
+      { t: 'h', text: "Real-world: time durations" },
       { t: 'example', title: "Seconds to hh:mm:ss", explain: "The same `/` and `%` trick turns a duration into hours, minutes and seconds. Enter any number of seconds in stdin.", stdin: "98765",
         code: `#include <stdio.h>
 
@@ -929,6 +1353,7 @@ unsigned     c = 10;          // "unsigned" alone means unsigned int` },
       { t: 'h', text: 'Bit explorer' },
       { t: 'p', text: 'Pick a type and type a number, or click bits to flip them. Watch how the same bits mean different values in signed and unsigned types. Negative numbers use **two\'s complement**: the leftmost bit counts as a large negative value.' },
       { t: 'visual', name: 'bits' },
+      { t: 'h', text: "Two's complement by hand" },
       { t: 'p', text: 'To make a number negative in two\'s complement, **flip every bit** (the `~` operator) **and add 1**. That is why -1 is all ones.' },
       { t: 'example', title: 'Two\'s complement by hand', explain: '`show` prints the 8 bits of a `signed char`.',
         code: `#include <stdio.h>
@@ -950,6 +1375,212 @@ int main(void)
     show(-1);
     show(127);
     show(-128);
+    return 0;
+}
+` },
+      { t: 'h', text: "unsigned short" },
+      { t: 'typecard', name: "unsigned short", kind: "int", bytes: 2, range: "0 to 65,535", printf: "%hu", scanf: "%hu", literal: "(unsigned short)8080", header: "<limits.h>: USHRT_MAX" },
+      { t: 'p', text: "`unsigned short` gives you 16 bits with no sign: exactly the range 0 to 65,535." },
+      { t: 'note', tone: 'tip', title: 'Where it is used', text: "Network port numbers (0–65535 is exactly this range), 16-bit colour values, Unicode code units." },
+      { t: 'example', title: "Network ports", explain: "Port numbers fit perfectly. One more than the maximum wraps back to 0.",
+        code: `#include <stdio.h>
+#include <limits.h>
+
+int main(void)
+{
+    unsigned short http = 80, https = 443, dev = 8080;
+    printf("ports: http %hu, https %hu, dev %hu\\n", http, https, dev);
+    printf("highest port: %hu\\n", (unsigned short)USHRT_MAX);
+
+    unsigned short p = USHRT_MAX;
+    p++;
+    printf("65535 + 1 = %hu\\n", p);
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "65535 times 65535", explain: "Surprise: `unsigned short` maths is not unsigned. Both operands are promoted to **signed `int`**, and 4,294,836,225 is bigger than `INT_MAX`, so `a * a` is signed overflow (undefined behaviour). Casting one side to `unsigned` makes the multiplication well defined.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    unsigned short a = 65535;
+    int check;
+
+    // a is promoted to (signed) int before multiplying
+    printf("a * a overflows int? %s\\n",
+           __builtin_mul_overflow((int)a, (int)a, &check) ? "yes" : "no");
+
+    unsigned int right = (unsigned)a * a;
+    printf("(unsigned)a * a = %u\\n", right);
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "x = -1, so is x == -1?", explain: "Storing -1 gives 65535. In `x == minus_one`, `x` is promoted to `int` (65535) and compared with the `int` -1, so the answer is **no**. With an `unsigned int x` the -1 would instead be converted to `UINT_MAX` and the test would be true: small unsigned types and `unsigned int` behave differently.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    unsigned short x = (unsigned short)-1;   // wraps to 65535
+    int minus_one = -1;
+
+    printf("x = %hu\\n", x);
+    printf("x == -1 ? %s\\n", x == minus_one ? "yes" : "no");
+    return 0;
+}
+` },
+      { t: 'h', text: "unsigned int" },
+      { t: 'typecard', name: "unsigned int", kind: "int", bytes: 4, range: "0 to 4,294,967,295", printf: "%u, %x (hex)", scanf: "%u", literal: "42u", header: "<limits.h>: UINT_MAX" },
+      { t: 'p', text: "`unsigned int` (or just `unsigned`) is a 32-bit value that cannot be negative. Its arithmetic is defined to **wrap around**, which some algorithms rely on." },
+      { t: 'note', tone: 'tip', title: 'Where it is used', text: "Hash functions, checksums, bit flags and masks, counts that can never be negative." },
+      { t: 'example', title: "A string hash", explain: "The djb2 hash multiplies by 33 and lets the value wrap past `UINT_MAX` on purpose. Hash tables use numbers like this to place items.",
+        code: `#include <stdio.h>
+#include <limits.h>
+
+unsigned int hash(const char *s)
+{
+    unsigned int h = 5381;
+    for (; *s; s++)
+        h = h * 33 + (unsigned char)*s;          // wrap-around is intended
+    return h;
+}
+
+int main(void)
+{
+    printf("hash(\\"apple\\")  = %u\\n", hash("apple"));
+    printf("hash(\\"apples\\") = %u\\n", hash("apples"));
+    printf("UINT_MAX = %u\\n", UINT_MAX);
+    return 0;
+}
+`, tryThis: ["Hash your own name."] },
+      { t: 'example', edge: true, title: "Is 3 - 5 greater than zero?", explain: "With `unsigned` values, 3 - 5 wraps to **4294967294**, which is greater than 0, so the first check wrongly says there is enough stock. Compare the two values directly (`have >= need`) instead of subtracting first.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    unsigned have = 3, need = 5;
+
+    printf("have - need = %u\\n", have - need);
+    if (have - need > 0)
+        printf("enough stock?!\\n");
+
+    if (have >= need)
+        printf("enough stock\\n");
+    else
+        printf("short by %u\\n", need - have);
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "Counting down to 0 with unsigned", explain: "`i >= 0` is always true for an unsigned value (gcc warns with `-Wextra`): after 0 comes 4,294,967,295, so the commented-out loop never ends. The `i-- > 0` pattern tests *before* decrementing and stops cleanly, visiting 2, 1, 0: the indexes of a 3-element array.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    unsigned n = 3;
+
+    // for (unsigned i = n - 1; i >= 0; i--)   never ends!
+    for (unsigned i = n; i-- > 0; )            // test first, then decrement
+        printf("i = %u\\n", i);
+
+    unsigned u = 0;
+    u--;
+    printf("0 - 1 = %u\\n", u);
+    return 0;
+}
+`, tryThis: ["Set n = 0. How many times does the safe loop run?"] },
+      { t: 'h', text: "unsigned long" },
+      { t: 'typecard', name: "unsigned long", kind: "int", bytes: 8, range: "0 to about 1.84 × 10¹⁹ (64-bit Linux/macOS)", printf: "%lu", scanf: "%lu", literal: "42UL", header: "<limits.h>: ULONG_MAX", note: "4 bytes on 64-bit Windows." },
+      { t: 'p', text: "`unsigned long` is the unsigned partner of `long`: at least 32 bits, 64 bits on Linux and macOS." },
+      { t: 'note', tone: 'tip', title: 'Where it is used', text: "Memory sizes and addresses on Linux, the Linux kernel's `jiffies` tick counter." },
+      { t: 'example', title: "Memory sizes", explain: "16 GB of RAM in bytes needs more than 32 bits.",
+        code: `#include <stdio.h>
+#include <limits.h>
+
+int main(void)
+{
+    unsigned long ram  = 16UL * 1024 * 1024 * 1024;     // 16 GB
+    unsigned long page = 4096;                          // typical memory page
+
+    printf("16 GB = %lu bytes = %lu pages\\n", ram, ram / page);
+    printf("sizeof(unsigned long) = %zu\\n", sizeof(unsigned long));
+    printf("ULONG_MAX = %lu\\n", ULONG_MAX);
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "unsigned long x = -1", explain: "Converting -1 to any unsigned type is well defined: it becomes that type's maximum, here 18446744073709551615 (all 64 bits set, `FFFFFFFFFFFFFFFF`). That is why `-1` is a common way to write 'all ones'. Adding 1 wraps back to 0.",
+        code: `#include <stdio.h>
+#include <limits.h>
+
+int main(void)
+{
+    unsigned long x = -1;        // becomes the largest unsigned long
+
+    printf("x         = %lu\\n", x);
+    printf("in hex    = %lX\\n", x);
+    printf("x == ULONG_MAX ? %s\\n", x == ULONG_MAX ? "yes" : "no");
+    printf("x + 1     = %lu\\n", x + 1);
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "Averaging with an unsigned count", explain: "`count` is `unsigned long` (like `size_t`), so in `total / count` the signed `total` is converted to unsigned: -10 becomes 18446744073709551606, and the quotient is **4611686018427387901**. gcc gives no warning here. Convert the count to a signed type first to get -2.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    long          total = -10;    // e.g. a sum of temperature changes
+    unsigned long count = 4;
+
+    printf("total / count       = %lu\\n", total / count);
+    printf("total / (long)count = %ld\\n", total / (long)count);
+    return 0;
+}
+` },
+      { t: 'h', text: "unsigned long long" },
+      { t: 'typecard', name: "unsigned long long", kind: "int", bytes: 8, range: "0 to 18,446,744,073,709,551,615", printf: "%llu", scanf: "%llu", literal: "42ULL", header: "<limits.h>: ULLONG_MAX" },
+      { t: 'p', text: "`unsigned long long` is at least 64 bits everywhere and is the largest standard unsigned type." },
+      { t: 'note', tone: 'tip', title: 'Where it is used', text: "Nanosecond timers, 64-bit ids (e.g. social-media post ids), file sizes, random-number generators." },
+      { t: 'example', title: "A nanosecond clock", explain: "Even counting nanoseconds, a 64-bit counter lasts for centuries.",
+        code: `#include <stdio.h>
+#include <limits.h>
+
+int main(void)
+{
+    unsigned long long ns_per_year = 1000000000ULL * 60 * 60 * 24 * 365;
+
+    printf("2^63      = %llu\\n", 1ULL << 63);
+    printf("2^64 - 1  = %llu\\n", ULLONG_MAX);
+    printf("ns per year = %llu\\n", ns_per_year);
+    printf("a nanosecond counter overflows after %llu years\\n", ULLONG_MAX / ns_per_year);
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "How many doublings until zero?", explain: "Each doubling shifts the single 1 bit left. After 64 doublings it falls off the top of the 64-bit value and only zeros remain, so the loop stops at **64**. This is well defined for unsigned types; doing the same with a signed `long long` would be undefined behaviour.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    unsigned long long v = 1;
+    int doublings = 0;
+
+    while (v != 0) {
+        v *= 2;                  // wraps to 0 after 2^63 * 2
+        doublings++;
+    }
+    printf("doublings until 0: %d\\n", doublings);
+    return 0;
+}
+`, tryThis: ["Start at v = 3. Does it still reach 0?"] },
+      { t: 'example', edge: true, title: "Widening too late", explain: "`a * 2u` is calculated as `unsigned int` (32 bits) and wraps to **3705032704** *before* it is stored in the 64-bit variable. Making one operand `unsigned long long` (`2ULL`) gives the real answer, 8000000000.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    unsigned int a = 4000000000u;
+
+    unsigned long long wrong = a * 2u;     // 32-bit multiply, then widen
+    unsigned long long right = a * 2ULL;   // 64-bit multiply
+
+    printf("wrong = %llu\\n", wrong);
+    printf("right = %llu\\n", right);
     return 0;
 }
 ` },
@@ -977,6 +1608,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Start odo at 0 and count down with odo-- instead.'] },
+      { t: 'h', text: "The signed/unsigned comparison trap" },
       { t: 'note', tone: 'warn', title: 'The signed/unsigned comparison trap', text: 'When you compare a signed and an unsigned value, C converts the signed one to unsigned. So `-1 < 1u` is **false**, because -1 becomes 4,294,967,295. Run the next example.' },
       { t: 'example', title: 'Surprising comparison', explain: 'gcc warns about this with `-Wextra`. Read the warning in the output.',
         code: `#include <stdio.h>
@@ -1016,6 +1648,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ["Try 0x1E90FF (dodger blue)."] },
+      { t: 'h', text: "Real-world: the Year 2038 problem" },
       { t: 'example', title: "The Year 2038 problem", explain: "What happens one second after the largest time a signed 32-bit counter can hold.",
         code: `#include <stdio.h>
 #include <stdint.h>
@@ -1052,6 +1685,7 @@ int main(void)
         ['`int64_t`', '`uint64_t`', '64', '0 to 18,446,744,073,709,551,615'],
       ] },
       { t: 'p', text: 'To print them portably, `<inttypes.h>` provides format macros such as `PRId32` and `PRIu64`. They are glued into the format string.' },
+      { t: 'h', text: "Printing exact-width integers" },
       { t: 'example', title: 'Fixed-width integers', explain: '`"%" PRIu64` becomes the right specifier (`%lu` or `%llu`) for whatever system compiles it.',
         code: `#include <stdio.h>
 #include <stdint.h>
@@ -1074,6 +1708,216 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Change ip to 167772161u. Which address is that?'] },
+      { t: 'h', text: "int8_t and uint8_t" },
+      { t: 'typecard', name: "int8_t / uint8_t", kind: "int", bytes: 1, range: "-128..127 / 0..255", printf: "\"%\" PRId8 / \"%\" PRIu8", literal: "(uint8_t)200", header: "<stdint.h>, <inttypes.h>" },
+      { t: 'p', text: "Exactly 8 bits. `uint8_t` is the clearest way to say **byte** in modern C." },
+      { t: 'note', tone: 'tip', title: 'Where it is used', text: "Image pixels, binary file contents, network bytes, microcontroller I/O." },
+      { t: 'example', title: "Brightening pixels safely", explain: "Adding 50 to 250 would wrap to 44, so image code **saturates** at 255 instead.",
+        code: `#include <stdio.h>
+#include <stdint.h>
+#include <inttypes.h>
+
+int main(void)
+{
+    uint8_t pixels[] = { 10, 120, 250 };
+
+    for (int i = 0; i < 3; i++) {
+        unsigned v   = pixels[i] + 50u;
+        uint8_t  out = v > UINT8_MAX ? UINT8_MAX : (uint8_t)v;
+        printf("%3" PRIu8 " -> %3" PRIu8 "\\n", pixels[i], out);
+    }
+    int8_t freezer = -18;
+    printf("int8_t freezer temperature: %" PRId8 " C\\n", freezer);
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "The average of two bytes", explain: "In `(a + b) / 2` both `uint8_t`s are promoted to `int`, so 300 / 2 = **150** is correct. Storing the sum in a `uint8_t` first wraps it to 44, and halving that gives **22**. Keep intermediate results in `int`.",
+        code: `#include <stdio.h>
+#include <stdint.h>
+#include <inttypes.h>
+
+int main(void)
+{
+    uint8_t a = 200, b = 100;
+
+    uint8_t avg_ok = (a + b) / 2;        // sum computed as int: 300
+    uint8_t sum    = a + b;              // 300 wraps to 44
+    uint8_t avg_bad = sum / 2;
+
+    printf("(a + b) / 2  = %" PRIu8 "\\n", avg_ok);
+    printf("sum stored   = %" PRIu8 "\\n", sum);
+    printf("sum / 2      = %" PRIu8 "\\n", avg_bad);
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "Negating -128", explain: "`-x` is computed as an `int`, so it really is **128**. But 128 does not fit in an `int8_t`, so storing it back gives **-128** again (gcc wraps the conversion). The most negative value has no positive partner in two's complement.",
+        code: `#include <stdio.h>
+#include <stdint.h>
+#include <inttypes.h>
+
+int main(void)
+{
+    int8_t x = INT8_MIN;                 // -128
+    int    as_int = -x;                  // promoted: 128
+    int8_t back   = (int8_t)-x;          // 128 does not fit in 8 bits
+
+    printf("x      = %" PRId8 "\\n", x);
+    printf("-x     = %d\\n", as_int);
+    printf("stored = %" PRId8 "\\n", back);
+    return 0;
+}
+` },
+      { t: 'h', text: "int16_t and uint16_t" },
+      { t: 'typecard', name: "int16_t / uint16_t", kind: "int", bytes: 2, range: "-32,768..32,767 / 0..65,535", printf: "\"%\" PRId16 / \"%\" PRIu16", literal: "(int16_t)-1024", header: "<stdint.h>, <inttypes.h>" },
+      { t: 'p', text: "Exactly 16 bits, on every compiler and chip." },
+      { t: 'note', tone: 'tip', title: 'Where it is used', text: "Sensor chips (accelerometers, analogue-to-digital converters), audio samples, many file and network fields." },
+      { t: 'example', title: "Reading sensor values", explain: "A 12-bit converter gives 0 to 4095, stored in a `uint16_t`. An accelerometer gives signed readings in an `int16_t`.",
+        code: `#include <stdio.h>
+#include <stdint.h>
+#include <inttypes.h>
+
+int main(void)
+{
+    uint16_t adc   = 3071;       // 12-bit reading, 0..4095
+    int16_t  accel = -1024;      // 2048 units = 1 g
+
+    printf("ADC %" PRIu16 " -> %.2f V\\n", adc, adc * 3.3 / 4095);
+    printf("accel %" PRId16 " -> %.2f g\\n", accel, accel / 2048.0);
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "Port 8080 or 36895?", explain: "Network protocols send 16-bit values **big-endian**: high byte first. Rebuilding the value as `b[0] << 8 | b[1]` gives 8080. Reading the bytes in the wrong order (or copying them into a `uint16_t` on a little-endian x86 machine) gives **36895**. That is what `ntohs` fixes.",
+        code: `#include <stdio.h>
+#include <stdint.h>
+#include <inttypes.h>
+
+int main(void)
+{
+    uint8_t b[2] = { 0x1F, 0x90 };       // port 8080 as sent on the wire
+
+    uint16_t right = (uint16_t)(b[0] << 8 | b[1]);
+    uint16_t wrong = (uint16_t)(b[1] << 8 | b[0]);
+
+    printf("big-endian read    : %" PRIu16 "\\n", right);
+    printf("bytes swapped read : %" PRIu16 "\\n", wrong);
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "Widening -2", explain: "When a signed value widens it is **sign-extended**: -2 as an `int16_t` (0xFFFE) becomes 0xFFFFFFFE in 32 bits, which as `uint32_t` is **4294967294**, not 65534. To get 65534 you must go through `uint16_t` first.",
+        code: `#include <stdio.h>
+#include <stdint.h>
+#include <inttypes.h>
+
+int main(void)
+{
+    int16_t  s = -2;
+    uint32_t direct  = (uint32_t)s;              // sign-extended first
+    uint32_t via_u16 = (uint16_t)s;              // 0xFFFE, then zero-extended
+
+    printf("(uint32_t)s           = %" PRIu32 "\\n", direct);
+    printf("(uint32_t)(uint16_t)s = %" PRIu32 "\\n", via_u16);
+    return 0;
+}
+` },
+      { t: 'h', text: "int32_t and uint32_t" },
+      { t: 'typecard', name: "int32_t / uint32_t", kind: "int", bytes: 4, range: "about ±2.1 × 10⁹ / 0..4.29 × 10⁹", printf: "\"%\" PRId32 / \"%\" PRIu32", literal: "UINT32_C(42)", header: "<stdint.h>, <inttypes.h>" },
+      { t: 'p', text: "Exactly 32 bits. Use these instead of `int`/`unsigned` when the size is part of a format or protocol." },
+      { t: 'note', tone: 'tip', title: 'Where it is used', text: "IPv4 addresses, colours with alpha (RGBA), checksums (CRC32), millisecond timers in embedded systems." },
+      { t: 'example', title: "The 49.7-day bug", explain: "A `uint32_t` millisecond counter wraps after about 49.7 days. Windows 95 famously crashed after exactly that long.",
+        code: `#include <stdio.h>
+#include <stdint.h>
+#include <inttypes.h>
+
+int main(void)
+{
+    uint32_t max_ms = UINT32_MAX;
+    printf("uint32 ms timer wraps after %.1f days\\n", max_ms / 1000.0 / 60 / 60 / 24);
+
+    int32_t balance = -2500;
+    printf("int32_t account balance: %" PRId32 "\\n", balance);
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "A timer that wraps around", explain: "The millisecond counter wrapped past `UINT32_MAX` between the two readings, so `now` is smaller than `start`. Unsigned subtraction wraps too, and the two wraps cancel: `now - start` is still the correct **16 ms**. Code that compares `now > start` instead breaks after 49.7 days.",
+        code: `#include <stdio.h>
+#include <stdint.h>
+#include <inttypes.h>
+
+int main(void)
+{
+    uint32_t start = UINT32_MAX - 10;    // just before the counter wraps
+    uint32_t now   = 5;                  // just after it wrapped
+
+    printf("now > start ? %s\\n", now > start ? "yes" : "no");
+    printf("elapsed = %" PRIu32 " ms\\n", now - start);
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "abs() of the most negative int32_t", explain: "`INT32_MIN` is -2,147,483,648, but `INT32_MAX` is only 2,147,483,647, so `abs(INT32_MIN)` has no `int32_t` answer: it is undefined behaviour. Safe code checks for that one value, or computes the magnitude as an unsigned number.",
+        code: `#include <stdio.h>
+#include <stdint.h>
+#include <inttypes.h>
+
+int main(void)
+{
+    int32_t m = INT32_MIN;
+
+    if (m == INT32_MIN)
+        printf("abs(%" PRId32 ") does not fit in int32_t\\n", m);
+
+    uint32_t magnitude = 0u - (uint32_t)m;   // unsigned maths is well defined
+    printf("magnitude = %" PRIu32 "\\n", magnitude);
+    return 0;
+}
+` },
+      { t: 'h', text: "int64_t and uint64_t" },
+      { t: 'typecard', name: "int64_t / uint64_t", kind: "int", bytes: 8, range: "about ±9.22 × 10¹⁸ / 0..1.84 × 10¹⁹", printf: "\"%\" PRId64 / \"%\" PRIu64", literal: "INT64_C(42)", header: "<stdint.h>, <inttypes.h>" },
+      { t: 'p', text: "Exactly 64 bits: the portable choice for very large integers, even on Windows where `long` is 32-bit." },
+      { t: 'note', tone: 'tip', title: 'Where it is used', text: "Timestamps in milliseconds, file sizes, database ids, money totals in cents." },
+      { t: 'example', title: "Millisecond timestamps", explain: "1 January 2026 in milliseconds since 1970 needs 64 bits.",
+        code: `#include <stdio.h>
+#include <stdint.h>
+#include <inttypes.h>
+
+int main(void)
+{
+    int64_t ms = 1767225600000;              // 1 Jan 2026, 00:00 UTC
+    printf("%" PRId64 " ms = %" PRId64 " days since 1970\\n", ms, ms / 86400000);
+    printf("UINT64_MAX = %" PRIu64 "\\n", UINT64_MAX);
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "What does PRId64 contain?", explain: "`PRId64` is just a string literal that gets glued into your format. On 64-bit Linux `int64_t` is `long`, so it is `\"ld\"`; on Windows and 32-bit systems it is `\"lld\"`. Hard-coding `%ld` works here but breaks there, which is why the macro exists.",
+        code: `#include <stdio.h>
+#include <stdint.h>
+#include <inttypes.h>
+
+int main(void)
+{
+    int64_t big = INT64_MAX;
+
+    printf("PRId64 = \\"%s\\"\\n", PRId64);
+    printf("PRIu64 = \\"%s\\"\\n", PRIu64);
+    printf("big    = %" PRId64 "\\n", big);
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "Averaging two huge timestamps", explain: "`(a + b) / 2` adds first, and the sum is bigger than `INT64_MAX`: signed overflow, undefined behaviour. `a + (b - a) / 2` never leaves the range and gives the right midpoint. A famous binary-search bug in Java's library was exactly this.",
+        code: `#include <stdio.h>
+#include <stdint.h>
+#include <inttypes.h>
+
+int main(void)
+{
+    int64_t a = 6000000000000000000;
+    int64_t b = 8000000000000000000;
+    int64_t sum;
+
+    printf("a + b overflows? %s\\n", __builtin_add_overflow(a, b, &sum) ? "yes" : "no");
+    printf("a + (b - a) / 2 = %" PRId64 "\\n", a + (b - a) / 2);
+    return 0;
+}
+` },
       { t: 'h', text: 'The rest of <stdint.h>' },
       { t: 'table', head: ['Type', 'Meaning', 'printf'], rows: [
         ['`int_leastN_t`', 'Smallest type with **at least** N bits', '`PRIdLEASTN`'],
@@ -1162,9 +2006,164 @@ int main(void)
         ['`long double`', '16 (x86-64)', 'about 18–19', '`%Lf`', '`%Lf`', '`3.14L`'],
       ] },
       { t: 'note', tone: 'tip', title: 'Default to double', text: 'A literal like `3.14` is already a `double`. Use `double` unless you have a reason (huge arrays, graphics hardware) to save memory with `float`.' },
+      { t: 'h', text: "float" },
+      { t: 'typecard', name: "float", kind: "float", bytes: 4, range: "±1.2 × 10⁻³⁸ to ±3.4 × 10³⁸, ~7 digits", printf: "%f, %e, %g", scanf: "%f", literal: "3.14f", header: "<float.h>: FLT_MAX, FLT_EPSILON" },
+      { t: 'p', text: "`float` is single precision: 4 bytes and about 7 significant digits. It is half the size of a `double` and fast on graphics hardware." },
+      { t: 'note', tone: 'tip', title: 'Where it is used', text: "Games and 3-D graphics, GPU and machine-learning maths, audio effects, sensor data on small chips." },
+      { t: 'example', title: "Moving a game object", explain: "Each frame adds `speed × dt`. After 10 seconds (600 frames) the object should be at exactly 25.0, but float rounding errors have added up.",
+        code: `#include <stdio.h>
+#include <float.h>
+
+int main(void)
+{
+    float x = 0.0f, speed = 2.5f, dt = 1.0f / 60.0f;   // 60 frames per second
+
+    for (int frame = 1; frame <= 600; frame++)       // 10 seconds
+        x += speed * dt;
+
+    printf("after 10 seconds: x = %.6f (expected 25.0)\\n", x);
+    printf("FLT_DIG = %d, FLT_MAX = %e\\n", FLT_DIG, FLT_MAX);
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "Adding 1 to 16777216", explain: "A `float` has 24 bits of precision, so above 2^24 = 16,777,216 it can only store even numbers. 16777217 rounds to **16777216**, and adding 1 changes nothing: a `float` loop counter stops counting there.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    int   n = 16777217;          // 2^24 + 1
+    float f = n;
+
+    printf("int   : %d\\n", n);
+    printf("float : %.1f\\n", f);
+    printf("f + 1 == f ? %s\\n", f + 1.0f == f ? "yes" : "no");
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "Ten times 0.1f", explain: "Multiplying once rounds once, and the result happens to land exactly on **1.0**. Adding 0.1f ten times rounds ten times, and the errors pile up to **1.0000001**. Same maths, different answers.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    float product = 0.1f * 10;
+    float sum = 0.0f;
+    for (int i = 0; i < 10; i++)
+        sum += 0.1f;
+
+    printf("0.1f * 10      = %.7f -> %s\\n", product, product == 1.0f ? "equal" : "not equal");
+    printf("0.1f added 10x = %.7f -> %s\\n", sum, sum == 1.0f ? "equal" : "not equal");
+    return 0;
+}
+` },
+      { t: 'h', text: "double" },
+      { t: 'typecard', name: "double", kind: "float", bytes: 8, range: "±2.2 × 10⁻³⁰⁸ to ±1.8 × 10³⁰⁸, ~15 digits", printf: "%f, %e, %g", scanf: "%lf", literal: "3.14", header: "<float.h>: DBL_MAX, DBL_EPSILON" },
+      { t: 'p', text: "`double` is double precision and the **default** for decimals in C: every literal like `3.14` and every `<math.h>` function uses it." },
+      { t: 'note', tone: 'tip', title: 'Where it is used', text: "Science and engineering, GPS and maps, statistics, finance calculations (before rounding to cents)." },
+      { t: 'example', title: "Distance between two cities", explain: "The haversine formula on GPS coordinates. `double` keeps the result accurate to metres.",
+        code: `#include <stdio.h>
+#include <math.h>
+
+int main(void)
+{
+    const double R = 6371.0, RAD = 3.14159265358979 / 180;   // Earth radius in km
+    double lat1 = 12.9716, lon1 = 77.5946;                    // Bengaluru
+    double lat2 = 13.0827, lon2 = 80.2707;                    // Chennai
+
+    double dlat = (lat2 - lat1) * RAD, dlon = (lon2 - lon1) * RAD;
+    double a = sin(dlat / 2) * sin(dlat / 2) +
+               cos(lat1 * RAD) * cos(lat2 * RAD) * sin(dlon / 2) * sin(dlon / 2);
+    double km = 2 * R * asin(sqrt(a));
+
+    printf("Bengaluru -> Chennai: %.1f km\\n", km);
+    return 0;
+}
+`, tryThis: ["Use the coordinates of two cities you know."] },
+      { t: 'example', edge: true, title: "1e16 + 1", explain: "A `double` keeps about 15-16 significant digits. At 10^16 the gap between neighbouring doubles is 2, so the added 1 is **absorbed** and `big + 1 == big`. This is why summing many tiny values into one huge total loses them.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    double big = 1e16;
+
+    printf("big     = %.1f\\n", big);
+    printf("big + 1 = %.1f\\n", big + 1);
+    printf("big + 1 == big ? %s\\n", big + 1 == big ? "yes" : "no");
+    printf("big + 2 = %.1f\\n", big + 2);
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "When a fixed epsilon lies", explain: "`fabs(a - b) < 1e-9` only works for numbers near 1. For tiny values it calls 1e-12 and 5e-12 **equal** (five times apart!), and for huge ones it calls two neighbouring doubles **different**. A relative test scales the tolerance with the numbers.",
+        code: `#include <stdio.h>
+#include <math.h>
+
+int close_abs(double a, double b) { return fabs(a - b) < 1e-9; }
+int close_rel(double a, double b) { return fabs(a - b) <= 1e-9 * fmax(fabs(a), fabs(b)); }
+
+int main(void)
+{
+    double tiny1 = 1e-12, tiny2 = 5e-12;
+    double huge1 = 1e20,  huge2 = nextafter(1e20, 2e20);   // the next double
+
+    printf("tiny: abs %d, rel %d\\n", close_abs(tiny1, tiny2), close_rel(tiny1, tiny2));
+    printf("huge: abs %d, rel %d\\n", close_abs(huge1, huge2), close_rel(huge1, huge2));
+    return 0;
+}
+` },
+      { t: 'h', text: "long double" },
+      { t: 'typecard', name: "long double", kind: "float", bytes: 16, range: "±3.4 × 10⁻⁴⁹³² to ±1.1 × 10⁴⁹³², ~18 digits", printf: "%Lf, %Le", scanf: "%Lf", literal: "3.14L", header: "<float.h>: LDBL_MAX, LDBL_DIG", note: "On x86-64 Linux it is 80-bit extended precision stored in 16 bytes; on Windows (MSVC) it is the same as double." },
+      { t: 'p', text: "`long double` offers **at least** the precision of `double`, and more on x86 Linux. Remember the `L`: `%Lf` and `3.14L`." },
+      { t: 'note', tone: 'tip', title: 'Where it is used', text: "High-precision accumulations, scientific code where rounding errors build up over many steps." },
+      { t: 'example', title: "One third in three precisions", explain: "Each type stores 1/3 with a different number of correct digits.",
+        code: `#include <stdio.h>
+#include <float.h>
+
+int main(void)
+{
+    float       f  = 1.0f / 3;
+    double      d  = 1.0  / 3;
+    long double ld = 1.0L / 3;
+
+    printf("float      : %.20f\\n",  f);
+    printf("double     : %.20f\\n",  d);
+    printf("long double: %.20Lf\\n", ld);
+    printf("digits: FLT %d, DBL %d, LDBL %d\\n", FLT_DIG, DBL_DIG, LDBL_DIG);
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "long double x = 0.1", explain: "`0.1` without a suffix is a `double`, rounded to 53 bits *before* it is stored in the `long double`, so the extra precision is wasted. Only `0.1L` is rounded to the full 64-bit long double precision. (On x86-64 Linux; with MSVC both are the same.)",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    long double from_double = 0.1;       // double literal, then widened
+    long double real_long   = 0.1L;      // long double literal
+
+    printf("0.1  -> %.25Lf\\n", from_double);
+    printf("0.1L -> %.25Lf\\n", real_long);
+    printf("equal? %s\\n", from_double == real_long ? "yes" : "no");
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "16 bytes, but how many bits of precision?", explain: "On x86-64 Linux a `long double` is the 80-bit x87 format padded to 16 bytes: 64 bits of mantissa versus 53 for `double`. So 1 + 2^-60 is still distinguishable from 1 in a `long double`, but not in a `double`.",
+        code: `#include <stdio.h>
+#include <float.h>
+
+int main(void)
+{
+    double      d  = 1.0  + 0x1p-60;     // 0x1p-60 is 2 to the power -60
+    long double ld = 1.0L + 0x1p-60L;
+
+    printf("sizeof: double %zu, long double %zu\\n", sizeof(double), sizeof(long double));
+    printf("mantissa bits: double %d, long double %d\\n", DBL_MANT_DIG, LDBL_MANT_DIG);
+    printf("double      1 + 2^-60 == 1 ? %s\\n", d == 1.0 ? "yes" : "no");
+    printf("long double 1 + 2^-60 == 1 ? %s\\n", ld == 1.0L ? "yes" : "no");
+    return 0;
+}
+` },
       { t: 'h', text: 'Precision visualiser' },
       { t: 'p', text: 'Type any decimal number. See what a `float` and a `double` actually store, and how the 32 bits of a float are split up.' },
       { t: 'visual', name: 'float' },
+      { t: 'h', text: "Seeing the rounding error" },
       { t: 'example', title: 'Precision in action', explain: '`%.20f` asks for 20 digits after the point, which exposes the tiny rounding errors.',
         code: `#include <stdio.h>
 
@@ -1184,6 +2183,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Try 0.5 or 0.25 instead of 0.1. Why are those exact? (Hint: they are powers of two.)'] },
+      { t: 'h', text: "Comparing floating-point values" },
       { t: 'note', tone: 'warn', title: 'Never compare floats with ==', text: 'Check whether two values are *close enough* instead: `fabs(a - b) < 1e-9` (needs `<math.h>`).' },
       { t: 'example', title: 'Comparing with a tolerance', explain: '`fabs(a - b) < 1e-9` asks "are they close enough?". `<float.h>` tells you how many digits each type keeps.',
         code: `#include <stdio.h>
@@ -1210,6 +2210,7 @@ int main(void)
         ['`%e`', '1.234568e+03 (scientific)'],
         ['`%g`', '1234.57 (shortest form)'],
       ] },
+      { t: 'h', text: "Reading decimals with scanf" },
       { t: 'example', title: 'Area of a circle', explain: 'Enter a radius in stdin. Note `%lf` in `scanf` for a `double`, but plain `%f` in `printf`.', stdin: '2.5',
         code: `#include <stdio.h>
 
@@ -1227,6 +2228,7 @@ int main(void)
     return 0;
 }
 ` },
+      { t: 'h', text: "Infinity and NaN" },
       { t: 'example', title: 'Special values', explain: 'Floating point has infinity and NaN ("not a number") for results that have no normal answer.',
         code: `#include <stdio.h>
 #include <math.h>
@@ -1275,6 +2277,7 @@ int main(void)
     return 0;
 }
 ` },
+      { t: 'h', text: "Real-world: why banks don't use float" },
       { t: 'example', title: "Why banks don't use float", explain: "Adding 10 cents a thousand times should give exactly $100.00.",
         code: `#include <stdio.h>
 
@@ -1312,6 +2315,108 @@ int main(void)
 bool isReady = true;   // bool  = _Bool
 bool isEmpty = false;  // true  = 1, false = 0` },
       { t: 'note', tone: 'info', title: 'C23 update', text: 'In the newest standard (C23) `bool`, `true` and `false` are built-in keywords, so the header is no longer needed. Including it is still harmless and keeps code portable.' },
+      { t: 'h', text: "_Bool: the keyword" },
+      { t: 'typecard', name: "_Bool", kind: "bool", bytes: 1, range: "0 or 1", printf: "%d", literal: "0, 1", header: "none: built in since C99" },
+      { t: 'p', text: "`_Bool` is the real built-in type, added in C99. Its odd name (underscore + capital) was chosen so it would not clash with programs that had already defined their own `bool`." },
+      { t: 'note', tone: 'tip', title: 'Where it is used', text: "Low-level and older code that avoids `<stdbool.h>`; it is what `bool` really means." },
+      { t: 'example', title: "Using _Bool directly", explain: "No header needed. Any non-zero value becomes 1.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    _Bool on = 1, off = 0, from_number = 255;
+
+    printf("on = %d, off = %d, from 255 = %d\\n", on, off, from_number);
+    printf("sizeof(_Bool) = %zu\\n", sizeof(_Bool));
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "256: true for _Bool, 0 for a byte", explain: "Converting to `_Bool` asks only 'is it non-zero?', so 256 becomes **1**. Converting to `unsigned char` keeps the low 8 bits, and 256 is 0x100, so it becomes **0**. Using a byte as a flag silently turns 256 into false.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    int n = 256;
+    _Bool         flag = n;                  // non-zero -> 1
+    unsigned char byte = (unsigned char)n;   // low 8 bits -> 0
+
+    printf("_Bool         = %d\\n", flag);
+    printf("unsigned char = %d\\n", byte);
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "_Bool from 0.5", explain: "Converting a floating value to `_Bool` compares it with zero, so 0.5 gives **1**. Converting to `int` truncates toward zero instead, so 0.5 gives **0**. Even a tiny value like 1e-300 is true.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    double half = 0.5;
+    _Bool  b = half;             // non-zero -> 1
+    int    i = (int)half;        // truncated -> 0
+
+    printf("_Bool from 0.5 = %d\\n", b);
+    printf("int   from 0.5 = %d\\n", i);
+    printf("_Bool from 1e-300 = %d\\n", (_Bool)1e-300);
+    return 0;
+}
+` },
+      { t: 'h', text: "bool: from <stdbool.h>" },
+      { t: 'typecard', name: "bool", kind: "bool", bytes: 1, range: "false (0) or true (1)", printf: "%d, or b ? \"true\" : \"false\"", literal: "true, false", header: "<stdbool.h> (built in from C23)" },
+      { t: 'p', text: "`<stdbool.h>` defines `bool` as `_Bool`, plus `true` (1) and `false` (0). This is the readable form to use in everyday code." },
+      { t: 'note', tone: 'tip', title: 'Where it is used', text: "Flags and settings, results of checks (`is_valid`), loop conditions (`while (running)`)." },
+      { t: 'example', title: "A login flag", explain: "`!` flips a `bool`.",
+        code: `#include <stdio.h>
+#include <stdbool.h>
+
+int main(void)
+{
+    bool logged_in = false;
+    printf("true = %d, false = %d\\n", true, false);
+
+    printf("logged in? %s\\n", logged_in ? "yes" : "no");
+    logged_in = !logged_in;                       // user signs in
+    printf("logged in? %s\\n", logged_in ? "yes" : "no");
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "true + true", explain: "In arithmetic, `bool` values are promoted to `int` like any small type, so `true + true` is **2**. Storing that back in a `bool` turns it into 1 again. Adding up bools is a handy way to count how many conditions hold.",
+        code: `#include <stdio.h>
+#include <stdbool.h>
+
+int main(void)
+{
+    int  n = true + true;
+    bool b = true + true;
+
+    printf("int  = true + true -> %d\\n", n);
+    printf("bool = true + true -> %d\\n", b);
+
+    int x = 7;
+    int checks = (x > 0) + (x % 2 == 1) + (x > 10);
+    printf("conditions true for 7: %d of 3\\n", checks);
+    return 0;
+}
+` },
+      { t: 'example', edge: true, title: "Are the passwords the same?", explain: "`strcmp` returns **0** when the strings are equal, so storing its result in a `bool` gives `false` for a match and `true` for a mismatch, the exact opposite of what the name suggests. Write `strcmp(a, b) == 0`. A pointer also converts to `bool`: `NULL` is false, anything else true.",
+        code: `#include <stdio.h>
+#include <stdbool.h>
+#include <string.h>
+
+int main(void)
+{
+    const char *typed = "secret", *stored = "secret";
+
+    bool wrong = strcmp(typed, stored);          // 0 when equal!
+    bool right = strcmp(typed, stored) == 0;
+    printf("bool same = strcmp(...)      -> %d\\n", wrong);
+    printf("bool same = strcmp(...) == 0 -> %d\\n", right);
+
+    const char *missing = NULL;
+    bool has_name = missing;                     // NULL -> false
+    printf("pointer NULL as bool -> %d\\n", has_name);
+    return 0;
+}
+` },
       { t: 'h', text: 'Any value can be a condition' },
       { t: 'table', head: ['Value', 'Treated as'], rows: [
         ['`0`, `0.0`, `\'\\0\'`, `NULL`', 'false'],
@@ -1334,6 +2439,7 @@ int main(void)
     return 0;
 }
 ` },
+      { t: 'h', text: "Booleans from comparisons" },
       { t: 'example', title: 'Booleans from comparisons', explain: 'Comparison operators (`==`, `<`, `>=`, …) and logical operators (`&&`, `||`, `!`) all produce 0 or 1.', stdin: '17',
         code: `#include <stdio.h>
 #include <stdbool.h>
@@ -1396,6 +2502,7 @@ int main(void)
         ['Parameter list', '`int main(void)`', 'The function takes no arguments'],
         ['Pointer', '`void *p`', 'A pointer to memory of unknown type'],
       ] },
+      { t: 'h', text: "Functions that return nothing" },
       { t: 'example', title: 'A function that returns nothing', explain: '`greet` does its job (printing) and hands nothing back. A `void` function can use a bare `return;` to exit early.',
         code: `#include <stdio.h>
 
@@ -1418,7 +2525,30 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Try int x = line(); and read the compiler error.'] },
+      { t: 'h', text: "(void) in a parameter list" },
       { t: 'note', tone: 'info', title: 'Why write (void) instead of ()?', text: 'In C (before C23), `int f()` means "takes an unspecified number of arguments", so the compiler cannot check calls. `int f(void)` clearly means "takes none".' },
+      { t: 'example', edge: true, title: "Calling f() with three arguments", explain: "Before C23, empty parentheses in a definition mean 'parameters not specified', so `old_style(1, 2, 3)` compiles without even a warning under `-Wall -Wextra`, and the arguments are silently ignored. With `(void)` the same mistake is a compile error. (In C23, `()` finally means the same as `(void)`.)",
+        code: `#include <stdio.h>
+
+int old_style()                  // () : parameters not specified
+{
+    return 1;
+}
+
+int modern(void)                 // (void): takes no arguments
+{
+    return 2;
+}
+
+int main(void)
+{
+    printf("old_style(1, 2, 3) = %d\\n", old_style(1, 2, 3));   // compiles!
+    printf("modern()           = %d\\n", modern());
+    // modern(1);                // remove // : error, too many arguments
+    return 0;
+}
+`, tryThis: ["Remove the // before modern(1); and read the error."] },
+      { t: 'h', text: "void pointers" },
       { t: 'example', title: 'void * points to anything', explain: 'A `void *` can hold the address of any variable. You must convert it back to a real type before reading the value. `malloc` returns `void *` for this reason.',
         code: `#include <stdio.h>
 
@@ -1437,6 +2567,25 @@ int main(void)
 }
 ` },
       { t: 'note', tone: 'tip', title: 'Casting to void', text: 'Writing `(void)x;` or `(void)printf(...)` tells the compiler and the reader "I know I am ignoring this value", which silences "unused" warnings.' },
+      { t: 'example', edge: true, title: "Silencing warnings with (void)", explain: "`-Wextra` warns when a parameter is never used; `(void)level;` uses it without doing anything. `printf` returns the number of characters written (6 for `hello` plus the newline), a value almost everyone ignores; `(void)printf(...)` says that is deliberate.",
+        code: `#include <stdio.h>
+
+void log_msg(const char *msg, int level)
+{
+    (void)level;                 // not used yet: silences -Wunused-parameter
+    printf("log: %s\\n", msg);
+}
+
+int main(void)
+{
+    log_msg("started", 2);
+
+    int written = printf("hello\\n");
+    printf("printf wrote %d characters\\n", written);
+    (void)printf("result ignored on purpose\\n");
+    return 0;
+}
+`, tryThis: ["Delete the line (void)level; and read the warning."] },
       { t: 'h', text: 'Real-world use' },
       { t: 'uses', items: [{"icon": "FileText", "title": "Logging", "text": "Functions like `void log_error(const char *msg)` do a job and return nothing."}, {"icon": "MemoryStick", "title": "Memory management", "text": "`malloc` returns `void *` and `memcpy` takes `void *`, so they work with memory of any type."}, {"icon": "ArrowDownUp", "title": "Generic algorithms", "text": "The standard `qsort` sorts any array because it passes elements to your compare function as `void *`."}] },
       { t: 'example', title: "Sorting scores with qsort", explain: "`qsort` knows nothing about `int`. It hands your function two `void *` pointers, and you cast them back.",
@@ -1484,6 +2633,7 @@ int main(void)
     blocks: [
       { t: 'p', text: 'When an expression mixes types, C converts the "smaller" one to the "bigger" one before calculating. This is **implicit conversion** (or promotion). You can force a conversion yourself with a **cast**: `(type) value`.' },
       { t: 'code', caption: 'Promotion order (roughly, lowest to highest)', code: 'char, short → int → unsigned int → long → long long → float → double → long double' },
+      { t: 'h', text: "The usual arithmetic conversions" },
       { t: 'p', text: 'The exact rules (the **usual arithmetic conversions**), applied to the two sides of an operator:' },
       { t: 'list', items: [
         'If either side is `long double`, the other becomes `long double`. Otherwise, if either is `double`, both become `double`. Otherwise, if either is `float`, both become `float`.',
@@ -1491,6 +2641,23 @@ int main(void)
         'Then the smaller-ranked integer is converted to the larger one (`int` → `long` → `long long`).',
         'If one is unsigned and at least as large, the signed one becomes unsigned, which is the source of the -1 > 1u surprise.',
       ] },
+      { t: 'example', edge: true, title: "-1 < 1u, but what about -1L < 1u?", explain: "The result depends on the **sizes**. A 64-bit `long` can hold every `unsigned int`, so `1u` is converted to `long` and -1 < 1 is **true**. `int` and `unsigned int` have the same rank, so there -1 becomes 4294967295 and the test is **false**. On 64-bit Windows `long` is 32-bit, so the first line would be false too.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    long     neg_l = -1;
+    int      neg_i = -1;
+    unsigned one   = 1;
+
+    // long is wider: one becomes long
+    printf("-1L < 1u : %s\\n", neg_l < one ? "true" : "false");
+    // same width: -1 becomes unsigned (written as an explicit cast)
+    printf("-1  < 1u : %s\\n", (unsigned)neg_i < one ? "true" : "false");
+    return 0;
+}
+` },
+      { t: 'h', text: "Integer promotion" },
       { t: 'example', title: 'Integer promotion', explain: '`a + b` is calculated as `int`, so 200 does not overflow. Only when it is stored back into a `char` is it squeezed into 8 bits.',
         code: `#include <stdio.h>
 
@@ -1508,6 +2675,7 @@ int main(void)
     return 0;
 }
 ` },
+      { t: 'h', text: "Casting: the classic average bug" },
       { t: 'example', title: 'The classic average bug', explain: '`sum / count` is integer division, so the fraction is lost *before* it is stored in the double. Casting one side to `double` fixes it.',
         code: `#include <stdio.h>
 
@@ -1523,6 +2691,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Try sum / 2.0 without any cast.'] },
+      { t: 'h', text: "Narrowing loses information" },
       { t: 'example', title: 'Narrowing loses information', explain: 'Converting to a smaller type cuts off what does not fit: decimals are truncated (not rounded), and large integers keep only their low bits.',
         code: `#include <stdio.h>
 
@@ -1542,6 +2711,23 @@ int main(void)
     return 0;
 }
 ` },
+      { t: 'example', edge: true, title: "An int that a float cannot hold", explain: "Every `int` up to 2^24 fits exactly in a `float`, but 123456789 needs 27 bits, so it silently becomes **123456792** (no warning without `-Wconversion`). A `double` has 53 bits and keeps every `int` exactly.",
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    int    id = 123456789;
+    float  f  = id;              // implicit int -> float
+    double d  = id;              // implicit int -> double
+
+    printf("int    : %d\\n", id);
+    printf("float  : %.0f\\n", f);
+    printf("double : %.0f\\n", d);
+    printf("back to int: %d\\n", (int)f);
+    return 0;
+}
+` },
+      { t: 'h', text: "Rounding: floor, ceil, round, trunc" },
       { t: 'note', tone: 'tip', title: 'Rounding instead of truncating', text: 'To round to the nearest integer use `round()` or `lround()` from `<math.h>`, e.g. `lround(3.99)` gives 4.' },
       { t: 'example', title: 'floor, ceil, round, trunc', explain: 'Four ways to turn a decimal into a whole number. Watch the negative values.',
         code: `#include <stdio.h>
@@ -1559,6 +2745,20 @@ int main(void)
 }
 ` },
       { t: 'note', tone: 'info', title: 'Let the compiler warn you', text: 'Compile with `-Wconversion` and gcc warns about every implicit conversion that may lose information. Converting a floating value that is too large for the target integer type (e.g. `(int)1e20`) is undefined behaviour.' },
+      { t: 'example', edge: true, title: "Does printf round 2.5 up?", explain: "`printf` rounds the exact stored value to the nearest digit, and exact ties go to the **even** neighbour: 0.5 and 2.5 print as 0 and 2, but 1.5 and 3.5 print as 2 and 4. `round()` always rounds halves away from zero. 2.675 is not exact in binary (it is really 2.67499999...), so it prints as 2.67.",
+        code: `#include <stdio.h>
+#include <math.h>
+
+int main(void)
+{
+    double v[] = { 0.5, 1.5, 2.5, 3.5 };
+
+    for (int i = 0; i < 4; i++)
+        printf("%.1f -> printf %%.0f: %.0f, round(): %.0f\\n", v[i], v[i], round(v[i]));
+    printf("2.675 with %%.2f: %.2f\\n", 2.675);
+    return 0;
+}
+` },
       { t: 'h', text: 'Quick summary' },
       { t: 'table', head: ['Conversion', 'Safe?', 'What happens'], rows: [
         ['`int` → `double`', 'Yes', 'Exact value kept'],
