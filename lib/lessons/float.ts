@@ -238,9 +238,9 @@ int main(void)
 
       { t: 'h', slug: 'float', text: 'float' },
       { t: 'typecard', name: 'float', kind: 'float', bytes: 4, range: '±1.2 × 10⁻³⁸ to ±3.4 × 10³⁸, ~7 digits', printf: '%f, %e, %g', scanf: '%f', literal: '3.14f', header: '<float.h>: FLT_MAX, FLT_EPSILON' },
-      { t: 'p', text: '`float` is IEEE 754 single precision: 4 bytes and about 7 significant digits ([[float-precision]]).' },
+      { t: 'p', text: 'On gcc / x86-64, as on almost every modern platform, `float` is IEEE 754 single precision: 4 bytes and about 7 significant digits ([[float-precision]]).' },
       { t: 'sub', text: 'Why it exists' },
-      { t: 'p', text: 'Half the size of a `double` means half the memory and half the memory traffic. A million 3-D points take 12 MB as `float` and 24 MB as `double`. The CPU\'s vector (SIMD) registers also fit twice as many: a 256-bit AVX register holds 8 floats but only 4 doubles, so one instruction does twice the work. GPUs are built around 32-bit (and smaller) floats. When 7 digits are enough, `float` is faster.' },
+      { t: 'p', text: 'Half the size of a `double` means half the memory and half the memory traffic. A million 3-D points take 12 MB as `float` and 24 MB as `double`. The CPU\'s vector (SIMD) registers also fit twice as many: a 256-bit AVX register holds 8 floats but only 4 doubles, so one instruction does twice the work. GPUs are built around 32-bit (and smaller) floats. When 7 digits are enough, `float` can be faster for large arrays; for a single value on x86-64, `float` and `double` arithmetic cost about the same.' },
       { t: 'note', tone: 'tip', title: 'Where it is used', text: 'Games and 3-D graphics, GPU and machine-learning maths, audio effects, sensor data on small chips.' },
       { t: 'example', id: 'float-54', title: 'Moving a game object', explain: 'Each frame adds `speed × dt`. After 10 seconds (600 frames) the object should be at exactly 25.0, but 1/60 is not exact in binary and 600 roundings add up to **24.999910**.',
         code: `#include <stdio.h>
@@ -262,7 +262,7 @@ int main(void)
 
       { t: 'h', slug: 'double', text: 'double' },
       { t: 'typecard', name: 'double', kind: 'float', bytes: 8, range: '±2.2 × 10⁻³⁰⁸ to ±1.8 × 10³⁰⁸, ~15 digits', printf: '%f, %e, %g', scanf: '%lf', literal: '3.14', header: '<float.h>: DBL_MAX, DBL_EPSILON' },
-      { t: 'p', text: '`double` is IEEE 754 double precision: 8 bytes, 53 bits of precision, about 15–16 digits.' },
+      { t: 'p', text: 'On the same platforms `double` is IEEE 754 double precision: 8 bytes, 53 bits of precision, about 15–16 digits.' },
       { t: 'sub', text: 'Why it is the default' },
       { t: 'p', text: 'Every unsuffixed literal like `3.14` is a `double`, and every `<math.h>` function (`sqrt`, `sin`, `pow`) takes and returns `double`. On x86-64 a single `double` addition or multiplication (SSE2 instructions such as `addsd`) is as fast as a `float` one. You only pay for `double` in memory and in vectorised loops, and in return rounding errors are about 500 million times smaller.' },
       { t: 'note', tone: 'tip', title: 'Where it is used', text: 'Science and engineering, GPS and maps, statistics, finance calculations (before rounding to cents).' },

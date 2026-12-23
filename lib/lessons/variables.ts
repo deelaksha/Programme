@@ -10,11 +10,11 @@ export const lesson: Lesson = {
     tagline: 'What really happens when you declare, set, read and change a variable.',
     minutes: 18,
     keyPoints: [
-      "A declaration reserves `sizeof(type)` bytes (for a local: in the function's stack frame). The name exists only for the compiler; the machine code uses the address.",
-      "An uninitialised local holds whatever bytes were left there (garbage). Globals and `static` variables start at 0.",
+      "A declaration reserves `sizeof(type)` bytes (for a local: typically in the function's stack frame, or only in a register when optimised). The name exists only for the compiler; the machine code uses the address.",
+      "An uninitialised local has an indeterminate value (in practice, whatever bytes were left there); reading it is undefined behaviour. Globals and `static` variables start at 0.",
       "Assignment **stores**: the value is converted to the variable's type, then written as bytes.",
       "Using a variable **loads** its bytes into a CPU register. `int y = x;` copies; the two are independent afterwards.",
-      "`x = x + 1`, `x += 1` and `x++` are all load → modify → store.",
+      "`x = x + 1`, `x += 1` and `x++` are all load → modify → store; gcc compiles them to the same instructions, so none is faster.",
       "A variable lives inside the `{ }` block where it is declared.",
       "Literals have types (`42` int, `3.14` double, `'A'` int); `const`, `enum` and `typedef` have their own keyword pages.",
     ],
@@ -26,12 +26,12 @@ total = 15;           // assignment: change the value later
 int a = 1, b = 2, c;  // several variables of one type on one line` },
 
       { t: 'h', slug: 'declaration-reserving-bytes', text: 'Declaration: reserving bytes', id: 'declaration' },
-      { t: 'p', text: 'A declaration such as `int count;` tells the compiler two things: a name, and its type. For a variable declared inside a function (a **local** variable) the compiler then reserves `sizeof(int)` = 4 bytes for it in the function\'s **stack frame**: a block of memory that each running function gets for its locals and gives back when it returns.' },
+      { t: 'p', text: 'A declaration such as `int count;` tells the compiler two things: a name, and its type. For a variable declared inside a function (a **local** variable) the compiler then reserves `sizeof(int)` bytes for it (4 on x86-64 Linux), typically in the function\'s **stack frame**: a block of memory that each running function gets for its locals and gives back when it returns. (The C standard never mentions a stack; it is how gcc and most compilers implement locals, and with optimisation a local may live only in a register.)' },
       { t: 'p', text: 'The name is a compile-time convenience. While compiling, the compiler keeps a table from each name to a location, for example "`count` is 8 bytes below the frame base". In the generated machine code there is no `count` at all, only that location. Here is what gcc (without optimisation, on x86-64) produces for two locals:' },
       { t: 'code', caption: 'int count = 7;  int copy = count;  compiled by gcc -O0', code: `movl   $7, -8(%rbp)       # count lives at frame base - 8: store 7 there
 movl   -8(%rbp), %eax     # load count into the register eax
 movl   %eax, -4(%rbp)     # copy lives at frame base - 4: store eax there` },
-      { t: 'p', text: 'Reserving stack bytes costs nothing per variable: the compiler adds up the sizes of all locals and moves the stack pointer once when the function starts. (Declaring a name without reserving memory, as header files do for functions, is the subject of [[declaration-vs-definition]].)' },
+      { t: 'p', text: 'Reserving stack bytes costs nothing per variable: gcc adds up the sizes of all locals and moves the stack pointer once when the function starts. (Declaring a name without reserving memory, as header files do for functions, is the subject of [[declaration-vs-definition]].)' },
       { t: 'p', text: 'Step through the machine below: watch a declaration reserve bytes, an initialisation store a value into them, and `int y = x` load from one variable and store into another. Change the values and the type to see the bytes change.' },
       { t: 'visual', name: 'intMachine', preset: 'assign' },
 

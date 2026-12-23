@@ -117,6 +117,7 @@ int main(void)
       hints: ['50 itself is a pass: which operator includes it?'] },
 
     /* ───────────────────────── else-if ───────────────────────── */
+    { t: 'visual', name: 'flowLab', preset: 'if-else' },
     { t: 'h', slug: 'else-if-chains', text: 'else if chains', id: 'else-if' },
     { t: 'p', text: 'C has no `elseif` keyword. An "else-if chain" is simply an `else` whose statement is another `if`:' },
     { t: 'code', code: `if (score >= 90)       grade = 'A';
@@ -208,6 +209,7 @@ int main(void)
       hints: ['An 8-year-old is also under 65. Which test does the chain try first?', 'Test the narrowest range first.'] },
 
     /* ───────────────────────── nested ───────────────────────── */
+    { t: 'visual', name: 'flowLab', preset: 'else-if' },
     { t: 'h', slug: 'nested-decisions', text: 'Nested decisions and the dangling else', id: 'nested-if' },
     { t: 'p', text: 'Any branch can contain another `if`. Nesting expresses "only consider this question if the first answer was yes":' },
     { t: 'trace', id: 'decisions-trace-nested', title: 'A decision inside a decision', stdin: '2024 2\n',
@@ -256,6 +258,7 @@ int main(void)
     { t: 'note', tone: 'tip', title: 'Always use braces', text: 'Braces around every branch remove the dangling-else problem and the "added a second line, forgot the braces" bug in one go. Many coding standards (MISRA C, CERT C, the Linux kernel for multi-line bodies) require them.' },
 
     /* ───────────────────────── switch ───────────────────────── */
+    { t: 'visual', name: 'flowLab', preset: 'nested-if' },
     { t: 'h', slug: 'switch', text: 'switch: choosing by value', id: 'switch-statement' },
     { t: 'code', code: `switch (expression) {
 case constant1:
@@ -380,6 +383,7 @@ int main(void)
       hints: ['What stops execution from running into the next case?'] },
 
     /* ───────────────────────── mistakes ───────────────────────── */
+    { t: 'visual', name: 'flowLab', preset: 'switch-fallthrough' },
     { t: 'h', slug: 'common-mistakes-with-conditions', text: 'Common mistakes with conditions', id: 'condition-mistakes' },
     { t: 'table', head: ['Mistake', 'What happens', 'Fix'], rows: [
       ['`if (x = 5)`', 'assigns 5, then tests 5: always true', '`if (x == 5)`; gcc warns with `-Wall`'],
@@ -443,6 +447,7 @@ int main(void)
       hints: ['`18 <= t <= 26` is `(18 <= t) <= 26`. What are the possible values of `(18 <= t)`?'] },
 
     /* ───────────────────────── practice ───────────────────────── */
+    { t: 'visual', name: 'flowLab', preset: 'short-circuit-and' },
     { t: 'h', slug: 'decisions-practice-and-assessment', text: 'Practice and assessment' },
     { t: 'exercise', id: 'decisions-ex-triangle', kind: 'write', title: 'Classify a triangle',
       task: 'Read three side lengths (whole numbers). Print `not a triangle` if any side is not positive or if one side is at least the sum of the other two. Otherwise print `equilateral` (all equal), `isosceles` (exactly two equal) or `scalene` (all different).',

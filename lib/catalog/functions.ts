@@ -223,7 +223,7 @@ int main(void)
             { t: 'sub', text: 'The prototype, part by part' },
             { t: 'code', code: 'int scanf(const char *fmt, ...);\n\nint age;\nscanf("%d", &age);   /* &age = the address of age */' },
             { t: 'table', head: ['Part', 'Meaning'], rows: [
-              ['`int`', 'How many values were converted **and stored**, or `EOF` (-1) if input ended before the first conversion.'],
+              ['`int`', 'How many values were converted **and stored**, or `EOF` (negative; -1 with glibc) if input ended before the first conversion.'],
               ['`const char *fmt`', 'The format: conversions like `%d`, plus spaces and literal characters that the input must match.'],
               ['`...`', 'One **address** per conversion: where to store each result.'],
             ] },
@@ -521,14 +521,14 @@ int main(void)
           facts: [
             ['Header', '`<stdio.h>`'],
             ['Signature', '`int getchar(void)`'],
-            ['Returns', 'a character code 0–255, or `EOF` (-1)'],
+            ['Returns', 'a character code 0–255, or `EOF` (negative; -1 with glibc)'],
             ['Same as', '`getc(stdin)`'],
             ['Since', 'C89'],
           ],
           body: [
             { t: 'p', text: '`getchar` is the smallest input operation: one character, nothing converted, nothing skipped. It is the building block for reading input your own way, such as counting, filtering, or throwing away the rest of a line after a [[fn:scanf]] error.' },
             { t: 'sub', text: 'Why it returns int, not char' },
-            { t: 'p', text: 'A byte can hold 256 different values, and every one of them is a possible character. `getchar` must also be able to say "there is no more input". That is 257 different answers, which do not fit in a `char`. So it returns an `int`: 0 to 255 for a character (as an `unsigned char` value), and `EOF`, a negative number (-1 on Linux), for end of input ([[eof]]).' },
+            { t: 'p', text: 'A byte can hold 256 different values, and every one of them is a possible character. `getchar` must also be able to say "there is no more input". That is 257 different answers, which do not fit in a `char`. So it returns an `int`: 0 to 255 for a character (as an `unsigned char` value), and `EOF`, a negative number (-1 with glibc), for end of input ([[eof]]).' },
             { t: 'code', code: 'int c;                         /* int, not char */\nwhile ((c = getchar()) != EOF) {\n    /* use c */\n}' },
             { t: 'p', text: 'Storing the result in a `char` breaks this. If `char` is unsigned (as on ARM Linux), `c` can never equal -1 and the loop never ends. If `char` is signed (as on x86-64), the byte 255 becomes -1 and is mistaken for end of input ([[char-signedness]]).' },
             { t: 'sub', text: 'What happens inside' },

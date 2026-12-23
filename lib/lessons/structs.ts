@@ -288,6 +288,7 @@ int main(void)
     ] },
 
     /* ───────────────────────── unions ───────────────────────── */
+    { t: 'visual', name: 'layoutLab', preset: 'padding' },
     { t: 'h', slug: 'unions', text: 'Unions', id: 'unions' },
     { t: 'p', text: 'A **union** looks like a structure, but all its members start at offset 0 and share the same bytes: its size is that of its largest member (plus padding). It holds **one** of its members at a time. Writing one member and reading another reinterprets the bytes; C allows this for unions (C17 6.5.2.3), which is one of the safe ways to view an object\'s representation ([[endianness]] uses it to look at bytes).' },
     { t: 'p', text: 'The common use is a **tagged union**: a structure with an `enum` tag that records which union member is valid, so one type can hold different kinds of value: a number or a string, an IPv4 or an IPv6 address, the payload of different message types.' },
@@ -326,6 +327,7 @@ int main(void)
 }` },
 
     /* ───────────────────────── enums ───────────────────────── */
+    { t: 'visual', name: 'layoutLab', preset: 'union' },
     { t: 'h', slug: 'enumerations', text: 'Enumerations', id: 'enums' },
     { t: 'p', text: '`enum color { RED, GREEN, BLUE };` defines three named **constants** of type `int` with values 0, 1 and 2, and a type `enum color`. Values can be set explicitly (`enum { HTTP = 80, HTTPS = 443 };`); unset ones continue from the previous value plus 1. The enum type is an integer type, compatible with some integer type the compiler chooses ([[kw:enum]]).' },
     { t: 'list', items: [

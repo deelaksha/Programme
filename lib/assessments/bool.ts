@@ -293,7 +293,7 @@ int main(void)
     printf("%zu %zu\\n", sizeof(bool), sizeof true);
     return 0;
 }`, options: ['1 4', '1 1', '4 4', '1 8'], answer: 0,
-      why: '`bool` (`_Bool`) is 1 byte on gcc / x86-64. Up to C17, `true` is a macro for the `int` 1, and an `int` is 4 bytes.',
+      why: '`bool` (`_Bool`) is 1 byte on gcc / x86-64. Up to C17, `true` is a macro for the `int` 1, and an `int` is 4 bytes there.',
       wrong: ['', 'That is what C23 gives, where `true` has type `bool`. In C17 it is the `int` 1.', '`_Bool` takes one byte, not the size of an `int`.', '`true` is an `int` (4 bytes), not a `long`.'] },
     { q: 'What does this print?', output: true, code: `#include <stdio.h>
 #include <stdbool.h>

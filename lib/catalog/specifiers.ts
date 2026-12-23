@@ -18,7 +18,7 @@ export const CATALOG: Catalog = {
           summary: 'Prints or reads a signed `int` as an ordinary decimal number.',
           facts: [['Matches', 'int'], ['printf', '%d or %i'], ['scanf', '%d (needs &x)'], ['Example output', '-42']],
           body: [
-            { t: 'p', text: '`%d` is the specifier you will use most. In memory an `int` is 32 bits in [[twos-complement]]; on screen you want the characters `-`, `4`, `2`. Turning one into the other is the whole job of `%d`. In `printf`, `%i` is exactly the same as `%d`.' },
+            { t: 'p', text: '`%d` is the specifier you will use most. In memory an `int` is (on gcc / x86-64) 32 bits in [[twos-complement]]; on screen you want the characters `-`, `4`, `2`. Turning one into the other is the whole job of `%d`. In `printf`, `%i` is exactly the same as `%d`.' },
             { t: 'p', text: 'This page covers only the conversion. How printf walks the format string and fetches each argument is on [[fn:printf]] ([[format-string]], [[varargs]]); how scanf reads its input is on [[fn:scanf]].' },
             { t: 'sub', text: 'Inside printf: from bits to digits' },
             { t: 'list', items: [
@@ -210,7 +210,7 @@ int main(void)
             { t: 'p', text: 'Put `l` before `d` for a `long`, and `ll` for a `long long`. The same prefixes work with `u`, `x` and `o`: `%lu`, `%llx` and so on.' },
             { t: 'p', text: '`long long` is at least 64 bits everywhere, so `%lld` is the safe choice for very large numbers like file sizes or timestamps in milliseconds.' },
             { t: 'sub', text: 'Inside printf: how many bytes to fetch' },
-            { t: 'p', text: 'The length modifier tells printf how much to fetch. `%d` fetches an `int` (4 bytes). `%ld` fetches a `long`, which is 8 bytes on 64-bit Linux and macOS but only 4 on 64-bit Windows ([[size-and-range]]). `%lld` always fetches at least 8. After that the digits come from the same division by 10 as [[fmt:d-i|%d]], just on a 64-bit number: up to 19 digits plus a sign.' },
+            { t: 'p', text: 'The length modifier tells printf how much to fetch. `%d` fetches an `int` (4 bytes on x86-64). `%ld` fetches a `long`, which is 8 bytes on 64-bit Linux and macOS but only 4 on 64-bit Windows ([[size-and-range]]). `%lld` always fetches at least 8. After that the digits come from the same division by 10 as [[fmt:d-i|%d]], just on a 64-bit number: up to 19 digits plus a sign.' },
             { t: 'sub', text: 'Inside scanf: how many bytes to store' },
             { t: 'p', text: 'In scanf the modifier decides how many bytes are **written** through the pointer: `%ld` and `%lld` store 8 bytes at the address, `%d` stores 4. The digit loop is the same as for `%d`. For exactly 64 bits on every system, use `int64_t` with the `PRId64` / `SCNd64` macros from `<inttypes.h>` ([[exact-width-types]]).' },
             { t: 'sub', text: 'Wrong type' },

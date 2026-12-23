@@ -146,7 +146,7 @@ export function LayoutLab({ preset = 'padding' }: { preset?: string }) {
         <p className="ll-summary">
           <span className="mono"><b>sizeof({kind} {tag || 'example'}) = {lay.size}</b></span>{' '}
           <span className="mono"><b>_Alignof = {lay.align}</b></span>{' '}
-          <span>{lay.padding === 0 ? 'no padding' : `${lay.padding} byte${lay.padding === 1 ? '' : 's'} of padding${struct ? ` (${internal} between members, ${tail} at the end)` : ' at the end'}`}</span>
+          <span>{lay.padding === 0 ? 'no padding' : `${lay.padding} byte${lay.padding === 1 ? '' : 's'} of padding${!struct || !internal ? ' at the end' : !tail ? ' between members' : ` (${internal} between members, ${tail} at the end)`}`}</span>
         </p>
       </div>
       <p className="small muted">Computed with the x86-64 System V ABI rules gcc uses (checked against gcc in the test suite).</p>
@@ -189,8 +189,8 @@ export function LayoutLab({ preset = 'padding' }: { preset?: string }) {
 
       <div className="exprlab-h">The C declaration</div>
       <div className="ll-declwrap">
-        <pre className="ll-decl" aria-label="C declaration"><code>{decl}</code></pre>
         <button className="ghost-dark ll-copy" onClick={copy} aria-label="Copy the declaration">{copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Copied' : 'Copy'}</button>
+        <pre className="ll-decl" aria-label="C declaration"><code>{decl}</code></pre>
       </div>
     </div>
   );

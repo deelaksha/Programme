@@ -1021,7 +1021,7 @@ int main(void)
             { t: 'p', text: 'Every variable declared inside a function is *automatic*: created when the block starts and destroyed when it ends. `auto` just says this out loud, so nobody writes it in practice.' },
             { t: 'code', code: 'auto int x = 5;   /* exactly the same as: int x = 5; */' },
             { t: 'sub', text: 'Where an automatic variable lives' },
-            { t: 'p', text: 'Each function call gets a *stack frame*: a block of memory on the stack, reserved when the function starts. gcc on x86-64 does it with one instruction such as `sub rsp, 32`, which moves the stack pointer register down 32 bytes to make room for all the locals at once. Each local is then just a fixed offset inside that block. When the function returns, the stack pointer moves back and the space is free for the next call.' },
+            { t: 'p', text: 'The C standard does not mention a stack; this is how gcc and most compilers implement automatic variables. Each function call gets a *stack frame*: a block of memory on the stack, reserved when the function starts. gcc on x86-64 does it with one instruction such as `sub rsp, 32`, which moves the stack pointer register down 32 bytes to make room for all the locals at once. Each local is then just a fixed offset inside that block. When the function returns, the stack pointer moves back and the space is free for the next call.' },
             { t: 'list', items: [
               'Nothing is cleared, neither when the frame is reserved nor when it is released. That is why an uninitialised local holds whatever bytes the previous call left there ([[initialization]]).',
               'Each call gets its own frame, so a function that calls itself has a separate copy of every local per call.',
@@ -1031,7 +1031,7 @@ int main(void)
             { t: 'sub', text: 'The four storage durations' },
             { t: 'p', text: 'Every object in C has one of four *storage durations*, which decide when it is created and destroyed. The storage-class keywords choose between them.' },
             { t: 'table', head: ['Duration', 'Created', 'Destroyed', 'Where (gcc / x86-64 Linux)', 'Starts at zero?', 'Chosen by'], rows: [
-              ['automatic', 'when its block is entered', 'when the block ends', 'stack frame or a register', 'no: garbage', 'locals by default, `auto`, `register`'],
+              ['automatic', 'when its block is entered', 'when the block ends', 'stack frame or a register', 'no: indeterminate', 'locals by default, `auto`, `register`'],
               ['static', 'before `main` runs', 'when the program ends', '`.data` (has an initial value) or `.bss` (zero)', 'yes', 'file-scope variables, `static` ([[kw:static]]), `extern`'],
               ['thread', 'when its thread starts', 'when the thread ends', 'a per-thread block (`.tdata` / `.tbss` template)', 'yes', '`_Thread_local` ([[kw:thread-local]])'],
               ['allocated', 'when `malloc` returns', 'when `free` is called', 'the heap', 'no', 'no keyword: [[fn:malloc-free]]'],
@@ -2128,7 +2128,7 @@ int main(void)
             { t: 'list', items: [
               'Labels have *function scope*: you can jump forward or backward anywhere in the same function, never into another function.',
               'Labels have their own name space, separate from variables (edge case below).',
-              'Jumping forward past a declaration skips its initialiser: the variable exists but holds garbage ([[initialization]]).',
+              'Jumping forward past a declaration skips its initialiser: the variable exists but its value is indeterminate ([[initialization]]).',
               'Jumping into the scope of a variable-length array is a compile error, because its size would never have been computed.',
             ] },
             { t: 'uses', items: [

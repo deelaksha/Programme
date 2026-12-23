@@ -90,23 +90,26 @@ test('literal() writes back every value exactly', () => {
 let gcc = true;
 try { execFileSync('gcc', ['--version']); } catch { gcc = false; }
 
-function compileRun(dir, name, src) {
-  const c = path.join(dir, `${name}.c`), exe = path.join(dir, name);
-  fs.writeFileSync(c, src);
-  execFileSync('gcc', ['-std=c17', '-Wall', '-Wextra', '-O0', '-w', '-o', exe, c]);
-  return execFileSync(exe).toString();
+// All programs become functions of one file (one gcc run); each prints a separator line first.
+function compileAll(programs) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'looplab-'));
+  try {
+    const fns = programs.map((src, i) => `static int case_${i}(void)\n` + src.split('\n').slice(3).join('\n'));
+    const c = path.join(dir, 'all.c'), exe = path.join(dir, 'all');
+    fs.writeFileSync(c, `#include <stdio.h>\n${fns.join('\n')}\nint main(void)\n{\n${programs.map((_, i) => `    printf("@@\\n");\n    case_${i}();`).join('\n')}\n    return 0;\n}\n`);
+    execFileSync('gcc', ['-std=c17', '-Wall', '-Wextra', '-O0', '-o', exe, c], { stdio: 'pipe' });
+    return execFileSync(exe).toString().split('@@\n').slice(1);
+  } finally { fs.rmSync(dir, { recursive: true }); }
 }
 
 test(`gcc agrees with the loop runner on ${LOOPS.length} loops`, { skip: !gcc && 'gcc not installed' }, () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'looplab-'));
-  try {
-    LOOPS.forEach(([c], i) => {
-      const r = L.runLoop(c);
-      const out = compileRun(dir, `l${i}`, L.loopProgram(c, r.initial)).trimEnd().split('\n');
-      const want = [`iterations = ${r.iterations}${r.stop === 'cap' ? ' (stopped by the safety limit)' : ''}`, ...L.varLines(r.vars)];
-      assert.deepEqual(out, want, L.loopCode(c));
-    });
-  } finally { fs.rmSync(dir, { recursive: true }); }
+  const runs = LOOPS.map(([c]) => L.runLoop(c));
+  const outs = compileAll(LOOPS.map(([c], i) => L.loopProgram(c, runs[i].initial)));
+  LOOPS.forEach(([c], i) => {
+    const r = runs[i];
+    const want = [`iterations = ${r.iterations}${r.stop === 'cap' ? ' (stopped by the safety limit)' : ''}`, ...L.varLines(r.vars)];
+    assert.deepEqual(outs[i].trimEnd().split('\n'), want, L.loopCode(c));
+  });
 });
 
 test('every flowchart node points at a source line that holds its code', () => {
@@ -121,19 +124,11 @@ test('every flowchart node points at a source line that holds its code', () => {
 });
 
 test('gcc prints exactly what the flowchart path prints', { skip: !gcc && 'gcc not installed' }, () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'flowlab-'));
-  let cases = 0;
-  try {
-    for (const p of Object.values(F.FLOW_PROGRAMS)) {
-      for (const inputs of F.sampleInputs(p)) {
-        const r = F.runFlow(p, inputs);
-        assert.ok(r.ok, `${p.id} ${JSON.stringify(inputs)}: ${r.message}`);
-        const out = compileRun(dir, `f${cases++}`, F.flowSource(p, inputs).join('\n'));
-        assert.equal(out, r.output, `${p.id} ${JSON.stringify(inputs)}`);
-      }
-    }
-  } finally { fs.rmSync(dir, { recursive: true }); }
-  assert.ok(cases >= 40);
+  const cases = Object.values(F.FLOW_PROGRAMS).flatMap(p => F.sampleInputs(p).map(inputs => ({ p, inputs, r: F.runFlow(p, inputs) })));
+  for (const { p, inputs, r } of cases) assert.ok(r.ok, `${p.id} ${JSON.stringify(inputs)}: ${r.message}`);
+  const outs = compileAll(cases.map(({ p, inputs }) => F.flowSource(p, inputs).join('\n')));
+  cases.forEach(({ p, inputs, r }, i) => assert.equal(outs[i], r.output, `${p.id} ${JSON.stringify(inputs)}`));
+  assert.ok(cases.length >= 40);
 });
 
 test('short circuit: the right operand is skipped when the left decides', () => {

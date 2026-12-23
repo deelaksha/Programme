@@ -299,6 +299,32 @@ await check('playground: run, live step-by-step recording, stale after an edit, 
   await setValue(p, '.pg-main .editor textarea', '#include <stdio.h>\nint main(void)\n{\n    int a[3] = {1, 2, 3};\n    int i = 3;\n    printf("%d\\n", a[i]);\n    return 0;\n}\n');
   await p.click('.pg-main .editor .run');
   await p.waitForFunction(() => /out of bounds|stack-buffer-overflow/.test(document.querySelector('.pg-main .output-region, .pg-main .editor')?.innerText ?? ''), { timeout: 60000 });
+  // a real gdb session on that code; a shell escape is refused
+  await setValue(p, '.pg-gdb-cmds', 'break main\nrun\nnext\nnext\nprint i');
+  await p.click('.pg-gdb .run');
+  await p.waitForFunction(() => /\(gdb\) print i\s*\n\$1 = 3/.test(document.querySelector('.pg-gdb .terminal')?.innerText ?? ''), { timeout: 60000 });
+  await setValue(p, '.pg-gdb-cmds', 'shell id');
+  assert(await p.$('.pg-gdb .ex-stale'), 'the old session is not marked out of date');
+  await p.click('.pg-gdb .run');
+  await p.waitForFunction(() => /is not available here/.test(document.querySelector('.pg-gdb')?.innerText ?? ''), { timeout: 30000 });
+  // file workspace: the example reads data.txt and writes report.txt
+  await p.evaluate(() => [...document.querySelectorAll('.pg-modes .chip')].find(b => /File workspace/.test(b.textContent)).click());
+  await p.evaluate(() => [...document.querySelectorAll('.pg-workspace button.linklike')][0].click());
+  await p.click('.pg-main .editor .run');
+  await p.waitForFunction(() => /report\.txt\s*created[\s\S]*count 4, sum 54/.test(document.querySelector('.pg-workspace')?.innerText ?? ''), { timeout: 60000 });
+  await p.close();
+});
+
+await check('labs and reference directories: every lab and card set is listed and links into the course', async () => {
+  const p = await page();
+  await go(p, '/labs');
+  const labs = await p.$$eval('.labs-list a', as => as.map(a => a.getAttribute('href')));
+  assert(labs.length > 60 && labs.every(h => h.startsWith('/learn/')), `labs: ${labs.length}`);
+  assert(/Struct and union layout builder/.test(await text(p, '.labs-list')), 'the layout builder is missing');
+  await go(p, '/ref');
+  assert((await p.$$('.ref-hub li')).length >= 8, 'reference hub');
+  for (const label of ['Playground', 'Visual labs', 'Practice', 'Projects', 'Reference', 'Progress'])
+    assert(await p.evaluate(l => [...document.querySelectorAll('.side-primary a')].some(a => a.textContent.trim() === l), label), `main navigation: ${label}`);
   await p.close();
 });
 
@@ -399,7 +425,7 @@ await check('search: Ctrl+K, punctuation queries, keyboard selection, Escape', a
 await check('accessibility: axe finds no serious or critical WCAG 2.2 AA issues on the main views, light and dark', async () => {
   const axe = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   const views = ['/', '/learn/headers', '/learn/memory/byte-order-endianness', '/learn/main/the-return-value-exit-status', '/ref/functions', '/ref/functions/printf', '/learn/types-overview/complete-reference-table', '/learn/conversions/conversion-lab', '/types',
-    '/learn/operators/arithmetic-operators', '/learn/io/mixing-scanf-and-fgets', '/learn/structs/memory-layout-and-padding', '/learn/pointers/pointer-arithmetic', '/learn/preprocessor/splitting-a-program-into-files', '/learn/debugging/finding-a-crash', '/practice', '/projects', '/learn/projects/subnet-calc', '/ref/tools/backtrace'];
+    '/learn/operators/arithmetic-operators', '/learn/io/mixing-scanf-and-fgets', '/learn/structs/memory-layout-and-padding', '/learn/pointers/pointer-arithmetic', '/learn/preprocessor/splitting-a-program-into-files', '/learn/debugging/finding-a-crash', '/practice', '/projects', '/learn/projects/subnet-calc', '/ref/tools/backtrace', '/playground', '/labs', '/ref', '/progress', '/practice/pointers/pointers-ex-minmax', '/learn/structs/memory-layout-and-padding', '/learn/dynamic-memory/memory-bugs', '/learn/arrays/two-dimensional-arrays', '/learn/strings/copying-and-joining-strings'];
   const bad = [];
   for (const theme of ['light', 'dark']) {
     const p = await page({ theme });

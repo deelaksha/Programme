@@ -216,7 +216,7 @@ int main(void)
       { stdin: '100 50', label: 'missing amount' },
       { stdin: 'abc', label: 'invalid input' },
     ],
-    hints: ['Initialise `balance` from `opening` and `count` to 0: a local without an initialiser holds garbage.', 'After each change, print the amount and the new balance. The `+` and `-` signs are plain text in the format string.'],
+    hints: ['Initialise `balance` from `opening` and `count` to 0: a local without an initialiser has an indeterminate value.', 'After each change, print the amount and the new balance. The `+` and `-` signs are plain text in the format string.'],
     explain: 'One variable is updated step by step with `+=` and `-=`, so each printed balance is the result of all earlier changes. `FEE` is `const`, so the compiler refuses any attempt to change it, and both `balance` and `count` start from known values ([[initialization]]).' },
 
   { t: 'quiz', id: 'asm-variables-quiz', title: 'Variables, literals and constants: assessment', questions: [
@@ -275,11 +275,11 @@ int main(void)
       why: 'The inner `x` is a new variable that hides the outer one and disappears at its `}` ([[scope]]), so the outer `x` is still 1. `010` is octal: 8.',
       wrong: ['', 'The `x++` changed only the inner `x`.', 'A leading 0 makes `010` octal: 8.', 'Both mistakes: the outer `x` is unchanged and `010` is 8.'] },
     { q: 'A local `int count;` is declared without an initialiser and then printed. What does C say about its value?', options: [
-      'It is indeterminate (garbage left on the stack); reading it is undefined behaviour and gcc -Wall warns',
+      'It is indeterminate (in practice, leftover bytes in its stack slot or register); reading it is undefined behaviour and gcc -Wall warns',
       'It is always 0',
       'It is always -1',
       'The program does not compile'], answer: 0,
-      why: 'Reserving stack bytes does not clear them ([[initialization]]). Only globals and `static` variables are guaranteed to start at 0.',
+      why: 'Nothing clears the memory or register a local is given ([[initialization]]). Only globals and `static` variables are guaranteed to start at 0.',
       wrong: ['', 'Only file-scope and `static` variables start at 0.', 'There is no fixed value; whatever was left in those bytes is read.', 'It compiles; gcc only warns that it *is used uninitialized*.'] },
     { q: 'What is the value of `i` after `int i = 3.99;`?', options: ['3', '4', '3.99', 'It does not compile'], answer: 0,
       why: 'Assignment converts the value to the variable\'s type first; `double` to `int` drops the fraction ([[float-to-int]]).',

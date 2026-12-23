@@ -94,6 +94,7 @@ int main(void)
 }` },
 
     /* ───────────────────────── calloc / realloc ───────────────────────── */
+    { t: 'visual', name: 'heapLab', preset: 'basics' },
     { t: 'h', slug: 'calloc-and-realloc', text: 'calloc and realloc', id: 'calloc-realloc' },
     { t: 'table', head: ['Call', 'Does', 'Notes'], rows: [
       ['`calloc(count, size)`', 'allocates `count × size` bytes, all zero', 'checks the multiplication for overflow'],
@@ -180,6 +181,7 @@ int main(void)
       hints: ['Use the grow-by-doubling pattern from the trace above.', 'Count down with an unsigned index carefully: `for (size_t i = n; i > 0; i--)` and use `v[i - 1]`.'] },
 
     /* ───────────────────────── ownership ───────────────────────── */
+    { t: 'visual', name: 'heapLab', preset: 'realloc' },
     { t: 'h', slug: 'ownership-and-lifetimes', text: 'Ownership: who frees what', id: 'ownership' },
     { t: 'p', text: 'C has no garbage collector. For every block, some part of the program is responsible for freeing it: its **owner**. Bugs appear when nobody frees a block (a leak), when two parts both free it (double free), or when one part frees it while another still uses it (use after free). Clear rules prevent all three:' },
     { t: 'list', items: [
@@ -318,6 +320,7 @@ int main(void)
       hints: ['Allocate room for the terminator: `len + add + 1`.', 'Copy the word with its terminator (`strlen(word) + 1` bytes) and remove the extra fix-ups at the end.', 'Use a temporary for `realloc`, and `free(text)` before returning.'] },
 
     /* ───────────────────────── practice ───────────────────────── */
+    { t: 'visual', name: 'heapLab', preset: 'leak' },
     { t: 'h', slug: 'dynamic-memory-practice-and-assessment', text: 'Practice and assessment' },
     { t: 'exercise', id: 'dynmem-ex-matrix', kind: 'write', title: 'A matrix sized at run time',
       task: 'Read `rows cols`, then allocate one block of `rows * cols` ints with `calloc`, read the values row by row, and print the sum of each column on one line separated by spaces. Access element (r, c) as `m[r * cols + c]`. Free the block.',

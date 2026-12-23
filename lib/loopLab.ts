@@ -11,7 +11,7 @@
  *   while (cond)         { if (breakIf) break; if (continueIf) continue; body; update; }
  *   do                   { if (breakIf) break; if (continueIf) continue; body; update; } while (cond);
  */
-import { evaluate, printfFormat, show, type CT, type Step, type Val } from './cexpr';
+import { evaluate, printfFormat, show, type CT, type Outcome, type Step, type Val } from './cexpr';
 
 export type LoopKind = 'for' | 'while' | 'do-while';
 export type LoopConfig = { kind: LoopKind; decls: string; cond: string; update: string; body: string; breakIf?: string; continueIf?: string };
@@ -58,6 +58,9 @@ export function literal(x: Val): string {
   return String(v);
 }
 
+/** The failure branch of an outcome (scripts/test.sh compiles without strictNullChecks, where `!r.ok` does not narrow). */
+export const failed = (r: Outcome) => r as Extract<Outcome, { ok: false }>;
+
 export const declsOf = (vars: Var[]) => vars.map(v => `${v.t.name} ${v.name}${v.v ? ` = ${literal(v.v)}` : ''};`).join(' ');
 
 function notable(steps: Step[]): string[] {
@@ -70,11 +73,11 @@ function notable(steps: Step[]): string[] {
   return out;
 }
 
-type One = { ok: true; vars: Var[]; ev: Eval } | { ok: false; ub: boolean; message: string };
+type One = { ok: boolean; vars?: Var[]; ev?: Eval; ub?: boolean; message?: string };
 
 function run1(vars: Var[], src: string, phase: Phase): One {
   const r = evaluate(declsOf(vars), src);
-  if (!r.ok) return { ok: false, ub: r.stage === 'ub', message: r.message };
+  if (!r.ok) return { ok: false, ub: failed(r).stage === 'ub', message: failed(r).message };
   const value = r.value;
   const truth = value.t.kind === 'float' ? (value.v as number) !== 0 : (value.v as bigint) !== 0n;
   const stores = r.steps.filter(s => s.tag === 'store').map(s => s.text);
@@ -121,7 +124,7 @@ export function runLoop(c: LoopConfig, cap = LOOP_CAP): LoopRun {
   const fail = (stop: LoopRun['stop'], message: string, rest: Partial<LoopRun> = {}): LoopRun =>
     ({ ok: false, stop, message, passes: [], iterations: 0, bodyRuns: 0, initial: [], vars: [], code, notes: [], ...rest });
   const r0 = evaluate(c.decls, '0');
-  if (!r0.ok) return fail(r0.stage === 'ub' ? 'ub' : 'error', `In the declarations: ${r0.message}`);
+  if (!r0.ok) return fail(failed(r0).stage === 'ub' ? 'ub' : 'error', `In the declarations: ${failed(r0).message}`);
   const initial: Var[] = r0.vars.map(v => ({ name: v.name, t: v.t, v: v.after }));
   const cond = clean(c.cond) || (c.kind === 'for' ? '1' : '');
   if (!cond) return fail('error', `A ${c.kind} loop needs a condition.`, { initial, vars: initial });
@@ -143,8 +146,8 @@ export function runLoop(c: LoopConfig, cap = LOOP_CAP): LoopRun {
         stopped = done(false, r.ub ? 'ub' : 'error', `${phase === 'cond' ? 'Condition' : phase === 'body' ? 'Body' : phase === 'update' ? 'Update' : `The ${phase} test`} \`${clean(src)}\`: ${r.message}`);
         return null;
       }
-      vars = r.vars; p.evals.push(r.ev); r.ev.notes.forEach(n => notes.add(n));
-      return r.ev;
+      vars = r.vars!; p.evals.push(r.ev!); r.ev!.notes.forEach(n => notes.add(n));
+      return r.ev!;
     };
     const check = (): boolean | null => {
       const e = ex(cond, 'cond');

@@ -96,6 +96,7 @@ int main(void)
       hints: ['`scanf("%d", &a[n])` stores into element n.', 'Check `n < 10` **before** reading, so the 11th number is never stored.'] },
 
     /* ───────────────────────── memory ───────────────────────── */
+    { t: 'visual', name: 'arrayLab', preset: 'out-of-bounds' },
     { t: 'h', slug: 'arrays-in-memory', text: 'Arrays in memory', id: 'array-memory' },
     { t: 'p', text: 'An array is one block of `N × sizeof(T)` bytes. There is no length stored anywhere and no gap between elements, so the address of element `i` is simply the address of element 0 plus `i × sizeof(T)`. This is what makes `a[i]` take the same time for any `i`: one multiplication and one addition (on x86-64 usually folded into a single addressing mode such as `[rbx + rax*4]`).' },
     { t: 'example', id: 'arrays-memory-1', title: 'Addresses of the elements', explain: '`%p` prints an address ([[fmt:p]]); the addresses change from run to run, but the differences do not: 4 bytes for `int`, 8 for `double`, 1 for `char`. The array name `a` used as a value is the address of `a[0]`.',
@@ -118,6 +119,7 @@ int main(void)
     { t: 'p', text: 'Arrays cannot be assigned or compared as a whole: `b = a;` is a compile error and `a == b` compares addresses, not contents. Copy element by element, or with `memcpy` ([[fn:memcpy-memmove]]); compare with a loop or `memcmp`.' },
 
     /* ───────────────────────── processing ───────────────────────── */
+    { t: 'visual', name: 'arrayLab', preset: '1d' },
     { t: 'h', slug: 'processing-arrays-with-loops', text: 'Processing arrays with loops', id: 'array-loops' },
     { t: 'p', text: 'Almost every array operation is a `for` loop over the indexes 0 to N − 1, using one of the loop patterns ([[loop-patterns]]): sum, count, find the largest, search. Keep the number of elements in a variable or compute it with `sizeof`:' },
     { t: 'code', code: `#define COUNT(a) (sizeof (a) / sizeof (a)[0])   /* only for real arrays, not parameters */` },
@@ -357,6 +359,7 @@ int main(void)
       hints: ['Row `c` of the transpose is column `c` of the original.'] },
 
     /* ───────────────────────── practice ───────────────────────── */
+    { t: 'visual', name: 'arrayLab', preset: '2d' },
     { t: 'h', slug: 'arrays-practice-and-assessment', text: 'Practice and assessment' },
     { t: 'exercise', id: 'arrays-ex-histogram', kind: 'write', title: 'A histogram of dice rolls',
       task: 'Read dice rolls (numbers 1 to 6) until the input ends; ignore any other number. Then print one line per face, `face: count` followed by that many `*`, for example `3: 2 **`. Use an array of 7 counters indexed by the face.',

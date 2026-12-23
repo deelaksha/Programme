@@ -513,7 +513,7 @@ int main(void)
 }
 `, stdin: '2024\n12a\n-5\n\n', tryThis: ['Allow an optional leading `-` by starting the loop at index 1 when `line[0] == \'-\'`.'] },
           { t: 'sub', text: 'The unsigned char rule' },
-          { t: 'p', text: 'The argument must be `EOF` (-1) or a value 0–255, because it is used as an index into the table. Plain `char` is signed on x86-64 ([[char-signedness]]), so a byte like 233 (`é` in Latin-1) or the first byte of a UTF-8 letter (195) arrives as a **negative** number, and passing that is undefined behaviour. Values from [[fn:getchar|getchar]] are already in range. Characters taken from a `char` array need a cast: `isalpha((unsigned char)s[i])`, as in the example above.' },
+          { t: 'p', text: 'The argument must be `EOF` (a negative value, -1 on glibc) or a value 0–255, because it is used as an index into the table. Plain `char` is signed on x86-64 ([[char-signedness]]), so a byte like 233 (`é` in Latin-1) or the first byte of a UTF-8 letter (195) arrives as a **negative** number, and passing that is undefined behaviour. Values from [[fn:getchar|getchar]] are already in range. Characters taken from a `char` array need a cast: `isalpha((unsigned char)s[i])`, as in the example above.' },
           { t: 'example', id: 'functions/ctype-tests-10', edge: true, title: 'True is not always 1', explain: 'These are glibc\'s raw answers on x86-64 Linux: each is the value of one bit in the class table, so `isdigit` gives 2048, `isalpha` 1024, `isupper` 256 and `isspace` 8192. For a false answer every function gives 0. A test like `if (isdigit(c) == 1)` would therefore never be true.',
             code: `#include <stdio.h>
 #include <ctype.h>
@@ -1597,9 +1597,9 @@ int main(void)
         body: [
           { t: 'note', tone: 'info', title: 'A first look only', text: 'Pointers and dynamic memory are a later topic. This page shows the basic recipe: ask, check, use, give back. Treat the `*` and `p[i]` syntax as a pattern to copy for now.' },
           { t: 'sub', text: 'Why it exists' },
-          { t: 'p', text: 'Every variable you declare has a size fixed when you write the program: `int scores[100]` is always 400 bytes. But often the size is only known while the program runs: how many numbers will the user type? How big is this file? `malloc` asks for exactly the number of bytes you need at that moment.' },
+          { t: 'p', text: 'Every variable you declare has a size fixed when you write the program: `int scores[100]` is 400 bytes (with a 4-byte `int`). But often the size is only known while the program runs: how many numbers will the user type? How big is this file? `malloc` asks for exactly the number of bytes you need at that moment.' },
           { t: 'sub', text: 'Where the memory comes from' },
-          { t: 'p', text: 'Ordinary local variables live in the **stack**, a region that grows and shrinks automatically as functions are called and return. `malloc` hands out memory from the **heap**, a large region managed by the C library. The heap keeps a list of free blocks. `malloc(n)`:' },
+          { t: 'p', text: 'Ordinary local variables usually live in the **stack** (or only in registers), a region that grows and shrinks automatically as functions are called and return. `malloc` hands out memory from the **heap**, a large region managed by the C library. The heap keeps a list of free blocks. `malloc(n)`:' },
           { t: 'list', items: [
             '1. looks for a free block of at least n bytes (glibc rounds up to a multiple of 16 and keeps a small header just before the block that records its size),',
             '2. if none is free, asks the operating system for more memory (on Linux with the `brk` or `mmap` system calls; glibc uses `mmap` for blocks of 128 KiB or more),',

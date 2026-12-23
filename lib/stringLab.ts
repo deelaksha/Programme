@@ -12,7 +12,7 @@ export type Op =
   | { k: 'strncat'; src: string; n: number }
   | { k: 'strlen' }
   | { k: 'strcmp'; s2: string }
-  | { k: 'snprintf'; size: number; fmt: '%s' | '%d'; arg: string }
+  | { k: 'snprintf'; size: number; fmt: '%s' | '%d'; arg: string } // arg: decoded text for %s, digits for %d
   | { k: 'fgets'; size: number }
   | { k: 'loop'; from: number; to: number; ch: number; plusI: boolean };
 
@@ -83,9 +83,9 @@ const cstrlen = (s: string) => { const z = s.indexOf('\0'); return z < 0 ? s.len
 const q = (s: string) => `"${escape(s)}"`;
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
-/** Text a snprintf call produces, or null for an argument that is not valid for the format. */
+/** Text a snprintf call produces (a %s argument is already decoded), or null for a %d argument that is not an int. */
 export function formatted(fmt: '%s' | '%d', arg: string): string | null {
-  if (fmt === '%s') return unescape(arg);
+  if (fmt === '%s') return arg.slice(0, cstrlen(arg));
   if (!/^-?\d{1,10}$/.test(arg.trim())) return null;
   const v = Number(arg.trim());
   return v >= -2147483648 && v <= 2147483647 ? String(v) : null;

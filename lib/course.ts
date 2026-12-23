@@ -221,7 +221,7 @@ export const COURSE: Record<string, CourseSection[]> = {
   debugging: [
     { title: 'Start here', pages: ['introduction', 'kinds-of-errors', 'reading-compiler-messages', 'debugging-with-printf', 'errno-perror-and-assert'] },
     { title: 'Using gdb', pages: ['stepping-through-with-gdb', 'finding-a-crash', 'watchpoints-and-conditional-breakpoints'] },
-    { title: 'Automatic checks', pages: ['sanitizers', 'a-debugging-strategy'] },
+    { title: 'Automatic checks', pages: ['sanitizers', 'a-debugging-strategy', 'guided-debugging'] },
     { title: 'Practice', pages: ['debugging-practice-and-assessment'] },
     WRAP('real-world-use'),
   ],

@@ -6,7 +6,7 @@
  * many inputs and checks that the path prints exactly what the real program prints.
  */
 import { evaluate, show } from './cexpr';
-import { declsOf, type Var } from './loopLab';
+import { declsOf, failed, type Var } from './loopLab';
 
 export type FlowNode = {
   id: string;
@@ -109,8 +109,8 @@ const nestedIf: FlowProgram = {
     '    printf("too young\\n");',
     '}',
   ],
-  nodes: [start(2), cond('outer', 'age >= 18', 2, 1, 0), cond('inner', 'ticket', 1, 2, 1), out('young', 'printf: too young', 'too young\\n', [], 3, 2, 6),
-    out('in', 'printf: come in', 'come in\\n', [], 0, 3, 2), out('buy', 'printf: buy a ticket', 'buy a ticket first\\n', [], 2, 3, 4), end(2, 4)],
+  nodes: [start(1), cond('outer', 'age >= 18', 1, 1, 0), cond('inner', 'ticket', 0, 2, 1), out('young', 'printf: too young', 'too young\\n', [], 2, 2, 6),
+    out('in', 'printf: come in', 'come in\\n', [], 0, 3, 2), out('buy', 'printf: buy a ticket', 'buy a ticket first\\n', [], 1, 3, 4), end(1, 4)],
   edges: [E('start', 'outer'), E('outer', 'inner', 'true'), E('outer', 'young', 'false'), E('inner', 'in', 'true'), E('inner', 'buy', 'false'),
     E('in', 'end'), E('buy', 'end'), E('young', 'end')],
   samples: grid([10, 17, 18, 30], [0, 1]).map(([age, ticket]) => ({ age, ticket })),
@@ -267,7 +267,7 @@ const unescape = (s: string) => s.replace(/\\(.)/g, (_, c) => (c === 'n' ? '\n' 
 
 export function runFlow(p: FlowProgram, inputs: Record<string, number>, maxSteps = 500): FlowRun {
   const r0 = evaluate(p.inputs.map(i => `int ${i.name} = ${inputs[i.name] ?? i.value};`).join(' '), '0');
-  if (!r0.ok) return { ok: false, message: r0.message, path: [], output: '' };
+  if (!r0.ok) return { ok: false, message: failed(r0).message, path: [], output: '' };
   let vars: Var[] = r0.vars.map(v => ({ name: v.name, t: v.t, v: v.after }));
   let output = '';
   const path: FlowEvent[] = [];
@@ -275,7 +275,7 @@ export function runFlow(p: FlowProgram, inputs: Record<string, number>, maxSteps
   let cur = byId.get('start')!, via = -1;
   const ev = (src: string) => {
     const r = evaluate(declsOf(vars), src);
-    if (!r.ok) throw new Error(`\`${src}\`: ${r.message}`);
+    if (!r.ok) throw new Error(`\`${src}\`: ${failed(r).message}`);
     vars = r.vars.map(v => ({ name: v.name, t: v.t, v: v.after }));
     return r.value;
   };
@@ -289,7 +289,7 @@ export function runFlow(p: FlowProgram, inputs: Record<string, number>, maxSteps
         case 'jump': text = 'break: leave the switch'; break;
         case 'decl': {
           const r = evaluate(`${declsOf(vars)} ${cur.expr}`, '0');
-          if (!r.ok) throw new Error(`\`${cur.expr}\`: ${r.message}`);
+          if (!r.ok) throw new Error(`\`${cur.expr}\`: ${failed(r).message}`);
           vars = r.vars.map(v => ({ name: v.name, t: v.t, v: v.after }));
           text = `\`${cur.expr}\` creates ${vars[vars.length - 1].name} = ${show(vars[vars.length - 1].v!).text}`;
           break;

@@ -66,6 +66,7 @@ int main(void)
       tryThis: ['Try 0: how many digits does the program report, and why? (The `do … while` page fixes this.)'] },
 
     /* ───────────────────────── do-while ───────────────────────── */
+    { t: 'visual', name: 'loopLab', preset: 'count' },
     { t: 'h', slug: 'the-do-while-loop', text: 'The do … while loop', id: 'do-while-loop' },
     { t: 'code', code: `do
     statement
@@ -119,6 +120,7 @@ int main(void)
       hints: ['Which loop always runs its body at least once?'] },
 
     /* ───────────────────────── for ───────────────────────── */
+    { t: 'visual', name: 'flowLab', preset: 'do-while' },
     { t: 'h', slug: 'the-for-loop', text: 'The for loop', id: 'for-loop' },
     { t: 'code', code: `for (init; condition; update)
     statement`, caption: 'Syntax' },
@@ -191,6 +193,7 @@ int main(void)
       hints: ['Start at 1 and step by 2.'] },
 
     /* ───────────────────────── break / continue ───────────────────────── */
+    { t: 'visual', name: 'loopLab', preset: 'sum' },
     { t: 'h', slug: 'break-and-continue', text: 'break and continue', id: 'break-continue' },
     { t: 'table', head: ['Statement', 'Effect', 'Typical use'], rows: [
       ['`break;`', 'leaves the innermost enclosing loop (or `switch`) immediately', 'stop searching once found; leave on a sentinel value'],
@@ -219,6 +222,7 @@ int main(void)
     { t: 'p', text: 'Inside a `switch` that is inside a loop, `break` leaves the **switch**, not the loop. `continue` has no meaning for `switch`, so it applies to the loop.' },
 
     /* ───────────────────────── nested ───────────────────────── */
+    { t: 'visual', name: 'loopLab', preset: 'continue' },
     { t: 'h', slug: 'nested-loops', text: 'Nested loops', id: 'nested-loops' },
     { t: 'p', text: 'A loop body can contain another loop. The inner loop runs **completely** for every iteration of the outer loop, so the inner body runs outer × inner times. Nested loops handle anything two-dimensional: rows and columns, every pair of items, a table, an image, a matrix.' },
     { t: 'trace', id: 'loops-trace-nested', title: 'A triangle of stars', explain: 'For row `r`, the inner loop prints `r` stars. Count how often line 8 runs: 1 + 2 + 3 = 6 times.',
@@ -377,6 +381,7 @@ int main(void)
       hints: ['List the values `i` takes for n = 1. How many are there?'] },
 
     /* ───────────────────────── practice ───────────────────────── */
+    { t: 'visual', name: 'loopLab', preset: 'off-by-one' },
     { t: 'h', slug: 'loops-practice-and-assessment', text: 'Practice and assessment' },
     { t: 'exercise', id: 'loops-ex-collatz', kind: 'write', title: 'The Collatz sequence',
       task: 'Read a positive integer `n`. While `n` is not 1: if it is even, halve it; if it is odd, set it to `3n + 1`. Print every value on one line separated by spaces (starting with the input, ending with 1), then `steps: S` on the next line, where S is the number of changes. For 6: `6 3 10 5 16 8 4 2 1` and `steps: 8`.',

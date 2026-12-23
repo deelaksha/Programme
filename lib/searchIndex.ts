@@ -5,6 +5,7 @@ import type { Entry, Kind } from './search';
 import { plainText, slug } from './slug';
 import { typeFamilies } from './typeIndex';
 import { exerciseHref } from './practiceIndex';
+import { VISUAL_TITLE } from './labs';
 
 const KIND: Record<string, Kind> = {
   functions: 'Library function', headers: 'Header', 'format-specifiers': 'Format specifier', keywords: 'Keyword', 'escapes-literals': 'Escape or literal', operators: 'Operator', tools: 'Tool',
@@ -35,15 +36,6 @@ function symbolsOf(blocks: Block[]) {
   for (const b of blocks) if (b.t === 'table') for (const r of b.rows) for (const m of r[0].matchAll(/`([^`\s]{1,4})`/g)) out.add(m[1]);
   return [...out].join(' ');
 }
-
-/** Readable names of the interactive labs, for search. */
-const VISUAL_TITLE: Record<string, string> = {
-  pipeline: 'Compilation pipeline', mainAnatomy: 'Anatomy of main', sizes: 'Type sizes', bits: 'Bits and bytes', float: 'Floating-point bits',
-  ascii: 'ASCII table', family: 'Type family', printfTrace: 'How printf works, step by step', scanfTrace: 'How scanf reads input, step by step',
-  fgetsTrace: 'How fgets reads a line, step by step', numberBases: 'Number base converter', memoryBytes: 'Bytes in memory', twosComplement: "Two's complement lab",
-  rangeBuilder: 'Integer range builder', intMachine: 'Integer arithmetic machine', conversionLab: 'Type conversion lab', includeTrace: 'How #include works',
-  floatEncode: 'Floating-point encoder', bitwiseLab: 'Bitwise operator lab', exprLab: 'Expression evaluator', inputLab: 'Input buffer lab',
-};
 
 /** Names a card answers to that are not in its title, e.g. `%lf` is explained on the `%f` card. */
 const ALIASES: Record<string, string[]> = {

@@ -49,6 +49,7 @@ int main(void)
     { t: 'p', text: '`strlen` walks from the start until it finds `\'\\0\'` and returns the number of characters before it ([[fn:strlen]]). If the terminator is missing, it keeps reading past the end of the array: undefined behaviour, typically printing garbage or crashing. Every function that receives "a string" relies on the terminator being there.' },
 
     /* ───────────────────────── literals ───────────────────────── */
+    { t: 'visual', name: 'stringLab', preset: 'literal' },
     { t: 'h', slug: 'string-literals-and-char-arrays', text: 'String literals and char arrays', id: 'string-literals' },
     { t: 'p', text: 'A string literal (`"hello"`, [[esc:string-literal]]) is an array of `char` that exists for the whole program, typically in a read-only section of the executable. How you use it decides what you get:' },
     { t: 'table', head: ['Code', 'What it creates', 'Can you change the characters?'], rows: [
@@ -99,6 +100,7 @@ int main(void)
 }` },
 
     /* ───────────────────────── write your own ───────────────────────── */
+    { t: 'visual', name: 'stringLab', preset: 'fgets' },
     { t: 'h', slug: 'string-functions-step-by-step', text: 'String functions, step by step', id: 'string-loops' },
     { t: 'p', text: 'Almost every string function is a loop that walks the characters until it reaches `\'\\0\'`. Writing a few yourself makes the library functions predictable:' },
     { t: 'trace', id: 'strings-trace-len', title: 'Writing strlen and strcpy',
@@ -239,6 +241,7 @@ int main(void)
       explain: 'Using the return value is also what tells gcc the truncation is handled: without it, `-Wformat-truncation` warns that the output may be cut.' },
 
     /* ───────────────────────── compare / search ───────────────────────── */
+    { t: 'visual', name: 'stringLab', preset: 'overflow' },
     { t: 'h', slug: 'comparing-and-searching', text: 'Comparing and searching', id: 'string-compare' },
     { t: 'p', text: '`a == b` on two strings compares **addresses**, so two equal strings in different arrays are "not equal". Use `strcmp(a, b)` ([[fn:strcmp]]), which compares character codes one by one and returns 0 if the strings are equal, a negative value if `a` comes first, and a positive value if `b` comes first. Test the sign, not a particular value: `if (strcmp(a, b) == 0)`.' },
     { t: 'table', head: ['Call', 'Result', 'Why'], rows: [

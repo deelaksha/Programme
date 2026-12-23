@@ -124,7 +124,7 @@ int main(void)
       '**An ordinary character in the format** (such as `-` or `,`) must match the next input character exactly; otherwise scanf stops.',
       '**A conversion** first skips leading whitespace (except `%c`, `%[` and `%n`), then reads the longest sequence of characters that can form the value, converts it and stores it.',
       'It **stops at the first character that does not fit** and leaves that character in the input for the next read.',
-      'It **returns the number of values stored**: 0 if the first conversion failed, or `EOF` (-1) if the input ended before anything was converted.',
+      'It **returns the number of values stored**: 0 if the first conversion failed, or `EOF` (a negative value, -1 with glibc) if the input ended before anything was converted.',
     ] },
     { t: 'p', text: 'The lab simulates exactly these rules on a stdin buffer. Pick a scenario, then step through the calls: coloured cells are consumed by that call (pale ones are whitespace it skipped), grey cells are still waiting. Edit the input or the format to try your own. **Check with the real compiler** builds the same calls as a C program and runs it with gcc.' },
     { t: 'visual', name: 'inputLab', preset: 'scanf' },

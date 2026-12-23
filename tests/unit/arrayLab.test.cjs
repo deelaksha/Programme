@@ -73,6 +73,8 @@ test(`gcc agrees on sizeof, offsets, types and decay for ${SHAPES.length} shapes
     });
     body.push(`    printf("%d\\n", __builtin_types_compatible_p(__typeof__(&a), ${A.pointerTo(t.name, dims)}));`);
     expect.push('1');
+    body.push('    printf("%zu\\n", sizeof &a);');
+    expect.push('8');
     for (const ix of idxs) {
       body.push(`    printf("%td\\n", (char *)&a${ix.map(i => `[${i}]`).join('')} - (char *)a);`);
       expect.push(String(A.address(t, dims, ix, 0).offset));

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
-import { ArrowRight, Clock, Code2, Dumbbell, Hammer, MousePointerClick, Sparkles } from 'lucide-react';
+import { ArrowRight, Clock, Code2, Dumbbell, FlaskConical, Hammer, MousePointerClick, Sparkles, SquareTerminal } from 'lucide-react';
 import { CodeEditor } from '@/components/CodeEditor';
 import { ContinueCard } from '@/components/ContinueCard';
 import { SearchButton } from '@/components/Search';
@@ -11,7 +11,8 @@ import { CATALOGS, catalogHref, flatItems } from '@/lib/catalog';
 import { typeFamilies } from '@/lib/typeIndex';
 import { lessonParts, readingMinutes } from '@/lib/parts';
 import { plainText } from '@/lib/slug';
-import { practiceTopics, projectEntries } from '@/lib/practiceIndex';
+import { allExercises, practiceTopics, projectEntries } from '@/lib/practiceIndex';
+import { labsIndex } from '@/lib/labs';
 
 const HERO = `#include <stdio.h>
 
@@ -32,14 +33,16 @@ export default function Home() {
   const lessonBlocks = LESSONS.flatMap(l => l.blocks);
   const nLessonEx = lessonBlocks.filter(b => b.t === 'example').length;
   const nRefEx = refBlocks.filter(b => b.t === 'example').length;
-  const nViz = [...lessonBlocks, ...refBlocks].filter(b => b.t === 'visual').length;
   const nPages = LESSONS.reduce((n, l) => n + lessonParts(l).length, 0);
   const nPractice = practiceTopics().reduce((n, t) => n + t.items.length, 0), nProjects = projectEntries().length;
+  const nExercises = allExercises().length, nLabs = labsIndex().length;
+  const nQuiz = lessonBlocks.reduce((n, b) => n + (b.t === 'quiz' ? b.questions.length : 0), 0);
   const nRef = CATALOGS.reduce((n, c) => n + flatItems(c).length, 0) + typeFamilies().reduce((n, f) => n + f.types.length, 0);
   return (
     <div className="home">
       <header className="home-top">
         <span className="brand"><span className="logo">C</span>Learn C</span>
+        <nav className="home-nav" aria-label="Main sections"><Link href="/playground">Playground</Link><Link href="/labs">Visual labs</Link><Link href="/practice">Practice</Link><Link href="/projects">Projects</Link><Link href="/ref">Reference</Link><Link href="/progress">Progress</Link></nav>
         <span className="top-right"><SearchButton /><ViewControls inline /><Link href={`/learn/${LESSONS[0].id}`} className="top-link">Start learning <ArrowRight size={15} /></Link></span>
       </header>
 
@@ -56,7 +59,9 @@ export default function Home() {
             <div><b>{LESSONS.length}</b><span>lessons, {nPages} pages</span></div>
             <div><b>{nLessonEx}</b><span>lesson examples</span></div>
             <div><b>{nRefEx}</b><span>reference examples</span></div>
-            <div><b>{nViz}</b><span>interactive visuals</span></div>
+            <div><b>{nLabs}</b><span>labs and traces</span></div>
+            <div><b>{nExercises}</b><span>graded exercises</span></div>
+            <div><b>{nQuiz}</b><span>assessment questions</span></div>
             <div><b>{nRef}</b><span>reference cards</span></div>
           </div>
         </div>
@@ -66,6 +71,19 @@ export default function Home() {
       </section>
 
       <ContinueCard />
+
+      <section className="home-section" id="roadmap">
+        <div className="group-head">
+          <h2>The road through the course</h2>
+          <p>Each module builds on the ones before it. Every lesson ends with graded practice; the practice modules and projects then combine everything.</p>
+        </div>
+        <ol className="roadmap">
+          {groups.map(g => {
+            const ls = LESSONS.filter(l => l.group === g);
+            return <li key={g}><Link href={`/learn/${ls[0].id}`}><b>{g}</b><small>{ls.length} lesson{ls.length === 1 ? '' : 's'}: {ls.map(l => l.title.replace(/^Practice: /, '')).join(', ')}</small></Link></li>;
+          })}
+        </ol>
+      </section>
 
       <section className="home-section" id="lessons">
         <div className="group-head">
@@ -110,7 +128,19 @@ export default function Home() {
           <Link href="/practice" className="card" style={{ '--lc': '#2b8a3e' } as CSSProperties}>
             <div className="card-top"><span className="card-icon"><Dumbbell size={22} /></span><span className="card-num">{nPractice} programs</span></div>
             <b>Practice programs</b>
-            <span className="card-desc">Numbers, arrays, strings, matrices, bits and network addresses, by topic and difficulty.</span>
+            <span className="card-desc">Numbers, patterns, arrays, strings, matrices, bits and network addresses, by topic and difficulty.</span>
+            <span className="card-meta"><ArrowRight size={16} className="card-go" /></span>
+          </Link>
+          <Link href="/playground" className="card" style={{ '--lc': '#1971c2' } as CSSProperties}>
+            <div className="card-top"><span className="card-icon"><SquareTerminal size={22} /></span><span className="card-num">14 templates</span></div>
+            <b>Playground</b>
+            <span className="card-desc">Write any program and run it, step through it line by line, see its memory, build several files together and debug it with gdb and sanitizers.</span>
+            <span className="card-meta"><ArrowRight size={16} className="card-go" /></span>
+          </Link>
+          <Link href="/labs" className="card" style={{ '--lc': '#9c36b5' } as CSSProperties}>
+            <div className="card-top"><span className="card-icon"><FlaskConical size={22} /></span><span className="card-num">{nLabs} labs</span></div>
+            <b>Visual labs</b>
+            <span className="card-desc">Every interactive lab, step-through trace and recorded compiler or debugger session, in one place.</span>
             <span className="card-meta"><ArrowRight size={16} className="card-go" /></span>
           </Link>
           <Link href="/projects" className="card" style={{ '--lc': '#364fc7' } as CSSProperties}>

@@ -274,6 +274,61 @@ int main(void)
       '**Keep a test** that failed before the fix, so the bug cannot return unnoticed.',
     ] },
 
+    /* ───────────────────────── guided debugging ───────────────────────── */
+    { t: 'h', slug: 'guided-debugging', text: 'Guided debugging: three bugs to find with gdb', id: 'guided-debugging' },
+    { t: 'p', text: 'Each program below has one bug. Run it here first and see the wrong result. Then press **Open in the playground** (the arrow button on the editor), choose **Debugging**, paste the gdb commands into the gdb box and press **Run gdb**: you get a real gdb session on the code, the same as on your own machine ([[gdb-basics]]). Work out the cause from what gdb shows **before** reading the explanation.' },
+    { t: 'example', id: 'debug-guided-average', title: 'Task 1: an average that comes out too low',
+      explain: 'The marks are 7, 8 and 8, so the average should be 7.67, but the program prints 7.00. Debug it with: `break 10`, `run`, `print sum`, `print n`, `print sum / n`, `print (double)sum / n`. gdb shows `sum = 23` and `n = 3` (both right) but `sum / n` is `7`: the division is done in `int` before the result is stored in the `double`, so the fraction is already gone ([[integer-division]]). The last command shows the fix: `(double)sum / n` gives 7.666….',
+      code: `#include <stdio.h>
+
+int main(void)
+{
+    int marks[] = {7, 8, 8};
+    int n = 3;
+    int sum = 0;
+    for (int i = 0; i < n; i++)
+        sum += marks[i];
+    double avg = sum / n;
+    printf("average: %.2f\\n", avg);
+    return 0;
+}
+` },
+    { t: 'example', id: 'debug-guided-crash', edge: true, title: 'Task 2: a crash with no message',
+      explain: 'The program is killed by SIGSEGV. Even the `7` from the first call is lost: `stdout` was a pipe, so it was still in the buffer when the program died ([[standard-streams]]). Debug it with: `run`, `backtrace`, `print p`, `print line`, `up`, `list`. gdb stops on line 8 inside `value_after`, called from line 14; `p` is `0x0` because `"speed 7"` has no `=`, and `strchr` returns `NULL` when it finds nothing ([[fn:strchr]]). The fix is to check: `if (p == NULL) return -1;`.',
+      code: `#include <stdio.h>
+#include <string.h>
+
+/* the digit after the separator, e.g. 7 for "speed=7" */
+int value_after(const char *line, char sep)
+{
+    const char *p = strchr(line, sep);
+    return p[1] - '0';
+}
+
+int main(void)
+{
+    printf("%d\\n", value_after("speed=7", '='));
+    printf("%d\\n", value_after("speed 7", '='));
+    return 0;
+}
+` },
+    { t: 'example', id: 'debug-guided-total', title: 'Task 3: a total that stays 0',
+      explain: 'The prices add up to 20, but the program prints `total: 0`. Debug it with: `break 9`, `run`, `info locals`, `continue`, `info locals`. `info locals` lists **two** variables called `total`: the line `int total = 0;` inside the loop declares a new one that hides the outer one ([[scope]]), and it starts again from 0 on every pass. The fix is to delete the inner declaration. `gcc -Wshadow` warns about this mistake; it is not part of `-Wall`.',
+      code: `#include <stdio.h>
+
+int main(void)
+{
+    int prices[] = {4, 10, 6};
+    int total = 0;
+    for (int i = 0; i < 3; i++) {
+        int total = 0;
+        total += prices[i];
+    }
+    printf("total: %d\\n", total);
+    return 0;
+}
+` },
+
     /* ───────────────────────── practice ───────────────────────── */
     { t: 'h', slug: 'debugging-practice-and-assessment', text: 'Practice and assessment' },
     { t: 'exercise', id: 'debug-ex-off-by-one', kind: 'fix', title: 'Find the bug a sanitizer would report',

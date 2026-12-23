@@ -36,7 +36,7 @@ const TARGET = {
   'dynamic-memory': 'introduction where-memory-comes-from malloc-and-free calloc-and-realloc ownership-and-lifetimes memory-bugs dynamic-memory-practice-and-assessment real-world-use key-points',
   preprocessor: 'introduction object-like-macros function-like-macros conditional-compilation splitting-a-program-into-files extern-static-and-linking building-with-gcc-and-make preprocessor-practice-and-assessment real-world-use key-points',
   files: 'introduction opening-and-closing-files reading-and-writing-text the-file-position binary-files handling-file-errors files-practice-and-assessment real-world-use key-points',
-  debugging: 'introduction kinds-of-errors reading-compiler-messages debugging-with-printf errno-perror-and-assert stepping-through-with-gdb finding-a-crash watchpoints-and-conditional-breakpoints sanitizers a-debugging-strategy debugging-practice-and-assessment real-world-use key-points',
+  debugging: 'introduction kinds-of-errors reading-compiler-messages debugging-with-printf errno-perror-and-assert stepping-through-with-gdb finding-a-crash watchpoints-and-conditional-breakpoints sanitizers a-debugging-strategy guided-debugging debugging-practice-and-assessment real-world-use key-points',
   'practice-numbers': 'introduction easy medium hard key-points',
   'practice-arrays': 'introduction easy medium hard key-points',
   'practice-strings': 'introduction easy medium hard key-points',

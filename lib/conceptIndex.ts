@@ -1026,6 +1026,11 @@ export const CONCEPTS: Record<string, Concept> = {
   "href": "/learn/debugging/a-debugging-strategy",
   "kind": "concept"
  },
+ "guided-debugging": {
+  "title": "Guided debugging: three bugs to find with gdb",
+  "href": "/learn/debugging/guided-debugging",
+  "kind": "concept"
+ },
  "lesson:practice-numbers": {
   "title": "Practice: number programs",
   "href": "/learn/practice-numbers",

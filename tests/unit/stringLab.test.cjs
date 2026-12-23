@@ -82,7 +82,7 @@ while (CASES.length < 110) {
 }
 
 const setupOf = ([n, init, stdin]) => ({ n, init: init === null ? null : lit(init), stdin });
-const runCase = c => S.run(setupOf(c), c[3].map(o => ({ ...o, ...(o.src !== undefined ? { src: lit(o.src) } : {}), ...(o.s2 !== undefined ? { s2: lit(o.s2) } : {}) })));
+const runCase = c => S.run(setupOf(c), runOps(c));
 
 test('model: the worked examples', () => {
   let r = runCase(CASES[0]);
@@ -109,7 +109,7 @@ test('model: the worked examples', () => {
   r = runCase(CASES[34]);
   assert.equal(r.steps[1].flag.need, 9);
   assert.deepEqual(r.steps[1].written, [0, 1, 2, 3, 4, 5]);
-  assert.equal(S.escape(lit('a\\0b\\n"')), 'a\\0b\\n\\"');
+  assert.equal(S.escape(lit('a\\0b\\n\\"')), 'a\\0b\\n\\"');
   assert.equal(S.escape('\u00001'), '\\0001');
   assert.equal(S.unescape('bad\\q'), null);
 });
@@ -121,7 +121,7 @@ const BIG = 96, SENT = 0xAA;
 const cOp = (op, buf, f) => S.opCode(op).replace(/\bbuf\b/g, buf).replace(/\bstdin\b/, f);
 const isRead = op => ['strlen', 'strcmp', 'strcat', 'strncat'].includes(op.k);
 
-test(`gcc/glibc agree on ${CASES.length} operation sequences`, { skip: !gcc && 'gcc not installed' }, () => {
+test(`gcc/glibc agree on ${CASES.length} operation sequences`, { skip: !gcc && 'gcc not installed' }, t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stringlab-'));
   const fns = [], expect = [];
   let flagged = 0, overflowChecked = 0, readChecked = 0, tooLong = [];
@@ -142,7 +142,7 @@ test(`gcc/glibc agree on ${CASES.length} operation sequences`, { skip: !gcc && '
       // 1) the real program with buf exactly N bytes, up to (not including) the flagged step
       r.steps.slice(1).forEach((s, t) => {
         if (s.flag) return;
-        const op = c[3][t] && runOps(c)[t];
+        const op = runOps(c)[t];
         body.push(`    ${cOp(op, 'buf', 'in')}`);
         const pr = op.k === 'strlen' ? 'printf("R %zu\\n", len);' : op.k === 'strcmp' || op.k === 'snprintf' ? 'printf("R %d\\n", r);'
           : op.k === 'fgets' ? 'printf("R %s\\n", p == buf ? "buf" : p ? "other" : "NULL");' : op.k === 'loop' ? 'printf("R -\\n");' : '';
@@ -199,10 +199,11 @@ test(`gcc/glibc agree on ${CASES.length} operation sequences`, { skip: !gcc && '
       assert.equal(/too long/.test(res.stderr.toString()), refused, `char buf[${N}] = "${init}"`);
     }
   } finally { fs.rmSync(dir, { recursive: true }); }
+  t.diagnostic(`${flagged} flagged steps, ${overflowChecked} write-reach checks, ${readChecked} read-reach checks, ${tooLong.length} initialisers`);
   assert.ok(flagged >= 10, `only ${flagged} flagged cases`);
   assert.ok(overflowChecked >= 60 && readChecked >= 30, `${overflowChecked} write checks, ${readChecked} read checks`);
 });
 
 function runOps(c) {
-  return c[3].map(o => ({ ...o, ...(o.src !== undefined ? { src: lit(o.src) } : {}), ...(o.s2 !== undefined ? { s2: lit(o.s2) } : {}) }));
+  return c[3].map(o => ({ ...o, ...(o.src !== undefined ? { src: lit(o.src) } : {}), ...(o.s2 !== undefined ? { s2: lit(o.s2) } : {}), ...(o.fmt === '%s' ? { arg: lit(o.arg) } : {}) }));
 }

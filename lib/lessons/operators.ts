@@ -776,7 +776,7 @@ int main(void)
     return 0;
 }`, options: ['safe', 'big', 'nothing: it crashes with a division by zero'], answer: 0, why: '`n != 0` is false, so `&&` never evaluates `total / n`: short-circuit evaluation is guaranteed.' },
       { q: 'What does this print on x86-64 Linux?', output: true, code: `#include <stdio.h>
-int main(void) { printf("%zu\\n", sizeof(1 ? 1 : 2.0)); return 0; }`, options: ['8', '4', '1'], answer: 0, why: 'The result of `?:` has the common type of both arms, `double`, whichever arm is chosen; a `double` is 8 bytes.' },
+int main(void) { printf("%zu\\n", sizeof(1 ? 1 : 2.0)); return 0; }`, options: ['8', '4', '1'], answer: 0, why: 'The result of `?:` has the common type of both arms, `double`, whichever arm is chosen; a `double` is 8 bytes on gcc / x86-64.' },
       { q: 'Debugging: the user typed 0. What does this print?', output: true, stdin: '0', code: `#include <stdio.h>
 int main(void)
 {

@@ -100,7 +100,7 @@ int main(void)
     }
     return 0;
 }` },
-    { t: 'example', id: 'pointers-null-2', edge: true, title: 'Dereferencing NULL', explain: 'The program is killed by the operating system with SIGSEGV when it reads through the null pointer; the output panel shows the signal. The first line was printed before the crash.',
+    { t: 'example', id: 'pointers-null-2', edge: true, title: 'Dereferencing NULL', explain: 'Dereferencing the null pointer is undefined behaviour; on Linux the program is killed by the operating system with SIGSEGV when it reads through it; the output panel shows the signal. The first line was printed before the crash.',
       code: `#include <stdio.h>
 
 int main(void)

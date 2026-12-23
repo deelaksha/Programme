@@ -85,7 +85,8 @@ export type QuizQuestion = {
 export type VisualName =
   | 'pipeline' | 'mainAnatomy' | 'sizes' | 'bits' | 'float' | 'ascii' | 'family'
   | 'printfTrace' | 'scanfTrace' | 'fgetsTrace'
-  | 'numberBases' | 'memoryBytes' | 'twosComplement' | 'rangeBuilder' | 'intMachine' | 'conversionLab' | 'includeTrace' | 'floatEncode' | 'bitwiseLab' | 'exprLab' | 'inputLab';
+  | 'numberBases' | 'memoryBytes' | 'twosComplement' | 'rangeBuilder' | 'intMachine' | 'conversionLab' | 'includeTrace' | 'floatEncode' | 'bitwiseLab' | 'exprLab' | 'inputLab'
+  | 'layoutLab' | 'heapLab' | 'loopLab' | 'flowLab' | 'arrayLab' | 'stringLab';
 
 export type Lesson = {
   id: string;

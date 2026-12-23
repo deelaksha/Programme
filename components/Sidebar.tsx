@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { Check, ChevronRight, Cpu, LayoutGrid, Menu, RotateCcw } from 'lucide-react';
+import { BookMarked, ChartNoAxesColumn, Check, ChevronRight, Cpu, Dumbbell, FlaskConical, GraduationCap, Hammer, LayoutGrid, Menu, RotateCcw, SquareTerminal } from 'lucide-react';
 import { courseStats, lessonStats } from '@/lib/parts';
 import { SearchButton } from './Search';
 import { progress, useProgress } from '@/lib/progress';
@@ -18,6 +18,17 @@ const LESSON_REF: Record<string, { href: string; label: string }[]> = {
   variables: [{ href: catalogHref('escapes-literals'), label: 'Escape & literal cards' }],
 };
 const NESTED = Object.values(LESSON_REF).flat().map(r => r.href);
+
+/** The main sections, also reachable from the mobile menu. */
+const PRIMARY = [
+  { href: '/#lessons', label: 'Learn', icon: GraduationCap, match: (p: string) => p === '/' || p.startsWith('/learn/') && !p.startsWith('/learn/projects') },
+  { href: '/playground', label: 'Playground', icon: SquareTerminal, match: (p: string) => p.startsWith('/playground') },
+  { href: '/labs', label: 'Visual labs', icon: FlaskConical, match: (p: string) => p.startsWith('/labs') },
+  { href: '/practice', label: 'Practice', icon: Dumbbell, match: (p: string) => p.startsWith('/practice') },
+  { href: '/projects', label: 'Projects', icon: Hammer, match: (p: string) => p.startsWith('/projects') || p.startsWith('/learn/projects') },
+  { href: '/ref', label: 'Reference', icon: BookMarked, match: (p: string) => p === '/ref' || p === '/types' },
+  { href: '/progress', label: 'Progress', icon: ChartNoAxesColumn, match: (p: string) => p.startsWith('/progress') },
+];
 
 export function Sidebar() {
   const path = usePathname();
@@ -68,6 +79,13 @@ export function Sidebar() {
           <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={course.pages} aria-valuenow={course.pagesDone} aria-label="Pages complete"><span style={{ width: `${(course.pagesDone / course.pages) * 100}%` }} /></div>
           <small>{course.pagesDone} of {course.pages} required pages complete · {course.examplesRun} of {course.examples} examples run</small>
         </div>
+        <nav className="side-primary" aria-label="Main sections">
+          {PRIMARY.map(x => (
+            <Link key={x.href} href={x.href} className={`side-ref-link ${x.match(path) ? 'on' : ''}`} aria-current={x.match(path) ? 'page' : undefined}>
+              <span className="side-ref-icon"><x.icon size={14} /></span>{x.label}
+            </Link>
+          ))}
+        </nav>
         <div className="side-title tree-label">Lessons</div>
         <nav className="tree">
           {groups.map((g, gi) => {
@@ -120,6 +138,7 @@ export function Sidebar() {
         </div>
         <div className="side-foot">
           <span><Cpu size={15} /> Code is compiled with <b>gcc -std=c17</b></span>
+          <Link href="/progress" className="side-reset">Progress and resets</Link>
           <button className="side-reset" onClick={resetProgress} disabled={!prog.visited.length && !prog.completed.length && !prog.examples.length}><RotateCcw size={13} /> Reset progress</button>
         </div>
       </aside>
