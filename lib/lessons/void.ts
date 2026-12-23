@@ -17,7 +17,7 @@ export const lesson: Lesson = {
         ['Pointer', '`void *p`', 'A pointer to memory of unknown type'],
       ] },
 
-      { t: 'h', text: 'What void means', id: 'void-type' },
+      { t: 'h', slug: 'what-void-means', text: 'What void means', id: 'void-type' },
       { t: 'p', text: 'Every other type answers two questions: how many bytes does a value take ([[size-and-range]]), and what do those bits mean? `void` answers both with "nothing". The standard calls it an **incomplete type that can never be completed**: the compiler knows no size for it, so it cannot reserve memory for a `void` object, and there is no `void` value to store, print or compare.' },
       { t: 'sub', text: 'Why it exists' },
       { t: 'p', text: 'Early C (before the 1989 standard) had no `void`. A function that returned nothing was still declared as returning `int` by default, and the caller could read that "result", which was just whatever happened to be left in a register. Programmers also could not say "this function takes no arguments". `void` was added so the type system could say **"there is nothing here"**, and the compiler could reject code that tries to use a value that does not exist.' },
@@ -29,7 +29,7 @@ export const lesson: Lesson = {
       ] },
       { t: 'p', text: 'A fourth, smaller use is the cast `(void)expr`, which turns a value into "nothing" on purpose (see the page on casting to void below).' },
 
-      { t: 'h', text: "Functions that return nothing" },
+      { t: 'h', slug: 'functions-that-return-nothing', text: "Functions that return nothing", id: 'void-functions' },
       { t: 'p', text: 'When an `int` function returns, the x86-64 Linux calling convention puts the result in the `eax` register and the caller reads it from there. A `void` function simply **does not** put anything there, and the compiler never generates code in the caller to read it. Nothing is copied, nothing is lost: there was no value in the first place.' },
       { t: 'table', head: ['Step', '`int square(int n)`', '`void greet(const char *name)`'], rows: [
         ['Caller passes arguments', '`n` goes into register `edi`', '`name` goes into register `rdi`'],
@@ -84,7 +84,7 @@ int main(void)
 }
 `, tryThis: ['Add -2 and 10 to the stdin box.'] },
 
-      { t: 'h', text: "(void) in a parameter list" },
+      { t: 'h', slug: 'void-in-a-parameter-list', text: "(void) in a parameter list", id: 'void-params' },
       { t: 'p', text: 'In the original C, a declaration listed no parameter types at all: `int max();` said only "max returns an int". The arguments were passed however the caller wrote them, and nothing was checked. The 1989 standard added **prototypes**, `int max(int a, int b);`, so the compiler could check every call.' },
       { t: 'p', text: 'To keep millions of lines of old code compiling, `()` kept its old meaning, "parameters not specified". That left no way to say "takes no parameters", so the committee borrowed `void`: `int f(void)` means **exactly zero arguments**, and the compiler checks it.' },
       { t: 'table', head: ['Declaration', 'C89 – C17', 'C23', 'C++'], rows: [
@@ -114,7 +114,7 @@ int main(void)
 }
 `, tryThis: ["Remove the // before modern(1); and read the error."] },
 
-      { t: 'h', text: "void pointers", id: 'void-pointers' },
+      { t: 'h', slug: 'void-pointers', text: "void pointers", id: 'void-pointers' },
       { t: 'p', text: 'A `void *` holds an address ([[memory-addresses]]) without saying what type lives there. Because `void` has no size, you cannot read through a `void *` directly: you first convert it to a pointer to a real type. Pointers get their own lesson later; this page is only a first look.' },
       { t: 'example', id: 'void-23', title: 'void * points to anything', explain: 'A `void *` can hold the address of any variable. It is converted back to `int *` or `double *` before the value is read. `malloc` returns `void *` for this reason ([[fn:malloc-free]]).',
         code: `#include <stdio.h>
@@ -134,7 +134,7 @@ int main(void)
 }
 ` },
 
-      { t: 'h', text: 'Casting to void' },
+      { t: 'h', slug: 'casting-to-void', text: 'Casting to void' },
       { t: 'p', text: 'Writing `(void)x;` or `(void)printf(...)` converts a value to `void`, which means "evaluate it, then throw the result away". It generates no extra machine code. It tells the compiler and the reader "I know I am ignoring this value", which silences "unused" warnings.' },
       { t: 'example', id: 'void-26', edge: true, title: "Silencing warnings with (void)", explain: "`-Wextra` warns when a parameter is never used; `(void)level;` uses it without doing anything. `printf` returns the number of characters written (6 for `hello` plus the newline), a value almost everyone ignores; `(void)printf(...)` says that is deliberate.",
         code: `#include <stdio.h>
@@ -156,7 +156,7 @@ int main(void)
 }
 `, tryThis: ["Delete the line (void)level; and read the warning."] },
 
-      { t: 'h', text: 'Real-world use' },
+      { t: 'h', slug: 'real-world-use', text: 'Real-world use' },
       { t: 'uses', items: [{"icon": "FileText", "title": "Logging", "text": "Functions like `void log_error(const char *msg)` do a job and return nothing."}, {"icon": "MemoryStick", "title": "Memory management", "text": "`malloc` returns `void *` and `memcpy` takes `void *`, so they work with memory of any type."}, {"icon": "ArrowDownUp", "title": "Generic algorithms", "text": "The standard `qsort` sorts any array because it passes elements to your compare function as `void *`."}] },
       { t: 'example', id: 'void-29', title: "Sorting scores with qsort", explain: "`qsort` knows nothing about `int` ([[fn:qsort]]). It hands your function two `void *` pointers, and you convert them back. `print_scores` is a `void` function: it only prints.",
         code: `#include <stdio.h>

@@ -14,6 +14,8 @@ import { LessonIcon } from './icons';
 import { Inline } from './Inline';
 import { TypeCard } from './TypeCard';
 import { UseCards } from './UseCards';
+import { ExerciseBlock, QuizBlock } from './Practice';
+import { CodeTrace } from './CodeTrace';
 import { Visual } from './Visuals';
 
 const countOf = (blocks: { b: Block }[], t: Block['t']) => blocks.filter(x => x.b.t === t).length;
@@ -27,7 +29,7 @@ export function LessonHub({ lesson }: { lesson: Lesson }) {
   const stats = lessonStats(prog, lesson);
   const nExamples = lesson.blocks.filter(b => b.t === 'example').length;
   const nVisuals = lesson.blocks.filter(b => b.t === 'visual').length;
-  const firstUnseen = parts.find(p => !isPageDone(prog, lesson, p)) ?? parts[0];
+  const firstUnseen = parts.find(p => !p.advanced && !isPageDone(prog, lesson, p)) ?? parts[0];
   const started = parts.some(p => prog.visited.includes(partKey(lesson.id, p.slug)));
 
   return (
@@ -50,7 +52,7 @@ export function LessonHub({ lesson }: { lesson: Lesson }) {
             </Link>
             <div className="hub-progress" aria-label={`${stats.done} of ${stats.pages} pages complete`}>
               <div className="progress"><span style={{ width: `${(stats.done / stats.pages) * 100}%` }} /></div>
-              <small>{stats.done} of {stats.pages} pages complete · {stats.examplesRun} of {stats.examples} examples run successfully</small>
+              <small>{stats.done} of {stats.pages} pages complete · {stats.examplesRun} of {stats.examples} examples run successfully{stats.optional ? ` · optional labs: ${stats.optionalDone} of ${stats.optional}` : ''}</small>
             </div>
           </div>
         </header>
@@ -97,6 +99,8 @@ const ACTIVITY = {
   reference: { icon: Table2, label: 'Reference' },
   reading: { icon: BookOpen, label: 'Reading' },
   summary: { icon: ListChecks, label: 'Recap' },
+  exercise: { icon: Target, label: 'Exercise' },
+  quiz: { icon: Lightbulb, label: 'Quiz' },
 } as const;
 
 /** Every activity on a page (a page can have code, a lab and a table at once). */
@@ -154,13 +158,13 @@ function CourseEnd({ prog }: { prog: ReturnType<typeof useProgress> }) {
   const c = courseStats(prog, LESSONS);
   if (c.complete) return (
     <div className="pager-card done">
-      <span className="pager-text"><small>Course complete</small><b>You completed all {c.pages} pages of all {c.lessons} lessons</b></span>
+      <span className="pager-text"><small>Course complete</small><b>You completed all {c.pages} required pages of all {c.lessons} lessons</b></span>
       <Trophy size={26} />
     </div>
   );
   return (
     <Link href="/#lessons" className="pager-card next end">
-      <span className="pager-text"><small>End of the last lesson · {c.pagesDone} of {c.pages} pages complete</small><b>See what is left to finish</b></span>
+      <span className="pager-text"><small>End of the last lesson · {c.pagesDone} of {c.pages} required pages complete</small><b>See what is left to finish</b></span>
       <ArrowRight size={18} className="pager-arrow" />
     </Link>
   );
@@ -369,6 +373,16 @@ export function BlockView({ b, id, lessonId, n, showHint }: { b: Block; id: stri
       );
     }
     case 'uses': return <UseCards items={b.items} />;
+    case 'trace': {
+      const used = () => progress.visualUsed(`${lessonId}:trace:${b.id}`);
+      return (
+        <div className="visual-wrap" id={`trace-${slug(b.id)}`} onClickCapture={e => (e.target as HTMLElement).closest('button, input, select') && used()} onKeyDownCapture={e => e.key.startsWith('Arrow') && used()}>
+          <CodeTrace id={b.id} title={b.title} code={b.code} stdin={b.stdin} args={b.args} explain={b.explain} />
+        </div>
+      );
+    }
+    case 'exercise': { const { t: _t, ...ex } = b; return <ExerciseBlock {...ex} />; }
+    case 'quiz': return <QuizBlock id={b.id} title={b.title} questions={b.questions} />;
     case 'typecard': { const { t: _t, ...card } = b; return <TypeCard {...card} />; }
     case 'example': return (
       <section className={`example ${b.edge ? 'edge' : ''}`} id={`ex-${slug(b.id)}`}>

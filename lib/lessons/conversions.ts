@@ -21,7 +21,7 @@ export const lesson: Lesson = {
         '[[casting|Casting]]: converting on purpose, and [[float-to-int|floating ↔ integer]] conversions.',
       ] },
 
-      { t: 'h', text: 'Implicit conversions', id: 'implicit-conversion' },
+      { t: 'h', slug: 'implicit-conversions', text: 'Implicit conversions', id: 'implicit-conversion' },
       { t: 'p', text: 'An **implicit conversion** is one you did not write: the compiler inserts it because the types around a value demand it. There are four places where this happens.' },
       { t: 'table', head: ['Where', 'Example', 'What is converted'], rows: [
         ['Assignment and initialisation', '`double d = n;`', 'the right side, to the type of the variable on the left'],
@@ -58,7 +58,7 @@ int main(void)
 }
 `, tryThis: ['Enter -7. Which line shows that the int conversion truncates toward zero?', 'Compile in your head with -Wconversion: which line would gcc warn about?'] },
 
-      { t: 'h', text: 'Integer promotion', id: 'integer-promotion' },
+      { t: 'h', slug: 'integer-promotion', text: 'Integer promotion', id: 'integer-promotion' },
       { t: 'sub', text: 'Why it exists' },
       { t: 'p', text: 'CPUs compute in registers, and on x86-64 the general registers are 32 or 64 bits wide. Adding two 8-bit values directly would need special 8-bit instructions and would overflow at 255. So C does not do arithmetic on anything smaller than `int`: before an operator is applied, every `char`, `signed char`, `unsigned char`, `short`, `unsigned short` and `_Bool` operand is converted to `int`. This is **integer promotion**.' },
       { t: 'p', text: 'The value never changes: an `int` can hold every value of these types. (Only if `int` could not, e.g. `unsigned short` on a machine where both are 16 bits, the promotion goes to `unsigned int`.) The result of `a + b` is therefore an `int`, and only if you store it back into a small variable is it cut down again ([[narrowing]]).' },
@@ -83,7 +83,7 @@ int main(void)
 ` },
       { t: 'note', tone: 'warn', title: 'Promotion can create signed overflow', text: 'Two `unsigned short` values of 65535 are promoted to (signed) `int`, and 65535 × 65535 does not fit in an `int`: that is [[signed-overflow]], undefined behaviour, even though both operands were unsigned. Write `(unsigned)a * b` to multiply in `unsigned int`.' },
 
-      { t: 'h', text: 'The usual arithmetic conversions', id: 'usual-arithmetic-conversions' },
+      { t: 'h', slug: 'the-usual-arithmetic-conversions', text: 'The usual arithmetic conversions', id: 'usual-arithmetic-conversions' },
       { t: 'p', text: 'A binary operator (`+ - * / % < > == != & | ^`) needs both operands in one type. The rules that pick that type are called the **usual arithmetic conversions**. They are applied in this order, and the first rule that matches decides:' },
       { t: 'list', items: [
         '**1. Floating wins.** If either operand is `long double`, the other becomes `long double`. Otherwise if either is `double`, both become `double`. Otherwise if either is `float`, both become `float`.',
@@ -126,7 +126,7 @@ int main(void)
 }
 ` },
 
-      { t: 'h', text: 'Widening: sign extension and zero extension', id: 'widening' },
+      { t: 'h', slug: 'widening-sign-extension-and-zero-extension', text: 'Widening: sign extension and zero extension', id: 'widening' },
       { t: 'p', text: '**Widening** converts to a type with more bits: `char` → `int`, `int` → `long long`, `float` → `double`. The new type can hold every old value, so the value never changes. But the new bytes must be filled with something, and that depends on the **source** type:' },
       { t: 'list', items: [
         '**Zero extension** (source is unsigned): the new high bits are all 0. `unsigned char` 200 = `11001000` becomes `00000000 00000000 00000000 11001000` = 200.',
@@ -155,7 +155,7 @@ int main(void)
 }
 `, tryThis: ['Enter -1: 0xFF becomes either -1 or 255.', 'Enter 100: the sign bit is 0, so both widenings give the same result.'] },
 
-      { t: 'h', text: 'Narrowing: keeping the low bits', id: 'narrowing' },
+      { t: 'h', slug: 'narrowing-keeping-the-low-bits', text: 'Narrowing: keeping the low bits', id: 'narrowing' },
       { t: 'p', text: '**Narrowing** converts to a type with fewer bits: `int` → `char`, `long long` → `int`, `double` → `float`. If the value fits in the new type, it is kept exactly. If it does not fit, an integer target simply **keeps the low bits** and throws the high bits away.' },
       { t: 'list', items: [
         '**Unsigned target**: the C standard defines the result as the value **modulo 2ᴺ** (N = bits of the target). Keeping the low 8 bits *is* "modulo 256": 300 = `1 00101100` → `00101100` = 44 = 300 − 256. Negative values work too: -1 → 255.',
@@ -201,7 +201,7 @@ int main(void)
 }
 ` },
 
-      { t: 'h', text: 'Casting: converting on purpose', id: 'casting' },
+      { t: 'h', slug: 'casting-converting-on-purpose', text: 'Casting: converting on purpose', id: 'casting' },
       { t: 'p', text: 'A **cast** is an explicit conversion: write the type in parentheses before a value, `(double)sum`. It performs exactly the same conversion the compiler would do implicitly. It also tells the reader (and `-Wconversion`) that the conversion is intended.' },
       { t: 'sub', text: 'What a cast does, and what it does not' },
       { t: 'p', text: 'A cast converts the **value**. `(int)3.75f` computes the number 3 and builds the bit pattern of the `int` 3. It does **not** take the 4 bytes of the float and read them as an int: those bytes (`0x40700000`) would mean 1081081856. A cast never changes the variable it is applied to either: `(int)f` produces a new value and `f` stays 3.75.' },
@@ -248,7 +248,7 @@ int main(void)
 }
 `, tryThis: ['Enter 7 2 and replace the cast with sum / 2.0.', 'Enter -7 2: integer division truncates toward zero, giving -3.'] },
 
-      { t: 'h', text: 'Floating ↔ integer conversions', id: 'float-to-int' },
+      { t: 'h', slug: 'floating-integer-conversions', text: 'Floating ↔ integer conversions', id: 'float-to-int' },
       { t: 'sub', text: 'Floating to integer: truncation toward zero' },
       { t: 'p', text: 'Converting a `float` or `double` to an integer type **discards the fraction**: 3.99 → 3 and -3.99 → -3. That is truncation toward zero, not rounding. On x86-64 gcc emits `cvttsd2si` (the extra `t` stands for truncate).' },
       { t: 'p', text: 'If the truncated value does not fit in the target type (e.g. `(int)1e20`, or a NaN), the behaviour is **undefined**. On x86-64 the instruction happens to return `0x80000000` (INT_MIN), but the optimiser may assume it never happens, so check the range first, as below.' },
@@ -325,7 +325,7 @@ int main(void)
 }
 ` },
 
-      { t: 'h', text: 'Conversion lab' },
+      { t: 'h', slug: 'conversion-lab', text: 'Conversion lab' },
       { t: 'p', text: 'Experiment freely: choose a source type, a value and a destination type. The lab shows the source bits, the rule C applies (sign-extend, zero-extend, keep the low bits, round, or truncate a fraction), the destination bits and the resulting value. A label says whether the result is defined by C, implementation-defined (the gcc result is shown) or undefined behaviour (no result is shown). Try `int` -1 → `unsigned char`, `signed char` -128 → `unsigned int`, `double` 3.99 → `int` and `int` 16777217 → `float`.' },
       { t: 'visual', name: 'conversionLab' },
       { t: 'table', head: ['Conversion', 'Safe?', 'What happens', 'Details'], rows: [
@@ -340,7 +340,7 @@ int main(void)
       ] },
       { t: 'note', tone: 'info', title: 'Let the compiler warn you', text: 'Compile with `-Wconversion` and gcc warns about every implicit conversion that may change a value. Add a cast where the conversion is intended, and the warning goes away.' },
 
-      { t: 'h', text: 'Real-world use' },
+      { t: 'h', slug: 'real-world-use', text: 'Real-world use' },
       { t: 'uses', items: [{ icon: 'GraduationCap', title: 'Grades and statistics', text: 'Averages and percentages need a cast to `double`, or the decimals silently disappear.' }, { icon: 'Monitor', title: 'Graphics', text: 'Positions are calculated as `float` but pixels are whole numbers, so code converts with `(int)` or `lround`.' }, { icon: 'Music', title: 'Audio', text: 'Sound is processed as `double` between -1 and 1, then converted to 16-bit integers (`int16_t`) to be played or saved.' }] },
       { t: 'example', id: 'conversions-64', title: 'Report card', explain: 'Integer marks, a `double` average, a rounded `int`, and a percentage. Total 320 over 4 marks gives an average of 80.00.',
         code: `#include <stdio.h>

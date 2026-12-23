@@ -863,7 +863,7 @@ int main(void)
       {
         slug: 'sqrt',
         name: 'sqrt',
-        summary: 'Square root of a `double`. Usually one CPU instruction; a negative input gives NaN.',
+        summary: 'Square root of a `double`. On x86-64 gcc usually compiles it to one `sqrtsd` instruction; a negative input gives NaN.',
         facts: [['Header', '[[hdr:math-h]]'], ['Signature', '`double sqrt(double x)`'], ['Returns', '√x, correctly rounded; NaN if x < 0'], ['Link with', '`-lm`'], ['Variants', '`sqrtf`, `sqrtl`, `cbrt` (cube root)']],
         body: [
           { t: 'sub', text: 'Why -lm?' },

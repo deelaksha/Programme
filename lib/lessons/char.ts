@@ -16,7 +16,7 @@ char digit  = '7';     // the character 7, stored as 55
 char newline = '\\n';   // an escape sequence, stored as 10` },
       { t: 'note', tone: 'warn', title: 'Single vs double quotes', text: '`\'A\'` is one character (a `char`). `"A"` is a **string**: the character A followed by a hidden `\\0`, so 2 bytes. They are not interchangeable. See [[esc:char-literal]] and [[esc:string-literal]].' },
 
-      { t: 'h', text: 'ASCII: a number for every character', id: 'ascii' },
+      { t: 'h', slug: 'ascii-a-number-for-every-character', text: 'ASCII: a number for every character', id: 'ascii' },
       { t: 'p', text: 'Memory stores only bits (see [[bits-bytes]]). A byte can hold a number from 0 to 255, but it has no idea what a "letter" is. To store text, everyone has to agree on a **table**: this number means `A`, that number means `B`. Without a shared table, a file written on one computer would turn into garbage on another.' },
       { t: 'p', text: '**ASCII** (American Standard Code for Information Interchange, 1963) is that table. It uses 7 bits, so it has 128 codes, 0 to 127. Every C compiler you will meet uses ASCII for the basic characters.' },
       { t: 'table', head: ['Codes', 'Hex', 'What is there'], rows: [
@@ -37,7 +37,7 @@ char newline = '\\n';   // an escape sequence, stored as 10` },
       ] },
       { t: 'note', tone: 'warn', title: 'What is guaranteed', text: 'The C standard only promises that `\'0\'`..`\'9\'` are consecutive. Consecutive letters and the 32 gap are ASCII facts, true on every system you are likely to use (Linux, Windows, macOS). The portable way to change case is [[fn:toupper-tolower]].' },
 
-      { t: 'h', text: 'Explore the ASCII table' },
+      { t: 'h', slug: 'explore-the-ascii-table', text: 'Explore the ASCII table' },
       { t: 'p', text: 'Click any character to see the number C actually stores. Try `A` and `a` and compare their binary: only one bit differs. Then look at `0` to `9`.' },
       { t: 'visual', name: 'ascii' },
       { t: 'example', id: 'char-13', title: 'ASCII tricks on your input', explain: 'For every character typed, the program prints its code and uses the table layout: `c - \'0\'` for digits, `c - \'a\'` for the alphabet position, and `c ^ 32` (flip bit 5) to swap the case of a letter. With the default input `aZ7` it prints:\n`\'a\' = 97, letter 0 of the alphabet, other case \'A\'`\n`\'Z\' = 90, letter 25 of the alphabet, other case \'z\'`\n`\'7\' = 55, digit value 7`', stdin: 'aZ7',
@@ -60,7 +60,7 @@ int main(void)
 }
 `, tryThis: ['Type your name in the stdin box.', 'Add a space and a `!`: what codes do they have?', 'Type `9` and check that 57 - 48 = 9.'] },
 
-      { t: 'h', text: 'Beyond ASCII: bytes above 127' },
+      { t: 'h', slug: 'beyond-ascii-bytes-above-127', text: 'Beyond ASCII: bytes above 127' },
       { t: 'p', text: 'ASCII uses only 0 to 127, but a byte can hold up to 255. In the 1980s and 1990s each country filled 128..255 with its own letters (Latin-1 put `é` at 233), so the same byte meant different things on different computers.' },
       { t: 'p', text: 'Today almost all text is **UTF-8**: ASCII characters stay one byte with the same codes, and every other character is stored as a sequence of 2 to 4 bytes, each of them above 127. So a `char` is one byte, not always one letter, and `strlen` counts bytes (see [[fn:strlen]]).' },
       { t: 'example', id: 'char-17', title: 'How many bytes is "é"?', explain: 'The source file is UTF-8, so `é` is stored as two bytes, 0xC3 0xA9. `strlen` counts 2, and the array has 3 bytes including the `\\0`. The output is:\n`strlen("é") = 2`\n`sizeof s    = 3`\n`bytes: C3 A9`',
@@ -79,7 +79,7 @@ int main(void)
 `, tryThis: ['Replace é with A: one byte.', 'Try € (3 bytes) and print a third byte with s[2].'] },
       { t: 'note', tone: 'info', title: 'Wide characters', text: 'For handling one *character* (not byte) at a time, C has `wchar_t` (from `<wchar.h>`) and `char16_t` / `char32_t` (from `<uchar.h>`). They are not needed in this course.' },
 
-      { t: 'h', text: 'A char is a number', id: 'char-is-a-number' },
+      { t: 'h', slug: 'a-char-is-a-number', text: 'A char is a number', id: 'char-is-a-number' },
       { t: 'p', text: 'A `char` is an **integer type** exactly 1 byte wide (`sizeof(char)` is 1 by definition, and on every common system that byte has 8 bits). `char c = \'A\';` puts the number 65 into that byte, bit pattern `0100 0001`. Nothing in memory says "this is a letter".' },
       { t: 'p', text: 'Whether you see a letter or a number is decided only when you **print**: `%c` tells `printf` to look the value up in the character table and output that one byte; `%d` tells it to write the value in decimal digits. Same byte, two views.' },
       { t: 'p', text: 'When you do arithmetic, the CPU does not work on 1-byte values. C first widens every `char` to `int` (this is [[integer-promotion]]), computes in 32 bits, and only squeezes the result back into 1 byte if you store it in a `char`.' },
@@ -124,7 +124,7 @@ int main(void)
 }
 `, tryThis: ["Print c - 32 with %c. Why does it give an uppercase letter?"] },
 
-      { t: 'h', text: 'Three kinds of char' },
+      { t: 'h', slug: 'three-kinds-of-char', text: 'Three kinds of char' },
       { t: 'p', text: 'C has three distinct 1-byte character types. All three have the same size and store the same 8 bits; they differ only in how the top bit is read (see [[twos-complement]] and [[unsigned-representation]]).' },
       { t: 'table', head: ['Type', 'Range', 'Use it for'], rows: [
         ['`char`', '-128..127 or 0..255 (compiler decides)', 'Text characters'],
@@ -151,7 +151,7 @@ int main(void)
 }
 `, tryThis: ['Try signed char s = 127; s = s + 1; and print it.'] },
 
-      { t: 'h', text: 'Is plain char signed or unsigned?', id: 'char-signedness' },
+      { t: 'h', slug: 'is-plain-char-signed-or-unsigned', text: 'Is plain char signed or unsigned?', id: 'char-signedness' },
       { t: 'p', text: 'The C standard lets each platform choose whether plain `char` behaves like `signed char` or `unsigned char`. It is still a separate third type, but its range matches one of the other two.' },
       { t: 'table', head: ['Platform', 'Plain char', 'Range'], rows: [
         ['gcc / clang on x86 and x86-64 (Linux, Windows, macOS)', 'signed', '-128 to 127'],
@@ -202,7 +202,7 @@ int main(void)
 }
 `, tryThis: ['Change the text to "cafe" (plain e): now 4 letters.'] },
 
-      { t: 'h', text: "char" },
+      { t: 'h', slug: 'char', text: "char" },
       { t: 'typecard', name: "char", kind: "char", bytes: 1, range: "-128 to 127 or 0 to 255", printf: "%c (as a letter), %d (as a number)", scanf: "%c", literal: "'A'", note: "Signed on x86 Linux and Windows, unsigned on most ARM systems." },
       { t: 'p', text: "Plain `char` is the type for **text**. Every string in C is a sequence of `char` ending with `'\\0'`, and every library text function (`printf`, `strlen`, `fgets`) works with plain `char`." },
       { t: 'sub', text: 'How it is stored' },
@@ -229,7 +229,7 @@ int main(void)
 }
 `, tryThis: ["Change 'C' to 'K' and run.", "Remove the '\\0' and see why sizeof changes."] },
 
-      { t: 'h', text: "signed char" },
+      { t: 'h', slug: 'signed-char', text: "signed char" },
       { t: 'typecard', name: "signed char", kind: "char", bytes: 1, range: "-128 to 127", printf: "%hhd", scanf: "%hhd", literal: "(signed char)-5", header: "<limits.h>: SCHAR_MIN, SCHAR_MAX" },
       { t: 'p', text: "`signed char` is the smallest **signed integer** in C: one byte that can hold negative numbers. Write `signed` explicitly when you want tiny numbers rather than letters." },
       { t: 'sub', text: 'How it is stored' },
@@ -285,7 +285,7 @@ int main(void)
 }
 `, tryThis: ["Set n = 200 and compare %hhd with %hhu."] },
 
-      { t: 'h', text: "unsigned char" },
+      { t: 'h', slug: 'unsigned-char', text: "unsigned char" },
       { t: 'typecard', name: "unsigned char", kind: "char", bytes: 1, range: "0 to 255", printf: "%hhu, %02X (hex byte)", scanf: "%hhu", literal: "(unsigned char)200", header: "<limits.h>: UCHAR_MAX" },
       { t: 'p', text: "`unsigned char` is C's **byte**: 8 bits, values 0 to 255, never negative. Any object in memory can be viewed as a sequence of `unsigned char`." },
       { t: 'sub', text: 'How it is stored' },
@@ -341,7 +341,7 @@ int main(void)
 }
 `, tryThis: ["Change both variables to unsigned int and print a - b with %u."] },
 
-      { t: 'h', text: 'Escape sequences' },
+      { t: 'h', slug: 'escape-sequences', text: 'Escape sequences' },
       { t: 'p', text: 'Some characters cannot be typed between quotes, so C writes them with a backslash. Each escape is **one** `char`: `\'\\n\'` is the single byte 10. Each one has its own reference page.' },
       { t: 'table', head: ['Write', 'Meaning', 'ASCII', 'Details'], rows: [
         ['`\\n`', 'New line', '10', '[[esc:newline]]'], ['`\\t`', 'Tab', '9', '[[esc:tab]]'], ['`\\\\`', 'Backslash', '92', '[[esc:backslash]]'],
@@ -349,7 +349,7 @@ int main(void)
         ['`\\x41`', 'Any byte by hex code', '65 here', '[[esc:hex-escape]]'],
       ] },
 
-      { t: 'h', text: "Reading a character with scanf" },
+      { t: 'h', slug: 'reading-a-character-with-scanf', text: "Reading a character with scanf" },
       { t: 'p', text: '`scanf("%c", &c)` takes the **next byte** from the input, whatever it is: a letter, a space or a newline. Unlike `%d`, `%c` does not skip spaces first. The `&c` means "the address of c", so scanf knows where to store the byte ([[memory-addresses]]). How scanf walks through the input step by step is shown on [[fn:scanf]]; where the typed bytes wait before scanf reads them is [[streams-buffers]].' },
       { t: 'example', id: 'char-77', title: 'Read a character from input', explain: 'Type a character in the **stdin** box below the editor, then run. `scanf` with `%c` reads one byte and stores it in `c`; `%d` then shows its ASCII code. The return value is 1 when a character was read and `EOF` if the input was empty.',
         stdin: 'k',
@@ -368,7 +368,7 @@ int main(void)
 }
 `, tryThis: ['Type a space as the input: code 32.', 'Type `kx`: only `k` is read.', 'Empty the stdin box.'] },
 
-      { t: 'h', text: 'The leftover newline trap' },
+      { t: 'h', slug: 'the-leftover-newline-trap', text: 'The leftover newline trap', id: 'leftover-newline' },
       { t: 'p', text: 'When you type a number and press Enter, the input holds `5` and `\'\\n\'`. `scanf("%d")` takes the `5` and stops at the newline, leaving it unread. A following `scanf("%c")` grabs that newline instead of your next character. A **space before `%c`** tells scanf to skip any whitespace (spaces, tabs, newlines) first. The full rules are on [[fn:scanf]].' },
       { t: 'example', id: 'char-80', title: 'Why " %c" needs a space', explain: 'The stdin box contains `5`, a newline, then `x`. `c1` gets the newline (code 10), `c2` gets `x`.', stdin: '5\nx',
         code: `#include <stdio.h>
@@ -389,7 +389,7 @@ int main(void)
 }
 `, tryThis: ['Put several blank lines before x: " %c" still finds it.'] },
 
-      { t: 'h', text: 'EOF: why getchar returns int', id: 'eof' },
+      { t: 'h', slug: 'eof-why-getchar-returns-int', text: 'EOF: why getchar returns int', id: 'eof' },
       { t: 'p', text: '`getchar()` reads one byte of input (see [[fn:getchar]]). A byte can be any of 256 values, 0 to 255, and all of them are real data: a binary file can contain every one. So how can `getchar` say "there is no more input"? It needs a **257th** value that can never be a byte.' },
       { t: 'p', text: 'The answer: `getchar` returns an `int`. A real byte is returned as 0..255 (as an `unsigned char` converted to `int`), and end of input is the macro `EOF`, a negative number (-1 with glibc). No byte can ever equal -1 in that range, so the two cannot be confused.' },
       { t: 'sub', text: 'Where end of input comes from' },
@@ -418,8 +418,8 @@ int main(void)
 }
 `, tryThis: ['Print the value of EOF itself with %d.'] },
 
-      { t: 'h', text: 'getchar, putchar and EOF' },
-      { t: 'p', text: 'Now put the previous page to work ([[eof]]): `getchar()` reads one character into an `int`, the loop stops at `EOF`, and `putchar(c)` writes one character back ([[fn:putchar]]). Because the value is 0..255 or `EOF`, it can go straight into the `<ctype.h>` tests without a cast.' },
+      { t: 'h', slug: 'getchar-putchar-and-eof', text: 'getchar, putchar and EOF' },
+      { t: 'p', text: 'Now put the EOF rule to work ([[eof]]): `getchar()` reads one character into an `int`, the loop stops at `EOF`, and `putchar(c)` writes one character back ([[fn:putchar]]). Because the value is 0..255 or `EOF`, it can go straight into the `<ctype.h>` tests without a cast.' },
       { t: 'example', id: 'char-90', title: 'Classify every character', explain: 'Reads until the input ends. `ch - \'0\'` turns a digit character into its number value, and `toupper`/`tolower` swap case ([[fn:toupper-tolower]]). With the default input `a7Z!` the last line is `! is a symbol`.', stdin: 'a7Z!',
         code: `#include <stdio.h>
 #include <ctype.h>
@@ -441,7 +441,7 @@ int main(void)
 }
 `, tryThis: ['Change the stdin text to your name.', 'Add a second line: the newline itself is printed as a "symbol".'] },
 
-      { t: 'h', text: 'Real-world use' },
+      { t: 'h', slug: 'real-world-use', text: 'Real-world use' },
       { t: 'uses', items: [{"icon": "Lock", "title": "Password and input checks", "text": "Sign-up forms count upper-case letters, digits and symbols character by character, exactly as below."}, {"icon": "Globe", "title": "Network protocols", "text": "HTTP, SMTP and FTP messages are plain ASCII text; a web server reads them one `char` at a time."}, {"icon": "Image", "title": "Raw bytes", "text": "Image, audio and zip files are handled as arrays of `unsigned char`, the C name for a byte."}] },
       { t: 'example', id: 'char-93', title: "Password strength checker", explain: "Reads a password from stdin and checks each character with `<ctype.h>`. Change the password and run again.", stdin: "Hello2026!",
         code: `#include <stdio.h>

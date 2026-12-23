@@ -14,7 +14,7 @@ export const lesson: Lesson = {
     'Converting: binary to decimal, add the place values of the 1s; decimal to binary or hex, divide by 2 or 16 and read the remainders bottom-up; binary to hex, group 4 bits from the right; binary to octal, group 3 bits (`chmod 755` = `111 101 101`).',
     'One hex digit is exactly 4 bits, so one byte is exactly 2 hex digits. Know the common values by sight: `0xFF` = 255, `0x7FFFFFFF` = `INT_MAX`, `0xFFFFFFFF` = `UINT_MAX`, 2^10 = 1 KiB, 2^32 = 4 GiB.',
     'In C the base is only a matter of text: literals `0x1F4`, `0764`, `0b111110100` are the same value; `%x`/`%o` print hex and octal; `%i` and `strtol(s, NULL, 0)` read any prefix.',
-    'Bitwise operators `&` `|` `^` `~` `<<` `>>` work on every bit at once and compile to one CPU instruction. For unsigned values `x << n` is x × 2^n and `x >> n` is x / 2^n. Use unsigned types and `1u << n`; never shift by the width or more.',
+    'Bitwise operators `&` `|` `^` `~` `<<` `>>` work on every bit at once; on x86-64 gcc typically compiles each one to a single instruction. For unsigned values `x << n` is x × 2^n and `x >> n` is x / 2^n. Use unsigned types and `1u << n`; never shift by the width or more.',
     '`&&` `||` `!` give 0 or 1 and stop early; `&` `|` `~` work bit by bit. `==` binds tighter than `&`, so write `(flags & MASK) == MASK`.',
     'Bits as switches: test with `x & m`, set with `x |= m`, clear with `x &= ~m`, toggle with `x ^= m`. Used in GPIO registers, file permissions, TCP flags, subnet masks, RGB565 pixels, checksums and alignment `(x + 7) & ~7`.',
     'Memory is a long row of numbered bytes; a variable occupies consecutive bytes and `&x` is the address of the first one. **Little-endian** (x86-64, ARM, RISC-V, ESP32, AVR) stores the least significant byte first; **big-endian** (network protocols, PNG, IBM z) the most significant.',
@@ -23,7 +23,7 @@ export const lesson: Lesson = {
   blocks: [
     { t: 'p', text: 'Every value in a C program, whether a letter, a whole number or a decimal, ends up as a pattern of bits in memory. This lesson builds the vocabulary that C types rest on: bits and bytes, binary and hexadecimal, how memory is numbered, and in which order the bytes of a bigger value are laid out. Each idea is tied to where you meet it for real: permission bits, network packets, image files, debuggers, Intel and ARM processors and microcontroller boards.' },
 
-    { t: 'h', text: 'Bits and bytes', id: 'bits-bytes' },
+    { t: 'h', slug: 'bits-and-bytes', text: 'Bits and bytes', id: 'bits-bytes' },
     { t: 'sub', text: 'Why two states?' },
     { t: 'p', text: 'A computer is built from billions of tiny electronic switches (transistors). Each one is either conducting or not, and a wire is either near 0 volts or near the supply voltage. Telling two states apart is easy and reliable even when the voltage is a little noisy. Telling ten levels apart (for decimal digits) would be slow and error-prone, so hardware stores everything with two states, written **0** and **1**.' },
     { t: 'sub', text: 'A bit and a byte' },
@@ -67,7 +67,7 @@ int main(void)
 }
 `, tryThis: ['Change the input to 1, 2 and 4 and compare the lists.', 'Try 8 (one byte), 16, 32 and 63. Each extra bit doubles the result.', 'Try 64. Why does the program refuse? (2^64 does not fit in a 64-bit unsigned long long: its largest value is 2^64 − 1.)'] },
 
-    { t: 'h', text: 'Number systems and place value', id: 'number-systems' },
+    { t: 'h', slug: 'number-systems-and-place-value', text: 'Number systems and place value', id: 'number-systems' },
     { t: 'p', text: 'To read bit patterns as numbers you need one idea you already use every day: **place value**. In the decimal (base 10) number 4096, each digit is multiplied by the value of its place, and the places are powers of 10:' },
     { t: 'table', head: ['Place', '1000 (10³)', '100 (10²)', '10 (10¹)', '1 (10⁰)'], rows: [
       ['Digit', '4', '0', '9', '6'],
@@ -107,7 +107,7 @@ int main(void)
 }
 `, tryThis: ['Change the input to 13 2 (13 in binary).', 'Try 255 16 and 255 2. Both describe the same 8 bits.', 'Try 2026 8 (octal).'] },
 
-    { t: 'h', text: 'Binary', id: 'binary' },
+    { t: 'h', slug: 'binary', text: 'Binary', id: 'binary' },
     { t: 'p', text: 'In **binary** (base 2) there are only two digits, 0 and 1, which map directly onto the two hardware states. The place values double from right to left: 1, 2, 4, 8, 16, 32, 64, 128 for the 8 bits of a byte.' },
     { t: 'sub', text: 'Counting' },
     { t: 'p', text: 'Counting works exactly like decimal, except a place rolls over after 1 instead of after 9: 0, 1, then the ones place rolls over and carries, giving 10 (two), 11 (three), 100 (four).' },
@@ -121,10 +121,10 @@ int main(void)
     ] },
     { t: 'sub', text: 'Decimal to binary: divide by 2 repeatedly' },
     { t: 'p', text: 'Divide by 2 and write down the remainder (0 or 1). Repeat with the quotient until it reaches 0. The remainders, read **from the last to the first**, are the bits. For 13: 13/2 = 6 r **1**, 6/2 = 3 r **0**, 3/2 = 1 r **1**, 1/2 = 0 r **1** → `1101`. Each division strips off the ones place, just as dividing by 10 strips off the last decimal digit.' },
-    { t: 'p', text: 'Use the converter below: type a number in any base, watch the place-value breakdown, then step through the repeated division and the 4-bit grouping that leads to hexadecimal (next page).' },
+    { t: 'p', text: 'Use the converter below: type a number in any base, watch the place-value breakdown, then step through the repeated division and the 4-bit grouping that leads to hexadecimal ([[hexadecimal]]).' },
     { t: 'visual', name: 'numberBases' },
 
-    { t: 'h', text: 'Binary in practice' },
+    { t: 'h', slug: 'binary-in-practice', text: 'Binary in practice' },
     { t: 'example', id: 'memory-29', title: 'Decimal to binary, step by step', stdin: '13',
       explain: 'Each line is one division. The remainders are 1, 0, 1, 1 from top to bottom; read bottom-up they give `1101`. The last line computes the same bits by place value (8, 4, 2, 1) as a check.',
       code: `#include <stdio.h>
@@ -171,7 +171,7 @@ int main(void)
 `, tryThis: ['Type 11111111 (eight ones). You get 255, the largest byte value.', 'Type 100000000 (one followed by eight zeros) to get 256.', 'Add a 0 to the end of any input: the result doubles.'] },
     { t: 'note', tone: 'info', title: 'Why computers use binary', text: 'Besides matching the two-state hardware, binary makes arithmetic circuits tiny: adding two bits needs only a handful of transistors, and a 64-bit adder is 64 of those in a row passing carries along. C17 has no binary literal and no binary `printf` specifier; gcc accepts `0b1101` as an extension (standard since C23, see [[esc:binary-literal]]). Programmers write hexadecimal instead.' },
 
-    { t: 'h', text: 'Hexadecimal', id: 'hexadecimal' },
+    { t: 'h', slug: 'hexadecimal', text: 'Hexadecimal', id: 'hexadecimal' },
     { t: 'p', text: 'Binary is exact but long: the number 2026 is `11111101010`, and a 32-bit value is 32 digits that are easy to miscount. **Hexadecimal** (base 16, "hex") fixes that. It needs 16 digits, so after 0–9 it uses the letters A–F for 10–15.' },
     { t: 'sub', text: 'One hex digit = 4 bits' },
     { t: 'p', text: '16 = 2⁴, so every hex digit stands for exactly one group of 4 bits, and **two hex digits are exactly one byte**. That makes conversion a lookup instead of arithmetic:' },
@@ -216,7 +216,7 @@ int main(void)
 }
 `, tryThis: ['Type 0xFF, then 0x100. One byte full of ones, then the first value that needs a second byte.', 'Type 0xDEADBEEF and check that each hex digit matches its 4-bit group.', 'Type 0755 (octal) and look at the bits in groups of three.'] },
 
-    { t: 'h', text: 'Where you meet hex every day' },
+    { t: 'h', slug: 'where-you-meet-hex-every-day', text: 'Where you meet hex every day' },
     { t: 'p', text: 'Hex exists because engineers need to read raw bytes, and decimal hides the byte boundaries: 3,735,928,559 tells you nothing, but `0xDEADBEEF` shows four bytes `DE AD BE EF` at a glance. Wherever bytes are shown to a human, they are shown in hex.' },
     { t: 'table', head: ['Where', 'What it looks like', 'What the hex tells you'], rows: [
       ['Debugger, crash dump', '`segfault at 0000000000000000`, `rip 0x401136`', 'an address; on x86-64 Linux user-space addresses go up to `0x00007fffffffffff` (47 bits)'],
@@ -276,7 +276,7 @@ int main(void)
 }
 `, tryThis: ['Try #FFFFFF (white) and #000000 (black).', 'Try #1098AD, the colour of this lesson.'] },
 
-    { t: 'h', text: 'Conversion tables' },
+    { t: 'h', slug: 'conversion-tables', text: 'Conversion tables' },
     { t: 'p', text: 'Programmers do not convert most numbers by hand: they know the common ones by sight. These three tables are the ones worth keeping open until they stick.' },
     { t: 'sub', text: 'The first 16 numbers in four bases' },
     { t: 'p', text: 'Every hex digit and every octal digit is in here. Learn the binary column for 0–15 and you can convert any hex number to binary on sight, one digit at a time.' },
@@ -350,7 +350,7 @@ int main(void)
       ['64', '18,446,744,073,709,551,616', '`0x10000000000000000`', '`ULLONG_MAX` + 1; 16 EiB, the 64-bit address space'],
     ] },
 
-    { t: 'h', text: 'Converting by hand' },
+    { t: 'h', slug: 'converting-by-hand', text: 'Converting by hand', id: 'converting-by-hand' },
     { t: 'p', text: 'Each method below is one rule plus one worked number. All of them rest on place value ([[number-systems]]).' },
     { t: 'sub', text: 'Decimal to binary' },
     { t: 'p', text: 'Divide by 2 and read the remainders bottom-up, as shown on [[binary]] with 13 → `1101`. The example "Decimal to binary, step by step" prints the divisions for any number.' },
@@ -388,7 +388,7 @@ int main(void)
     ] },
     { t: 'p', text: '8 = 2³, so one octal digit is exactly 3 bits, just as one hex digit is exactly 4. That is why Unix permissions, which come in groups of 3 bits, are written in octal.' },
 
-    { t: 'h', text: 'Conversions in C' },
+    { t: 'h', slug: 'conversions-in-c', text: 'Conversions in C' },
     { t: 'p', text: 'C does the conversions for you as soon as text goes in or out. Inside the program there is only one value, stored in binary; the base is a property of the text you write, read or print.' },
     { t: 'table', head: ['Direction', 'C tool', 'Example', 'Result'], rows: [
       ['source code → value', 'decimal, `0x` prefix ([[esc:hex-literal]]), leading `0` ([[esc:octal-literal]]), `0b` prefix ([[esc:binary-literal]], gcc extension, standard in C23)', '`500`, `0x1F4`, `0764`, `0b111110100`', 'all four are the same `int`'],
@@ -401,7 +401,7 @@ int main(void)
     ] },
     { t: 'note', tone: 'warn', title: 'A leading zero changes the base', text: '`int perms = 0755;` is 493, which is what `chmod` expects. `int code = 010;` is 8, not 10. The same happens with `%i` and `strtol(s, NULL, 0)` on input: typing `010` gives 8. Read with `%d` or base 10 when a user types numbers with leading zeros, such as dates or postcodes.' },
     { t: 'example', id: 'memory-79', title: 'Base converter with the working shown', stdin: '2026',
-      explain: '`strtoul` with base 0 accepts `2026`, `0x7EA` or `03752` and gives the same value. Then the program shows each method from the previous page on that value: dividing by 16 gives the remainders 10 (A), 14 (E), 7, read bottom-up as `0x7EA`; the bits grouped in 4s read `0111 1110 1010` → `7 E A`; grouped in 3s `011 111 101 010` → `3 7 5 2` = `03752`; and the hex digits times their place values add back up to 2026.',
+      explain: '`strtoul` with base 0 accepts `2026`, `0x7EA` or `03752` and gives the same value. Then the program shows each method from [[converting-by-hand]] on that value: dividing by 16 gives the remainders 10 (A), 14 (E), 7, read bottom-up as `0x7EA`; the bits grouped in 4s read `0111 1110 1010` → `7 E A`; grouped in 3s `011 111 101 010` → `3 7 5 2` = `03752`; and the hex digits times their place values add back up to 2026.',
       code: `#include <stdio.h>
 #include <stdlib.h>
 
@@ -466,7 +466,7 @@ int main(void)
 }
 `, tryThis: ['Type 0x7EA and then 03752: every line stays the same, because it is the same number.', 'Try 255, 256 and 0xFFFFFFFF.', 'Try 0b101 or 12abc: `end` does not reach the end of the text, so the input is rejected.'] },
 
-    { t: 'h', text: 'Bitwise operators', id: 'bit-operators' },
+    { t: 'h', slug: 'bitwise-operators', text: 'Bitwise operators', id: 'bit-operators' },
     { t: 'p', text: 'The arithmetic operators treat a value as one number. The **bitwise operators** treat it as a row of separate bits: bit 0 of the result depends only on bit 0 of the inputs, bit 1 only on bit 1, and so on. That is what lets one byte hold 8 independent switches.' },
     { t: 'sub', text: 'Truth tables' },
     { t: 'p', text: 'A truth table lists every combination of input bits and the result. AND is 1 only if **both** bits are 1. OR is 1 if **at least one** is 1. XOR (exclusive or) is 1 if the bits are **different**. NOT flips a single bit.' },
@@ -489,7 +489,7 @@ int main(void)
     ] },
     { t: 'p', text: 'The operands are promoted to `int` first ([[integer-promotion]]), so with an `unsigned char` of 0xCA, `~c` is really the 32-bit `0xFFFFFF35`. Storing it back into an `unsigned char` keeps the low byte `0x35`, the 8-bit answer in the table.' },
     { t: 'sub', text: 'How the CPU does it' },
-    { t: 'p', text: 'Each C operator becomes a single instruction that works on all 64 bits of a register at the same time, in parallel, usually in one clock cycle. In hardware an AND instruction is 64 AND gates side by side, each made of a few transistors: the truth table above, built in silicon.' },
+    { t: 'p', text: 'On x86-64, gcc usually turns each of these operators into a single instruction that works on all 64 bits of a register at the same time, in parallel; modern CPUs finish such simple instructions in about one clock cycle. C itself promises none of this: the compiler may combine, reorder or remove operations. In hardware an AND instruction is 64 AND gates side by side, each made of a few transistors: the truth table above, built in silicon.' },
     { t: 'table', head: ['C', 'x86-64 (Intel, AMD)', 'ARM (Raspberry Pi, Apple M, STM32)'], rows: [
       ['`&`', '`and` (and `test`, which only sets the flags: how `if (x & m)` compiles)', '`AND` (`TST` to only test)'],
       ['`|`', '`or`', '`ORR`'],
@@ -501,7 +501,7 @@ int main(void)
     { t: 'p', text: 'Try it in the lab: type two bytes, press AND, OR, XOR, NOT or a shift and watch every bit column, or pick a preset such as "Is bit 3 on?", "Subnet: network part" or "\'A\' → \'a\'" to see a real use.' },
     { t: 'visual', name: 'bitwiseLab' },
 
-    { t: 'h', text: 'Shifts: multiply and divide by powers of 2' },
+    { t: 'h', slug: 'shifts-multiply-and-divide-by-powers-of-2', text: 'Shifts: multiply and divide by powers of 2' },
     { t: 'p', text: 'Shifting left by one place moves every bit to the next place value up, which doubles the number, exactly like appending a 0 in decimal multiplies by 10. So for unsigned values `x << n` is x × 2ⁿ and `x >> n` is x ÷ 2ⁿ with the remainder dropped. `x & (2ⁿ − 1)` is the remainder: `x & 7` is `x % 8`.' },
     { t: 'table', head: ['Expression', 'Bits (8 shown)', 'Value', 'Same as'], rows: [
       ['`13`', '`0000 1101`', '13', ''],
@@ -537,7 +537,7 @@ int main(void)
 }
 `, tryThis: ['Try `200 -16 2`: -16 >> 2 and -16 / 4 are both -4.', 'Try `1 -1 5`: -1 >> n stays -1 forever, because the sign bit is copied in.', 'Try `3000000000 7 1`: 3000000000 << 1 does not fit in 32 bits, so the unsigned result wraps ([[unsigned-wraparound]]).'] },
 
-    { t: 'h', text: 'Logical versus bitwise operators' },
+    { t: 'h', slug: 'logical-versus-bitwise-operators', text: 'Logical versus bitwise operators' },
     { t: 'p', text: 'C has two families that look alike: the **logical** operators `&&`, `||`, `!` from conditions ([[truthiness]], [[comparison-results]]) and the **bitwise** `&`, `|`, `~`. Mixing them up compiles fine and gives wrong answers.' },
     { t: 'table', head: ['', 'Logical `&&` `||` `!`', 'Bitwise `&` `|` `~`'], rows: [
       ['Works on', 'the whole value as true (non-zero) or false (0)', 'each bit separately'],
@@ -578,8 +578,8 @@ int main(void)
 }
 `, tryThis: ['Try flags `0C`: both bits are set, the correct test prints 1 and the buggy one prints 0.', 'Try flags `04`: the buggy test prints 0, so it looks correct here. Testing with one input is not enough.', 'Try x = 0: `!0` is 1 and `~0` is -1 (all bits set).'] },
 
-    { t: 'h', text: 'Bits as switches: flags, permissions, GPIO' },
-    { t: 'p', text: 'Often a number is not used as a quantity at all. Each bit is a separate yes/no switch, so one byte holds 8 answers and one 32-bit word holds 32. Hardware and operating systems do this everywhere because it is compact and the CPU can test or change one bit in a single instruction.' },
+    { t: 'h', slug: 'bits-as-switches-flags-permissions-gpio', text: 'Bits as switches: flags, permissions, GPIO' },
+    { t: 'p', text: 'Often a number is not used as a quantity at all. Each bit is a separate yes/no switch, so one byte holds 8 answers and one 32-bit word holds 32. Hardware and operating systems do this everywhere because it is compact and a typical CPU can test or change one bit with one or two instructions.' },
     { t: 'list', items: [
       '**File permissions (Linux, macOS):** 9 bits, read/write/execute for owner, group and others. `chmod 755` is octal: 7 = `111` (rwx), 5 = `101` (r-x).',
       '**TCP flags:** one byte in every TCP header. SYN = `0x02`, ACK = `0x10`, FIN = `0x01`, RST = `0x04`. A connection starts with SYN, then SYN+ACK (`0x12`), then ACK.',
@@ -639,7 +639,7 @@ int main(void)
 }
 `, tryThis: ['Try 0x02 (the first packet, SYN) and 0x10 (plain ACK).', 'Try 0x11 (FIN+ACK, closing) and 0x04 (connection reset).', 'Try 0x18: PSH+ACK, the usual flags on a packet carrying data.'] },
 
-    { t: 'h', text: 'Bit tricks you will see in real code' },
+    { t: 'h', slug: 'bit-tricks-you-will-see-in-real-code', text: 'Bit tricks you will see in real code' },
     { t: 'p', text: 'These one-line expressions turn up in drivers, network stacks, graphics code and operating systems. Each is built from the operators in [[bit-operators]]; `n` is a bit number, `x` an unsigned value.' },
     { t: 'table', head: ['Task', 'Expression', 'Where it is used'], rows: [
       ['test bit n', '`x & (1u << n)`', 'read a GPIO input pin; check a "ready" bit in a status register'],
@@ -725,7 +725,7 @@ int main(void)
 }
 `, tryThis: ['Try 1023, 1024 and 1025.', 'Try 4095 and 8191: both round up to the next page.', 'Change `~7ul` to `~15ul` and `+ 7` to `+ 15` to align to 16, as glibc `malloc` does on x86-64.'] },
 
-    { t: 'h', text: 'Bit tricks for networks, colours and checksums' },
+    { t: 'h', slug: 'bit-tricks-for-networks-colours-and-checksums', text: 'Bit tricks for networks, colours and checksums' },
     { t: 'sub', text: 'IPv4 subnets' },
     { t: 'p', text: 'An address like `192.168.1.130/26` means: the first 26 bits name the network, the other 6 bits name a machine in it. The **subnet mask** is 26 ones followed by 6 zeros. AND with the mask keeps the network part; OR with the inverted mask sets all host bits and gives the broadcast address. Your router does this AND for every packet to decide where it goes.' },
     { t: 'example', id: 'memory-128', title: 'Subnet calculator', stdin: '192.168.1.130/26',
@@ -840,7 +840,7 @@ int main(void)
 }
 `, tryThis: ['Change `1000` to `1001`: the computed checksum changes and the program says CORRUPTED.', 'Swap two characters, e.g. `PMTK202`: XOR does not notice reordering. Stronger checks such as CRC do.', 'Try `$PMTK605*31`, the GPS "query firmware version" command.'] },
 
-    { t: 'h', text: 'Memory and addresses', id: 'memory-addresses' },
+    { t: 'h', slug: 'memory-and-addresses', text: 'Memory and addresses', id: 'memory-addresses' },
     { t: 'p', text: 'While a program runs, its variables live in **memory** (RAM). Think of memory as one very long row of bytes. Each byte has a number, its **address**, counting up from 0. The CPU reads or writes memory by sending an address: "give me the byte at 1000", "store this at 1001".' },
     { t: 'p', text: 'A value bigger than one byte occupies several **consecutive** bytes. If a 4-byte `int x` is placed at address 1000, it uses bytes 1000, 1001, 1002 and 1003, and the next free byte is 1004. The **address of a variable** is the address of its first (lowest) byte; the type tells the compiler how many bytes follow ([[why-types]]).' },
     { t: 'table', head: ['Address', '1000', '1001', '1002', '1003', '1004'], rows: [
@@ -862,7 +862,7 @@ printf("x uses %zu bytes\\n", sizeof x);   // 4 on gcc / x86-64` },
     ] },
     { t: 'p', text: 'On every one of these, memory is **byte-addressable**: each address names one byte, even if the CPU loads 4 or 8 bytes at once. That is why the next question matters: in which order do those bytes sit?' },
 
-    { t: 'h', text: 'Byte order: endianness', id: 'endianness' },
+    { t: 'h', slug: 'byte-order-endianness', text: 'Byte order: endianness', id: 'endianness' },
     { t: 'p', text: 'A 4-byte value such as `0x12345678` consists of the bytes `12`, `34`, `56` and `78` (two hex digits per byte). `12` is the **most significant** byte (it holds the biggest place values) and `78` the **least significant**. When the value is stored at addresses 1000–1003, which byte goes first? Machines disagree:' },
     { t: 'table', head: ['Address', '1000', '1001', '1002', '1003'], rows: [
       ['**Little-endian** (x86-64, ARM in practice, RISC-V)', '`78`', '`56`', '`34`', '`12`'],
@@ -878,7 +878,7 @@ printf("x uses %zu bytes\\n", sizeof x);   // 4 on gcc / x86-64` },
     { t: 'p', text: 'Pick a type and a value below, see its bytes at consecutive addresses, and flip between little- and big-endian to watch the order change.' },
     { t: 'visual', name: 'memoryBytes' },
 
-    { t: 'h', text: 'Seeing the bytes of an int' },
+    { t: 'h', slug: 'seeing-the-bytes-of-an-int', text: 'Seeing the bytes of an int' },
     { t: 'p', text: 'To look at the bytes, the next example copies the int into `unsigned char bytes[4]`: an **array**, a row of 4 one-byte boxes numbered 0 to 3 (arrays get their own lesson later). `memcpy` ([[fn:memcpy-memmove]]) copies the bytes exactly as they lie in memory, so `bytes[0]` is the byte at the lowest address.' },
     { t: 'example', id: 'memory-157', title: 'Which byte comes first?', stdin: '12345678',
       explain: 'The input is read as hex. On gcc / x86-64 Linux the lowest address holds `78`, the least significant byte: `+0: 78`, `+1: 56`, `+2: 34`, `+3: 12`, followed by `little-endian`.',
@@ -927,7 +927,7 @@ int main(void)
 }
 `, tryThis: ['Try 65535 and 65536.', 'Try -2 and -256.'] },
 
-    { t: 'h', text: 'Endianness on real hardware' },
+    { t: 'h', slug: 'endianness-on-real-hardware', text: 'Endianness on real hardware' },
     { t: 'p', text: 'Almost every CPU you will program today is little-endian. Big-endian lives on in network protocols, file formats and some servers and routers. Here is where common hardware stands:' },
     { t: 'table', head: ['Hardware', 'Byte order', 'Notes'], rows: [
       ['Intel / AMD x86-64 (PCs, laptops, most servers)', 'little', 'byte-addressable, 64-bit registers; reads unaligned data in hardware'],
@@ -938,7 +938,7 @@ int main(void)
       ['IBM z mainframes', 'big', 'banks and airlines still run them'],
       ['PowerPC Macs (G3/G4/G5), many MIPS-based home routers', 'big', 'why old Mac files and router firmware tools have byte-order code'],
     ] },
-    { t: 'sub', text: 'Swapping bytes is one instruction' },
+    { t: 'sub', text: 'Swapping bytes: one instruction on x86-64' },
     { t: 'p', text: 'Because converting between the two orders is so common, CPUs have instructions for it. x86-64 has `bswap` (reverse the 4 or 8 bytes of a register) and, on newer Intel and AMD chips, `movbe` (load or store with the bytes reversed). ARM has `REV` (reverse 4 bytes) and `REV16` (swap the bytes inside each 16-bit half). In C you write either the shift version or gcc\'s `__builtin_bswap32`; with `-O2`, gcc turns both into a single `bswap` on x86-64.' },
     { t: 'example', id: 'memory-164', title: 'Check the byte order and swap it', stdin: 'DEADBEEF',
       explain: 'On x86-64 (little-endian) the first line is `compiled for a little-endian CPU` (gcc defines `__BYTE_ORDER__` for the target), and the bytes in memory are `EF BE AD DE`: reversed. Both swaps give `0xEFBEADDE`. The shift version moves each byte to its mirror position: the top byte `>> 24` to the bottom, the bottom byte `<< 24` to the top, and the two middle bytes by 8 places, with `&` masks keeping only the byte that belongs there.',
@@ -972,7 +972,7 @@ int main(void)
 }
 `, tryThis: ['Try 12345678 and 000000FF.', 'Swap twice in your head: swapping 0xEFBEADDE gives back 0xDEADBEEF.', 'Try 11111111. Why does swapping change nothing?'] },
 
-    { t: 'h', text: 'Bugs that byte order causes, and the fix' },
+    { t: 'h', slug: 'bugs-that-byte-order-causes-and-the-fix', text: 'Bugs that byte order causes, and the fix' },
     { t: 'p', text: '**Scenario:** you write a tool that prints the size of a PNG image. The PNG format stores every number big-endian. Your laptop is little-endian x86-64. The first 24 bytes of a 1920 × 1080 PNG are:' },
     { t: 'table', head: ['Offset', 'Bytes (hex)', 'Meaning'], rows: [
       ['0–7', '`89 50 4E 47 0D 0A 1A 0A`', 'signature (`50 4E 47` is "PNG" in ASCII)'],
@@ -1015,18 +1015,18 @@ int main(void)
     { t: 'note', tone: 'warn', title: 'Cast before shifting by 24', text: 'In `f[16] << 24` the byte is first promoted to `int` ([[integer-promotion]]). For a byte of `0x80` or more, the result does not fit in a signed `int`, which is undefined behaviour ([[signed-overflow]]). Casting each byte to `uint32_t` first makes the shift unsigned and always defined.' },
     { t: 'p', text: '**Little-endian formats** need the mirror image: `f[0] | f[1] << 8 | f[2] << 16 | (uint32_t)f[3] << 24`. You need it for BMP image headers, WAV audio headers and x86 machine code, where `mov eax, 0x12345678` is encoded as `B8 78 56 34 12`. TIFF files even say which order they use: they start with `II` (Intel, little-endian) or `MM` (Motorola, big-endian).' },
 
-    { t: 'h', text: 'Reading bytes safely: memcpy and unions' },
+    { t: 'h', slug: 'reading-bytes-safely-memcpy-and-unions', text: 'Reading bytes safely: memcpy and unions' },
     { t: 'p', text: 'A common shortcut in older C code is to treat the address of some bytes as the address of an int and read through it. It uses pointers (they come later in the course), but you will see it in real code, so learn to recognise it:' },
     { t: 'code', caption: 'Bad and good ways to get a 4-byte number out of a byte buffer', code: `uint32_t v1 = *(uint32_t *)&f[17];    // BAD: may be misaligned, undefined behaviour
 
 uint32_t v2;
 memcpy(&v2, &f[17], 4);               // OK: copies the bytes, any address
-                                      // (still host byte order, see previous page)` },
+                                      // (still host byte order: see the byte-order bugs page)` },
     { t: 'list', items: [
       '**Alignment.** A 4-byte value is *aligned* when its address is a multiple of 4. `&f[17]` usually is not. x86-64 handles unaligned loads in hardware, so the bug hides on your PC. A Cortex-M0/M0+ (ARMv6-M, used in many cheap boards) raises a HardFault and the board stops; older ARM cores and SPARC fault or load wrong data. Code that worked on the laptop crashes on the device.',
       '**The C standard says undefined.** Reading through a misaligned pointer, or reading bytes as a different type this way (the *strict aliasing* rule), is undefined behaviour. gcc\'s optimiser may assume it never happens, so it can break even on x86-64.',
       '**`memcpy` costs nothing.** For a fixed 4-byte copy, gcc emits one ordinary load instruction where the CPU allows it. It is the portable way to say "these bytes are a `uint32_t`".',
-      '**Byte order is still the host\'s.** Neither version fixes endianness; for file and network data use the shifts or `ntohl` (next page).',
+      '**Byte order is still the host\'s.** Neither version fixes endianness; for file and network data use the shifts or `ntohl` ([[network-byte-order]]).',
     ] },
     { t: 'example', id: 'memory-175', edge: true, title: 'A union: two views of the same bytes', stdin: '0A0B0C0D',
       explain: 'A `union` ([[kw:union]]) stores all its members in the same bytes, so `u.word` and `u.byte` are two views of one 4-byte box. Copy the pattern for now; unions are covered with structs later. On x86-64 (little-endian) `0x0A0B0C0D` shows bytes `0D 0C 0B 0A`. Then the program writes the bytes `01 00 00 00` and reads the word: `1`, because the first byte is the least significant one. A big-endian machine would print `16777216` (0x01000000). Reading a union member other than the one last written is allowed in C (not in C++).',
@@ -1054,7 +1054,7 @@ int main(void)
 }
 `, tryThis: ['Predict the bytes of 0x00000100 before running.', 'Change the second part to write `00 00 00 01`. What word do you get on x86-64?'] },
 
-    { t: 'h', text: 'Talking to the network' },
+    { t: 'h', slug: 'talking-to-the-network', text: 'Talking to the network', id: 'network-byte-order' },
     { t: 'p', text: 'One complete packet field is worked through byte by byte in the Exact-width types lesson: the bytes `0x81 0x00` becoming the VLAN marker 0x8100 ([[vlan-packet]]). This page covers the conversions you need for any field.' },
     { t: 'p', text: 'The Internet protocols were defined in the late 1970s and early 1980s, when many of the machines on the network were big-endian, and they fixed one order for every multi-byte field: big-endian, called **network byte order**. Every IPv4, TCP and UDP header uses it, whatever CPU sent the packet.' },
     { t: 'p', text: 'POSIX systems (Linux, macOS) give you four converters in `<arpa/inet.h>`: `htons` and `htonl` (**h**ost **to** **n**etwork, **s**hort = 16-bit, **l**ong = 32-bit) before sending, `ntohs` and `ntohl` after receiving. On a big-endian host they do nothing; on x86-64 and ARM they swap the bytes. Write them every time and the same code is correct on both.' },
@@ -1121,7 +1121,7 @@ int main(void)
 }
 `, tryThis: ['Change byte 9 from 11 to 06: the packet becomes TCP.', 'Change bytes 2-3 to `05 DC` (1500, the usual Ethernet maximum).', 'Change byte 8 (TTL) to 01: a router that receives it must drop it and reply with an ICMP "time exceeded" (this is how `traceroute` works).'] },
 
-    { t: 'h', text: 'Sending data to files and other machines' },
+    { t: 'h', slug: 'sending-data-to-files-and-other-machines', text: 'Sending data to files and other machines' },
     { t: 'p', text: '**Scenario:** an STM32 sensor board sends a reading (sensor id, temperature, time) to a Raspberry Pi or a PC server, or your program saves it to a file that another program reads later. The tempting code sends the variable\'s bytes as they are:' },
     { t: 'code', caption: 'The classic mistake (structs come later in the course; just recognise the pattern)', code: `struct reading {
     uint16_t sensor_id;      // 2 bytes, then 2 invisible padding bytes
@@ -1177,7 +1177,7 @@ int main(void)
 }
 `, tryThis: ['Try a positive temperature such as 2350 (23.50 C).', 'Try id 258: the first two bytes become `01 02`.', 'Try time 0 and time 4294967295 (the largest 32-bit value; it runs out in the year 2106).'] },
 
-    { t: 'h', text: 'Real-world use' },
+    { t: 'h', slug: 'real-world-use', text: 'Real-world use' },
     { t: 'uses', items: [
       { icon: 'Network', title: 'Packets and Wireshark', text: 'Every IPv4, TCP and UDP header is big-endian. Network code calls `htons`/`htonl` before sending and `ntohs`/`ntohl` after receiving; Wireshark shows the raw bytes in hex.' },
       { icon: 'FileImage', title: 'File formats', text: 'PNG, JPEG and Java `.class` files (which start with `CA FE BA BE`) are big-endian; BMP and WAV headers are little-endian; TIFF says which with `II` or `MM`. A file parser must know the order of every field.' },

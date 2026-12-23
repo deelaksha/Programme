@@ -66,11 +66,24 @@ test('counters agree and a new learner gets no completion', () => {
   const c = courseStats(M.EMPTY, LESSONS);
   assert.equal(c.complete, false);
   assert.equal(c.pagesDone, 0);
-  assert.equal(c.pages, 178);
-  assert.equal(c.examples, 193);   // 192 at the baseline + the VLAN packet example
+  assert.equal(c.pages + c.optional, LESSONS.reduce((n, l) => n + lessonParts(l).length, 0));
+  assert.equal(c.optional, 3);     // the memory lesson's applied labs
+  assert.ok(c.examples > 150);     // required pages only
   let p = M.EMPTY;
   for (const part of lessonParts(headers)) p = M.setPageComplete(p, `headers/${part.slug}`, true);
   assert.equal(lessonStats(p, headers).complete, true);
   assert.equal(courseStats(p, LESSONS).lessonsDone, 1);
   assert.equal(courseStats(p, LESSONS).complete, false);
+});
+
+test('optional lab pages never block course completion', () => {
+  const { LESSONS } = require(`${process.env.LIB}/lessons.js`);
+  const { lessonParts, courseStats, partKey } = require(`${process.env.LIB}/parts.js`);
+  const required = LESSONS.flatMap(l => lessonParts(l).filter(p => !p.advanced).map(p => partKey(l.id, p.slug)));
+  const p = { visited: [], completed: required, incomplete: [], examples: [], visuals: [] };
+  const c = courseStats(p, LESSONS);
+  assert.ok(c.optional >= 3, 'memory has optional labs');
+  assert.equal(c.optionalDone, 0);
+  assert.equal(c.pagesDone, c.pages);
+  assert.equal(c.complete, true);
 });

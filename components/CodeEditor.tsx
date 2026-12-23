@@ -112,6 +112,8 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
 
   const lines = code.split('\n').length;
   const edited = code !== initialCode;
+  // Reset covers everything the learner can change: code, keyboard input and arguments.
+  const changed = edited || stdin !== (initialStdin ?? '') || args !== (initialArgs ?? '');
   const stale = !!ranWith && (ranWith.code !== code || ranWith.stdin !== stdin || ranWith.args !== args);
   const collapsed = !expanded && lines > COLLAPSE_AT;
 
@@ -244,9 +246,9 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
         <button className="ghost" onClick={copy} title="Copy code">{copied ? <Check size={14} /> : <Copy size={14} />} <span className="lbl">{copied ? 'Copied' : 'Copy'}</span></button>
         <button className="ghost" onClick={download} title="Download as main.c" aria-label="Download as main.c"><Download size={14} /></button>
         <button className="ghost" onClick={() => {
-          if (!window.confirm('Discard your changes and restore the original example?')) return;
-          setCode(initialCode); setResult(null); setRanWith(null);
-        }} disabled={!edited} title="Restore the original example"><RotateCcw size={14} /> <span className="lbl">Reset</span></button>
+          if (!window.confirm('Discard your changes and restore the original code, input and arguments?')) return;
+          setCode(initialCode); setStdin(initialStdin ?? ''); setArgs(initialArgs ?? ''); setResult(null); setRanWith(null);
+        }} disabled={!changed} title="Restore the original example"><RotateCcw size={14} /> <span className="lbl">Reset</span></button>
         <button className="ghost" onClick={() => setFull(f => !f)} aria-pressed={full} title={full ? 'Exit full screen (Esc)' : 'Full screen'} aria-label={full ? 'Exit full screen' : 'Full screen'}>{full ? <Minimize2 size={14} /> : <Maximize2 size={14} />}</button>
         {running
           ? <button className="run stop" onClick={cancel} title="Stop waiting for this run"><Square size={12} fill="currentColor" /> Stop</button>

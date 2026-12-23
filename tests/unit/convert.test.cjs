@@ -1,7 +1,8 @@
 // Conversion Lab arithmetic. Expected values were checked against gcc 13 on x86-64 Linux.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { convert, CONV_TYPES, formatFloat, parseInput } = require(`${process.env.LIB}/convert.js`);
+const C = require(`${process.env.LIB}/convert.js`);
+const { convert, CONV_TYPES, formatFloat, parseInput } = C;
 const T = n => CONV_TYPES.find(t => t.name === n);
 const c = (from, to, text) => convert(T(from), T(to), text);
 
@@ -91,4 +92,20 @@ test('source values that do not fit are explained', () => {
   assert.match(c('float', 'double', '0.1').src.note, /nearest float is 0\.100000001 /);
   assert.match(c('double', 'float', '1e40').how, /overflows to \*\*inf\*\*/);
   assert.equal(c('float', 'double', '0.1').dst.text, '0.10000000149011612');
+});
+
+test('integer input follows C17 integer constants: 010 is octal 8, 08 is invalid', () => {
+  const { parseIntLiteral } = C;
+  assert.equal(parseIntLiteral('010').value, 8n);
+  assert.equal(parseIntLiteral('010').base, 8);
+  assert.equal(parseIntLiteral('08'), null);
+  assert.equal(parseIntLiteral('0').value, 0n);
+  assert.equal(parseIntLiteral('0x1F').value, 31n);
+  assert.equal(parseIntLiteral('-0x80').value, -128n);
+  assert.match(parseIntLiteral('0b101').note, /GCC extension/);
+  assert.equal(parseIntLiteral('12abc'), null);
+  const r = C.convert(T('int'), T('int'), '010');
+  assert.equal(r.src.text, '8');
+  assert.match(r.src.note, /octal/);
+  assert.equal(C.convert(T('int'), T('unsigned char'), '08'), null);
 });

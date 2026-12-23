@@ -20,7 +20,27 @@ const EXPECT = {
   sizeof: /sizeof/,
   endian: /endian|byte order/i,
   scanset: /scanf/,
+  'printf()': /Library function: printf/,
+  'fgets()': /Library function: fgets/,
+  int: /int/,
+  'unsigned int': /unsigned/i,
+  '%d': /Format specifier: %d/,
+  '%lf': /Format specifier: %f/,
+  '%Lf': /Format specifier: %Lf/,
+  '++': /\+\+|increment/i,
+  '--': /--|decrement/i,
+  '->': /->|struct|member/i,
+  '&&': /logical|&&/i,
+  '||': /logical|\|\|/i,
+  malloc: /malloc/,
 };
+
+test('case-sensitive specifiers rank the exact one first', () => {
+  assert.match(top('%lf', 1)[0], /Format specifier: (%f |scanf: %lf)/);
+  assert.ok(!/%Lf/.test(top('%lf', 2).join()), 'long double card must not outrank %lf matches');
+  assert.match(top('%Lf', 1)[0], /Format specifier: %Lf/);
+  assert.match(top('printf()', 1)[0], /Library function: printf /);
+});
 
 for (const [q, re] of Object.entries(EXPECT)) test(`search "${q}" finds the right thing near the top`, () => {
   const t = top(q, 3);

@@ -3,7 +3,7 @@ import { COURSE } from './course';
 import { slug } from './slug';
 
 /** What a page asks the learner to do; a page can have several. Derived from its content, so the labels are always accurate. */
-export type Activity = 'code' | 'lab' | 'reference' | 'reading' | 'summary';
+export type Activity = 'code' | 'lab' | 'exercise' | 'quiz' | 'reference' | 'reading' | 'summary';
 
 /** One page of a lesson. `idx` is each block's position in the lesson source (a React key only, never a storage key). */
 export type Part = {
@@ -22,7 +22,9 @@ function activitiesOf(kind: Part['kind'], blocks: { b: Block }[]): Activity[] {
   const has = (t: Block['t']) => blocks.some(x => x.b.t === t);
   const a: Activity[] = [];
   if (has('example')) a.push('code');
-  if (has('visual')) a.push('lab');
+  if (has('visual') || has('trace')) a.push('lab');
+  if (has('exercise')) a.push('exercise');
+  if (has('quiz')) a.push('quiz');
   if (has('table') || has('typecard')) a.push('reference');
   if (!a.length || blocks.filter(x => x.b.t === 'p').length >= 3) a.push('reading');
   return a;
@@ -32,7 +34,7 @@ function activitiesOf(kind: Part['kind'], blocks: { b: Block }[]): Activity[] {
 function splitPages(lesson: Lesson) {
   const pages: Omit<Part, 'section' | 'advanced' | 'activities'>[] = [{ slug: 'introduction', title: 'Introduction', kind: 'intro', blocks: [] }];
   lesson.blocks.forEach((b, idx) => {
-    if (b.t === 'h') pages.push({ slug: slug(b.text), title: b.text, kind: 'section', blocks: [] });
+    if (b.t === 'h') pages.push({ slug: b.slug, title: b.text, kind: 'section', blocks: [] });
     else pages[pages.length - 1].blocks.push({ b, idx });
   });
   pages.push({ slug: 'key-points', title: 'Key points', kind: 'summary', blocks: [] });
@@ -119,15 +121,24 @@ export function isPageDone(p: ProgressLike, lesson: Lesson, part: Part) {
   return ex.length > 0 && ex.every(id => p.examples.includes(id));
 }
 
+/** Lesson progress. Optional (advanced) pages are counted separately and never block completion. */
 export function lessonStats(p: ProgressLike, lesson: Lesson) {
   const parts = lessonParts(lesson);
-  const done = parts.filter(part => isPageDone(p, lesson, part)).length;
-  const examples = parts.flatMap(part => pageExamples(lesson, part));
-  return { pages: parts.length, done, complete: done === parts.length, examples: examples.length, examplesRun: examples.filter(id => p.examples.includes(id)).length };
+  const required = parts.filter(part => !part.advanced), optional = parts.filter(part => part.advanced);
+  const done = required.filter(part => isPageDone(p, lesson, part)).length;
+  const examples = required.flatMap(part => pageExamples(lesson, part));
+  return {
+    pages: required.length, done, complete: done === required.length,
+    optional: optional.length, optionalDone: optional.filter(part => isPageDone(p, lesson, part)).length,
+    examples: examples.length, examplesRun: examples.filter(id => p.examples.includes(id)).length,
+  };
 }
 
 export function courseStats(p: ProgressLike, lessons: Lesson[]) {
   const per = lessons.map(l => lessonStats(p, l));
-  const sum = (k: 'pages' | 'done' | 'examples' | 'examplesRun') => per.reduce((n, s) => n + s[k], 0);
-  return { lessons: lessons.length, lessonsDone: per.filter(s => s.complete).length, pages: sum('pages'), pagesDone: sum('done'), examples: sum('examples'), examplesRun: sum('examplesRun'), complete: per.every(s => s.complete) };
+  const sum = (k: 'pages' | 'done' | 'examples' | 'examplesRun' | 'optional' | 'optionalDone') => per.reduce((n, s) => n + s[k], 0);
+  return {
+    lessons: lessons.length, lessonsDone: per.filter(s => s.complete).length, pages: sum('pages'), pagesDone: sum('done'),
+    optional: sum('optional'), optionalDone: sum('optionalDone'), examples: sum('examples'), examplesRun: sum('examplesRun'), complete: per.every(s => s.complete),
+  };
 }

@@ -46,9 +46,12 @@ export function Sidebar() {
 
   const groups = [...new Set(LESSONS.map(l => l.group))];
   const current = LESSONS.find(l => path === `/learn/${l.id}` || path.startsWith(`/learn/${l.id}/`));
-  // Parent groups: the one holding the current lesson is always open; others toggle.
-  const [closed, setClosed] = useState<Set<string>>(new Set());
-  const toggle = (g: string) => setClosed(c => { const n = new Set(c); if (n.has(g)) n.delete(g); else n.add(g); return n; });
+  // Modules start collapsed except the one you are in (on other pages: the first unfinished one), so the
+  // list stays short as the course grows. A click opens or closes any module and is remembered for this visit.
+  const [override, setOverride] = useState<Map<string, boolean>>(new Map());
+  const firstOpen = LESSONS.find(l => !stats.get(l.id)!.complete)?.group ?? LESSONS[0].group;
+  const isGroupOpen = (g: string) => override.get(g) ?? (current ? current.group === g : g === firstOpen);
+  const toggle = (g: string) => setOverride(m => new Map(m).set(g, !isGroupOpen(g)));
 
   return (
     <>
@@ -63,13 +66,13 @@ export function Sidebar() {
         <div className="side-progress">
           <span><b>{course.lessonsDone}</b> of {course.lessons} lessons complete</span>
           <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={course.pages} aria-valuenow={course.pagesDone} aria-label="Pages complete"><span style={{ width: `${(course.pagesDone / course.pages) * 100}%` }} /></div>
-          <small>{course.pagesDone} of {course.pages} pages complete · {course.examplesRun} of {course.examples} examples run</small>
+          <small>{course.pagesDone} of {course.pages} required pages complete · {course.examplesRun} of {course.examples} examples run</small>
         </div>
         <div className="side-title tree-label">Lessons</div>
         <nav className="tree">
           {groups.map((g, gi) => {
             const kids = LESSONS.map((l, i) => ({ l, i })).filter(x => x.l.group === g);
-            const isOpen = current?.group === g || !closed.has(g);
+            const isOpen = isGroupOpen(g);
             const nDone = kids.filter(x => stats.get(x.l.id)!.complete).length;
             return (
               <div key={g} className={`tree-group ${isOpen ? 'open' : ''}`}>

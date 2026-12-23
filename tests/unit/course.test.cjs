@@ -24,6 +24,16 @@ const TARGET = {
   bool: 'introduction bool-the-keyword bool-from-stdbool-h converting-to-bool-always-0-or-1 how-if-tests-a-condition comparisons-produce-0-or-1 bool-in-arithmetic-and-tests real-world-use key-points',
   void: 'introduction what-void-means functions-that-return-nothing void-in-a-parameter-list casting-to-void void-pointers real-world-use key-points',
   conversions: 'introduction implicit-conversions integer-promotion the-usual-arithmetic-conversions casting-converting-on-purpose widening-sign-extension-and-zero-extension narrowing-keeping-the-low-bits floating-integer-conversions conversion-lab real-world-use key-points',
+  operators: 'introduction arithmetic-operators mixed-types-and-characters assignment-operators increment-and-decrement relational-operators logical-operators the-conditional-operator other-operators precedence-and-associativity expressions-and-evaluation-order operators-practice-and-assessment real-world-use key-points',
+  io: 'introduction standard-streams printf-in-depth reading-values-with-scanf one-character-at-a-time reading-lines-with-fgets mixing-scanf-and-fgets reading-input-safely io-practice-and-assessment real-world-use key-points',
+  decisions: 'introduction the-if-statement if-else else-if-chains nested-decisions switch common-mistakes-with-conditions decisions-practice-and-assessment real-world-use key-points',
+  loops: 'introduction the-while-loop the-do-while-loop the-for-loop break-and-continue nested-loops loop-patterns infinite-loops-and-off-by-one loops-practice-and-assessment real-world-use key-points',
+  functions: 'introduction defining-and-calling-a-function parameters-and-pass-by-value return-values prototypes-and-program-layout local-variables-and-the-call-stack recursion designing-good-functions functions-practice-and-assessment real-world-use key-points',
+  arrays: 'introduction declaring-and-initialising-arrays indexing-and-bounds arrays-in-memory processing-arrays-with-loops arrays-and-functions searching-and-sorting two-dimensional-arrays arrays-practice-and-assessment real-world-use key-points',
+  strings: 'introduction what-a-string-is string-literals-and-char-arrays reading-and-printing-strings string-functions-step-by-step copying-and-joining-strings comparing-and-searching arrays-of-strings processing-text common-string-bugs strings-practice-and-assessment real-world-use key-points',
+  pointers: 'introduction addresses-and-pointer-variables null-and-invalid-pointers pointers-as-function-parameters pointer-arithmetic pointers-and-arrays const-and-pointers pointers-to-pointers common-pointer-bugs pointers-practice-and-assessment real-world-use key-points',
+  structs: 'introduction defining-and-using-a-structure structures-and-pointers structures-and-functions arrays-of-structures-and-nesting memory-layout-and-padding unions enumerations bit-fields structs-practice-and-assessment real-world-use key-points',
+  'dynamic-memory': 'introduction where-memory-comes-from malloc-and-free calloc-and-realloc ownership-and-lifetimes memory-bugs dynamic-memory-practice-and-assessment real-world-use key-points',
 };
 
 const allExamples = () => [
@@ -31,9 +41,12 @@ const allExamples = () => [
   ...CATALOGS.flatMap(c => c.families.flatMap(f => f.items.flatMap(it => it.body))),
 ].filter(b => b.t === 'example');
 
-test('the 13 core lessons are all in the manifest', () => {
-  assert.equal(LESSONS.length, 13);
+const BASELINE_LESSONS = ['headers', 'main', 'memory', 'types-overview', 'variables', 'char', 'int', 'unsigned', 'stdint', 'float', 'bool', 'void', 'conversions'];
+
+test('the 13 baseline lessons keep their order at the start; every lesson is in the manifest and the target list', () => {
+  assert.deepEqual(LESSONS.slice(0, 13).map(l => l.id), BASELINE_LESSONS);
   assert.deepEqual(Object.keys(COURSE).sort(), LESSONS.map(l => l.id).sort());
+  assert.deepEqual(Object.keys(TARGET).sort(), LESSONS.map(l => l.id).sort());
 });
 
 for (const l of LESSONS) test(`${l.id}: pages follow the agreed order`, () => {
@@ -52,7 +65,7 @@ test('every page is listed exactly once and nothing is left unplaced', () => {
 
 test('no two pages of a lesson share a slug', () => {
   for (const l of LESSONS) {
-    const s = l.blocks.filter(b => b.t === 'h').map(b => slug(b.text));
+    const s = l.blocks.filter(b => b.t === 'h').map(b => b.slug);
     assert.equal(new Set(s).size, s.length, l.id);
   }
 });
@@ -74,17 +87,24 @@ test('adding a visual, a concept id or a table to a page never moves it', () => 
   }
 });
 
-test('a renamed heading is reported, not silently moved', () => {
+test('renaming a heading keeps its URL, position and progress key (explicit slug)', () => {
   const l = LESSONS[0];
-  const blocks = l.blocks.map(b => (b.t === 'h' && slug(b.text) === 'your-first-program' ? { ...b, text: 'My first program' } : b));
-  const parts = require(`${L}/parts.js`).lessonParts({ ...l, id: l.id + '-renamed', blocks });
-  // unknown lesson id: no manifest, so every page is "Not yet placed", which the check above would flag
-  assert.ok(parts.every(p => p.section === 'Not yet placed'));
+  const blocks = l.blocks.map(b => (b.t === 'h' && b.slug === 'your-first-program' ? { ...b, text: 'My very first program' } : b));
+  const parts = lessonParts({ ...l, blocks });
+  assert.deepEqual(parts.map(p => p.slug), lessonParts(l).map(p => p.slug));
+  assert.equal(parts.find(p => p.slug === 'your-first-program').title, 'My very first program');
+});
+
+test('every page heading has an explicit slug', () => {
+  for (const l of LESSONS) for (const b of l.blocks) if (b.t === 'h') assert.match(b.slug ?? '', /^[a-z0-9-]+$/, `${l.id}: ${b.text}`);
 });
 
 test('example ids are stable, unique and all have recorded output', () => {
   const ids = allExamples().map(b => b.id);
-  assert.equal(ids.length, 594);   // 591 at the baseline + %td/%jd, scanf-only and the VLAN packet example
+  // Saved drafts and progress use these keys: every id that existed at the deployed baseline must still exist.
+  const baseline = require('./fixtures/baseline-example-ids.json');
+  const gone = baseline.filter(id => !ids.includes(id));
+  assert.deepEqual(gone, [], 'baseline example ids were removed or renamed');
   assert.equal(new Set(ids).size, ids.length);
   for (const id of ids) assert.ok(id in EXPECTED, `no expected output for ${id}`);
   const stale = Object.keys(EXPECTED).filter(k => !ids.includes(k));
@@ -102,15 +122,28 @@ test('example numbers run 1, 2, 3… in reading order, with no gaps for edge cas
 test('next/previous navigation visits every lesson page exactly once, both ways', () => {
   const seq = LESSONS.flatMap(l => [`/learn/${l.id}`, ...lessonParts(l).map(p => partHref(l.id, p.slug))]);
   assert.equal(new Set(seq).size, seq.length);
-  assert.equal(seq.length, 13 + 178);
+  assert.equal(seq.length, LESSONS.length + LESSONS.reduce((n, l) => n + lessonParts(l).length, 0));
+  // every baseline page URL still exists
+  for (const id of BASELINE_LESSONS) for (const slug of TARGET[id].split(' ')) assert.ok(seq.includes(partHref(id, slug)), `${id}/${slug}`);
   assert.deepEqual([...seq].reverse().reverse(), seq);
 });
 
 test('page activity labels match the content', () => {
   for (const l of LESSONS) for (const p of lessonParts(l)) {
-    const hasEx = p.blocks.some(x => x.b.t === 'example'), hasViz = p.blocks.some(x => x.b.t === 'visual');
+    const hasEx = p.blocks.some(x => x.b.t === 'example'), hasViz = p.blocks.some(x => x.b.t === 'visual' || x.b.t === 'trace');
     assert.equal(p.activities.includes('code'), hasEx, `${l.id}/${p.slug} code`);
     assert.equal(p.activities.includes('lab'), hasViz, `${l.id}/${p.slug} lab`);
     assert.ok(p.activities.length > 0);
+  }
+});
+
+test('every trace block has a recorded trace from gdb', () => {
+  const fs = require('node:fs');
+  for (const l of LESSONS) for (const b of l.blocks.filter(x => x.t === 'trace')) {
+    const f = `public/traces/${b.id}.json`;
+    assert.ok(fs.existsSync(f), `${f} is missing: run npm run gen`);
+    const t = JSON.parse(fs.readFileSync(f, 'utf8'));
+    assert.ok(t.steps.length > 0, b.id);
+    assert.ok(t.steps.every(s => s.line >= 1 && s.line <= b.code.split('\n').length), `${b.id}: a step points outside the code`);
   }
 });

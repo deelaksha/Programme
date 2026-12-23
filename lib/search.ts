@@ -1,6 +1,6 @@
 /** Search over the index built by lib/searchIndex.ts. Pure: used by the search dialog and the unit tests. */
 
-export type Kind = 'Lesson' | 'Lesson page' | 'Section' | 'Library function' | 'Header' | 'Keyword' | 'Format specifier' | 'Escape or literal' | 'Data type' | 'Example';
+export type Kind = 'Lesson' | 'Lesson page' | 'Section' | 'Library function' | 'Header' | 'Keyword' | 'Operator' | 'Format specifier' | 'Escape or literal' | 'Data type' | 'Example';
 
 export type Entry = {
   k: Kind;
@@ -15,7 +15,7 @@ export type Entry = {
   x: string;
 };
 
-export const GROUP_ORDER: Kind[] = ['Library function', 'Format specifier', 'Keyword', 'Header', 'Escape or literal', 'Data type', 'Lesson', 'Lesson page', 'Section', 'Example'];
+export const GROUP_ORDER: Kind[] = ['Library function', 'Format specifier', 'Operator', 'Keyword', 'Header', 'Escape or literal', 'Data type', 'Lesson', 'Lesson page', 'Section', 'Example'];
 
 const count = (hay: string, needle: string) => {
   let n = 0;
@@ -28,17 +28,21 @@ const count = (hay: string, needle: string) => {
  * `#include` and `0x8100` are searched literally. Names and titles rank above body text.
  */
 export function search(index: Entry[], query: string, limit = 60) {
-  const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  // `printf()` means printf: drop a trailing call `()` from identifiers.
+  const raw = query.trim().split(/\s+/).filter(Boolean).map(t => t.replace(/^([A-Za-z_]\w*)\(\)$/, '$1'));
+  const terms = raw.map(t => t.toLowerCase());
   if (!terms.length) return [];
   const out: { e: Entry; score: number }[] = [];
   for (const e of index) {
-    const title = e.t.toLowerCase(), names = (e.n ?? '').toLowerCase().split(' ').filter(Boolean), sub = e.s.toLowerCase();
+    const title = e.t.toLowerCase(), rawNames = (e.n ?? '').split(' ').filter(Boolean), names = rawNames.map(n => n.toLowerCase()), sub = e.s.toLowerCase();
     let score = 0, all = true;
-    for (const q of terms) {
+    for (const [i, q] of terms.entries()) {
       let s = 0;
-      if (names.includes(q)) s += 120;
+      // Case matters for some symbols (%lf vs %Lf, %x vs %X): an exact-case name match ranks highest.
+      if (rawNames.includes(raw[i])) s += 160;
+      else if (names.includes(q)) s += 70;     // same letters, different case: %Lf for %lf
       else if (names.some(n => n.startsWith(q))) s += 50;
-      if (title === q) s += 100;
+      if (title === q) s += e.t === raw[i] ? 100 : 40;
       else if (title.startsWith(q)) s += 45;
       else if (title.includes(q)) s += 30;
       if (sub.includes(q)) s += 8;

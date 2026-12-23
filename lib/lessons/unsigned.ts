@@ -14,7 +14,7 @@ export const lesson: Lesson = {
       { t: 'code', code: `int          a = -5;          // signed by default
 unsigned int b = 4000000000u; // u suffix: unsigned literal
 unsigned     c = 10;          // "unsigned" alone means unsigned int` },
-      { t: 'h', text: 'How unsigned numbers are stored', id: 'unsigned-representation' },
+      { t: 'h', slug: 'how-unsigned-numbers-are-stored', text: 'How unsigned numbers are stored', id: 'unsigned-representation' },
       { t: 'p', text: "An unsigned integer is **plain binary** ([[binary]]). Every bit is a value bit with a positive weight: 1, 2, 4, … up to 2^(N−1). There is no sign bit. All zeros is 0 and all ones is the largest value, so the range is **0 to 2^N − 1**: 0 to 255 for 8 bits, 0 to 65,535 for 16, 0 to 4,294,967,295 for 32 ([[size-and-range]] shows how the count of patterns gives the range)." },
       { t: 'p', text: "A signed type of the same size uses the same bit patterns, but gives the top bit the weight −2^(N−1) instead of +2^(N−1) ([[twos-complement]]). So when the top bit is 0 both readings agree, and when it is 1 the unsigned reading is exactly **2^N larger** than the signed one." },
       { t: 'table', head: ['8 bits', 'as unsigned char', 'as signed char'], rows: [
@@ -44,10 +44,10 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Type `2147483647`, then `2147483648`: the top bit switches on.', 'Type `-1`. `%u` accepts a minus sign and converts it to unsigned, so you get 4294967295.', 'Type `4294967168` (2^32 − 128) and compare the int reading with −128.'] },
-      { t: 'h', text: 'Bit explorer' },
+      { t: 'h', slug: 'bit-explorer', text: 'Bit explorer' },
       { t: 'p', text: 'Pick a type and type a number, or click bits to flip them. Watch the same bits give one value as signed and another as unsigned. Try the largest value of each type and press +1 to see where it wraps.' },
       { t: 'visual', name: 'bits', preset: 'unsigned' },
-      { t: 'h', text: "Two's complement by hand" },
+      { t: 'h', slug: 'two-s-complement-by-hand', text: "Two's complement by hand" },
       { t: 'p', text: 'The rule (invert every bit, add 1) and why it works are explained in [[twos-complement]]. Here you check it with `~`, the bit-inverting operator, on an 8-bit `signed char`.' },
       { t: 'example', id: 'unsigned-13', title: 'Two\'s complement by hand', explain: '`show` prints the 8 bits of a `signed char`. `~5 + 1` and `-5` give the same bits, -1 is all ones, and -128 is a lone top bit.',
         code: `#include <stdio.h>
@@ -72,7 +72,7 @@ int main(void)
     return 0;
 }
 ` },
-      { t: 'h', text: 'Unsigned wrap-around', id: 'unsigned-wraparound' },
+      { t: 'h', slug: 'unsigned-wrap-around', text: 'Unsigned wrap-around', id: 'unsigned-wraparound' },
       { t: 'p', text: "C defines unsigned arithmetic exactly: a result that does not fit is **reduced modulo 2^N**, the number of bit patterns. The standard even says an unsigned computation \"can never overflow\". It behaves like a car odometer with N binary digits: after the largest value comes 0, and below 0 comes the largest value." },
       { t: 'p', text: "C can promise this cheaply because it is what the hardware adder does anyway: it adds column by column and drops the carry out of the top bit. Signed types use the same adder, but there C leaves the result undefined ([[signed-overflow]])." },
       { t: 'sub', text: 'The carry flag' },
@@ -86,7 +86,7 @@ int main(void)
       ] },
       { t: 'p', text: "Step through the machine below: an `unsigned char` (8 bits, modulo 256) gets `u = u + b`. Make the sum pass 255 and watch the ninth bit fall off and CF switch on; then try a subtraction below 0." },
       { t: 'visual', name: 'intMachine', preset: 'unsignedWrap' },
-      { t: 'h', text: 'Overflow' },
+      { t: 'h', slug: 'overflow', text: 'Overflow' },
       { t: 'list', items: [
         '**Unsigned**: wraps modulo 2^N, well defined ([[unsigned-wraparound]]).',
         '**Signed**: undefined behaviour; check before you compute ([[signed-overflow]]).',
@@ -131,7 +131,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Type `0 1`: 0 − 1 borrows.', 'Type `4294967295 1`: UINT_MAX + 1.', 'Type `65536 65536`: the product is exactly 2^32.'] },
-      { t: 'h', text: "The signed/unsigned comparison trap", id: 'signed-unsigned-compare' },
+      { t: 'h', slug: 'the-signed-unsigned-comparison-trap', text: "The signed/unsigned comparison trap", id: 'signed-unsigned-compare' },
       { t: 'p', text: "The CPU compares by subtracting (`cmp`) and then choosing a signed jump (`jl`) or an unsigned one (`jb`). It cannot do both at once, so C first brings both operands to **one type** ([[usual-arithmetic-conversions]]). Small types become `int` first ([[integer-promotion]]). Then, if one operand is `int` and the other `unsigned int`, the `int` is converted to `unsigned int`: a negative value gets 2^32 added. So in `-1 < 1u`, −1 becomes 4,294,967,295 and the answer is **false**. When the signed type is wider and can hold every value of the unsigned one (`long` against `unsigned int` on 64-bit Linux), the unsigned value is converted instead and the comparison works." },
       { t: 'p', text: "Step through `int i = -1; unsigned u = 1; i < u` in the machine below and watch the conversion happen before the compare." },
       { t: 'visual', name: 'intMachine', preset: 'compare' },
@@ -171,7 +171,7 @@ int main(void)
 }
 `, tryThis: ['Type `0`, `1` and `2`.', 'Type `-2147483648`.'] },
       { t: 'note', tone: 'tip', title: 'Rule of thumb', text: 'Use plain `int` for everyday counting and maths. Use `unsigned` types for raw bits, bytes and sizes. Do not mix them in comparisons.' },
-      { t: 'h', text: "unsigned short" },
+      { t: 'h', slug: 'unsigned-short', text: "unsigned short" },
       { t: 'typecard', name: "unsigned short", kind: "int", bytes: 2, range: "0 to 65,535", printf: "%hu", scanf: "%hu", literal: "(unsigned short)8080", header: "<limits.h>: USHRT_MAX" },
       { t: 'p', text: "`unsigned short` gives you 16 bits with no sign: exactly the range 0 to 65,535 (2^16 − 1). It exists for the same reason as [[type:short]]: many hardware registers, file fields and protocol fields are 16 bits wide. Like `short`, it is promoted to `int` before any arithmetic ([[integer-promotion]]), which the two edge cases below show." },
       { t: 'note', tone: 'tip', title: 'Where it is used', text: "Network port numbers (0–65535 is exactly this range), 16-bit colour values, Unicode code units." },
@@ -221,7 +221,7 @@ int main(void)
     return 0;
 }
 ` },
-      { t: 'h', text: "unsigned int" },
+      { t: 'h', slug: 'unsigned-int', text: "unsigned int" },
       { t: 'typecard', name: "unsigned int", kind: "int", bytes: 4, range: "0 to 4,294,967,295", printf: "%u, %x (hex)", scanf: "%u", literal: "42u", header: "<limits.h>: UINT_MAX" },
       { t: 'p', text: "`unsigned int` (or just `unsigned`) is the unsigned partner of [[type:int]]: the processor's natural size, 32 bits on x86-64, range 0 to 2^32 − 1. It is the smallest type whose arithmetic is really done unsigned (smaller ones become `int`), so its wrap-around modulo 2^32 is what hashes and checksums rely on ([[unsigned-wraparound]])." },
       { t: 'note', tone: 'tip', title: 'Where it is used', text: "Hash functions, checksums, bit flags and masks, counts that can never be negative." },
@@ -280,7 +280,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ["Set n = 0. How many times does the safe loop run?"] },
-      { t: 'h', text: "unsigned long" },
+      { t: 'h', slug: 'unsigned-long', text: "unsigned long" },
       { t: 'typecard', name: "unsigned long", kind: "int", bytes: 8, range: "0 to about 1.84 × 10¹⁹ (64-bit Linux/macOS)", printf: "%lu", scanf: "%lu", literal: "42UL", header: "<limits.h>: ULONG_MAX", note: "4 bytes on 64-bit Windows." },
       { t: 'p', text: "`unsigned long` is the unsigned partner of [[type:long]]: at least 32 bits, 64 bits on Linux and macOS, 32 on Windows. On 64-bit Linux it is exactly as wide as a memory address, so the Linux kernel uses it for addresses and sizes, and `size_t` is an `unsigned long` there ([[size-t]])." },
       { t: 'note', tone: 'tip', title: 'Where it is used', text: "Memory sizes and addresses on Linux, the Linux kernel's `jiffies` tick counter." },
@@ -327,7 +327,7 @@ int main(void)
     return 0;
 }
 ` },
-      { t: 'h', text: "unsigned long long" },
+      { t: 'h', slug: 'unsigned-long-long', text: "unsigned long long" },
       { t: 'typecard', name: "unsigned long long", kind: "int", bytes: 8, range: "0 to 18,446,744,073,709,551,615", printf: "%llu", scanf: "%llu", literal: "42ULL", header: "<limits.h>: ULLONG_MAX" },
       { t: 'p', text: "`unsigned long long` is at least 64 bits everywhere (0 to 2^64 − 1) and is the largest standard unsigned type. Like [[type:long-long]] it was added in C99 so that a 64-bit type exists even on 32-bit machines." },
       { t: 'note', tone: 'tip', title: 'Where it is used', text: "Nanosecond timers, 64-bit ids (e.g. social-media post ids), file sizes, random-number generators." },
@@ -377,7 +377,7 @@ int main(void)
     return 0;
 }
 ` },
-      { t: 'h', text: 'Real-world use' },
+      { t: 'h', slug: 'real-world-use', text: 'Real-world use' },
       { t: 'uses', items: [{"icon": "Palette", "title": "Colours", "text": "Web and image colours like `#FF8800` are 24-bit unsigned numbers: 8 bits each of red, green and blue."}, {"icon": "CalendarX", "title": "The Year 2038 problem", "text": "Older systems store time as a **signed 32-bit** count of seconds. It overflows on 19 January 2038, jumping back to 1901."}, {"icon": "Tv", "title": "A famous overflow", "text": "In 2014 a video passed 2,147,483,647 views, the largest signed 32-bit number, and YouTube had to switch to 64-bit counters."}] },
       { t: 'example', id: 'unsigned-63', title: "Unpacking a colour", explain: "Shifts (`>>`) and masks (`& 0xFF`) pull the red, green and blue bytes out of one unsigned number.",
         code: `#include <stdio.h>
@@ -399,7 +399,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ["Try 0x1E90FF (dodger blue)."] },
-      { t: 'h', text: "Real-world: the Year 2038 problem" },
+      { t: 'h', slug: 'real-world-the-year-2038-problem', text: "Real-world: the Year 2038 problem" },
       { t: 'example', id: 'unsigned-65', title: "The Year 2038 problem", explain: "What happens one second after the largest time a signed 32-bit counter can hold. Adding 1 to an `int32_t` at its maximum would be [[signed-overflow]], so the code adds in `uint32_t` (defined, see [[unsigned-wraparound]]) and reads the bits back as signed, which gcc does by keeping the bits: the top bit turns on and the count becomes −2^31.",
         code: `#include <stdio.h>
 #include <stdint.h>

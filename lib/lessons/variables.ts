@@ -24,7 +24,7 @@ int total = 0;        // declaration + initialisation
 total = 15;           // assignment: change the value later
 int a = 1, b = 2, c;  // several variables of one type on one line` },
 
-      { t: 'h', text: 'Declaration: reserving bytes', id: 'declaration' },
+      { t: 'h', slug: 'declaration-reserving-bytes', text: 'Declaration: reserving bytes', id: 'declaration' },
       { t: 'p', text: 'A declaration such as `int count;` tells the compiler two things: a name, and its type. For a variable declared inside a function (a **local** variable) the compiler then reserves `sizeof(int)` = 4 bytes for it in the function\'s **stack frame**: a block of memory that each running function gets for its locals and gives back when it returns.' },
       { t: 'p', text: 'The name is a compile-time convenience. While compiling, the compiler keeps a table from each name to a location, for example "`count` is 8 bytes below the frame base". In the generated machine code there is no `count` at all, only that location. Here is what gcc (without optimisation, on x86-64) produces for two locals:' },
       { t: 'code', caption: 'int count = 7;  int copy = count;  compiled by gcc -O0', code: `movl   $7, -8(%rbp)       # count lives at frame base - 8: store 7 there
@@ -34,7 +34,7 @@ movl   %eax, -4(%rbp)     # copy lives at frame base - 4: store eax there` },
       { t: 'p', text: 'Step through the machine below: watch a declaration reserve bytes, an initialisation store a value into them, and `int y = x` load from one variable and store into another. Change the values and the type to see the bytes change.' },
       { t: 'visual', name: 'intMachine', preset: 'assign' },
 
-      { t: 'h', text: 'Initialisation and garbage values', id: 'initialization' },
+      { t: 'h', slug: 'initialisation-and-garbage-values', text: 'Initialisation and garbage values', id: 'initialization' },
       { t: 'p', text: '**Initialising** means giving a variable its first value in the declaration: `int total = 0;`. For a local, this is simply a store into the freshly reserved bytes, done every time the declaration is reached.' },
       { t: 'sub', text: 'Uninitialised locals hold garbage' },
       { t: 'p', text: 'Reserving stack bytes does not clear them. The stack is reused all the time: the bytes your new variable gets were last used by some earlier function call, and they still hold whatever it left there. So `int count;` has an unpredictable value, called **garbage**. Formally its value is *indeterminate*, and using it is undefined behaviour: the compiler may assume it never happens and produce surprising code. gcc `-Wall` warns: *\'count\' is used uninitialized*.' },
@@ -57,7 +57,7 @@ int main(void)
 }
 `, tryThis: ["Remove = 0 from local and read gcc's warning (the value printed may be anything)."] },
 
-      { t: 'h', text: 'Assignment: store', id: 'assignment' },
+      { t: 'h', slug: 'assignment-store', text: 'Assignment: store', id: 'assignment' },
       { t: 'p', text: 'An assignment `x = expression;` happens in three steps:' },
       { t: 'list', items: [
         '**Evaluate** the right-hand side, usually into a CPU register.',
@@ -91,7 +91,7 @@ int main(void)
 }
 `, tryThis: ['Try -3.99 300. Does the conversion round towards zero or downwards?', 'Try 1.5 256 and 1.5 511.'] },
 
-      { t: 'h', text: 'Reading a variable: load', id: 'reading-a-variable' },
+      { t: 'h', slug: 'reading-a-variable-load', text: 'Reading a variable: load', id: 'reading-a-variable' },
       { t: 'p', text: 'Whenever a variable\'s name appears in an expression (other than on the left of `=`), the program **loads** its value: the CPU reads `sizeof x` bytes from x\'s address into a register, and the type decides how those bits are interpreted. Arithmetic then happens in registers, never directly "inside the name".' },
       { t: 'p', text: 'Reading does not change the variable. And `int y = x;` is a load from x followed by a store into y: y receives a **copy** of the bytes. After that the two variables have nothing to do with each other.' },
       { t: 'example', id: 'variables-24', title: 'A copy is independent', stdin: '7',
@@ -113,7 +113,7 @@ int main(void)
 }
 `, tryThis: ['Swap the two middle lines (change x first, then copy). What does y hold now?'] },
 
-      { t: 'h', text: 'Changing a variable: read-modify-write', id: 'read-modify-write' },
+      { t: 'h', slug: 'changing-a-variable-read-modify-write', text: 'Changing a variable: read-modify-write', id: 'read-modify-write' },
       { t: 'p', text: 'To change a variable based on its current value, the program does three things: **load** the old value into a register, **modify** it there (add, multiply…), **store** the result back. C has three ways to write the most common case:' },
       { t: 'table', head: ['Code', 'Means', 'Steps'], rows: [
         ['`x = x + 5;`', 'add 5 to x', 'load x → add 5 → store x'],
@@ -161,7 +161,7 @@ int main(void)
 }
 `, tryThis: ['Change ++ to -- in both lines.'] },
 
-      { t: 'h', text: 'Naming rules' },
+      { t: 'h', slug: 'naming-rules', text: 'Naming rules' },
       { t: 'table', head: ['Rule', 'Valid', 'Invalid'], rows: [
         ['Start with a letter or `_`', '`count`, `_tmp`', '`2count`'],
         ['Only letters, digits and `_`', '`max_value`, `x2`', '`max-value`, `my var`, `price$`'],
@@ -177,7 +177,7 @@ _Alignas  _Alignof  _Atomic   _Bool     _Complex  _Generic  _Imaginary
 _Noreturn _Static_assert      _Thread_local` },
       { t: 'p', text: 'Names starting with `_` and a capital letter, or with two underscores, are reserved for the compiler and library. Avoid them in your own code.' },
 
-      { t: 'h', text: 'Scope: where a variable exists', id: 'scope' },
+      { t: 'h', slug: 'scope-where-a-variable-exists', text: 'Scope: where a variable exists', id: 'scope' },
       { t: 'p', text: 'A variable declared inside `{ }` exists only inside those braces (**block scope**). One declared outside every function exists for the whole file (**file scope**, often called a global). An inner variable with the same name hides the outer one.' },
       { t: 'p', text: 'Scope is a compile-time rule about where a *name* can be used. For locals it matches what happens in memory: the bytes of a block\'s variables belong to the stack frame only while the block runs, and may be reused afterwards.' },
       { t: 'example', id: 'variables-39', title: 'Block scope and shadowing', explain: 'The inner `x` is a brand-new variable. When its block ends, the outer `x` is visible again.',
@@ -217,7 +217,7 @@ int main(void)
 }
 `, tryThis: ["Delete the word int inside the second loop and run again."] },
 
-      { t: 'h', text: 'Literals: values written in code' },
+      { t: 'h', slug: 'literals-values-written-in-code', text: 'Literals: values written in code' },
       { t: 'p', text: 'A **literal** is a value typed directly into the source. Literals have types too, and a prefix or suffix changes that type. Each kind has its own page:' },
       { t: 'table', head: ['Literal', 'Type', 'Details'], rows: [
         ['`42`', '`int`', '[[esc:decimal-int]]'],
@@ -249,7 +249,7 @@ int main(void)
 }
 ` },
 
-      { t: 'h', text: 'Constants: const and #define' },
+      { t: 'h', slug: 'constants-const-and-define', text: 'Constants: const and #define' },
       { t: 'p', text: 'Use a constant for a value that must not change, such as a tax rate or a limit. `const` ([[kw:const]]) makes a typed variable that the compiler refuses to assign to. `#define` makes a **macro**: the preprocessor replaces the name with its text before compilation, so it has no type and ignores `{ }` scope.' },
       { t: 'example', id: 'variables-47', title: 'const and #define', explain: '`MAX_STUDENTS` is replaced by `40` before compilation. `TAX_RATE` and `year` are real variables that the compiler refuses to let you change.',
         code: `#include <stdio.h>
@@ -268,7 +268,7 @@ int main(void)
 }
 `, tryThis: ['Uncomment year = 2027; and run. Read the error message.'] },
 
-      { t: 'h', text: 'enum and typedef' },
+      { t: 'h', slug: 'enum-and-typedef', text: 'enum and typedef' },
       { t: 'p', text: '`enum` ([[kw:enum]]) gives names to a set of related integer constants, counting up from 0 unless you set a value. `typedef` ([[kw:typedef]]) gives an existing type a second name; it does not create a new type. `size_t` ([[size-t]]) and `uint8_t` are typedefs from the standard headers.' },
       { t: 'example', id: 'variables-50', title: 'Named constants and type names', explain: '`WED` is just the int 2 and `HIGH` is 10 because we set it. `byte` is another name for `unsigned char`, so it is 1 byte.',
         code: `#include <stdio.h>
@@ -290,7 +290,7 @@ int main(void)
 }
 ` },
 
-      { t: 'h', text: 'Type qualifiers' },
+      { t: 'h', slug: 'type-qualifiers', text: 'Type qualifiers' },
       { t: 'p', text: 'A **qualifier** added to a type changes how the variable may be used, not how its bits are stored. Each has its own keyword page.' },
       { t: 'table', head: ['Qualifier', 'Meaning', 'Typical use'], rows: [
         ['[[kw:const|const]]', 'Read-only after initialisation', 'Fixed values, read-only function parameters'],
@@ -299,7 +299,7 @@ int main(void)
         ['[[kw:atomic|_Atomic]]', 'Read-modify-write happens as one indivisible step', 'Counters shared between threads'],
       ] },
 
-      { t: 'h', text: 'Real-world use' },
+      { t: 'h', slug: 'real-world-use', text: 'Real-world use' },
       { t: 'uses', items: [{"icon": "Settings", "title": "Configuration limits", "text": "Servers define limits like `#define MAX_CLIENTS 1024` or `const int TIMEOUT_MS = 3000` in one place instead of scattering numbers."}, {"icon": "TrafficCone", "title": "State machines", "text": "Traffic lights, vending machines and network connections track their state with an `enum` such as `CONNECTING`, `OPEN`, `CLOSED`."}, {"icon": "ShieldCheck", "title": "Security bugs", "text": "Reading uninitialised stack memory has leaked passwords and keys: the garbage was data left by an earlier function. Initialising every local closes that hole."}, {"icon": "Tags", "title": "Readable APIs", "text": "POSIX uses typedefs like `pid_t` (process id) and `time_t` (timestamp) so the purpose of a value is clear from its type."}] },
       { t: 'example', id: 'variables-56', title: "Traffic-light controller", explain: "An `enum` names the states, `const` arrays hold fixed timings, and `#define` sets how many cycles to run.",
         code: `#include <stdio.h>

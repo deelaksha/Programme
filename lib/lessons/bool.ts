@@ -17,7 +17,7 @@ bool isReady = true;   // bool  = _Bool
 bool isEmpty = false;  // true  = 1, false = 0` },
       { t: 'p', text: 'This lesson starts with how C decides "true" or "false" at all, because that rule is older than the `bool` type and still drives every `if` and `while`.' },
 
-      { t: 'h', text: 'How if tests a condition', id: 'truthiness' },
+      { t: 'h', slug: 'how-if-tests-a-condition', text: 'How if tests a condition', id: 'truthiness' },
       { t: 'p', text: 'A CPU has no idea what "true" is. What it can do cheaply is **compare a number with 0** and then **jump** to another instruction depending on the result. C was designed to map directly onto that, so a condition in C is simply a value, and the rule is: **0 means false, any other value means true.**' },
       { t: 'p', text: 'For `if (n) puts("yes");` with `n` an `int`, gcc on x86-64 produces roughly:' },
       { t: 'code', code: `    cmpl  $0, n        # compare n with 0, set the zero flag ZF if equal
@@ -51,7 +51,7 @@ int main(void)
 `, tryThis: ['Add -0 to the input: negative zero is still zero.', 'Add 1e-300: tiny, but not zero.'] },
       { t: 'note', tone: 'warn', title: '= is not ==', text: '`if (x = 5)` **assigns** 5 to x, and the condition is the assigned value 5, which is non-zero, so it is always true. Compare with `==`. gcc warns about this with `-Wall`.' },
 
-      { t: 'h', text: 'Comparisons produce 0 or 1', id: 'comparison-results' },
+      { t: 'h', slug: 'comparisons-produce-0-or-1', text: 'Comparisons produce 0 or 1', id: 'comparison-results' },
       { t: 'p', text: 'The relational operators `<`, `<=`, `>`, `>=` and the equality operators `==`, `!=` produce a value: **the `int` 1** if the comparison holds and **the `int` 0** if not. Not a `bool`: the result type is `int`, even in C23. The logical operators `!`, `&&` and `||` also produce the `int` 0 or 1.' },
       { t: 'p', text: 'Inside the CPU, `int r = a < b;` is a compare followed by an instruction that turns a flag into a number. On x86-64 that is `cmp a, b` then `setl al` ("set the byte to 1 if less, else 0"), then `movzbl` to widen that byte to a full `int`.' },
       { t: 'p', text: 'Because the result is an ordinary number, you can store it, print it with `%d`, or add results up. `&&` and `||` also **stop early**: in `a && b`, if `a` is 0, `b` is not evaluated at all.' },
@@ -99,7 +99,7 @@ int main(void)
 }
 `, tryThis: ['Try x = 3 (both 1) and x = -10 (still 1 for the chained form).', 'What does 5 > x > 1 give for x = 3?'] },
 
-      { t: 'h', text: "_Bool: the keyword" },
+      { t: 'h', slug: 'bool-the-keyword', text: "_Bool: the keyword" },
       { t: 'typecard', name: "_Bool", kind: "bool", bytes: 1, range: "0 or 1", printf: "%d", literal: "0, 1", header: "none: built in since C99" },
       { t: 'p', text: "`_Bool` is the real built-in type, added in C99 (keyword page: [[kw:bool-keyword]]). Its odd name (underscore + capital) was chosen because names of that form are reserved for the language, so it could not clash with programs that had already defined their own `bool`." },
       { t: 'sub', text: 'Why C99 added it' },
@@ -119,7 +119,7 @@ int main(void)
 }
 ` },
 
-      { t: 'h', text: 'Converting to bool: always 0 or 1' },
+      { t: 'h', slug: 'converting-to-bool-always-0-or-1', text: 'Converting to bool: always 0 or 1' },
       { t: 'p', text: 'Converting any scalar to `_Bool` follows the same rule as `if`: it asks "is this value zero?". 0 (or 0.0, or a null pointer) becomes 0; **everything else becomes 1**. On x86-64, `_Bool b = n;` compiles to `cmp n, 0` then `setne` ("set the byte to 1 if not equal").' },
       { t: 'p', text: 'This is different from every other integer conversion. Converting to `unsigned char` or `int` keeps bits ([[narrowing]]) or truncates a decimal fraction ([[float-to-int]]); converting to `_Bool` throws away everything except "zero or not".' },
       { t: 'table', head: ['Value', 'to `_Bool`', 'to `unsigned char`', 'to `int`'], rows: [
@@ -176,7 +176,7 @@ int main(void)
 }
 ` },
 
-      { t: 'h', text: "bool: from <stdbool.h>" },
+      { t: 'h', slug: 'bool-from-stdbool-h', text: "bool: from <stdbool.h>" },
       { t: 'typecard', name: "bool", kind: "bool", bytes: 1, range: "false (0) or true (1)", printf: "%d, or b ? \"true\" : \"false\"", literal: "true, false", header: "<stdbool.h> (built in from C23)" },
       { t: 'p', text: "`bool` is the readable name to use in everyday code. Up to C17 it is not a keyword: `<stdbool.h>` is a tiny header that contains just a few macros." },
       { t: 'code', code: `#define bool  _Bool
@@ -213,7 +213,7 @@ int main(void)
 }
 ` },
 
-      { t: 'h', text: 'bool in arithmetic and tests' },
+      { t: 'h', slug: 'bool-in-arithmetic-and-tests', text: 'bool in arithmetic and tests' },
       { t: 'p', text: 'A `bool` is a small integer type, so in arithmetic it is promoted to `int` like a `char` ([[integer-promotion]]). And because many functions return "0 means success" or "0 means equal", storing their result in a `bool` can read backwards.' },
       { t: 'example', id: 'bool-47', edge: true, title: "true + true", explain: "In arithmetic, `bool` values are promoted to `int`, so `true + true` is **2**. Storing that back in a `bool` turns it into 1 again. Adding up comparison results is a handy way to count how many conditions hold.",
         code: `#include <stdio.h>
@@ -255,7 +255,7 @@ int main(void)
 ` },
       { t: 'note', tone: 'tip', title: 'Printing a bool', text: 'There is no `%b` for bools in `printf` (C23 added `%b`, but for *binary* integers). Print with `%d` (gives 0/1) or use `b ? "true" : "false"` with `%s`.' },
 
-      { t: 'h', text: 'Real-world use' },
+      { t: 'h', slug: 'real-world-use', text: 'Real-world use' },
       { t: 'uses', items: [{"icon": "ToggleRight", "title": "Settings and feature flags", "text": "Apps store choices like `dark_mode`, `notifications_on` and `is_admin` as booleans."}, {"icon": "ShieldCheck", "title": "Validation", "text": "Functions such as `is_valid_email()` or `is_leap_year()` answer yes/no questions with a `bool`."}, {"icon": "Gamepad2", "title": "Game state", "text": "`is_game_over`, `is_paused` and `has_key` drive what a game does next."}] },
       { t: 'example', id: 'bool-52', title: "Leap-year checker", explain: "A function that returns `bool` reads like a question. The stdin box holds several years; the loop checks each one.", stdin: "2024 1900 2000 2026",
         code: `#include <stdio.h>

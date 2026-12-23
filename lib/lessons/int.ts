@@ -18,7 +18,7 @@ export const lesson: Lesson = {
         ['`long long`', '`long long int`', '8', '`%lld`', '`LL` → `100LL`'],
       ] },
       { t: 'p', text: 'This lesson first explains how a negative number is stored in those bits, then what happens when a result does not fit, then how division works inside the processor. The pages for each type explain why that size exists.' },
-      { t: 'h', text: "Declaring and printing integers" },
+      { t: 'h', slug: 'declaring-and-printing-integers', text: "Declaring and printing integers" },
       { t: 'p', text: 'Each type needs its matching format specifier, because `printf` reads exactly that many bytes for the argument ([[fmt:d-i]], [[fmt:hd-hhd]], [[fmt:ld-lld]]).' },
       { t: 'example', id: 'int-5', title: 'Declaring and printing integers', explain: 'Each type needs its matching format specifier. Using the wrong one gives garbage output and a compiler warning.',
         code: `#include <stdio.h>
@@ -38,7 +38,7 @@ int main(void)
 }
 `, tryThis: ['Change %lld to %d on the last printf. Read the warning gcc gives you.', 'Store 8100000000 in an int. What happens?'] },
 
-      { t: 'h', text: "How negative numbers are stored", id: 'twos-complement' },
+      { t: 'h', slug: 'how-negative-numbers-are-stored', text: "How negative numbers are stored", id: 'twos-complement' },
       { t: 'p', text: "Memory holds only bits. Read as plain binary, the 8 bits of a byte give 0 to 255 ([[binary]]). There is no minus sign to store. To hold −5, the machine and the programmer must agree that some bit patterns **mean** negative numbers. That agreement is the *representation*. Three have been used in real hardware." },
       { t: 'sub', text: 'Attempt 1: sign-magnitude' },
       { t: 'p', text: "Use the top bit as a sign (1 = negative) and the other 7 bits as the size. +5 is `00000101`, −5 is `10000101`. Two problems. There are **two zeros** (`00000000` and `10000000`, \"minus zero\"). And ordinary binary addition gives wrong answers: 5 + (−3) is `00000101 + 10000011 = 10001000`, which means −8. The hardware needs separate logic to compare signs and subtract." },
@@ -57,7 +57,7 @@ int main(void)
       { t: 'p', text: "Try it in the visual below. Pick 4 bits first: walk round the number wheel and see where the unsigned reading jumps from 15 to 0 and the signed reading jumps from 7 to −8. Then negate a value step by step, and switch between the three representations to see the two zeros appear." },
       { t: 'visual', name: 'twosComplement' },
 
-      { t: 'h', text: "Negation and the shared adder" },
+      { t: 'h', slug: 'negation-and-the-shared-adder', text: "Negation and the shared adder" },
       { t: 'p', text: "In [[twos-complement]], negating a number is **invert every bit, then add 1**. Why it works: x plus its inverse `~x` is all ones, which is −1. So `~x` = −1 − x, and `~x + 1` = −x." },
       { t: 'code', code: `  5  = 00000101
  ~5  = 11111010      invert every bit
@@ -135,7 +135,7 @@ int main(void)
 }
 `, tryThis: ['Type `-1`: every bit is 1.', 'Type `2147483647` (INT_MAX) and then `-2147483648` (INT_MIN). Compare their bits.', 'Type `256` and find the single 1 bit.'] },
 
-      { t: 'h', text: "short" },
+      { t: 'h', slug: 'short', text: "short" },
       { t: 'typecard', name: "short", kind: "int", bytes: 2, range: "-32,768 to 32,767", printf: "%hd", scanf: "%hd", literal: "(short)1000", header: "<limits.h>: SHRT_MIN, SHRT_MAX" },
       { t: 'p', text: "`short` (or `short int`) is a 2-byte integer: 16 bits, so −2^15 to 2^15−1 ([[size-and-range]]). The standard only says *at least* 16 bits." },
       { t: 'p', text: "**Why this size exists.** 16 bits was the natural word of the 1970s and 80s machines C grew up on (the PDP-11, the Intel 8086), where `int` was 16 bits too. When `int` grew to 32 bits, `short` stayed at 16 as the way to say \"2 bytes\". Today it is a **storage** type: an array of a million `short`s takes 2 MB instead of 4 MB, and many file formats and devices deliver 16-bit values." },
@@ -196,7 +196,7 @@ int main(void)
 }
 `, tryThis: ["Try a = 200, b = 200. Does the short still lose the value?"] },
 
-      { t: 'h', text: "int" },
+      { t: 'h', slug: 'int', text: "int" },
       { t: 'typecard', name: "int", kind: "int", bytes: 4, range: "-2,147,483,648 to 2,147,483,647", printf: "%d or %i", scanf: "%d", literal: "42", header: "<limits.h>: INT_MIN, INT_MAX" },
       { t: 'p', text: "`int` is the **default integer**. 32 bits give −2^31 to 2^31−1, about ±2.1 billion ([[size-and-range]]). The standard only promises 16 bits." },
       { t: 'p', text: "**Why this size exists.** The C standard says a plain `int` \"has the natural size suggested by the architecture\": the size the processor handles best. That was 16 bits on the PDP-11 and in MS-DOS, and 32 bits from the Intel 386 (1985) on. On 64-bit x86 `int` stayed at 32 bits: 32-bit instructions are just as fast and shorter to encode, arrays of `int` stay half the size, and old code kept working. That arrangement (32-bit `int`, 64-bit `long` and addresses) is called **LP64**." },
@@ -219,7 +219,7 @@ int main(void)
 }
 `, tryThis: ["Sum up to 100000 instead. The true sum is 5,000,050,000, more than `INT_MAX`: that is [[signed-overflow]]. Make `sum` a `long long` and print it with %lld."] },
 
-      { t: 'h', text: "long" },
+      { t: 'h', slug: 'long', text: "long" },
       { t: 'typecard', name: "long", kind: "int", bytes: 8, range: "about ±9.22 × 10¹⁸ (64-bit Linux/macOS)", printf: "%ld", scanf: "%ld", literal: "42L", header: "<limits.h>: LONG_MIN, LONG_MAX", note: "Only 4 bytes on 64-bit Windows, so prefer long long or int64_t for portable code." },
       { t: 'p', text: "`long` (or `long int`) is at least 32 bits. On 64-bit Linux and macOS it is 64 bits: −2^63 to 2^63−1 ([[size-and-range]])." },
       { t: 'p', text: "**Why this size exists.** When `int` could be 16 bits, `long` was the standard way to get at least 32. On 32-bit machines both were 32 bits. When 64-bit Unix systems arrived in the early 1990s, vendors agreed to make `long` as wide as an address: 64 bits (LP64). Microsoft chose differently for 64-bit Windows (**LLP64**): `long` stayed 32 bits so that existing structures and files using it did not change size. So `long` is the integer type whose size really differs between major platforms." },
@@ -273,7 +273,7 @@ int main(void)
 }
 `, tryThis: ["Try days = 24. Does it still overflow an int?"] },
 
-      { t: 'h', text: "long long" },
+      { t: 'h', slug: 'long-long', text: "long long" },
       { t: 'typecard', name: "long long", kind: "int", bytes: 8, range: "about ±9.22 × 10¹⁸", printf: "%lld", scanf: "%lld", literal: "42LL", header: "<limits.h>: LLONG_MIN, LLONG_MAX" },
       { t: 'p', text: "`long long` is guaranteed to be **at least 64 bits on every system**, including Windows: −2^63 to 2^63−1, about ±9.22 × 10¹⁸ ([[size-and-range]]). Use it whenever values can pass about 2 billion." },
       { t: 'p', text: "**Why this size exists.** On 32-bit machines `long` was 32 bits, so there was no standard 64-bit type. Compilers added `long long` as an extension, and C99 made it standard. It exists so that 64-bit arithmetic is available even on hardware whose registers are only 32 bits wide." },
@@ -331,7 +331,7 @@ int main(void)
 }
 `, tryThis: ["Try 9007199254740994LL. Is that one exact?"] },
 
-      { t: 'h', text: 'Writing integer literals' },
+      { t: 'h', slug: 'writing-integer-literals', text: 'Writing integer literals' },
       { t: 'p', text: 'The same value can be written in several bases ([[number-systems]], [[hexadecimal]]). The prefix tells the compiler which base you used; the stored bits are identical. See [[esc:octal-literal]], [[esc:hex-literal]] and [[esc:binary-literal]] for the details.' },
       { t: 'code', code: `int dec = 255;      // decimal
 int oct = 0377;     // octal: starts with 0      → 255
@@ -352,7 +352,7 @@ int main(void)
 }
 ` },
 
-      { t: 'h', text: "Reading integers with scanf" },
+      { t: 'h', slug: 'reading-integers-with-scanf', text: "Reading integers with scanf" },
       { t: 'p', text: "How `scanf` turns the characters you type into an `int` is shown step by step on [[fn:scanf]]. For integer types two things matter. The specifier must match the type (`%hd`, `%d`, `%ld`, `%lld`), because `scanf` writes exactly that many bytes at the address you pass with `&x` ([[memory-addresses]]). And a typed number too big for the type is undefined behaviour in `scanf`; for input you cannot trust, [[fn:strtol-strtod]] reports out-of-range values." },
       { t: 'example', id: 'int-68', title: 'Reading an integer', explain: 'Type two numbers separated by a space into stdin, then run. `scanf` returns how many values it stored, so 2 means both were read.', stdin: '40 2',
         code: `#include <stdio.h>
@@ -370,7 +370,7 @@ int main(void)
 }
 `, tryThis: ['Type `40 abc`. What does the program print?', 'Type `50000 50000`. The product does not fit in an int: see [[signed-overflow]].'] },
 
-      { t: 'h', text: 'Signed overflow', id: 'signed-overflow' },
+      { t: 'h', slug: 'signed-overflow', text: 'Signed overflow', id: 'signed-overflow' },
       { t: 'p', text: "With a 32-bit `int`, as on x86-64 Linux and every mainstream desktop or phone platform, an `int` holds at most 2,147,483,647 (`INT_MAX`); C itself only guarantees at least 32,767, so portable code uses `INT_MAX` rather than the number. What is `INT_MAX + 1`? There are two answers: what the processor does, and what the C language promises. They are different." },
       { t: 'sub', text: 'What the CPU does' },
       { t: 'p', text: "On x86-64, for example, the `add` instruction always produces the low 32 bits of the true sum. `0x7FFFFFFF + 1` = `0x80000000`, which in [[twos-complement]] reads as **−2,147,483,648**. Two positive numbers gave a negative one, so the CPU sets the **OF** (overflow) flag. Nothing stops: no error, no signal. The program just carries on with the wrapped value." },
@@ -388,7 +388,7 @@ int bigger_u(unsigned x)    { return x + 1 > x; }
       { t: 'visual', name: 'intMachine', preset: 'signedOverflow' },
       { t: 'note', tone: 'tip', title: 'Tools that catch it', text: "`gcc -fsanitize=undefined` reports each signed overflow at run time. `-ftrapv` makes it abort, and `-fwrapv` tells gcc to define it as wrap-around. These are gcc options, not standard C." },
 
-      { t: 'h', text: 'Checking for overflow safely' },
+      { t: 'h', slug: 'checking-for-overflow-safely', text: 'Checking for overflow safely' },
       { t: 'p', text: "Because the overflowing operation itself is undefined, you must check **before** computing. For `a + b`: if `b > 0`, it overflows exactly when `a > INT_MAX - b`; if `b < 0`, exactly when `a < INT_MIN - b`. Those subtractions cannot overflow themselves." },
       { t: 'list', items: [
         '**Subtraction** `a - b`: the same idea with the signs swapped.',
@@ -426,7 +426,7 @@ int main(void)
 }
 `, tryThis: ['Type `2147483600 47`: exactly INT_MAX.', 'Type `-2147483600 -100` to overflow below INT_MIN.', 'Type `1000 -5000`. No overflow either way.'] },
 
-      { t: 'h', text: 'Integer division', id: 'integer-division' },
+      { t: 'h', slug: 'integer-division', text: 'Integer division', id: 'integer-division' },
       { t: 'p', text: "When both operands are integers, `/` gives an integer. The rule (since C99) is: take the exact quotient and **truncate toward zero**. 7 / 2 = 3.5 → **3**, and −7 / 2 = −3.5 → **−3** (not −4). C89 left the negative case up to the compiler." },
       { t: 'p', text: "`%` (remainder) is defined so that `(a / b) * b + a % b == a` always holds. The consequence: the remainder has the **sign of the left operand** `a`, or is 0." },
       { t: 'table', head: ['a', 'b', 'exact', 'a / b', 'a % b', 'check (a/b)*b + a%b'], rows: [
@@ -475,7 +475,7 @@ int main(void)
 }
 `, tryThis: ['Try `7 -2` and `-7 -2` and compare with the table.', 'Try `5 0` and `-2147483648 -1`.', 'Try `1 3`: the quotient is 0.'] },
 
-      { t: 'h', text: 'Division pitfalls' },
+      { t: 'h', slug: 'division-pitfalls', text: 'Division pitfalls' },
       { t: 'p', text: "Two everyday consequences of [[integer-division]]: an odd-number test that fails for negatives, and percentages that come out as 0." },
       { t: 'example', id: 'int-96', edge: true, title: "Is -7 odd?", explain: "Since C99 `/` rounds toward zero, so `%` takes the sign of the **left** operand: `-7 % 2` is **-1**. The common test `n % 2 == 1` therefore calls -7 even. Test `n % 2 != 0` instead. `7 % -2` is 1.",
         code: `#include <stdio.h>
@@ -505,7 +505,7 @@ int main(void)
 `, tryThis: ["Try done = 2, total = 3. Which line is closer to 66.7?"] },
       { t: 'note', tone: 'info', title: 'Other languages differ', text: "Python's `//` rounds toward minus infinity, so in Python `-7 // 2` is −4 and `-7 % 2` is 1. Code translated between C and Python can change results for negative numbers." },
 
-      { t: 'h', text: 'Division by zero', id: 'division-by-zero' },
+      { t: 'h', slug: 'division-by-zero', text: 'Division by zero', id: 'division-by-zero' },
       { t: 'p', text: "Dividing an integer by zero has no answer: integers have no value for infinity (that exists only in floating point, see [[inf-nan]]). In C, `a / 0` and `a % 0` are **undefined behaviour**." },
       { t: 'sub', text: 'What happens on x86-64 Linux' },
       { t: 'list', items: [
@@ -535,7 +535,7 @@ int main(void)
 `, tryThis: ['Type `10 3`: the program survives.', 'Type `-2147483648 -1`: the divisor is not zero, but it still crashes. Why?', 'Guard it: if (b == 0 || (a == INT_MIN && b == -1)) print a message instead (needs <limits.h>).'] },
       { t: 'note', tone: 'warn', title: 'Do not rely on the crash', text: "The trap is what x86 does, not what C promises. On 64-bit ARM, for example, the divide instruction simply returns 0 for a zero divisor and the program carries on with a wrong value. The only portable protection is to check the divisor first, as the example on [[integer-division]] does." },
 
-      { t: 'h', text: 'Real-world use' },
+      { t: 'h', slug: 'real-world-use', text: 'Real-world use' },
       { t: 'uses', items: [{"icon": "Banknote", "title": "Money", "text": "Banks and payment systems store amounts as whole **cents** in integers, because floating point cannot represent 0.10 exactly."}, {"icon": "Clock", "title": "Time", "text": "Operating systems count time as an integer number of seconds (or nanoseconds) since 1 January 1970."}, {"icon": "ListOrdered", "title": "Counting and IDs", "text": "Order numbers, array indexes, scores and page views are all integers."}] },
       { t: 'example', id: 'int-109', title: "Splitting a bill in cents", explain: "Integer division gives each share; `%` tells you how many cents are left over. Type the bill in cents and the number of people.", stdin: '125075 4',
         code: `#include <stdio.h>
@@ -556,7 +556,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ["Split the bill between 7 people: type `125075 7`."] },
-      { t: 'h', text: "Real-world: time durations" },
+      { t: 'h', slug: 'real-world-time-durations', text: "Real-world: time durations" },
       { t: 'example', id: 'int-111', title: "Seconds to hh:mm:ss", explain: "The same `/` and `%` trick turns a duration into hours, minutes and seconds. Enter any number of seconds in stdin.", stdin: "98765",
         code: `#include <stdio.h>
 

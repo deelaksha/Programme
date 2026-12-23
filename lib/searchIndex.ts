@@ -5,7 +5,7 @@ import type { Entry, Kind } from './search';
 import { plainText, slug } from './slug';
 
 const KIND: Record<string, Kind> = {
-  functions: 'Library function', headers: 'Header', 'format-specifiers': 'Format specifier', keywords: 'Keyword', 'escapes-literals': 'Escape or literal',
+  functions: 'Library function', headers: 'Header', 'format-specifiers': 'Format specifier', keywords: 'Keyword', 'escapes-literals': 'Escape or literal', operators: 'Operator',
 };
 
 /** Searchable text of blocks: prose without markup, table cells, and code as written. */
@@ -34,6 +34,11 @@ function symbolsOf(blocks: Block[]) {
   return [...out].join(' ');
 }
 
+/** Names a card answers to that are not in its title, e.g. `%lf` is explained on the `%f` card. */
+const ALIASES: Record<string, string[]> = {
+  'format-specifiers/f': ['%lf', '%F'],
+};
+
 /** Every searchable destination: lessons, pages, sub-sections, reference cards, data types and examples. */
 export function buildSearchIndex(): Entry[] {
   const out: Entry[] = [];
@@ -54,7 +59,7 @@ export function buildSearchIndex(): Entry[] {
     for (const it of flatItems(c)) {
       const href = itemHref(c.id, it.slug);
       // names: "%d / %i" → "%d %i"; "<stdio.h>" stays; "printf, fprintf" → both
-      const names = it.name.split(/\s*[/,]\s*|\s+/).filter(n => n && n !== '/').join(' ');
+      const names = [...it.name.split(/\s*[/,]\s*|\s+/).filter(n => n && n !== '/'), ...(ALIASES[`${c.id}/${it.slug}`] ?? [])].join(' ');
       out.push({ k: KIND[c.id], t: it.name, s: plainText(it.summary), h: href, n: names, x: (it.facts.map(f => f.join(' ')).join('\n') + '\n' + textOf(it.body)).toLowerCase() });
       for (const b of it.body) if (b.t === 'example') out.push({ k: 'Example', t: b.title, s: `${it.name} · ${c.title}`, h: `${href}#ex-${slug(b.id)}`, x: '' });
     }

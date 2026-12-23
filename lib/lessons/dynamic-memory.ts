@@ -1,0 +1,408 @@
+import type { Lesson } from '../lessons';
+
+export const lesson: Lesson = {
+  id: 'dynamic-memory',
+  group: 'Memory management',
+  title: 'Dynamic memory',
+  icon: 'Database',
+  color: '#5c940d',
+  tagline: 'The heap: malloc, calloc, realloc and free; growing arrays; ownership; and the leaks, double frees and use-after-free bugs to avoid.',
+  minutes: 70,
+  keyPoints: [
+    'A program\'s memory has regions with different lifetimes: code and constants, static data (whole run), the stack (one function call) and the **heap** (from `malloc` until `free`).',
+    '`malloc(n)` returns a pointer to `n` uninitialised bytes, or `NULL` if it fails; `calloc(count, size)` returns zeroed memory; `realloc(p, n)` resizes a block, possibly moving it.',
+    'Always compute sizes from the pointer: `p = malloc(count * sizeof *p);` and check the result for `NULL`.',
+    'Every block must be freed exactly once, with `free(p)`, when it is no longer needed. Afterwards `p` is dangling: set it to `NULL`.',
+    'Bugs: **leak** (never freed), **double free**, **use after free**, out-of-bounds on a heap block, and `p = realloc(p, n)` losing the block on failure.',
+    'Decide who **owns** each block (who must free it) and document it: in the function\'s comment, its name (`create_…` / `destroy_…`) or its interface.',
+  ],
+  blocks: [
+    { t: 'p', text: 'All the variables so far had a size fixed when the program was written and a lifetime fixed by where they were declared: a local lives for one call, a global for the whole run. Many programs need memory whose **size is only known at run time** (how many lines does this file have?) or whose **lifetime does not match a function call** (a record created in one function and used long after it returns). For both, C provides **dynamic memory**, allocated on request from the **heap**.' },
+    { t: 'p', text: 'The basic calls are summarised on the reference card [[fn:malloc-free]]. This lesson explains how to use them correctly, because the language gives no protection: it is entirely up to the program to free each block once, at the right time, and never to touch it afterwards.' },
+    { t: 'note', tone: 'info', title: 'Watching the heap', text: 'In these traces a heap block appears under **Watched expressions**: gdb evaluates an expression such as `*nums@n` (the `n` elements starting where `nums` points) at each step. Heap addresses like `0x5555555592a0` come from the recorded run.' },
+
+    /* ───────────────────────── regions ───────────────────────── */
+    { t: 'h', slug: 'where-memory-comes-from', text: 'Where memory comes from: stack, heap and static data', id: 'memory-regions' },
+    { t: 'table', head: ['Region', 'Holds', 'Created', 'Destroyed', 'Size limit'], rows: [
+      ['text (code)', 'machine instructions, string literals and other constants', 'when the program loads', 'at exit', 'fixed'],
+      ['static data (`.data`, `.bss`)', 'globals and `static` variables', 'before `main`', 'at exit', 'fixed at link time'],
+      ['stack', 'parameters, local variables, return addresses ([[call-stack]])', 'on function call', 'on return, automatically', 'small: 8 MiB by default on Linux'],
+      ['heap', 'blocks from `malloc`, `calloc`, `realloc`', 'when you call them', 'when you call `free`', 'large: limited by available memory'],
+    ] },
+    { t: 'example', id: 'dynmem-regions-1', title: 'One variable from each region', explain: 'The addresses show the regions far apart: code and static data low, the heap above them, the stack near the top of the address space. Exact values change from run to run (address space layout randomisation), the order usually does not.',
+      code: `#include <stdio.h>
+#include <stdlib.h>
+
+int global_counter = 1;          /* static data */
+
+int main(void)
+{
+    static int calls;             /* static data (.bss, zero) */
+    int local = 2;                /* stack */
+    int *heap = malloc(sizeof *heap);   /* heap */
+    if (heap == NULL)
+        return 1;
+    *heap = 3;
+    printf("code   main            %p\\n", (void *)main);
+    printf("static global_counter  %p\\n", (void *)&global_counter);
+    printf("static calls           %p\\n", (void *)&calls);
+    printf("heap   *heap           %p\\n", (void *)heap);
+    printf("stack  local           %p\\n", (void *)&local);
+    free(heap);
+    return 0;
+}` },
+
+    /* ───────────────────────── malloc / free ───────────────────────── */
+    { t: 'h', slug: 'malloc-and-free', text: 'malloc and free', id: 'malloc-free-usage' },
+    { t: 'code', code: `int *a = malloc(n * sizeof *a);   /* n ints */
+if (a == NULL) {
+    /* out of memory: report and recover or stop */
+}
+/* ... use a[0] .. a[n-1] ... */
+free(a);
+a = NULL;`, caption: 'The pattern' },
+    { t: 'list', items: [
+      '`malloc` takes a size in **bytes** and returns `void *`, which converts to any object pointer type without a cast in C ([[void-pointers]]).',
+      'Write the size as `count * sizeof *p`: it stays correct if the type of `p` changes. For very large counts, check that the multiplication cannot overflow, or use `calloc`, which checks.',
+      'The contents are **uninitialised**: like a local variable, the block holds whatever was there before.',
+      '`malloc` can fail and return `NULL`. Check every time; dereferencing `NULL` crashes ([[null-pointer]]).',
+      '`free(p)` gives the block back. `p` must be exactly a pointer that `malloc`, `calloc` or `realloc` returned, not freed already; `free(NULL)` does nothing.',
+    ] },
+    { t: 'trace', id: 'dynmem-trace-malloc', title: 'An array whose size comes from the input', stdin: '4\n7 3 9 5\n', watch: ['*nums@n'],
+      explain: '`n` is read first, then exactly `n` ints are allocated. The watched expression `*nums@n` shows the heap block filling up, starting with garbage values. After `free`, `nums` is set to `NULL`.',
+      code: `#include <stdio.h>
+#include <stdlib.h>
+
+int main(void)
+{
+    int n = 0;
+    int *nums = NULL;
+    if (scanf("%d", &n) != 1 || n <= 0)
+        return 1;
+    nums = malloc((size_t)n * sizeof *nums);
+    if (nums == NULL)
+        return 1;
+    for (int i = 0; i < n; i++)
+        scanf("%d", &nums[i]);
+    long sum = 0;
+    for (int i = 0; i < n; i++)
+        sum += nums[i];
+    printf("sum of %d numbers: %ld\\n", n, sum);
+    free(nums);
+    nums = NULL;
+    return 0;
+}` },
+
+    /* ───────────────────────── calloc / realloc ───────────────────────── */
+    { t: 'h', slug: 'calloc-and-realloc', text: 'calloc and realloc', id: 'calloc-realloc' },
+    { t: 'table', head: ['Call', 'Does', 'Notes'], rows: [
+      ['`calloc(count, size)`', 'allocates `count × size` bytes, all zero', 'checks the multiplication for overflow'],
+      ['`realloc(p, n)`', 'resizes the block to `n` bytes, keeping the old contents up to the smaller size', 'may **move** the block: the old pointer becomes invalid'],
+      ['`realloc(NULL, n)`', 'same as `malloc(n)`', 'convenient for "start empty, grow"'],
+    ] },
+    { t: 'p', text: 'If `realloc` fails it returns `NULL` and leaves the old block untouched. So `p = realloc(p, n);` is a bug: on failure, the only pointer to the old block is overwritten and the block leaks. Assign to a temporary first.' },
+    { t: 'code', code: `int *tmp = realloc(p, new_count * sizeof *p);
+if (tmp == NULL) {
+    /* p is still valid; handle the error */
+} else {
+    p = tmp;
+}` },
+    { t: 'sub', text: 'A growing array' },
+    { t: 'p', text: 'The most common use of `realloc` is an array that grows as data arrives: keep a count and a capacity, and when they meet, **double** the capacity. Doubling keeps the total copying proportional to the number of elements, so adding an element takes constant time on average.' },
+    { t: 'trace', id: 'dynmem-trace-grow', title: 'A vector that doubles its capacity', stdin: '5 8 13 21 34 55\n', watch: ['*data@count', 'data'], max: 250,
+      explain: 'Capacity goes 1 → 2 → 4 → 8. Watch `data` after each `realloc`: the block may move to a new address, which is why the old pointer must never be used again.',
+      code: `#include <stdio.h>
+#include <stdlib.h>
+
+int main(void)
+{
+    int *data = NULL;
+    size_t count = 0, capacity = 0;
+    int x;
+    while (scanf("%d", &x) == 1) {
+        if (count == capacity) {
+            size_t new_cap = capacity ? capacity * 2 : 1;
+            int *tmp = realloc(data, new_cap * sizeof *data);
+            if (tmp == NULL) {
+                free(data);
+                return 1;
+            }
+            data = tmp;
+            capacity = new_cap;
+        }
+        data[count++] = x;
+    }
+    printf("%zu values, capacity %zu, last %d\\n", count, capacity, count ? data[count - 1] : 0);
+    free(data);
+    return 0;
+}` },
+    { t: 'exercise', id: 'dynmem-ex-reverse', kind: 'write', title: 'Reverse any number of lines',
+      task: 'Read numbers until the input ends (there may be any number of them), store them in a dynamically grown array, then print them in reverse order, one per line. Free the memory before returning.',
+      starter: `#include <stdio.h>
+#include <stdlib.h>
+
+int main(void)
+{
+    long *v = NULL;
+    size_t n = 0, cap = 0;
+    long x;
+    /* read with scanf("%ld", &x), growing v with realloc */
+    /* print in reverse, then free */
+    return 0;
+}`,
+      solution: `#include <stdio.h>
+#include <stdlib.h>
+
+int main(void)
+{
+    long *v = NULL;
+    size_t n = 0, cap = 0;
+    long x;
+    while (scanf("%ld", &x) == 1) {
+        if (n == cap) {
+            size_t nc = cap ? cap * 2 : 4;
+            long *t = realloc(v, nc * sizeof *v);
+            if (t == NULL) {
+                free(v);
+                return 1;
+            }
+            v = t;
+            cap = nc;
+        }
+        v[n++] = x;
+    }
+    for (size_t i = n; i > 0; i--)
+        printf("%ld\\n", v[i - 1]);
+    free(v);
+    return 0;
+}`,
+      tests: [{ stdin: '1 2 3\n' }, { stdin: '10 20 30 40 50 60 70 80 90 100 110\n' }, { stdin: '' }],
+      hints: ['Use the grow-by-doubling pattern from the trace above.', 'Count down with an unsigned index carefully: `for (size_t i = n; i > 0; i--)` and use `v[i - 1]`.'] },
+
+    /* ───────────────────────── ownership ───────────────────────── */
+    { t: 'h', slug: 'ownership-and-lifetimes', text: 'Ownership: who frees what', id: 'ownership' },
+    { t: 'p', text: 'C has no garbage collector. For every block, some part of the program is responsible for freeing it: its **owner**. Bugs appear when nobody frees a block (a leak), when two parts both free it (double free), or when one part frees it while another still uses it (use after free). Clear rules prevent all three:' },
+    { t: 'list', items: [
+      'A function that returns a newly allocated block passes ownership to the caller, and says so: `/* returns a new string; the caller must free it */`. A matching `destroy` or `free_…` function is a good idea for structures.',
+      'A function that receives a pointer only **borrows** it unless its documentation says otherwise: it must not free it or keep it after returning.',
+      'Free in the reverse order of allocation when one block points to another (free the members, then the structure).',
+      'After `free(p)`, set `p = NULL`, so a later mistaken use fails loudly and a second `free(p)` is harmless.',
+    ] },
+    { t: 'example', id: 'dynmem-own-1', title: 'A function that returns allocated memory', stdin: 'Ada Lovelace\n',
+      explain: '`make_initials` allocates the result and the caller owns it. `strdup`-style functions work this way (`strdup` is POSIX and new in C23, so this course writes its own copy).',
+      code: `#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+
+/* Returns a new string with the initials of each word, e.g. "A.L.". The caller must free it. */
+char *make_initials(const char *name)
+{
+    size_t words = 0;
+    for (size_t i = 0; name[i]; i++)
+        if (!isspace((unsigned char)name[i]) && (i == 0 || isspace((unsigned char)name[i - 1])))
+            words++;
+    char *out = malloc(words * 2 + 1);
+    if (out == NULL)
+        return NULL;
+    char *o = out;
+    for (size_t i = 0; name[i]; i++)
+        if (!isspace((unsigned char)name[i]) && (i == 0 || isspace((unsigned char)name[i - 1]))) {
+            *o++ = (char)toupper((unsigned char)name[i]);
+            *o++ = '.';
+        }
+    *o = '\\0';
+    return out;
+}
+
+int main(void)
+{
+    char line[100];
+    if (fgets(line, sizeof line, stdin) == NULL)
+        return 1;
+    line[strcspn(line, "\\n")] = '\\0';
+    char *ini = make_initials(line);
+    if (ini == NULL)
+        return 1;
+    printf("%s -> %s (%zu bytes allocated)\\n", line, ini, strlen(ini) + 1);
+    free(ini);
+    return 0;
+}` },
+
+    /* ───────────────────────── bugs ───────────────────────── */
+    { t: 'h', slug: 'memory-bugs', text: 'Leaks, double frees and use after free', id: 'memory-bugs' },
+    { t: 'table', head: ['Bug', 'Example', 'Effect'], rows: [
+      ['memory leak', 'losing the last pointer to a block: `p = malloc(…); p = NULL;`', 'memory use grows; long-running programs eventually fail'],
+      ['use after free', '`free(p); printf("%d", *p);`', '**undefined**: reads reused memory, a classic security hole'],
+      ['double free', '`free(p); free(p);`', '**undefined**: glibc usually aborts with "free(): double free detected"'],
+      ['freeing a non-heap pointer', '`int x; free(&x);`', '**undefined**: crash'],
+      ['heap overflow', '`char *s = malloc(5); strcpy(s, "hello");`', '**undefined**: corrupts the allocator\'s data'],
+      ['wrong size', '`int *a = malloc(n);` (bytes, not ints)', 'out-of-bounds writes later'],
+      ['`realloc` leak', '`p = realloc(p, n);` failing', 'old block leaked, `p` is `NULL`'],
+    ] },
+    { t: 'example', id: 'dynmem-bugs-1', edge: true, title: 'A double free', explain: 'glibc detects the second `free` of the same block, prints a message on stderr and aborts the program (SIGABRT). Not every such bug is detected; some silently corrupt the heap.',
+      code: `#include <stdio.h>
+#include <stdlib.h>
+
+int main(void)
+{
+    int *p = malloc(4 * sizeof *p);
+    if (p == NULL)
+        return 1;
+    p[0] = 1;
+    printf("freeing once\\n");
+    fflush(stdout);
+    free(p);
+    free(p);              /* bug: the block was already freed */
+    printf("never printed\\n");
+    return 0;
+}` },
+    { t: 'note', tone: 'tip', title: 'Finding memory bugs', text: 'Valgrind (`valgrind --leak-check=full ./prog`) reports leaks and invalid accesses without recompiling. AddressSanitizer (`gcc -fsanitize=address -g`) is faster and stops at the first invalid access with the exact line; with LeakSanitizer it also lists leaks at exit. The Debugging lesson shows both in use.' },
+    { t: 'exercise', id: 'dynmem-ex-leak', kind: 'fix', title: 'A leak and a lost block',
+      task: 'The program appends each input word to a growing string, separated by spaces. It has two memory bugs: `p = realloc(p, …)` loses the block if `realloc` fails, and the result is never freed. It also counts the space wrongly, so for `a bb ccc` it prints `[a bb cc]`. Fix all three. The output should be `[a bb ccc] 8`.',
+      starter: `#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+int main(void)
+{
+    char *text = NULL;
+    size_t len = 0;
+    char word[32];
+    while (scanf("%31s", word) == 1) {
+        size_t add = strlen(word) + (len ? 1 : 0);
+        text = realloc(text, len + add);
+        if (text == NULL)
+            return 1;
+        if (len)
+            text[len++] = ' ';
+        memcpy(text + len, word, strlen(word));
+        len += strlen(word);
+        text[len - 1 + (len > 0)] = '\\0';
+    }
+    if (text == NULL)
+        return 1;
+    text[len - 1] = '\\0';
+    printf("[%s] %zu\\n", text, strlen(text));
+    return 0;
+}`,
+      solution: `#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+int main(void)
+{
+    char *text = NULL;
+    size_t len = 0;
+    char word[32];
+    while (scanf("%31s", word) == 1) {
+        size_t add = strlen(word) + (len ? 1 : 0);
+        char *tmp = realloc(text, len + add + 1);
+        if (tmp == NULL) {
+            free(text);
+            return 1;
+        }
+        text = tmp;
+        if (len)
+            text[len++] = ' ';
+        memcpy(text + len, word, strlen(word) + 1);
+        len += strlen(word);
+    }
+    if (text == NULL)
+        return 1;
+    printf("[%s] %zu\\n", text, strlen(text));
+    free(text);
+    return 0;
+}`,
+      tests: [{ stdin: 'a bb ccc\n' }, { stdin: 'one\n' }, { stdin: 'x y\n' }],
+      hints: ['Allocate room for the terminator: `len + add + 1`.', 'Copy the word with its terminator (`strlen(word) + 1` bytes) and remove the extra fix-ups at the end.', 'Use a temporary for `realloc`, and `free(text)` before returning.'] },
+
+    /* ───────────────────────── practice ───────────────────────── */
+    { t: 'h', slug: 'dynamic-memory-practice-and-assessment', text: 'Practice and assessment' },
+    { t: 'exercise', id: 'dynmem-ex-matrix', kind: 'write', title: 'A matrix sized at run time',
+      task: 'Read `rows cols`, then allocate one block of `rows * cols` ints with `calloc`, read the values row by row, and print the sum of each column on one line separated by spaces. Access element (r, c) as `m[r * cols + c]`. Free the block.',
+      starter: `#include <stdio.h>
+#include <stdlib.h>
+
+int main(void)
+{
+    int rows, cols;
+    if (scanf("%d %d", &rows, &cols) != 2 || rows <= 0 || cols <= 0)
+        return 1;
+    /* allocate, read, sum columns, print, free */
+    return 0;
+}`,
+      solution: `#include <stdio.h>
+#include <stdlib.h>
+
+int main(void)
+{
+    int rows, cols;
+    if (scanf("%d %d", &rows, &cols) != 2 || rows <= 0 || cols <= 0)
+        return 1;
+    int *m = calloc((size_t)rows * (size_t)cols, sizeof *m);
+    if (m == NULL)
+        return 1;
+    for (int r = 0; r < rows; r++)
+        for (int c = 0; c < cols; c++)
+            if (scanf("%d", &m[r * cols + c]) != 1) {
+                free(m);
+                return 1;
+            }
+    for (int c = 0; c < cols; c++) {
+        long sum = 0;
+        for (int r = 0; r < rows; r++)
+            sum += m[r * cols + c];
+        printf(c ? " %ld" : "%ld", sum);
+    }
+    printf("\\n");
+    free(m);
+    return 0;
+}`,
+      tests: [{ stdin: '2 3\n1 2 3\n4 5 6\n' }, { stdin: '1 1\n42\n' }, { stdin: '3 2\n1 1\n2 2\n3 3\n' }],
+      hints: ['`calloc((size_t)rows * cols, sizeof *m)` gives a zeroed block.', 'Element (r, c) of a row-major matrix is at index `r * cols + c`, exactly how a 2-D array is laid out ([[arrays-2d]]).'] },
+    { t: 'quiz', id: 'dynmem-assessment', title: 'Dynamic memory: end-of-module assessment', questions: [
+      { q: 'Which call allocates room for 10 `double`s?', options: ['`malloc(10 * sizeof(double))`', '`malloc(10)`', '`malloc(sizeof(double))`', '`malloc(10 * sizeof(double *))`'], answer: 0, why: '`malloc` counts bytes.' },
+      { q: 'What does this print?', output: true, code: `#include <stdio.h>
+#include <stdlib.h>
+int main(void)
+{
+    int *a = calloc(4, sizeof *a);
+    if (!a) return 1;
+    a[1] = 7;
+    printf("%d %d %d\\n", a[0], a[1], a[3]);
+    free(a);
+    return 0;
+}`, options: ['0 7 0', 'garbage 7 garbage', '7 7 7'], answer: 0, why: '`calloc` zeroes the block.' },
+      { q: 'What is wrong with `p = realloc(p, n);`?', options: ['if realloc fails it returns NULL and the old block is leaked', 'realloc cannot grow blocks', 'it frees p twice', 'nothing'], answer: 0, why: 'Assign to a temporary and keep `p` until the call succeeds.' },
+      { q: 'After `free(p);`, which statement is true?', options: ['`p` still holds the old address but must not be dereferenced', '`p` is automatically set to NULL', 'the memory is filled with zeros', '`*p` is still valid until the function returns'], answer: 0, why: '`free` cannot change your variable; `p` is now dangling. Set it to NULL yourself.' },
+      { q: 'A function returns a pointer from `malloc`. Who must free it?', options: ['the caller (or whoever it hands the pointer on to), exactly once', 'the function itself, before returning', 'nobody: it is freed at the end of the function', 'the operating system, immediately'], answer: 0, why: 'Ownership passes to the caller. (The OS reclaims everything at exit, but long-running programs must free.)' },
+      { q: 'What does this print?', output: true, code: `#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+int main(void)
+{
+    char *s = malloc(6);
+    if (!s) return 1;
+    strcpy(s, "heap!");
+    char *t = realloc(s, 12);
+    if (!t) { free(s); return 1; }
+    strcat(t, " grows");
+    printf("%s %zu\\n", t, strlen(t));
+    free(t);
+    return 0;
+}`, options: ['heap! grows 11', 'heap! 5', 'heap! grows 12'], answer: 0, why: '`realloc` keeps the contents; the 12-byte block holds 11 characters plus `\\0`.' },
+    ] },
+
+    /* ───────────────────────── real-world ───────────────────────── */
+    { t: 'h', slug: 'real-world-use', text: 'Real-world use' },
+    { t: 'uses', items: [
+      { icon: 'FileText', title: 'Reading files of any size', text: 'Editors, compilers and log tools grow a buffer with `realloc` as the file is read.' },
+      { icon: 'Network', title: 'Network buffers', text: 'Servers allocate a buffer per connection and free it when the connection closes; a leak per connection eventually exhausts memory.' },
+      { icon: 'Boxes', title: 'Data structures', text: 'Linked lists, trees and hash tables allocate one node at a time (Part 2 of the course).' },
+      { icon: 'ShieldCheck', title: 'Security', text: 'Use-after-free and heap overflows are among the most exploited bug classes in browsers and operating systems.' },
+      { icon: 'Cpu', title: 'Embedded systems', text: 'Small devices often forbid `malloc` after start-up and use fixed pools instead, to avoid fragmentation and failures at run time.' },
+      { icon: 'Server', title: 'Long-running services', text: 'Daemons run for months; leak detectors (Valgrind, LeakSanitizer) are part of their test suites.' },
+    ] },
+  ],
+};

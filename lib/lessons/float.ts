@@ -19,7 +19,7 @@ export const lesson: Lesson = {
       { t: 'p', text: 'The first four pages explain how these numbers work inside: how the bits are laid out, how precise they are, how to compare them, and the special values infinity and NaN. Then come one page per type and the practical pages.' },
       { t: 'note', tone: 'tip', title: 'Default to double', text: 'A literal like `3.14` is already a `double`. Use `double` unless you have a reason (huge arrays, graphics hardware) to save memory with `float`.' },
 
-      { t: 'h', text: 'How a floating-point number is stored (IEEE 754)', id: 'ieee754' },
+      { t: 'h', slug: 'how-a-floating-point-number-is-stored-ieee-754', text: 'How a floating-point number is stored (IEEE 754)', id: 'ieee754' },
       { t: 'sub', text: 'Why integers are not enough' },
       { t: 'p', text: 'An `int` stores whole numbers only: 7 / 2 gives 3 ([[integer-division]]). You could store money as whole cents, but that fixes the point in one place. A 32-bit integer of hundredths reaches only about 21 million, and cannot hold 0.000001 at all.' },
       { t: 'p', text: 'Science needs both tiny and huge numbers: an electron weighs 9.1 × 10⁻³¹ kg, the Sun 2 × 10³⁰ kg. Floating point solves this by letting the point **float**: it stores the significant digits and, separately, where the point goes. In 4 bytes a `float` covers about 10⁻³⁸ to 10³⁸. The price is that only about 7 digits are kept.' },
@@ -65,7 +65,7 @@ int main(void)
       { t: 'visual', name: 'floatEncode' },
       { t: 'note', tone: 'info', title: 'What C guarantees', text: 'The C standard only requires a floating-point model with a sign, exponent and mantissa. Practically every current machine, including x86-64 and ARM, uses IEEE 754: `float` is binary32 and `double` is binary64. If `__STDC_IEC_559__` is defined, the compiler promises IEEE 754 behaviour.' },
 
-      { t: 'h', text: 'Precision: how many digits survive', id: 'float-precision' },
+      { t: 'h', slug: 'precision-how-many-digits-survive', text: 'Precision: how many digits survive', id: 'float-precision' },
       { t: 'p', text: 'A `float` has 24 bits of precision (23 stored + the hidden bit). Between 1 and 2 there are 2²³ = 8,388,608 floats, evenly spaced, so the gap is 2⁻²³ ≈ 0.00000012 (`FLT_EPSILON`). Between 2 and 4 there are again 8,388,608 floats, spread over twice the distance, so the gap **doubles**. Each time the exponent goes up by one, the spacing doubles.' },
       { t: 'table', head: ['Range', 'Gap between neighbouring floats', 'Gap between neighbouring doubles'], rows: [
         ['1 to 2', '0.00000012', '0.00000000000000022'],
@@ -122,7 +122,7 @@ int main(void)
 }
 ` },
 
-      { t: 'h', text: 'Comparing floating-point values', id: 'float-comparison' },
+      { t: 'h', slug: 'comparing-floating-point-values', text: 'Comparing floating-point values', id: 'float-comparison' },
       { t: 'sub', text: 'Why == fails' },
       { t: 'p', text: '`==` compares the stored bits exactly. 0.1, 0.2 and 0.3 are each rounded when stored ([[ieee754]]), and the addition rounds once more. The rounding errors do not cancel out: `0.1 + 0.2` is 0.30000000000000004, and `0.3` is 0.29999999999999999. They are neighbouring doubles, so `==` says **different**.' },
       { t: 'sub', text: 'Compare with a relative tolerance' },
@@ -187,7 +187,7 @@ int main(void)
         'Ordering tests (`<`, `>`) are fine; only expect surprises when the two values are very close.',
       ] },
 
-      { t: 'h', text: 'Infinity and NaN', id: 'inf-nan' },
+      { t: 'h', slug: 'infinity-and-nan', text: 'Infinity and NaN', id: 'inf-nan' },
       { t: 'p', text: 'An integer has no bit pattern for "too big" or "undefined", so integer [[division-by-zero]] crashes. Floating point reserves the largest exponent (all ones: 255 for `float`, 2047 for `double`) for special values, so every operation has an answer and the program keeps running.' },
       { t: 'table', head: ['Exponent field', 'Mantissa field', 'Meaning', 'float bits'], rows: [
         ['all ones', 'zero', '+infinity or −infinity (by the sign bit)', '`0x7F800000` / `0xFF800000`'],
@@ -235,7 +235,7 @@ int main(void)
 ` },
       { t: 'note', tone: 'warn', title: 'NaN breaks sorting and searching', text: 'Because every `<` with a NaN is false, a NaN in your data can make "find the maximum" or a sort give wrong answers. Check input with `isnan` first.' },
 
-      { t: 'h', text: 'float' },
+      { t: 'h', slug: 'float', text: 'float' },
       { t: 'typecard', name: 'float', kind: 'float', bytes: 4, range: '±1.2 × 10⁻³⁸ to ±3.4 × 10³⁸, ~7 digits', printf: '%f, %e, %g', scanf: '%f', literal: '3.14f', header: '<float.h>: FLT_MAX, FLT_EPSILON' },
       { t: 'p', text: '`float` is IEEE 754 single precision: 4 bytes and about 7 significant digits ([[float-precision]]).' },
       { t: 'sub', text: 'Why it exists' },
@@ -259,7 +259,7 @@ int main(void)
 ` },
       { t: 'note', tone: 'warn', title: 'float f = 3.14 is really a double', text: '`3.14` is a `double` literal; storing it in a `float` rounds it again to 24 bits. Write `3.14f` to make your intent clear.' },
 
-      { t: 'h', text: 'double' },
+      { t: 'h', slug: 'double', text: 'double' },
       { t: 'typecard', name: 'double', kind: 'float', bytes: 8, range: '±2.2 × 10⁻³⁰⁸ to ±1.8 × 10³⁰⁸, ~15 digits', printf: '%f, %e, %g', scanf: '%lf', literal: '3.14', header: '<float.h>: DBL_MAX, DBL_EPSILON' },
       { t: 'p', text: '`double` is IEEE 754 double precision: 8 bytes, 53 bits of precision, about 15–16 digits.' },
       { t: 'sub', text: 'Why it is the default' },
@@ -285,7 +285,7 @@ int main(void)
 }
 `, tryThis: ['Use the coordinates of two cities you know.'] },
 
-      { t: 'h', text: 'long double' },
+      { t: 'h', slug: 'long-double', text: 'long double' },
       { t: 'typecard', name: 'long double', kind: 'float', bytes: 16, range: '±3.4 × 10⁻⁴⁹³² to ±1.1 × 10⁴⁹³², ~18 digits', printf: '%Lf, %Le', scanf: '%Lf', literal: '3.14L', header: '<float.h>: LDBL_MAX, LDBL_DIG', note: 'On x86-64 Linux it is 80-bit extended precision stored in 16 bytes; on Windows (MSVC) it is the same as double.' },
       { t: 'p', text: 'C only promises that `long double` is **at least** as precise as `double`. What you get depends on the platform. Remember the `L`: `%Lf` and `3.14L`.' },
       { t: 'sub', text: 'Why it exists: the x87 80-bit format' },
@@ -345,7 +345,7 @@ int main(void)
 }
 ` },
 
-      { t: 'h', text: 'Formatting output' },
+      { t: 'h', slug: 'formatting-output', text: 'Formatting output' },
       { t: 'p', text: 'How [[fn:printf]] turns the stored bits into digits is explained on its own page. The specifiers you need most for decimals:' },
       { t: 'table', head: ['Specifier', 'Output for 1234.5678', 'Details'], rows: [
         ['`%f`', '1234.567800 (6 decimals by default)', '[[fmt:f]]'],
@@ -357,7 +357,7 @@ int main(void)
       ] },
       { t: 'note', tone: 'tip', title: 'Seeing the real stored value', text: 'Print with many digits (`%.17g` for a double, `%.9g` for a float) to see exactly what was stored. Those digit counts are enough to tell any two values apart.' },
 
-      { t: 'h', text: 'Reading decimals with scanf' },
+      { t: 'h', slug: 'reading-decimals-with-scanf', text: 'Reading decimals with scanf' },
       { t: 'p', text: '[[fn:scanf]] stores into the variable whose address you pass, so it must know that variable\'s size: `%f` writes a 4-byte `float`, `%lf` writes an 8-byte `double`. `printf` uses `%f` for both because a `float` argument is converted to `double` when it is passed (see [[fmt:f]]).' },
       { t: 'example', id: 'float-80', title: 'Area of a circle', explain: 'Enter a radius in stdin. Note `%lf` in `scanf` for a `double`, but plain `%f` in `printf`.', stdin: '2.5',
         code: `#include <stdio.h>
@@ -377,7 +377,7 @@ int main(void)
 }
 `, tryThis: ['Enter 1e3 or 2.5e-2. scanf accepts scientific notation.'] },
 
-      { t: 'h', text: 'Complex numbers' },
+      { t: 'h', slug: 'complex-numbers', text: 'Complex numbers' },
       { t: 'p', text: 'C99 added complex numbers as built-in types: `float _Complex`, `double _Complex` and `long double _Complex`. In memory a `double complex` is simply two `double`s side by side, real part first. With `<complex.h>` you can write `double complex` and use `I` for the imaginary unit. The functions are listed in [[fn:complex-functions]].' },
       { t: 'example', id: 'float-83', title: 'Arithmetic with complex numbers', explain: '`creal` and `cimag` give the two parts; `cabs` gives the length. The size is 16: two 8-byte doubles.',
         code: `#include <stdio.h>
@@ -396,7 +396,7 @@ int main(void)
 }
 ` },
 
-      { t: 'h', text: 'Real-world use' },
+      { t: 'h', slug: 'real-world-use', text: 'Real-world use' },
       { t: 'uses', items: [{ icon: 'Gamepad2', title: 'Games and physics', text: 'Every frame, a game updates positions with `float` maths: `position += velocity * dt`.' }, { icon: 'Thermometer', title: 'Sensors and measurements', text: 'Temperatures, GPS coordinates and heart-rate readings are real numbers, stored as `float` or `double`.' }, { icon: 'TriangleAlert', title: 'Where NOT to use it', text: 'Never store money in `float`: tiny rounding errors add up. Use whole cents in an integer.' }] },
       { t: 'example', id: 'float-86', title: 'Body-mass index', explain: 'Enter weight (kg) and height (m) in stdin. `%lf` reads doubles; `%.1f` prints one decimal.', stdin: '70 1.75',
         code: `#include <stdio.h>
@@ -412,7 +412,7 @@ int main(void)
     return 0;
 }
 ` },
-      { t: 'h', text: "Real-world: why banks don't use float" },
+      { t: 'h', slug: 'real-world-why-banks-don-t-use-float', text: "Real-world: why banks don't use float" },
       { t: 'example', id: 'float-88', title: "Why banks don't use float", explain: 'Adding 10 cents a thousand times should give exactly $100.00. 0.10 is not exact in binary ([[ieee754]]), and as the total grows each addition rounds to a coarser grid ([[float-precision]]), so the float total drifts to **99.999046**. Whole cents in an integer are exact.',
         code: `#include <stdio.h>
 

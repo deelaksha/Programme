@@ -21,7 +21,7 @@ export function SearchButton({ compact = false }: { compact?: boolean }) {
   const [mac, setMac] = useState(false);
   useEffect(() => setMac(/Mac|iPhone|iPad/.test(navigator.platform)), []);
   return (
-    <button className={`search-btn ${compact ? 'compact' : ''}`} onClick={openSearch} aria-label="Search the course (Ctrl+K)" aria-keyshortcuts="Control+K Meta+K">
+    <button className={`search-btn ${compact ? 'compact' : ''}`} onClick={openSearch} aria-label={compact ? 'Search' : undefined} title="Search the course (Ctrl+K)" aria-keyshortcuts="Control+K Meta+K">
       <SearchIcon size={15} aria-hidden /> {!compact && <span className="lbl">Search</span>}
       {!compact && <kbd aria-hidden>{mac ? '⌘' : 'Ctrl'} K</kbd>}
     </button>

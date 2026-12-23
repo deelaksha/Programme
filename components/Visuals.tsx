@@ -7,6 +7,8 @@ import { Highlighted } from './CodeEditor';
 import { Inline } from './Inline';
 import { BitwiseLab, ConversionLab, FloatEncode, IncludeTrace, MemoryBytes, NumberBases, RangeBuilder, TwosComplement } from './Lab';
 import { IntMachine } from './Machine';
+import { ExprLab } from './ExprLab';
+import { InputLab } from './InputLab';
 import { FgetsTrace, PrintfTrace, ScanfTrace } from './Trace';
 
 const VIZ_TITLE: Record<string, string> = {
@@ -14,7 +16,7 @@ const VIZ_TITLE: Record<string, string> = {
   bits: 'Bit explorer', float: 'Float precision visualiser', ascii: 'ASCII table', family: '',
   printfTrace: 'Inside printf, step by step', scanfTrace: 'Inside scanf, step by step', fgetsTrace: 'Inside fgets, step by step',
   numberBases: 'Number systems explorer', memoryBytes: 'Bytes in memory', twosComplement: "Two's complement explorer", rangeBuilder: 'From bits to range',
-  intMachine: 'Inside the CPU, step by step', conversionLab: 'Conversion lab', bitwiseLab: 'Bitwise lab: AND, OR, XOR, NOT and shifts', includeTrace: 'From #include to a running program', floatEncode: 'Encoding a floating-point number, step by step',
+  intMachine: 'Inside the CPU, step by step', conversionLab: 'Conversion lab', bitwiseLab: 'Bitwise lab: AND, OR, XOR, NOT and shifts', includeTrace: 'From #include to a running program', floatEncode: 'Encoding a floating-point number, step by step', exprLab: 'Expression lab: types, grouping and every evaluation step', inputLab: 'Input buffer lab: what each read consumes and leaves behind',
 };
 
 export function Visual({ name, preset }: { name: string; preset?: string }) {
@@ -39,6 +41,8 @@ export function Visual({ name, preset }: { name: string; preset?: string }) {
       case 'bitwiseLab': return <BitwiseLab />;
       case 'includeTrace': return <IncludeTrace />;
       case 'floatEncode': return <FloatEncode />;
+      case 'exprLab': return <ExprLab preset={preset} />;
+      case 'inputLab': return <InputLab preset={preset} />;
       default: return null;
     }
   })();

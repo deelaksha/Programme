@@ -6,6 +6,6 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
-npx tsc lib/lessons.ts lib/catalog/index.ts lib/parts.ts lib/course.ts lib/slug.ts lib/expected.ts lib/conceptIndex.ts lib/typeIndex.ts lib/convert.ts lib/progressModel.ts lib/search.ts lib/searchIndex.ts \
+npx tsc lib/lessons.ts lib/catalog/index.ts lib/parts.ts lib/course.ts lib/slug.ts lib/expected.ts lib/conceptIndex.ts lib/typeIndex.ts lib/convert.ts lib/progressModel.ts lib/search.ts lib/searchIndex.ts lib/bitwise.ts lib/cexpr.ts lib/stdinSim.ts \
   --outDir "$OUT" --module commonjs --target es2020 --skipLibCheck --esModuleInterop
 LIB="$OUT" node --test tests/unit/

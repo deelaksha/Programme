@@ -49,6 +49,9 @@ export const progress = {
   setComplete: (pageKey: string, done: boolean) => write(M.setPageComplete(read(), pageKey, done)),
   exampleSucceeded: (id: string) => { const p = read(); const n = M.exampleSucceeded(p, id); if (n !== p) write(n); },
   visualUsed: (id: string) => { const p = read(); const n = M.visualUsed(p, id); if (n !== p) write(n); },
+  exerciseAttempted: (id: string) => write(M.exerciseAttempted(read(), id)),
+  exerciseSolved: (id: string) => write(M.exerciseSolved(read(), id)),
+  quizPassed: (id: string) => write(M.quizPassed(read(), id)),
   reset: () => write({ ...M.EMPTY }),
 };
 

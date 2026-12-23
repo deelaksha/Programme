@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { bitwise, type BOp } from '@/lib/bitwise';
 import { CONV_TYPES, convert, floatBits, intMax, intMin } from '@/lib/convert';
 import { Inline } from './Inline';
 import { BitRow, Player, type Step } from './Trace';
@@ -309,7 +310,7 @@ export function ConversionLab() {
           <div className="conv-arrow">↓ <span className="mono">{to} dst = src;</span> <span className={`badge ${tone}`}>{label}</span></div>
           <div>{r.dst ? <><BitRow value={r.dst.bits} bits={T.bits} hl={r.hl} /><span className="mono">= <b>{r.dst.text}</b></span></> : <span className="bit-warn">no defined result: C does not say what dst holds</span>}</div>
           <p className="small"><Inline text={r.how} /></p>
-        </div> : <p className="bit-warn">Type a {F.float ? 'number such as 2.5, -1e20, inf or nan' : `whole number (the range of ${F.name} is ${intMin(F)} … ${intMax(F)})`}.</p>}
+        </div> : <p className="bit-warn">Type a {F.float ? 'number such as 2.5, -1e20, inf or nan' : `C integer constant: decimal 10, octal 012 (leading 0, digits 0–7) or hex 0xA; the range of ${F.name} is ${intMin(F)} … ${intMax(F)}`}.</p>}
       </div>
     </div>
   );
@@ -435,7 +436,6 @@ export function IncludeTrace() {
 
 /* ───────── bitwise lab ───────── */
 
-type BOp = '&' | '|' | '^' | '~' | '<<' | '>>';
 const BOPS: { op: BOp; name: string; rule: string }[] = [
   { op: '&', name: 'AND', rule: '1 only where **both** bits are 1' },
   { op: '|', name: 'OR', rule: '1 where **either** bit is 1' },
@@ -469,14 +469,13 @@ export function BitwiseLab() {
   const [b, setB] = useState('0b00001000');
   const [op, setOp] = useState<BOp>('&');
   const [why, setWhy] = useState(BPRESETS[0].why);
-  const A = parseByte(a), B = parseByte(b);
   const shift = op === '<<' || op === '>>', unary = op === '~';
-  const n = shift && B !== null ? Math.min(B, 8) : 0;
-  const r = A === null || (!unary && B === null) ? null
-    : op === '&' ? A & B! : op === '|' ? A | B! : op === '^' ? A ^ B! : op === '~' ? ~A & 0xff : op === '<<' ? (A << n) & 0xff : A >> n;
+  const A = parseByte(a);
+  const B = shift ? (/^\s*\d{1,2}\s*$/.test(b) ? Number(b) : null) : parseByte(b);
+  const res = A === null || (!unary && B === null) ? null : bitwise(op, A, B ?? 0);
   const info = BOPS.find(o => o.op === op)!;
-  const lost = op === '<<' && A !== null && (A << n) > 0xff;
-  const expr = unary ? '~a' : `a ${op} ${shift ? n : 'b'}`;
+  const expr = unary ? '~a' : `a ${op} ${shift ? B : 'b'}`;
+  const r = res && res.ok ? res.byte : null;
   const pick = (p: typeof BPRESETS[number]) => {
     setA('0b' + p.a.toString(2).padStart(8, '0'));
     setB(p.op === '<<' || p.op === '>>' ? String(p.b) : '0b' + p.b.toString(2).padStart(8, '0'));
@@ -492,19 +491,20 @@ export function BitwiseLab() {
         <label>a <input value={a} onChange={e => { setA(e.target.value); setWhy(''); }} className={A === null ? 'bad' : ''} /></label>
         <span className="seg">{BOPS.map(o => <button key={o.op} className={op === o.op ? 'on' : ''} onClick={() => { setOp(o.op); setWhy(''); }}>{o.op} {o.name}</button>)}</span>
         {!unary && <label>{shift ? 'n' : 'b'} <input value={b} onChange={e => { setB(e.target.value); setWhy(''); }} className={B === null ? 'bad' : ''} /></label>}
-        <span className="muted small">8-bit values, 0–255: type 200, 0xC8 or 0b11001000</span>
+        <span className="muted small">a and b are <code>unsigned char</code> values, 0–255: type 200, 0xC8 or 0b11001000{shift ? '; n is a shift count, 0–99' : ''}</span>
       </div>
-      {r !== null && A !== null ? (
+      {res && !res.ok ? <p className="bit-warn"><Inline text={res.ub} /></p> : res && res.ok && r !== null && A !== null ? (
         <section className="lab-card">
           <div className="alu-grid bw-grid">
             <span className="alu-l">a</span><BitRow value={BigInt(A)} bits={8} /><span className="mono small">{show8(A)}</span>
             {!unary && !shift && <><span className="alu-l">b</span><BitRow value={BigInt(B!)} bits={8} /><span className="mono small">{show8(B!)}</span></>}
-            <span className="alu-l">{expr}</span><BitRow value={BigInt(r)} bits={8} hl={shift || unary ? [] : range(0, 8).filter(i => ((r >> i) & 1) === 1)} /><span className="mono small"><b>{show8(r)}</b></span>
+            <span className="alu-l">{res.promoted ? `(unsigned char)(${expr})` : expr}</span><BitRow value={BigInt(r)} bits={8} hl={shift || unary ? [] : range(0, 8).filter(i => ((r >> i) & 1) === 1)} /><span className="mono small"><b>{show8(r)}</b></span>
           </div>
-          <p className="small"><Inline text={`**${info.name}**: ${info.rule}.${lost ? ' Some 1 bits were pushed past bit 7: in an 8-bit `unsigned char` they are lost.' : ''}`} /></p>
+          <p className="small"><Inline text={`**${info.name}**: ${info.rule}.`} /></p>
+          {res.promoted && <p className="small bw-c"><Inline text={`**The C value of \`${expr}\` is ${res.c}**, an \`int\`. ${res.note ?? ''}`} /></p>}
           {why && <p className="small bw-why"><Inline text={why} /></p>}
         </section>
-      ) : <p className="bit-warn">Type whole numbers from 0 to 255{shift ? ', and a shift count n from 0 to 8' : ''}.</p>}
+      ) : <p className="bit-warn">Type whole numbers from 0 to 255{shift ? ', and a shift count n' : ''}.</p>}
     </div>
   );
 }

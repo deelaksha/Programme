@@ -77,8 +77,25 @@ export function parseInput(text: string, t: CType): { int: bigint } | { float: n
     const x = /nan/i.test(s) ? NaN : /inf/i.test(s) ? (s.startsWith('-') ? -Infinity : Infinity) : Number(s);
     return { float: x };
   }
-  if (!/^[+-]?\d{1,40}$/.test(s)) return null;
-  return { int: BigInt(s) };
+  const lit = parseIntLiteral(s);
+  return lit ? { int: lit.value } : null;
+}
+
+/**
+ * A C17 integer constant with an optional sign (the sign is really the unary `-` operator): decimal (`10`),
+ * octal with a leading 0 (`010` is 8; `08` is invalid) or hexadecimal (`0x1F`). `0b101` is accepted and flagged:
+ * binary constants are a GCC extension, standard only from C23. Suffixes (`u`, `l`) are not accepted here.
+ */
+export function parseIntLiteral(s: string): { value: bigint; base: 2 | 8 | 10 | 16; note?: string } | null {
+  const m = /^([+-]?)(?:(0[xX][0-9a-fA-F]{1,32})|(0[bB][01]{1,128})|(0[0-7]{0,45})|([1-9]\d{0,40}))$/.exec(s.trim());
+  if (!m) return null;
+  const [, sign, hex, bin, oct, dec] = m;
+  const mag = hex ? BigInt(hex) : bin ? BigInt(bin) : oct ? BigInt(oct.length > 1 ? `0o${oct.slice(1)}` : '0') : BigInt(dec);
+  const value = sign === '-' ? -mag : mag;
+  if (hex) return { value, base: 16 };
+  if (bin) return { value, base: 2, note: '`0b` binary constants are a GCC extension in C17 (standard from C23).' };
+  if (oct && oct.length > 1) return { value, base: 8, note: `A leading 0 makes this an octal constant: \`${oct}\` is ${mag} in decimal.` };
+  return { value, base: 10 };
 }
 
 export type Conversion = {
@@ -120,7 +137,9 @@ export function convert(F: CType, T: CType, text: string): Conversion | null {
     srcBits = mod(v, F.bits);
     srcInt = F.signed ? asSigned(srcBits, F.bits) : srcBits;
     srcText = String(srcInt);
+    const litNote = parseIntLiteral(text)?.note;
     if (srcInt !== v) note = `${v} does not fit in ${F.name} (${intMin(F)} … ${intMax(F)}); it is stored as ${srcInt}`;
+    if (litNote) note = note ? `${litNote} ${note}` : litNote;
   }
   const src = { text: srcText, bits: srcBits, note };
 

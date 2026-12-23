@@ -25,10 +25,10 @@ export const lesson: Lesson = {
         '`include` means "copy the contents of this file here".',
         '`<stdio.h>` is the file: **st**an**d**ard **i**nput/**o**utput **h**eader. It declares `printf`, `scanf`, `puts`, `getchar` and more.',
       ] },
-      { t: 'p', text: 'To see why that one line is needed, you first need to know what gcc does with your file. The next page follows `hello.c` from text to a running program.' },
+      { t: 'p', text: 'To see why that one line is needed, you first need to know what gcc does with your file. The compilation page follows `hello.c` from text to a running program ([[compilation-pipeline]]); first, run it.' },
 
       // ───── compilation-pipeline ─────
-      { t: 'h', text: 'From source code to a program', id: 'compilation-pipeline' },
+      { t: 'h', slug: 'from-source-code-to-a-program', text: 'From source code to a program', id: 'compilation-pipeline' },
       { t: 'p', text: 'The CPU cannot read C. It only runs **machine code**: numbered instructions stored as bytes, such as `e8` for "call a function". Something has to translate your text into those bytes. gcc does it in four separate stages, each run by its own program. The command `gcc hello.c -o hello` simply runs all four in a row and deletes the files in between.' },
       { t: 'p', text: 'Click each stage below (or use **Next stage**) to see what goes in and what comes out.' },
       { t: 'visual', name: 'pipeline' },
@@ -62,11 +62,11 @@ $ nm hello.o
                  U printf        # U: used here, but Undefined` },
       { t: 'p', text: 'The `U printf` line is the whole reason stage 4 exists: the object file *uses* `printf` but does not contain it. How the linker fills that hole is on the [[linking]] page.' },
 
-      { t: 'h', text: 'Your first program' },
+      { t: 'h', slug: 'your-first-program', text: 'Your first program' },
       { t: 'p', text: 'Run the program below first, then read what each line does. Every line gets its own full page later; the links take you there.' },
       { t: 'table', head: ['Line', 'What it does', 'Full explanation'], rows: [
         ['`#include <stdio.h>`', 'Pastes in the declaration of `printf`, so the compiler knows its name and types.', '[[include-directive]]'],
-        ['`int main(void)`', 'Where the program starts. The operating system calls `main` and waits for it to finish.', '[[main-function]]'],
+        ['`int main(void)`', 'Where your code starts. On Linux the kernel starts the C runtime startup code, which sets things up and then calls `main`; when `main` returns, that code passes its value on as the exit status.', '[[main-function]]'],
         ['`printf("Hello, C!\\n");`', 'Prints the text. `\\n` ends the line. The code of `printf` comes from the C library.', '[[fn:printf]]'],
         ['`return 0;`', 'Ends `main` and reports *success* to whoever started the program.', '[[exit-status]]'],
       ] },
@@ -81,7 +81,7 @@ int main(void)
 `, tryThis: ['Delete the #include line and press Run. gcc 13 warns "implicit declaration of function \'printf\'" and even suggests the missing #include (gcc 14 makes it an error).', 'Change the message and add a second printf.'] },
 
       // ───── include-directive ─────
-      { t: 'h', text: '#include pastes a file', id: 'include-directive' },
+      { t: 'h', slug: 'include-pastes-a-file', text: '#include pastes a file', id: 'include-directive' },
       { t: 'p', text: 'The preprocessor is a **text tool**. It does not understand C at all. When it meets `#include <stdio.h>` it deletes that line and puts the **entire text** of the file `stdio.h` in its place. If that file includes other files, they are pasted too, and so on.' },
       { t: 'p', text: 'For the 8-line `hello.c` above, gcc 13 with glibc 2.39 pastes in about 30 header files, and the result `hello.i` is about **820 lines** long. Your 8 lines are at the very bottom. Only then does the real compiler (stage 2) start reading.' },
       { t: 'code', caption: 'The end of hello.i, from gcc -E hello.c (line markers removed)', code: `extern int printf (const char *__restrict __format, ...);
@@ -111,7 +111,7 @@ End of search list.` },
       { t: 'visual', name: 'includeTrace' },
       { t: 'note', tone: 'warn', title: 'Common mistakes', text: 'No semicolon after `#include`. Spelling counts: `<stdio.h>` not `<studio.h>`. Each directive goes on its own line.' },
 
-      { t: 'h', text: 'What is inside <stdio.h>?' },
+      { t: 'h', slug: 'what-is-inside-stdio-h', text: 'What is inside <stdio.h>?' },
       { t: 'p', text: 'A standard header is mostly *declarations*: the compiled code of `printf` is not in `<stdio.h>` but in the C library (`libc.so.6` with glibc), and the linker connects your call to it. The C standard does not forbid code in headers, though, and real ones contain some: glibc\'s `<stdio.h>` pulls in `<bits/stdio.h>` when you compile with optimisation, which defines `getchar` as an inline function, `{ return getc (stdin); }`. The bulk of a header is three kinds of things, all of which only matter to the compiler. These excerpts are copied from `/usr/include/stdio.h` (glibc 2.39, a glibc detail, not a C rule).' },
       { t: 'code', caption: '1. Declarations: the name and types of each function and variable', code: `extern int printf (const char *__restrict __format, ...);
 extern int puts (const char *__s);
@@ -124,7 +124,7 @@ typedef __fpos_t fpos_t;
 typedef __ssize_t ssize_t;` },
       { t: 'p', text: 'The parameter names start with `__` (as in `__format`) on purpose. Names starting with two underscores are reserved for the implementation, so your own macros can never clash with them. `extern` means "defined somewhere else"; `...` means `printf` takes a variable number of arguments (see [[varargs]]).' },
       { t: 'sub', text: 'Include guards' },
-      { t: 'p', text: 'One header is often included many times: `stdio.h` is pulled in by your file and also by other headers. Pasting a `typedef` or `struct` twice is a compile error, so every header protects itself with an **include guard**: the first time, it defines a marker macro; the next time, the marker already exists and the preprocessor skips the whole file.' },
+      { t: 'p', text: 'One header is often included many times: `stdio.h` is pulled in by your file and also by other headers. Pasting the same `struct` definition twice in one file is a compile error (C17 allows repeating an identical `typedef`, but older standards and other declarations do not), so every header protects itself with an **include guard**: the first time, it defines a marker macro; the next time, the marker already exists and the preprocessor skips the whole file.' },
       { t: 'code', caption: 'mathutils.h: a header you write yourself, with the same pattern stdio.h uses (#ifndef _STDIO_H)', code: `#ifndef MATHUTILS_H      // skip everything if already defined
 #define MATHUTILS_H      // first visit: define the marker
 
@@ -134,7 +134,7 @@ int square(int x);        // a declaration (prototype)
 #endif                    // end of the skipped part` },
       { t: 'p', text: 'Most compilers also accept the shorter `#pragma once` at the top of the file. It is not in the C standard, but gcc, clang and MSVC all support it.' },
 
-      { t: 'h', text: 'Watching the preprocessor work' },
+      { t: 'h', slug: 'watching-the-preprocessor-work', text: 'Watching the preprocessor work' },
       { t: 'p', text: 'You cannot run `gcc -E` in the editor here, but you can make the program print what the preprocessor did. The `#` operator inside a macro turns its argument into a string, so `XSTR(EOF)` becomes the text that `EOF` was replaced with.' },
       { t: 'example', id: 'headers-40', title: 'What do header macros really say?', explain: 'Each macro was replaced by plain text before compiling: `EOF` became `(-1)`, `BUFSIZ` became `8192`, and `INT_MAX` became `0x7fffffff` (glibc defines it through gcc\'s built-in `__INT_MAX__`). `stdout` stays `stdout`: glibc writes `#define stdout stdout` only because the C standard says it must be a macro. The real value is a variable, printed last.',
         code: `#include <stdio.h>
@@ -189,7 +189,7 @@ int main(void)
 `, tryThis: ['Work out by hand why `100 / SQUARE(5)` gives 100, then try `100 / SAFE_SQUARE(5)`.', 'Try `SQUARE(2 - 3)`.'] },
 
       // ───── declaration-vs-definition ─────
-      { t: 'h', text: 'Declarations: telling the compiler the types', id: 'declaration-vs-definition' },
+      { t: 'h', slug: 'declarations-telling-the-compiler-the-types', text: 'Declarations: telling the compiler the types', id: 'declaration-vs-definition' },
       { t: 'p', text: 'The compiler reads **one file, top to bottom**, and never opens libc. When it reaches `printf("x = %d\\n", x)` it must already know: how many arguments `printf` takes, what type each one should be, and what type comes back. A **declaration** (for a function, also called a **prototype**) gives exactly that, and nothing more.' },
       { t: 'table', head: ['', 'Declaration', 'Definition'], rows: [
         ['Looks like', '`int square(int x);` (ends with `;`)', '`int square(int x) { return x * x; }`'],
@@ -248,7 +248,7 @@ double half(double x)
       { t: 'note', tone: 'info', title: 'Before 1999 a missing declaration was allowed', text: 'C89 let you call an undeclared function; the compiler assumed it returned `int` and did no argument conversion. C99 removed this rule. gcc 13 still accepts it with a warning (`implicit declaration of function`); gcc 14 makes it an error. Always include the header.' },
 
       // ───── linking ─────
-      { t: 'h', text: 'Linking: finding the missing code', id: 'linking' },
+      { t: 'h', slug: 'linking-finding-the-missing-code', text: 'Linking: finding the missing code', id: 'linking' },
       { t: 'p', text: 'After stage 3 every `.o` file is a piece of machine code with holes. `nm hello.o` lists them as `U` (undefined): `U printf`. The `call` instruction for `printf` holds the address `00 00 00 00`, plus a note (a **relocation**) that says "put the address of `printf` here".' },
       { t: 'p', text: 'The **linker** (`ld`) collects all object files and libraries, makes a table of every symbol that is defined somewhere (`T`), and for each `U` looks up the matching definition. Then it writes the real address into each hole. gcc tells the linker to search **libc** (`-lc`) automatically, along with start-up files such as `Scrt1.o` that contain `_start`, the code that calls `main` (see [[main-function]]).' },
       { t: 'p', text: 'Maths functions are the exception. On Linux `sqrt`, `pow` and `sin` live in a separate file, **libm** (`libm.so.6`), a split kept from early Unix, when leaving maths out made every other program smaller. gcc does not search libm unless you ask with `-lm`, placed **after** the files that need it, because the linker searches libraries in command-line order.' },
@@ -273,7 +273,7 @@ $ gcc calc.c -o calc -lm        # works` },
       ] },
 
       // ───── standard-library ─────
-      { t: 'h', text: 'The C standard library', id: 'standard-library' },
+      { t: 'h', slug: 'the-c-standard-library', text: 'The C standard library', id: 'standard-library' },
       { t: 'p', text: 'The **C standard library** is the set of headers and functions that the ISO C standard requires every *hosted* C implementation (one that runs on an operating system) to supply. C17 defines **29 headers**. The standard fixes what each function must do, not how; each platform ships its own implementation: **glibc** on most Linux systems, **musl** on Alpine Linux, the **UCRT** on Windows, **libSystem** on macOS.' },
       { t: 'p', text: 'On Linux the two halves live in different places: the headers are text files in `/usr/include`, and the compiled code is in `libc.so.6` (about 2 MB) and `libm.so.6`. A *freestanding* implementation, such as the one used for a microcontroller or an OS kernel, only has to supply the headers with no functions in them, such as `<stddef.h>`, `<stdint.h>`, `<limits.h>` and `<float.h>`.' },
       { t: 'table', head: ['Header', 'Gives you', 'Some functions'], rows: [
@@ -311,7 +311,7 @@ int main(void)
 }
 `, tryThis: ['Change the input to `apple 2`.', 'Add pow(n, 3) from <math.h>.', 'Use isdigit on word[0] from <ctype.h> and print the result.'] },
 
-      { t: 'h', text: 'Real-world use' },
+      { t: 'h', slug: 'real-world-use', text: 'Real-world use' },
       { t: 'uses', items: [{"icon": "Cpu", "title": "Device drivers & firmware", "text": "Chip makers ship headers such as `stm32f4xx.h` that declare every register and function of a microcontroller."}, {"icon": "Database", "title": "Libraries you can reuse", "text": "SQLite, OpenSSL and zlib are used through one header each (`sqlite3.h`, `zlib.h`) plus `-lsqlite3`, `-lssl` or `-lz` at link time; you never read their source."}, {"icon": "Boxes", "title": "Large projects", "text": "The Linux kernel splits millions of lines into `.c` files that share declarations through thousands of headers, each with an include guard."}] },
       { t: 'example', id: 'headers-70', title: "Savings calculator", stdin: '10000 7 5\n', explain: "A practical program that only works because `<math.h>` declares `pow` and libm defines it. Input: deposit, yearly interest in percent, number of years.",
         code: `#include <stdio.h>

@@ -13,7 +13,7 @@ const BASE = process.env.BASE ?? 'http://localhost:3100';
 const BROWSER = process.env.BROWSER ?? 'chrome';
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 const browser = await puppeteer.launch(BROWSER === 'firefox'
-  ? { browser: 'firefox', executablePath: process.env.FIREFOX ?? '/usr/bin/firefox' }
+  ? { browser: 'firefox', executablePath: process.env.FIREFOX ?? ['/snap/firefox/current/usr/lib/firefox/firefox', '/usr/lib/firefox/firefox', '/usr/bin/firefox'].find(f => fs.existsSync(f)) }
   : { executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 
 const results = [];
@@ -76,7 +76,7 @@ await check(`routes: ${ROUTES.length} pages load at 1366 and 375 px with no erro
       p.errors = [];
       const res = await go(p, r);
       const w = p === wide ? 1366 : 375;
-      if (res.status() !== 200) problems.push(`${r} @${w}: HTTP ${res.status()}`);
+      if (res.status() !== 200 && res.status() !== 304) problems.push(`${r} @${w}: HTTP ${res.status()}`);   // 304: served from cache on the second width
       const info = await p.evaluate(() => ({
         h1: document.querySelectorAll('h1').length,
         overflow: document.documentElement.scrollWidth - innerWidth,
@@ -131,7 +131,7 @@ await check('navigation: Next from the first page visits every page once, in ord
     seen.push(new URL(p.url()).pathname);
     const next = await p.$('.pager .pager-card.next');
     const href = next && await next.evaluate(a => a.getAttribute('href'));
-    if (!href) break;
+    if (!href || !href.startsWith('/learn/')) break;   // the course-end card links home
     if (/^\/learn\/[^/]+$/.test(href)) { await go(p, href); await p.click('.hub-row'); await p.waitForNavigation({ waitUntil: 'networkidle0' }).catch(() => {}); continue; }
     await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }), next.click()]);
   }
@@ -240,7 +240,7 @@ await check('progress: opening is not completing; running every example complete
   assert((await progressOf(p)).examples.includes('headers-16'), 'successful run forgotten');
   await go(p, '/learn/headers');
   assert(/0 of 11 pages complete/.test(await text(p, '.hub-progress')), await text(p, '.hub-progress'));
-  assert(/0 of \d+ pages complete/.test(await text(p, '.side-progress')), await text(p, '.side-progress'));
+  assert(/0 of \d+ required pages complete/.test(await text(p, '.side-progress')), await text(p, '.side-progress'));
   await p.close();
 });
 
@@ -267,7 +267,7 @@ await check('progress: a new learner on the last page of the course gets no comp
   const p = await page();
   await go(p, '/learn/conversions/key-points');
   const end = await text(p, '.pager');
-  assert(!/Course complete/.test(end) && /0 of \d+ pages complete/.test(end), end);
+  assert(!/Course complete/i.test(end) && /0 of \d+ required pages complete/i.test(end), end);
   await p.close();
 });
 
@@ -294,6 +294,7 @@ await check('editor: run, stale output, reset needs confirmation, runner failure
   assert(/Could not reach the code runner/.test(await text(p, '.hero-code .output-region')), 'no failure message');
   assert(/predict what it will print/.test(await text(p, '.hero-code .predict')), 'follow-up shown after a failure');
   p.off('request', fail); await p.setRequestInterception(false);
+  p.errors = p.errors.filter(e => !/net::ERR_FAILED/.test(e));   // the failure this test caused on purpose
   await p.click('.hero-code .retry');
   await p.waitForSelector('.hero-code .out-head', { timeout: 60000 });
   await p.click('.hero-code .run'); await sleep(30);

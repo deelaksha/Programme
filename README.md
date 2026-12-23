@@ -6,7 +6,19 @@ An interactive C course built with Next.js. Every example can be edited and run 
 npm install
 npm run dev        # http://localhost:3000
 npm run gen        # rebuild lib/conceptIndex.ts and lib/expected.ts (compiles and runs every example with local gcc)
+npm test           # unit tests: course order, ids, progress, conversions, bitwise, search (node:test)
+npm run typecheck
+npm run build && npx next start -p 3100 &
+BASE=http://localhost:3100 npm run e2e                    # browser tests in Chrome (tests/e2e/site.mjs)
+BASE=http://localhost:3100 BROWSER=firefox npm run e2e    # the same in Firefox
 ```
+
+## Course structure
+
+- **Lesson content** is in `lib/lessons/<id>.ts`. Each `{ t: 'h' }` heading starts a page. The blocks before the first heading form the Introduction, and Key points is added at the end.
+- **Page order and sections** come only from `lib/course.ts`, the course manifest. Every page must be listed there exactly once, and `npm test` fails otherwise. Moving a page means moving its slug in the manifest. Adding a visual, a table or a concept link to a page never moves it.
+- **Example ids.** Every runnable example has a stable `id`. It keys the recorded output (`lib/expected.ts`), saved drafts and progress. Never change an id or derive one from a position. A new example needs a new, unique id.
+- **Recorded outcomes.** `npm run gen` records each example's output, its exit status or signal when it is not a plain `exit 0`, and whether the output varies between runs, for example when it prints `argv[0]`. The editor counts a run as practice only when the run ends the way the example intends.
 
 ## Running learners' code
 
@@ -50,8 +62,10 @@ This container is the place to add future system-level exercises (files, `fork`,
 
 ## Learning progress
 
-Progress is stored in the browser (`localStorage`, key `clearn:progress:v2`; see `lib/progress.ts`).
+Progress is stored in the browser: `localStorage`, key `clearn:progress:v3`. Storage is in `lib/progress.ts`; the rules and migrations are in `lib/progressModel.ts`, which has unit tests.
 - Opening a page never completes it.
-- A page is complete when the learner marks it complete, or when every example on it has compiled and exited with status 0.
-- A lesson is complete when all of its pages are complete, and the course when every lesson is.
+- A page is complete when the learner marks it complete, or when every example on it ran the way it is meant to.
+- If the learner marks a page "not complete", that choice wins and survives reloads until they change it. Successful runs are kept either way.
+- The course position (last lesson page) and the last reference card are stored separately, so looking up `printf` does not move "Continue where you left off".
+- Data from v2, the first deployed format, migrates automatically. Running the migration again changes nothing.
 - **Reset progress** in the sidebar clears progress after a confirmation. Edited code is kept.

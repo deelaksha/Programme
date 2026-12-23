@@ -46,7 +46,7 @@ export function ViewControls({ withFocus = false, inline = false }: { withFocus?
           <Focus size={16} /> <span className="lbl">{focus ? 'Exit focus' : 'Focus'}</span>
         </button>
       )}
-      <button onClick={cycleSize} title={`Code font size: ${size}px (click to change)`} aria-label={`Code font size ${size} pixels, change`}>
+      <button onClick={cycleSize} title={`Code font size: ${size}px (click to change)`} aria-label={`${size}px: code font size, change`}>
         <Type size={16} /> <span className="lbl">{size}px</span>
       </button>
       <button onClick={toggleDark} aria-pressed={dark} title={dark ? 'Switch to light theme' : 'Switch to dark theme'}>

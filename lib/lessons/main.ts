@@ -19,12 +19,12 @@ export const lesson: Lesson = {
     ],
     blocks: [
       { t: 'p', text: 'When you run a C program, execution of *your* code starts at the first `{` of a function called `main`, and the program ends when `main` returns. This lesson covers what `main` looks like, who calls it, what its return value is for, the order statements run in, and how it receives the words typed after the program name.' },
-      { t: 'h', text: 'Anatomy of main' },
+      { t: 'h', slug: 'anatomy-of-main', text: 'Anatomy of main' },
       { t: 'p', text: 'Hover or tap each part of the code to learn what it means.' },
       { t: 'visual', name: 'mainAnatomy' },
 
       // ───── main-function ─────
-      { t: 'h', text: 'Who calls main?', id: 'main-function' },
+      { t: 'h', slug: 'who-calls-main', text: 'Who calls main?', id: 'main-function' },
       { t: 'p', text: '`main` is an ordinary function with a special name. Nothing in your code calls it. The C standard only says that "at program startup" the implementation calls `main`. On Linux with gcc and glibc, a chain of steps happens first. Here is what happens when you type `./hello` in a terminal:' },
       { t: 'table', head: ['Step', 'Who', 'What happens'], rows: [
         ['1', 'The shell', 'Splits the line into words and asks the kernel to run `./hello` with those words (the `execve` system call).'],
@@ -63,7 +63,7 @@ int main(void)
 }
 `, tryThis: ['Swap the two `atexit` lines and predict the order.', 'Replace `return 0;` with `exit(0);`: the result is the same.'] },
 
-      { t: 'h', text: 'Two standard forms' },
+      { t: 'h', slug: 'two-standard-forms', text: 'Two standard forms' },
       { t: 'table', head: ['Form', 'When to use'], rows: [
         ['`int main(void)`', 'Your program takes no command-line arguments. Use this by default.'],
         ['`int main(int argc, char *argv[])`', 'Your program reads arguments typed after its name, e.g. `./prog file.txt` (see [[command-line-args]]).'],
@@ -72,7 +72,7 @@ int main(void)
       { t: 'note', tone: 'warn', title: 'Avoid void main()', text: 'Some old books write `void main()`. It is not standard C. `main` must return an `int`, because the start-up code passes that number to the operating system.' },
 
       // ───── exit-status ─────
-      { t: 'h', text: 'The return value: exit status', id: 'exit-status' },
+      { t: 'h', slug: 'the-return-value-exit-status', text: 'The return value: exit status', id: 'exit-status' },
       { t: 'p', text: 'The `int` that `main` returns travels a long way: `__libc_start_main` passes it to `exit`, `exit` hands it to the kernel, and the kernel stores it until the **parent process** (usually the shell) asks how its child ended. The shell keeps it in the variable `$?`.' },
       { t: 'p', text: 'The meaning is a convention: **0 means success**, any other number means failure. `<stdlib.h>` names them `EXIT_SUCCESS` (0) and `EXIT_FAILURE` (1 on Linux); see [[fn:exit-atexit]]. Programs often use different non-zero codes for different problems: `grep` returns 1 for "no match" and 2 for "error".' },
       { t: 'p', text: '**Only 8 bits survive on Linux and macOS.** The kernel reports a child\'s end as one number that packs the exit code into 8 bits next to other information (such as which signal killed it). So the shell sees `status & 0xFF`, a value from 0 to 255: `return 256;` arrives as 0 and `return -1;` as 255. The shell itself uses 126 to 128 for "cannot run" and 128 + n for "killed by signal n" (134 = 128 + 6 for `abort`), so keep your own codes between 0 and 125.' },
@@ -118,7 +118,7 @@ int main(void)
 }
 `, tryThis: ["Return 257, then -1, and read the exit code badge each time."] },
 
-      { t: 'h', text: "Other ways to end a program" },
+      { t: 'h', slug: 'other-ways-to-end-a-program', text: "Other ways to end a program" },
       { t: 'table', head: ['Way to end', 'Needs', 'Meaning'], rows: [
         ['`return 0;` / `return EXIT_SUCCESS;`', '`<stdlib.h>` for the name', 'Success'],
         ['`return 1;` / `return EXIT_FAILURE;`', '`<stdlib.h>` for the name', 'Failure'],
@@ -135,7 +135,7 @@ int main(void)
 `, tryThis: ["Add return 4; before the closing brace and compare the exit code."] },
 
       // ───── statement-order ─────
-      { t: 'h', text: 'Statements run top to bottom', id: 'statement-order' },
+      { t: 'h', slug: 'statements-run-top-to-bottom', text: 'Statements run top to bottom', id: 'statement-order' },
       { t: 'p', text: 'Inside `main`, statements run **in the order they are written**, one at a time. Each one finishes completely before the next starts, and each runs exactly once unless a loop or a function call sends execution back (later lessons, such as [[kw:for]]).' },
       { t: 'p', text: 'Inside the machine, the compiler turned each statement into a few CPU instructions, stored one after another in memory. The CPU has a register called the **instruction pointer** (`rip` on x86-64) that holds the address of the next instruction. After each instruction it moves on to the following one, which is why the order of your statements becomes the order of execution. Only jump instructions change it: `call` to enter a function, `ret` to go back. `return 0;` in `main` compiles to `ret`, which sends `rip` back into `__libc_start_main`, so the instructions after it are never reached.' },
       { t: 'example', id: 'main-29', title: 'Order of execution', explain: 'Statements inside `main` run in order. Nothing after `return` runs.',
@@ -171,7 +171,7 @@ int main(void)
 }
 `, tryThis: ['Change the input to `3 7`.', 'Move the first `int total = ...` line above the `scanf`: what goes wrong, and what does gcc say?'] },
 
-      { t: 'h', text: 'Comments and whitespace' },
+      { t: 'h', slug: 'comments-and-whitespace', text: 'Comments and whitespace' },
       { t: 'p', text: '**Comments** are notes for humans. The preprocessor removes them, so they never affect the program. **Whitespace** (spaces, tabs, blank lines) is ignored too, which is why you are free to indent code to make it readable.' },
       { t: 'code', code: `// a single-line comment: runs to the end of the line (C99 and later)
 
@@ -196,7 +196,7 @@ int main(void)
 `, tryThis: ['Remove the /* */ around the switched-off line and run again.'] },
 
       // ───── command-line-args ─────
-      { t: 'h', text: 'Reading command-line arguments', id: 'command-line-args' },
+      { t: 'h', slug: 'reading-command-line-arguments', text: 'Reading command-line arguments', id: 'command-line-args' },
       { t: 'p', text: 'When you type `./prog apple 42`, the program never sees that line as one piece of text. The **shell** first splits it into words, handles quotes and wildcards, and passes the finished list of words to the kernel (step 1 on the [[main-function]] page). The kernel copies each word, as a string ending in a zero byte, onto the new program\'s stack.' },
       { t: 'table', head: ['You type (bash)', 'argc', 'argv[0]', 'argv[1]', 'argv[2]'], rows: [
         ['`./prog apple 42`', '3', '`"./prog"`', '`"apple"`', '`"42"`'],
@@ -223,7 +223,7 @@ int main(int argc, char *argv[])
     return 0;
 }
 ` },
-      { t: 'h', text: "Arguments are strings" },
+      { t: 'h', slug: 'arguments-are-strings', text: "Arguments are strings" },
       { t: 'p', text: 'Every argument arrives as a **string** of characters, even if it looks like a number: `"42"` is the bytes `\'4\'`, `\'2\'` and a zero byte, not the number 42. To compute with it, convert it: [[fn:strtol-strtod]] (with error checking) or the quick [[fn:atoi-atof]] (no error checking: `atoi("abc")` is just 0).' },
       { t: 'example', id: 'main-44', title: 'Turning arguments into numbers', explain: 'With fewer than two arguments the program prints how to use it and returns `EXIT_FAILURE`. Try deleting the arguments.', args: '12 30',
         code: `#include <stdio.h>
@@ -262,7 +262,7 @@ int main(int argc, char *argv[])
 `, tryThis: ["Change the arguments to 100 20. Which comparison is right?"] },
       { t: 'note', tone: 'tip', title: 'Remember', text: 'Exactly one `main` per program. Curly braces `{ }` mark its body. Every statement ends with `;`.' },
 
-      { t: 'h', text: 'Real-world use' },
+      { t: 'h', slug: 'real-world-use', text: 'Real-world use' },
       { t: 'uses', items: [{"icon": "Terminal", "title": "Every command-line tool", "text": "`ls -l`, `grep error log.txt` and `git commit` are C-style programs: `main` reads `argv` to know what you asked for."}, {"icon": "Workflow", "title": "Scripts and CI pipelines", "text": "`make` and CI systems stop the build when a program returns non-zero. That is how a failing test fails the whole build."}, {"icon": "Server", "title": "Servers and daemons", "text": "Web servers such as nginx start in `main`, read their options, then run until stopped."}] },
       { t: 'example', id: 'main-49', title: "A tiny command-line calculator", explain: "Works like a real Unix tool: reads `argv`, prints errors to `stderr`, and returns different exit codes for different problems. Edit the **arguments** box.", args: "12 x 4",
         code: `#include <stdio.h>
