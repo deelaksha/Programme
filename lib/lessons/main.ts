@@ -1,4 +1,5 @@
 import type { Lesson } from '../lessons';
+import { mainAssessment } from '../assessments/main';
 
 export const lesson: Lesson = {
     id: 'main',
@@ -261,6 +262,8 @@ int main(int argc, char *argv[])
 }
 `, tryThis: ["Change the arguments to 100 20. Which comparison is right?"] },
       { t: 'note', tone: 'tip', title: 'Remember', text: 'Exactly one `main` per program. Curly braces `{ }` mark its body. Every statement ends with `;`.' },
+
+      ...mainAssessment,
 
       { t: 'h', slug: 'real-world-use', text: 'Real-world use' },
       { t: 'uses', items: [{"icon": "Terminal", "title": "Every command-line tool", "text": "`ls -l`, `grep error log.txt` and `git commit` are C-style programs: `main` reads `argv` to know what you asked for."}, {"icon": "Workflow", "title": "Scripts and CI pipelines", "text": "`make` and CI systems stop the build when a program returns non-zero. That is how a failing test fails the whole build."}, {"icon": "Server", "title": "Servers and daemons", "text": "Web servers such as nginx start in `main`, read their options, then run until stopped."}] },

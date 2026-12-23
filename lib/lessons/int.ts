@@ -1,4 +1,5 @@
 import type { Lesson } from '../lessons';
+import { intAssessment } from '../assessments/int';
 
 export const lesson: Lesson = {
     id: 'int',
@@ -534,6 +535,8 @@ int main(void)
 }
 `, tryThis: ['Type `10 3`: the program survives.', 'Type `-2147483648 -1`: the divisor is not zero, but it still crashes. Why?', 'Guard it: if (b == 0 || (a == INT_MIN && b == -1)) print a message instead (needs <limits.h>).'] },
       { t: 'note', tone: 'warn', title: 'Do not rely on the crash', text: "The trap is what x86 does, not what C promises. On 64-bit ARM, for example, the divide instruction simply returns 0 for a zero divisor and the program carries on with a wrong value. The only portable protection is to check the divisor first, as the example on [[integer-division]] does." },
+
+      ...intAssessment,
 
       { t: 'h', slug: 'real-world-use', text: 'Real-world use' },
       { t: 'uses', items: [{"icon": "Banknote", "title": "Money", "text": "Banks and payment systems store amounts as whole **cents** in integers, because floating point cannot represent 0.10 exactly."}, {"icon": "Clock", "title": "Time", "text": "Operating systems count time as an integer number of seconds (or nanoseconds) since 1 January 1970."}, {"icon": "ListOrdered", "title": "Counting and IDs", "text": "Order numbers, array indexes, scores and page views are all integers."}] },

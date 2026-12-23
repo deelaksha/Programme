@@ -1,4 +1,5 @@
 import type { Lesson } from '../lessons';
+import { boolAssessment } from '../assessments/bool';
 
 export const lesson: Lesson = {
     id: 'bool',
@@ -254,6 +255,8 @@ int main(void)
 }
 ` },
       { t: 'note', tone: 'tip', title: 'Printing a bool', text: 'There is no `%b` for bools in `printf` (C23 added `%b`, but for *binary* integers). Print with `%d` (gives 0/1) or use `b ? "true" : "false"` with `%s`.' },
+
+      ...boolAssessment,
 
       { t: 'h', slug: 'real-world-use', text: 'Real-world use' },
       { t: 'uses', items: [{"icon": "ToggleRight", "title": "Settings and feature flags", "text": "Apps store choices like `dark_mode`, `notifications_on` and `is_admin` as booleans."}, {"icon": "ShieldCheck", "title": "Validation", "text": "Functions such as `is_valid_email()` or `is_leap_year()` answer yes/no questions with a `bool`."}, {"icon": "Gamepad2", "title": "Game state", "text": "`is_game_over`, `is_paused` and `has_key` drive what a game does next."}] },

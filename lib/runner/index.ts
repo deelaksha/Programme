@@ -1,5 +1,5 @@
-import { GCC_FLAGS, runLocal } from './local.mjs';
-import type { RunRequest, RunResult, RunnerInfo, RunnerName } from './types';
+import { GCC_FLAGS, runLocal, traceLocal } from './local.mjs';
+import type { RunRequest, RunResult, RunnerInfo, RunnerName, TraceResult } from './types';
 
 /*
  * Which runner executes code:
@@ -16,9 +16,10 @@ export function selectRunner(): RunnerName {
 
 export function runnerInfo(): RunnerInfo {
   const r = selectRunner();
-  if (r === 'godbolt') return { runner: r, label: 'Compiler Explorer (godbolt.org)', thirdParty: true, url: 'https://godbolt.org/' };
-  if (r === 'remote') return { runner: r, label: 'this site’s own runner', thirdParty: false };
-  return { runner: r, label: 'gcc on this machine', thirdParty: false };
+  // Step-by-step (gdb), multi-file builds and sanitizers need the site's own gcc: Compiler Explorer runs one file only.
+  if (r === 'godbolt') return { runner: r, label: 'Compiler Explorer (godbolt.org)', thirdParty: true, url: 'https://godbolt.org/', can: { trace: false, files: false, sanitize: false } };
+  if (r === 'remote') return { runner: r, label: 'this site’s own runner', thirdParty: false, can: { trace: true, files: true, sanitize: true } };
+  return { runner: r, label: 'gcc on this machine', thirdParty: false, can: { trace: true, files: true, sanitize: true } };
 }
 
 /** Overall budget for one request, below the platform's function limit (maxDuration in the route). */
@@ -28,7 +29,25 @@ export async function run(req: RunRequest): Promise<RunResult> {
   const r = selectRunner();
   if (r === 'local') return runLocal(req);
   if (r === 'remote') return runRemote(req);
+  if (req.files || req.sanitize) return { stage: 'error', message: 'Multi-file programs and sanitizers need the site’s own runner; this deployment compiles with Compiler Explorer, one file at a time.', runner: r };
   return runGodbolt(req);
+}
+
+/** A live gdb recording of the program (local gcc or the self-hosted runner only). */
+export async function trace(req: RunRequest & { addrs?: boolean }): Promise<TraceResult> {
+  const r = selectRunner();
+  if (r === 'local') return traceLocal(req);
+  if (r === 'godbolt') return { stage: 'error', message: 'Step-by-step recording needs a debugger, which this deployment does not have (it compiles with Compiler Explorer). Run the site with its own runner (see runner/Dockerfile) to step through your own code; the recorded traces in the lessons still work.' };
+  try {
+    const res = await fetch(process.env.RUNNER_URL!.replace(/\/+$/, '') + '/trace', {
+      method: 'POST', headers: { 'content-type': 'application/json', ...(process.env.RUNNER_TOKEN ? { authorization: `Bearer ${process.env.RUNNER_TOKEN}` } : {}) },
+      body: JSON.stringify(req), signal: AbortSignal.timeout(DEADLINE_MS), cache: 'no-store',
+    });
+    if (!res.ok) return { stage: 'error', message: `The runner answered with HTTP ${res.status}.` };
+    return await res.json() as TraceResult;
+  } catch {
+    return { stage: 'error', message: 'The runner did not answer in time. Please try again.' };
+  }
 }
 
 async function runRemote(req: RunRequest): Promise<RunResult> {

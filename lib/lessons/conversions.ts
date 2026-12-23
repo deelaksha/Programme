@@ -1,4 +1,5 @@
 import type { Lesson } from '../lessons';
+import { conversionsAssessment } from '../assessments/conversions';
 
 export const lesson: Lesson = {
     id: 'conversions',
@@ -339,6 +340,8 @@ int main(void)
         ['signed → unsigned', 'Careful', 'Negatives become value + 2ᴺ, a huge number (defined by C)', '[[signed-unsigned-compare]]'],
       ] },
       { t: 'note', tone: 'info', title: 'Let the compiler warn you', text: 'Compile with `-Wconversion` and gcc warns about every implicit conversion that may change a value. Add a cast where the conversion is intended, and the warning goes away.' },
+
+      ...conversionsAssessment,
 
       { t: 'h', slug: 'real-world-use', text: 'Real-world use' },
       { t: 'uses', items: [{ icon: 'GraduationCap', title: 'Grades and statistics', text: 'Averages and percentages need a cast to `double`, or the decimals silently disappear.' }, { icon: 'Monitor', title: 'Graphics', text: 'Positions are calculated as `float` but pixels are whole numbers, so code converts with `(int)` or `lround`.' }, { icon: 'Music', title: 'Audio', text: 'Sound is processed as `double` between -1 and 1, then converted to 16-bit integers (`int16_t`) to be played or saved.' }] },

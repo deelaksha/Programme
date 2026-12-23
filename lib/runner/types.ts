@@ -1,7 +1,13 @@
 /** One response shape for every runner (local gcc, Compiler Explorer, self-hosted Docker). */
 export type RunnerName = 'local' | 'godbolt' | 'remote';
 
-export type RunRequest = { code: string; stdin: string; args: string[] };
+export type RunRequest = {
+  code: string; stdin: string; args: string[];
+  /** a multi-file program: every .c file is compiled and linked (code is then ignored) */
+  files?: { name: string; code: string }[];
+  /** compile with AddressSanitizer and UndefinedBehaviorSanitizer */
+  sanitize?: boolean;
+};
 
 export type RunResult =
   | { stage: 'compile'; ok: false; diagnostics: string; ms: number; runner: RunnerName }
@@ -17,4 +23,12 @@ export type RunResult =
   | { stage: 'error'; message: string; runner?: RunnerName };
 
 /** What the editor shows before a run: who executes the code. */
-export type RunnerInfo = { runner: RunnerName; label: string; thirdParty: boolean; url?: string };
+export type RunnerInfo = { runner: RunnerName; label: string; thirdParty: boolean; url?: string;
+  /** what this runner can do besides compile-and-run */
+  can: { trace: boolean; files: boolean; sanitize: boolean } };
+
+/** A live gdb recording of the learner's own program (same shape as the recorded traces in public/traces). */
+export type TraceResult =
+  | { stage: 'trace'; trace: { steps: unknown[]; truncated: boolean; out: string; status: number | null; env?: string; warnings?: string } }
+  | { stage: 'compile'; ok: false; diagnostics: string; ms: number; runner: RunnerName }
+  | { stage: 'error'; message: string };

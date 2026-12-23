@@ -1,4 +1,5 @@
 import type { Lesson } from '../lessons';
+import { floatAssessment } from '../assessments/float';
 
 export const lesson: Lesson = {
     id: 'float',
@@ -395,6 +396,8 @@ int main(void)
     return 0;
 }
 ` },
+
+      ...floatAssessment,
 
       { t: 'h', slug: 'real-world-use', text: 'Real-world use' },
       { t: 'uses', items: [{ icon: 'Gamepad2', title: 'Games and physics', text: 'Every frame, a game updates positions with `float` maths: `position += velocity * dt`.' }, { icon: 'Thermometer', title: 'Sensors and measurements', text: 'Temperatures, GPS coordinates and heart-rate readings are real numbers, stored as `float` or `double`.' }, { icon: 'TriangleAlert', title: 'Where NOT to use it', text: 'Never store money in `float`: tiny rounding errors add up. Use whole cents in an integer.' }] },

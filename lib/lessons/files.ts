@@ -327,6 +327,231 @@ int main(void)
 }`,
       tests: [{ stdin: 'error\nboot ok\nerror: disk\nlink up\nanother error here\n' }, { stdin: 'zzz\nnothing\nhere\n' }],
       hints: ['`strstr(line, word)` returns non-NULL when the word occurs in the line.', 'Keep a line counter that increases for every line read from `f`.'] },
+    { t: 'exercise', id: 'files-ex-numbered', kind: 'modify', level: 'medium', title: 'Number the lines of a saved file and report its size',
+      task: 'The program saves standard input into `notes.txt`, then opens it again, prints it unchanged and deletes it. Change the reading part: first find the file size with `fseek(f, 0, SEEK_END)` and `ftell` and print `size B bytes`, then go back to the start and print every line prefixed by its number as `N| text`, and finish with `N lines`. If the last line has no newline, add one when printing it. Lines are shorter than 255 characters.',
+      starter: `#include <stdio.h>
+#include <string.h>
+
+int main(void)
+{
+    char line[256];
+    FILE *f = fopen("notes.txt", "w");
+    if (f == NULL) {
+        perror("notes.txt");
+        return 1;
+    }
+    while (fgets(line, sizeof line, stdin) != NULL)
+        fputs(line, f);
+    fclose(f);
+
+    f = fopen("notes.txt", "r");
+    if (f == NULL) {
+        perror("notes.txt");
+        return 1;
+    }
+    while (fgets(line, sizeof line, f) != NULL)
+        fputs(line, stdout);
+    fclose(f);
+    remove("notes.txt");
+    return 0;
+}`,
+      solution: `#include <stdio.h>
+#include <string.h>
+
+int main(void)
+{
+    char line[256];
+    FILE *f = fopen("notes.txt", "w");
+    if (f == NULL) {
+        perror("notes.txt");
+        return 1;
+    }
+    while (fgets(line, sizeof line, stdin) != NULL)
+        fputs(line, f);
+    fclose(f);
+
+    f = fopen("notes.txt", "r");
+    if (f == NULL) {
+        perror("notes.txt");
+        return 1;
+    }
+    fseek(f, 0, SEEK_END);
+    printf("size %ld bytes\\n", ftell(f));
+    rewind(f);
+    int n = 0;
+    while (fgets(line, sizeof line, f) != NULL) {
+        n++;
+        printf("%d| %s", n, line);
+        if (strchr(line, '\\n') == NULL)
+            printf("\\n");
+    }
+    printf("%d lines\\n", n);
+    fclose(f);
+    remove("notes.txt");
+    return 0;
+}`,
+      tests: [{ stdin: 'abc\ndefgh\n', label: 'two lines' }, { stdin: '', label: 'empty input' }, { stdin: 'no newline at the end', label: 'last line without newline' }, { stdin: 'first\n\nthird\n', label: 'a blank line' }],
+      hints: ['After `fseek(f, 0, SEEK_END)`, `ftell(f)` is the size in bytes; `rewind(f)` goes back to the start.', '`strchr(line, \'\\n\')` tells you whether `fgets` read a newline.'],
+      explain: 'Seeking to the end and asking for the position gives the size without reading the file; `rewind` resets the position (and the EOF flag) so the line loop starts at byte 0.' },
+    { t: 'exercise', id: 'files-ex-save-load', kind: 'complete', level: 'medium', title: 'Save and load an int array as a binary file',
+      task: 'Complete `save_numbers` (write the `n` ints of `a` to `path` with one `fwrite` in mode `"wb"`; return 1 if all were written and `fclose` succeeded, else 0) and `load_numbers` (read at most `max` ints from `path` in mode `"rb"` with one `fread`; return how many were read, 0 if the file cannot be opened). `main` reads up to 10 numbers, saves them to `numbers.bin`, prints `file has B bytes`, loads them into another array, prints `loaded N:` and the values, and deletes the file. For `4 8 15` it prints `file has 12 bytes` and `loaded 3: 4 8 15` (an `int` is 4 bytes on x86-64 Linux).',
+      starter: `#include <stdio.h>
+
+static int save_numbers(const char *path, const int *a, size_t n)
+{
+    (void)path; (void)a; (void)n;
+    return 0; /* TODO */
+}
+
+static size_t load_numbers(const char *path, int *b, size_t max)
+{
+    (void)path; (void)b; (void)max;
+    return 0; /* TODO */
+}
+
+static long file_size(const char *path)
+{
+    FILE *f = fopen(path, "rb");
+    if (f == NULL)
+        return -1;
+    fseek(f, 0, SEEK_END);
+    long size = ftell(f);
+    fclose(f);
+    return size;
+}
+
+int main(void)
+{
+    int a[10], b[10];
+    size_t n = 0;
+    while (n < 10 && scanf("%d", &a[n]) == 1)
+        n++;
+    if (!save_numbers("numbers.bin", a, n)) {
+        printf("save failed\\n");
+        return 1;
+    }
+    printf("file has %ld bytes\\n", file_size("numbers.bin"));
+    size_t k = load_numbers("numbers.bin", b, 10);
+    printf("loaded %zu:", k);
+    for (size_t i = 0; i < k; i++)
+        printf(" %d", b[i]);
+    printf("\\n");
+    remove("numbers.bin");
+    return 0;
+}`,
+      solution: `#include <stdio.h>
+
+static int save_numbers(const char *path, const int *a, size_t n)
+{
+    FILE *f = fopen(path, "wb");
+    if (f == NULL)
+        return 0;
+    size_t written = fwrite(a, sizeof a[0], n, f);
+    if (fclose(f) != 0)
+        return 0;
+    return written == n;
+}
+
+static size_t load_numbers(const char *path, int *b, size_t max)
+{
+    FILE *f = fopen(path, "rb");
+    if (f == NULL)
+        return 0;
+    size_t got = fread(b, sizeof b[0], max, f);
+    fclose(f);
+    return got;
+}
+
+static long file_size(const char *path)
+{
+    FILE *f = fopen(path, "rb");
+    if (f == NULL)
+        return -1;
+    fseek(f, 0, SEEK_END);
+    long size = ftell(f);
+    fclose(f);
+    return size;
+}
+
+int main(void)
+{
+    int a[10], b[10];
+    size_t n = 0;
+    while (n < 10 && scanf("%d", &a[n]) == 1)
+        n++;
+    if (!save_numbers("numbers.bin", a, n)) {
+        printf("save failed\\n");
+        return 1;
+    }
+    printf("file has %ld bytes\\n", file_size("numbers.bin"));
+    size_t k = load_numbers("numbers.bin", b, 10);
+    printf("loaded %zu:", k);
+    for (size_t i = 0; i < k; i++)
+        printf(" %d", b[i]);
+    printf("\\n");
+    remove("numbers.bin");
+    return 0;
+}`,
+      tests: [{ stdin: '4 8 15\n', label: 'three numbers' }, { stdin: '', label: 'no numbers: an empty file' }, { stdin: '1 2 3 4 5 6 7 8 9 10 11 12\n', label: 'only the first 10 are kept' }, { stdin: '-1 2147483647 -2147483648\n', label: 'extreme values' }],
+      hints: ['`fwrite(a, sizeof a[0], n, f)` returns how many elements it wrote; compare it with `n`.', '`fclose` flushes the buffer, so a write error can show up there: check its return value too.', '`fread` returns the number of complete elements read, which may be fewer than `max`.'],
+      explain: 'The file holds the raw bytes of the ints, 4 per number, with no separators or text conversion. `fread` copies them straight back into memory, so the values round-trip exactly, including the extremes.' },
+    { t: 'exercise', id: 'files-ex-wc', kind: 'write', level: 'hard', title: 'Count lines, words and bytes of a file like wc',
+      task: 'Copy standard input into a new file `input.txt` (mode `"w"`), close it, then open it again for reading and go through it with `fgetc`, counting lines (newline characters), words (runs of non-whitespace characters, as `isspace` decides), bytes, and the length of the longest line (not counting the newline; a last line without a newline counts too). Print `lines L, words W, bytes B, longest N`, then delete the file with `remove`. If a file cannot be opened, print `cannot open input.txt` and exit with status 1.',
+      starter: `#include <ctype.h>
+#include <stdio.h>
+
+int main(void)
+{
+    /* 1. copy stdin to input.txt  2. reopen and count with fgetc  3. print  4. remove */
+    return 0;
+}`,
+      solution: `#include <ctype.h>
+#include <stdio.h>
+
+int main(void)
+{
+    FILE *f = fopen("input.txt", "w");
+    if (f == NULL) {
+        printf("cannot open input.txt\\n");
+        return 1;
+    }
+    int c;
+    while ((c = getchar()) != EOF)
+        fputc(c, f);
+    fclose(f);
+
+    f = fopen("input.txt", "r");
+    if (f == NULL) {
+        printf("cannot open input.txt\\n");
+        return 1;
+    }
+    long lines = 0, words = 0, bytes = 0, len = 0, longest = 0;
+    int in_word = 0;
+    while ((c = fgetc(f)) != EOF) {
+        bytes++;
+        if (c == '\\n') {
+            lines++;
+            len = 0;
+        } else {
+            len++;
+            if (len > longest)
+                longest = len;
+        }
+        if (isspace(c)) {
+            in_word = 0;
+        } else if (!in_word) {
+            in_word = 1;
+            words++;
+        }
+    }
+    fclose(f);
+    printf("lines %ld, words %ld, bytes %ld, longest %ld\\n", lines, words, bytes, longest);
+    remove("input.txt");
+    return 0;
+}`,
+      tests: [{ stdin: 'hello world\nthe quick brown fox\n', label: 'two lines' }, { stdin: '', label: 'empty input' }, { stdin: 'no newline', label: 'last line without newline' }, { stdin: '  spaced\t\tout  words \n\n\nend\n', label: 'tabs, spaces and blank lines' }, { stdin: 'a\nbb\nccc\n', label: 'longest line last' }],
+      hints: ['Remember whether you are inside a word: a word starts when a non-space character follows a space (or the start of the file).', 'Reset the current line length at each newline and compare it with the longest so far after every other character.', 'Pass `fgetc`\'s `int` result straight to `isspace`: it is either `EOF` (stopped by the loop) or an `unsigned char` value.'],
+      explain: 'One pass with `fgetc` sees every byte exactly once, so all four counts come from a small state machine: the byte counter, the newline counter, the current line length and an in-word flag.' },
     { t: 'quiz', id: 'files-assessment', title: 'File handling: end-of-module assessment', questions: [
       { q: 'Which mode erases an existing file\'s contents?', options: ['`"w"`', '`"a"`', '`"r"`', '`"r+"`'], answer: 0, why: '`"w"` truncates the file to zero length (or creates it).' },
       { q: 'What does `fopen` return if the file cannot be opened?', options: ['`NULL`', '`EOF`', '-1', 'a stream that reports errors later'], answer: 0, why: 'Check for `NULL` and use `perror` to report why.' },
@@ -357,6 +582,26 @@ int main(void)
 }`, options: ['5 5', '8 5', '0 0', '5 4'], answer: 0, why: '`fread` returns the number of complete objects actually read: only 5 were in the file.' },
       { q: 'Why is `while (!feof(f)) { fgets(line, …, f); process(line); }` wrong?', options: ['feof becomes true only after a read has failed, so the last line is processed twice', 'feof cannot be used on text files', 'fgets does not move the position', 'it never ends'], answer: 0, why: 'Loop on the read itself: `while (fgets(line, sizeof line, f))`.' },
       { q: 'Why might a binary file written on one computer read wrongly on another?', options: ['type sizes, byte order and structure padding can differ', 'binary files expire', 'fread only works on the same day', 'text mode is always used'], answer: 0, why: 'Raw bytes reflect the writer\'s memory layout.' },
+      { q: 'What does this print?', output: true, code: `#include <stdio.h>
+int main(void)
+{
+    FILE *f = fopen("q.txt", "w");
+    if (!f) return 1;
+    fputs("abc", f);
+    fclose(f);
+    f = fopen("q.txt", "a");
+    if (!f) return 1;
+    fputs("de", f);
+    fclose(f);
+    f = fopen("q.txt", "r");
+    if (!f) return 1;
+    fseek(f, 0, SEEK_END);
+    printf("%ld\\n", ftell(f));
+    fclose(f);
+    remove("q.txt");
+    return 0;
+}`, options: ['5', '2', '3', '0'], answer: 0, why: '`"a"` keeps the 3 bytes written before and adds 2 at the end; seeking to the end of the 5-byte file gives position 5.', wrong: ['', 'That would be the result if `"a"` truncated the file like `"w"` does.', '`"a"` appends; it does not ignore the write.', 'Opening with `"r"` does not change the size, and `SEEK_END` moves to the end.'] },
+      { q: 'A program writes with `fprintf` and exits through `_exit` (or crashes) without calling `fclose`. Why can the file end up empty?', options: ['the data was still in the stream\'s buffer, which only `fflush`, `fclose` or a normal exit writes to the file', '`fprintf` only writes to the screen', 'files opened with `"w"` are always emptied at exit', 'the operating system deletes unclosed files'], answer: 0, why: 'Streams are buffered. `fclose` (and a normal return from `main`, which closes all streams) flushes the buffer; an abnormal end loses it.', wrong: ['', '`fprintf` writes to any stream, including files.', '`"w"` empties the file when it is opened, not at exit.', 'The file exists; only the unflushed bytes are missing.'] },
     ] },
 
     /* ───────────────────────── real-world ───────────────────────── */

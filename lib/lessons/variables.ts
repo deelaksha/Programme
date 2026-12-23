@@ -1,4 +1,5 @@
 import type { Lesson } from '../lessons';
+import { variablesAssessment } from '../assessments/variables';
 
 export const lesson: Lesson = {
     id: 'variables',
@@ -298,6 +299,8 @@ int main(void)
         ['[[kw:restrict|restrict]]', 'Promise: this pointer is the only way to reach that memory', 'Fast library functions like `memcpy`'],
         ['[[kw:atomic|_Atomic]]', 'Read-modify-write happens as one indivisible step', 'Counters shared between threads'],
       ] },
+
+      ...variablesAssessment,
 
       { t: 'h', slug: 'real-world-use', text: 'Real-world use' },
       { t: 'uses', items: [{"icon": "Settings", "title": "Configuration limits", "text": "Servers define limits like `#define MAX_CLIENTS 1024` or `const int TIMEOUT_MS = 3000` in one place instead of scattering numbers."}, {"icon": "TrafficCone", "title": "State machines", "text": "Traffic lights, vending machines and network connections track their state with an `enum` such as `CONNECTING`, `OPEN`, `CLOSED`."}, {"icon": "ShieldCheck", "title": "Security bugs", "text": "Reading uninitialised stack memory has leaked passwords and keys: the garbage was data left by an earlier function. Initialising every local closes that hole."}, {"icon": "Tags", "title": "Readable APIs", "text": "POSIX uses typedefs like `pid_t` (process id) and `time_t` (timestamp) so the purpose of a value is clear from its type."}] },

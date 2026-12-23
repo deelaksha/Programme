@@ -1,4 +1,5 @@
 import type { Lesson } from '../lessons';
+import { voidAssessment } from '../assessments/void';
 
 export const lesson: Lesson = {
     id: 'void',
@@ -155,6 +156,8 @@ int main(void)
     return 0;
 }
 `, tryThis: ["Delete the line (void)level; and read the warning."] },
+
+      ...voidAssessment,
 
       { t: 'h', slug: 'real-world-use', text: 'Real-world use' },
       { t: 'uses', items: [{"icon": "FileText", "title": "Logging", "text": "Functions like `void log_error(const char *msg)` do a job and return nothing."}, {"icon": "MemoryStick", "title": "Memory management", "text": "`malloc` returns `void *` and `memcpy` takes `void *`, so they work with memory of any type."}, {"icon": "ArrowDownUp", "title": "Generic algorithms", "text": "The standard `qsort` sorts any array because it passes elements to your compare function as `void *`."}] },

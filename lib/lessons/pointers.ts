@@ -502,6 +502,56 @@ int main(void)
 }`,
       tests: [{ stdin: '   two words  \n' }, { stdin: 'none\n' }, { stdin: '     \n' }, { stdin: '\n' }],
       hints: ['Advance `s` past leading spaces first.', 'Then move an `end` pointer back from the terminator while the previous character is a space.'] },
+    { t: 'exercise', id: 'pointers-ex-sort3', kind: 'modify', level: 'medium', title: 'Extend two-value ordering to three',
+      task: '`order2` swaps two `int`s through pointers so that the first is not larger than the second; `main` reads two numbers and prints them in order. Change the program to read **three** numbers and print them in ascending order separated by spaces. Write `void sort3(int *a, int *b, int *c)` that only calls `order2`. For `3 1 2` it prints `1 2 3`.',
+      starter: `#include <stdio.h>
+
+void order2(int *p, int *q)
+{
+    if (*p > *q) {
+        int t = *p;
+        *p = *q;
+        *q = t;
+    }
+}
+
+int main(void)
+{
+    int x = 0, y = 0;
+    scanf("%d %d", &x, &y);
+    order2(&x, &y);
+    printf("%d %d\\n", x, y);
+    return 0;
+}`,
+      solution: `#include <stdio.h>
+
+void order2(int *p, int *q)
+{
+    if (*p > *q) {
+        int t = *p;
+        *p = *q;
+        *q = t;
+    }
+}
+
+void sort3(int *a, int *b, int *c)
+{
+    order2(a, b);
+    order2(b, c);
+    order2(a, b);
+}
+
+int main(void)
+{
+    int x = 0, y = 0, z = 0;
+    scanf("%d %d %d", &x, &y, &z);
+    sort3(&x, &y, &z);
+    printf("%d %d %d\\n", x, y, z);
+    return 0;
+}`,
+      tests: [{ stdin: '3 1 2\n', label: 'mixed' }, { stdin: '1 2 3\n', label: 'already sorted' }, { stdin: '3 2 1\n', label: 'reversed' }, { stdin: '5 5 1\n', label: 'duplicates' }, { stdin: '-1 0 -2\n', label: 'negative numbers' }],
+      hints: ['`sort3` already has pointers, so it passes `a`, `b` and `c` to `order2` directly, without `&`.', 'Three calls are enough: order the first pair, then the second pair (the largest is now last), then the first pair again.'],
+      explain: 'After `order2(a, b)` and `order2(b, c)` the largest value is in `*c`; one more `order2(a, b)` orders the other two. `sort3` passes on the pointers it received, so `order2` changes `main`\'s variables.' },
     { t: 'quiz', id: 'pointers-assessment', title: 'Pointers: end-of-module assessment', questions: [
       { q: 'What does this print?', output: true, code: `#include <stdio.h>
 int main(void)
@@ -551,6 +601,7 @@ int main(void)
 }`, options: ['3 24', '24 24', '3 3', '4 32'], answer: 0, why: 'Pointer difference counts elements (3); as bytes that is 3 × 8 = 24.' },
       { q: 'Which declaration lets you move the pointer but not change the data through it?', options: ['`const char *p`', '`char *const p`', '`char *p`', '`char const *const p`'], answer: 0, why: '`const` before the `*` makes the pointed-to data read-only.' },
       { q: 'Which line has undefined behaviour?', options: ['`int *p; *p = 3;`', '`int x; int *p = &x; *p = 3;`', '`int *p = NULL; if (p) *p = 3;`', '`int a[2]; int *p = a + 2;`'], answer: 0, why: '`p` is uninitialised. (Pointing one past the end, without dereferencing, is allowed.)' },
+      { q: '`int a[5]; int *p = a;` Which expression is **not** the same element as `a[2]`?', options: ['`*p + 2`', '`*(p + 2)`', '`p[2]`', '`*(a + 2)`'], answer: 0, why: '`*` binds tighter than `+`, so `*p + 2` is the value of `a[0]` plus 2. The subscript `x[i]` is defined as `*(x + i)`, so the other three all name `a[2]`.', wrong: ['', 'This is exactly the definition of `p[2]`.', '`p[2]` means `*(p + 2)`, and `p` points to `a[0]`.', 'In an expression `a` converts to `&a[0]`, so this is `a[2]`.'] },
     ] },
 
     /* ───────────────────────── real-world ───────────────────────── */

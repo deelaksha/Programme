@@ -1,4 +1,5 @@
 import type { Lesson } from '../lessons';
+import { headersAssessment } from '../assessments/headers';
 
 export const lesson: Lesson = {
     id: 'headers',
@@ -310,6 +311,8 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Change the input to `apple 2`.', 'Add pow(n, 3) from <math.h>.', 'Use isdigit on word[0] from <ctype.h> and print the result.'] },
+
+      ...headersAssessment,
 
       { t: 'h', slug: 'real-world-use', text: 'Real-world use' },
       { t: 'uses', items: [{"icon": "Cpu", "title": "Device drivers & firmware", "text": "Chip makers ship headers such as `stm32f4xx.h` that declare every register and function of a microcontroller."}, {"icon": "Database", "title": "Libraries you can reuse", "text": "SQLite, OpenSSL and zlib are used through one header each (`sqlite3.h`, `zlib.h`) plus `-lsqlite3`, `-lssl` or `-lz` at link time; you never read their source."}, {"icon": "Boxes", "title": "Large projects", "text": "The Linux kernel splits millions of lines into `.c` files that share declarations through thousands of headers, each with an include guard."}] },

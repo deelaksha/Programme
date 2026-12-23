@@ -129,7 +129,7 @@ int main(void)
     printf("%s\\n", b);
     return 0;
 }` },
-    { t: 'exercise', id: 'strings-ex-upper', kind: 'write', title: 'Uppercase in place',
+    { t: 'exercise', id: 'strings-ex-upper', kind: 'complete', title: 'Uppercase in place',
       task: 'Complete `to_upper`, which changes every lowercase letter of the string to uppercase in place. `main` reads a line and prints the result. Use a loop until `\'\\0\'` and `toupper` from `<ctype.h>`.',
       starter: `#include <stdio.h>
 #include <string.h>
@@ -503,6 +503,7 @@ int main(void)
     printf("%d %s\\n", n, s);
     return 0;
 }`, options: ['3 a', '3 a-b-c', '2 a', '5 a-b-c'], answer: 0, why: 'strtok replaced each `-` with `\\0`, so `s` now ends after `a`.' },
+      { q: 'Which line has undefined behaviour?', options: ['`char *p = "hi"; p[0] = \'H\';`', '`char s[] = "hi"; s[0] = \'H\';`', '`char s[3] = "hi"; s[1] = \'o\';`', '`const char *p = "hi"; char c = p[0];`'], answer: 0, why: '`p` points to the string literal itself, which is typically in read-only memory; writing to it is undefined (on Linux it usually crashes with a segmentation fault). `char s[] = "hi"` makes a modifiable copy.', wrong: ['', 'The array is a copy of the literal, so changing it is fine.', 'Three bytes hold `h`, `i` and `\\0`; changing index 1 is in bounds.', 'Reading a literal through a pointer is allowed; only writing is not.'] },
     ] },
 
     /* ───────────────────────── real-world ───────────────────────── */

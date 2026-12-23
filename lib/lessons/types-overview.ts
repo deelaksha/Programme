@@ -1,4 +1,5 @@
 import type { Lesson } from '../lessons';
+import { typesOverviewAssessment } from '../assessments/types-overview';
 
 export const lesson: Lesson = {
     id: 'types-overview',
@@ -236,6 +237,8 @@ int main(void)
         ['Enumeration', '`enum color { RED, GREEN };`', 'Named integer constants ([[kw:enum]])'],
         ['Function type', '`int (*op)(int, int);`', 'The type of a function, used through pointers'],
       ] },
+
+      ...typesOverviewAssessment,
 
       { t: 'h', slug: 'real-world-use', text: 'Real-world use' },
       { t: 'uses', items: [{"icon": "Cpu", "title": "Microcontrollers", "text": "An Arduino Uno has only 2 KB of RAM. Choosing `char` instead of `double` for 500 readings saves 3.5 KB, more than the chip has."}, {"icon": "Gamepad2", "title": "Games and graphics", "text": "Game engines store positions as `float` (4 bytes) rather than `double` so millions of vertices fit in GPU memory."}, {"icon": "FlaskConical", "title": "Science and engineering", "text": "Weather and physics simulations use `double` because small rounding errors grow over millions of steps."}, {"icon": "FileImage", "title": "File formats", "text": "A file written on Linux with a `long` field cannot be read back on Windows with a `long`: 8 bytes versus 4. Formats such as PNG define every field by exact size instead."}] },

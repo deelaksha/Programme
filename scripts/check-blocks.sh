@@ -19,7 +19,7 @@ const fs = require('fs'), cp = require('child_process'), os = require('os'), pat
 const m = require(mod);
 let blocks = [];
 // lessons (blocks), block lists, and catalogue families (items with a body)
-const collect = (v) => Array.isArray(v) ? v.flatMap(x => x && x.items ? x.items.flatMap(i => i.body || []) : x && x.body ? x.body : [x]) : (v && v.blocks) || (v && v.families ? collect(v.families) : []);
+const collect = (v) => Array.isArray(v) ? v.flatMap(x => x && x.items ? x.items.flatMap(i => i.body || []) : x && x.body ? x.body : [x]) : (v && v.blocks) || (v && v.families ? collect(v.families) : v && v.items ? collect([v]) : []);
 for (const v of Object.values(m)) blocks = blocks.concat(collect(v));
 const known = new Set([...fs.readFileSync('lib/conceptIndex.ts', 'utf8').matchAll(/^ "([^"]+)": \{/gm)].map(x => x[1]));
 for (const b of blocks) if (b.t === 'h' && b.id) known.add(b.id);

@@ -69,7 +69,11 @@ export function endedAsIntended(r: RunResult, want: ExpectedOutcome = {}) {
   return !r.signal && r.exitCode === (want.status ?? 0);
 }
 
-export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArgs, expected, outcome, showHint, track = true }: {
+export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArgs, expected, outcome, showHint, track = true, onChange, onResult, sanitize }: {
+  /** the playground: follows edits, records runs, and can compile with sanitizers */
+  onChange?: (s: { code: string; stdin: string; args: string }) => void;
+  onResult?: (r: RunResult, ran: { code: string; stdin: string; args: string }) => void;
+  sanitize?: boolean;
   id: string; lessonId: string; initialCode: string; initialStdin?: string; initialArgs?: string; expected?: string; outcome?: ExpectedOutcome; showHint?: boolean;
   /** false: runs are never recorded as progress (a reference solution, the playground). */
   track?: boolean;
@@ -112,6 +116,8 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
     else localStorage.setItem(storeKey, code);
   }, [code, initialCode, storeKey]);
 
+  useEffect(() => { onChange?.({ code, stdin, args }); }, [code, stdin, args, onChange]);
+
   const lines = code.split('\n').length;
   const edited = code !== initialCode;
   // Reset covers everything the learner can change: code, keyboard input and arguments.
@@ -140,7 +146,7 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
     try {
       const res = await fetch('/api/run', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ code, stdin, args }), signal: ctrl.signal,
+        body: JSON.stringify({ code, stdin, args, ...(sanitize ? { sanitize } : {}) }), signal: ctrl.signal,
       });
       let data: RunResult | null = null;
       try { data = await res.json(); } catch { /* not JSON */ }
@@ -159,6 +165,7 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
     abortRef.current = null;
     setResult(next);
     setRanWith(snapshot);
+    onResult?.(next, snapshot);
     setRunning(false);
     // Practice counts only when the run ends the way this example is meant to (usually exit 0; some exit
     // non-zero or crash on purpose). Compile errors, unexpected crashes, timeouts and service errors never count.

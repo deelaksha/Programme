@@ -1,4 +1,5 @@
 import type { Lesson } from '../lessons';
+import { memoryAssessment } from '../assessments/memory';
 
 export const lesson: Lesson = {
   id: 'memory',
@@ -1176,6 +1177,8 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Try a positive temperature such as 2350 (23.50 C).', 'Try id 258: the first two bytes become `01 02`.', 'Try time 0 and time 4294967295 (the largest 32-bit value; it runs out in the year 2106).'] },
+
+    ...memoryAssessment,
 
     { t: 'h', slug: 'real-world-use', text: 'Real-world use' },
     { t: 'uses', items: [

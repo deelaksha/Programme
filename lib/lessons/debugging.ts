@@ -342,6 +342,221 @@ int main(void)
 }`,
       tests: [{ stdin: '4\n12 91 40 7\n' }, { stdin: '3\n-8 -3 -20\n', label: 'all negative' }, { stdin: '1\n42\n', label: 'one element' }, { stdin: '5\n1 2 3 4 50\n', label: 'largest is last' }, { stdin: '0\n', label: 'n out of range' }, { stdin: '3\n1 2\n', label: 'too few values' }],
       hints: ['How many times does the loop run for n = 4? Which indices does it read?', 'Valid indices are 0 to n - 1.'] },
+    { t: 'exercise', id: 'debug-ex-votes', kind: 'fix', level: 'medium', title: 'A vote counter with two bugs the warnings point at',
+      task: 'The program reads votes until `0` or the end of input: `1` is yes, `2` is no, `3` is abstain, anything else is invalid. It prints `yes Y, no N, abstain A, invalid I`. For `1 2 2 3 7 0` it must print `yes 1, no 2, abstain 1, invalid 1`, but it reports every vote as invalid, and once that is fixed every `no` is counted as an abstention too. Compile with `-Wall -Wextra`: the two warnings point straight at the two bugs. Fix them.',
+      starter: `#include <stdio.h>
+
+int main(void)
+{
+    int v, yes = 0, no = 0, abstain = 0, invalid = 0;
+    while (scanf("%d", &v) == 1) {
+        if (v = 0)
+            break;
+        switch (v) {
+        case 1:
+            yes++;
+            break;
+        case 2:
+            no++;
+        case 3:
+            abstain++;
+            break;
+        default:
+            invalid++;
+            break;
+        }
+    }
+    printf("yes %d, no %d, abstain %d, invalid %d\\n", yes, no, abstain, invalid);
+    return 0;
+}`,
+      solution: `#include <stdio.h>
+
+int main(void)
+{
+    int v, yes = 0, no = 0, abstain = 0, invalid = 0;
+    while (scanf("%d", &v) == 1) {
+        if (v == 0)
+            break;
+        switch (v) {
+        case 1:
+            yes++;
+            break;
+        case 2:
+            no++;
+            break;
+        case 3:
+            abstain++;
+            break;
+        default:
+            invalid++;
+            break;
+        }
+    }
+    printf("yes %d, no %d, abstain %d, invalid %d\\n", yes, no, abstain, invalid);
+    return 0;
+}`,
+      tests: [{ stdin: '1 2 2 3 7 0\n', label: 'every kind of vote' }, { stdin: '2 2 2\n', label: 'only no votes, no terminating 0' }, { stdin: '0 1 1\n', label: 'stops at the first 0' }, { stdin: '', label: 'no votes' }, { stdin: '1 -3 x 2\n', label: 'stops at a non-number' }],
+      hints: ['`warning: suggest parentheses around assignment used as truth value`: `v = 0` stores 0 in `v` and is always false.', '`warning: this statement may fall through`: without `break`, execution continues into the next `case`.'],
+      explain: '`v == 0` compares instead of assigning, so `v` keeps the vote; the added `break` stops `case 2` from running into `case 3`. Both mistakes compile, which is why `-Wall -Wextra` is worth reading.' },
+    { t: 'exercise', id: 'debug-ex-errno', kind: 'complete', level: 'easy', title: 'Report why fopen failed with strerror and errno',
+      task: 'The program creates `present.txt`, reads a file name from the input line and prints the first line of that file. Complete the error branch: when `fopen` fails, print `error: NAME: MESSAGE (errno N)` using `strerror(errno)` and the value of `errno`, then exit with status 1 (the file `present.txt` must still be removed). On Linux, `missing.txt` gives `error: missing.txt: No such file or directory (errno 2)`.',
+      starter: `#include <errno.h>
+#include <stdio.h>
+#include <string.h>
+
+int main(void)
+{
+    FILE *f = fopen("present.txt", "w");
+    if (f == NULL)
+        return 1;
+    fputs("hello from the file\\n", f);
+    fclose(f);
+
+    char name[100], line[100];
+    if (fgets(name, sizeof name, stdin) == NULL)
+        name[0] = '\\0';
+    name[strcspn(name, "\\n")] = '\\0';
+
+    f = fopen(name, "r");
+    if (f == NULL) {
+        /* TODO: print the error message described in the task */
+        remove("present.txt");
+        return 1;
+    }
+    if (fgets(line, sizeof line, f) != NULL)
+        printf("%s", line);
+    fclose(f);
+    remove("present.txt");
+    return 0;
+}`,
+      solution: `#include <errno.h>
+#include <stdio.h>
+#include <string.h>
+
+int main(void)
+{
+    FILE *f = fopen("present.txt", "w");
+    if (f == NULL)
+        return 1;
+    fputs("hello from the file\\n", f);
+    fclose(f);
+
+    char name[100], line[100];
+    if (fgets(name, sizeof name, stdin) == NULL)
+        name[0] = '\\0';
+    name[strcspn(name, "\\n")] = '\\0';
+
+    f = fopen(name, "r");
+    if (f == NULL) {
+        int err = errno;
+        printf("error: %s: %s (errno %d)\\n", name, strerror(err), err);
+        remove("present.txt");
+        return 1;
+    }
+    if (fgets(line, sizeof line, f) != NULL)
+        printf("%s", line);
+    fclose(f);
+    remove("present.txt");
+    return 0;
+}`,
+      tests: [{ stdin: 'present.txt\n', label: 'the file exists' }, { stdin: 'missing.txt\n', label: 'no such file' }, { stdin: 'present.txt/inside\n', label: 'a file used as a directory' }, { stdin: '\n', label: 'empty name' }],
+      hints: ['Copy `errno` into a variable straight after the failing call: any later library call may change it.', '`strerror(err)` returns the text for an error number, the same text `perror` prints.'],
+      explain: 'Saving `errno` immediately keeps the reason for the `fopen` failure; `strerror` turns the number into a message. On Linux `ENOENT` is 2 and `ENOTDIR` (a path that goes through a regular file) is 20.' },
+    { t: 'exercise', id: 'debug-ex-average', kind: 'modify', level: 'easy', title: 'Print an exact average instead of a truncated one',
+      task: 'The program reads whole numbers until the end of input or a non-number and prints `average A` as a whole number (the division truncates). Change it to print the exact average with 2 decimals: for `1 2 4` it must print `average 2.33`. Beware of two classic bugs: `sum / n` is still integer division even if the result is stored in a `double`, and printing an `int` with `%f` is wrong (`-Wall` warns about the format). With no numbers it still prints `no numbers` and exits with status 1.',
+      starter: `#include <stdio.h>
+
+int main(void)
+{
+    int x, n = 0;
+    long sum = 0;
+    while (scanf("%d", &x) == 1) {
+        sum += x;
+        n++;
+    }
+    if (n == 0) {
+        printf("no numbers\\n");
+        return 1;
+    }
+    long avg = sum / n;
+    printf("average %ld\\n", avg);
+    return 0;
+}`,
+      solution: `#include <stdio.h>
+
+int main(void)
+{
+    int x, n = 0;
+    long sum = 0;
+    while (scanf("%d", &x) == 1) {
+        sum += x;
+        n++;
+    }
+    if (n == 0) {
+        printf("no numbers\\n");
+        return 1;
+    }
+    double avg = (double)sum / n;
+    printf("average %.2f\\n", avg);
+    return 0;
+}`,
+      tests: [{ stdin: '1 2 4\n', label: 'not a whole number' }, { stdin: '5\n', label: 'one number' }, { stdin: '-1 -2\n', label: 'negative average' }, { stdin: '', label: 'no numbers' }, { stdin: '7 8 x 100\n', label: 'stops at a non-number' }],
+      hints: ['Convert one operand before dividing: `(double)sum / n`.', 'A `double` is printed with `%f` (or `%.2f`); `%ld` is for `long`.'],
+      explain: 'The cast makes the division happen in `double`, so the fraction is kept, and `%.2f` matches the `double` argument and rounds to 2 decimals.' },
+    { t: 'exercise', id: 'debug-ex-strtol', kind: 'write', level: 'hard', title: 'Validate every input line with strtol and errno',
+      task: 'Read lines (at most 99 characters) until the end of input. Each line should hold one whole number that fits in an `int`, optionally with spaces around it. Parse it with `strtol` (base 10), using `errno` and the end pointer, and print `line K: ok V`, or `line K: error: not a number` (no digits, including an empty line), `line K: error: out of range` (`ERANGE`, or outside `INT_MIN`..`INT_MAX`) or `line K: error: trailing characters` (anything but whitespace after the number). Finish with `sum S, errors E` (sum of the valid numbers) and exit with status 0 if every line was valid, 2 otherwise.',
+      starter: `#include <errno.h>
+#include <limits.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <ctype.h>
+
+int main(void)
+{
+    /* read lines with fgets, check each with strtol, print, set the exit status */
+    return 0;
+}`,
+      solution: `#include <errno.h>
+#include <limits.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <ctype.h>
+
+int main(void)
+{
+    char line[100];
+    int k = 0, errors = 0;
+    long long sum = 0;
+    while (fgets(line, sizeof line, stdin) != NULL) {
+        k++;
+        char *end;
+        errno = 0;
+        long v = strtol(line, &end, 10);
+        const char *problem = NULL;
+        if (end == line)
+            problem = "not a number";
+        else if (errno == ERANGE || v < INT_MIN || v > INT_MAX)
+            problem = "out of range";
+        else {
+            while (isspace((unsigned char)*end))
+                end++;
+            if (*end != '\\0')
+                problem = "trailing characters";
+        }
+        if (problem != NULL) {
+            printf("line %d: error: %s\\n", k, problem);
+            errors++;
+        } else {
+            printf("line %d: ok %ld\\n", k, v);
+            sum += v;
+        }
+    }
+    printf("sum %lld, errors %d\\n", sum, errors);
+    return errors ? 2 : 0;
+}`,
+      tests: [{ stdin: '10\n-20\n  7  \n', label: 'all valid, extra spaces' }, { stdin: '12abc\nabc\n\n', label: 'trailing junk, no digits, empty line' }, { stdin: '99999999999999999999\n2147483648\n-2147483648\n', label: 'range limits' }, { stdin: '', label: 'no input' }, { stdin: '+5\n0x10\n', label: 'plus sign and hex' }],
+      hints: ['Set `errno = 0` before calling `strtol`: it only sets `errno` on failure, it never clears it.', 'If `end == line`, no digits were read. After a good number, skip spaces from `end`: anything left (other than the newline) is trailing junk.', '`strtol` returns a `long`, which is 64-bit on x86-64 Linux: compare it with `INT_MIN`/`INT_MAX` as well.'],
+      explain: '`strtol` reports three different failures in three places: the end pointer (no digits or junk after them), `errno` (`ERANGE`) and the value itself (too big for `int`). Checking all three, and returning a non-zero status, makes bad input visible to the user and to scripts.' },
     { t: 'quiz', id: 'debug-assessment', title: 'Debugging: end-of-module assessment', questions: [
       { q: 'In gdb, what is the difference between `next` and `step`?', options: ['`next` runs a function call as one line; `step` enters the called function', '`step` skips breakpoints', '`next` runs to the next breakpoint', 'none: they are synonyms'], answer: 0, why: '`step` goes into calls; `finish` comes back out.' },
       { q: 'A program crashes with a segmentation fault. Which gdb command shows how execution got there?', options: ['`backtrace`', '`list`', '`info breakpoints`', '`display`'], answer: 0, why: 'It lists the call stack, innermost frame first.' },
@@ -349,6 +564,41 @@ int main(void)
       { q: 'Why compile with `-g -O0` for debugging?', options: ['so gdb has line and variable information and the code follows the source closely', 'because -O0 programs never crash', 'because gdb cannot open optimised programs', 'to enable the sanitizers'], answer: 0, why: 'Optimisation reorders code and removes variables ("optimized out").' },
       { q: 'Which tool reports a heap-buffer-overflow at the exact line?', options: ['`-fsanitize=address`', '`-Wall`', '`-O2`', '`-fsanitize=undefined`'], answer: 0, why: 'UBSan covers undefined arithmetic and similar; memory errors are ASan\'s job.' },
       { q: 'Why does a debug message printed with `printf` sometimes not appear before a crash?', options: ['stdout is buffered and the buffer was never flushed', 'printf ignores crashes', 'the compiler removes it', 'stderr is buffered'], answer: 0, why: 'Print debugging output to `stderr`, which is unbuffered, or call `fflush(stdout)`.' },
+      { q: 'What does this print?', output: true, code: `#include <stdio.h>
+int main(void)
+{
+    int a = 7, b = 2;
+    double r = a / b;
+    printf("%.1f\\n", r);
+    return 0;
+}`, options: ['3.0', '3.5', '3', '4.0'], answer: 0, why: 'Both operands are `int`, so `a / b` is integer division (3) before the result is converted to `double`. Write `(double)a / b` to get 3.5.', wrong: ['', 'The division is done in `int` first; storing the result in a `double` cannot bring the fraction back.', '`%.1f` always prints one decimal.', 'Integer division truncates toward zero; it does not round up.'] },
+      { q: 'What does this print? (gcc warns about it with `-Wall`.)', output: true, code: `#include <stdio.h>
+int main(void)
+{
+    int x = 5;
+    if (x = 0)
+        printf("zero\\n");
+    else
+        printf("x is %d\\n", x);
+    return 0;
+}`, options: ['x is 0', 'x is 5', 'zero'], answer: 0, why: '`x = 0` assigns 0 to `x`; the value of the assignment, 0, is false, so the `else` branch prints the now-changed `x`.', wrong: ['', 'The condition assigned 0 to `x` before the `else` branch ran.', 'The value of `x = 0` is 0, which is false.'] },
+      { q: 'What does this print? (gcc warns about it with `-Wextra`.)', output: true, code: `#include <stdio.h>
+int main(void)
+{
+    int n = 2;
+    switch (n) {
+    case 1:
+        printf("one ");
+    case 2:
+        printf("two ");
+    case 3:
+        printf("three\\n");
+        break;
+    default:
+        printf("other\\n");
+    }
+    return 0;
+}`, options: ['two three', 'two', 'one two three', 'two three\\nother'], answer: 0, why: 'Execution jumps to `case 2` and falls through into `case 3` because there is no `break`; the `break` after `three` stops it.', wrong: ['', 'Without `break`, the following case runs too.', 'Execution starts at the matching label, `case 2`; earlier cases are skipped.', 'The `break` after `three` leaves the switch before `default`.'] },
     ] },
 
     /* ───────────────────────── real-world ───────────────────────── */

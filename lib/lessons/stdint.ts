@@ -1,4 +1,5 @@
 import type { Lesson } from '../lessons';
+import { stdintAssessment } from '../assessments/stdint';
 
 export const lesson: Lesson = {
     id: 'stdint',
@@ -409,6 +410,7 @@ int main(void)
     return 0;
 }
 ` },
+      ...stdintAssessment,
       { t: 'h', slug: 'real-world-use', text: 'Real-world use' },
       { t: 'sub', text: 'One packet, byte by byte: 0x81 0x00 becomes 0x8100', id: 'vlan-packet' },
       { t: 'p', text: 'This puts the Memory lesson to work: hexadecimal, shifts, OR and byte order ([[endianness]]). A network sends the bytes of a 16-bit field **high byte first** (big-endian, *network byte order*). Your x86-64 machine stores a `uint16_t` **low byte first** (*host byte order*). So the field is rebuilt from its bytes with shifts and OR, which gives the same answer on every machine, instead of copying the bytes into a `uint16_t`.' },

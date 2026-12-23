@@ -1,4 +1,5 @@
 import type { Lesson } from '../lessons';
+import { unsignedAssessment } from '../assessments/unsigned';
 
 export const lesson: Lesson = {
     id: 'unsigned',
@@ -377,6 +378,7 @@ int main(void)
     return 0;
 }
 ` },
+      ...unsignedAssessment,
       { t: 'h', slug: 'real-world-use', text: 'Real-world use' },
       { t: 'uses', items: [{"icon": "Palette", "title": "Colours", "text": "Web and image colours like `#FF8800` are 24-bit unsigned numbers: 8 bits each of red, green and blue."}, {"icon": "CalendarX", "title": "The Year 2038 problem", "text": "Older systems store time as a **signed 32-bit** count of seconds. It overflows on 19 January 2038, jumping back to 1901."}, {"icon": "Tv", "title": "A famous overflow", "text": "In 2014 a video passed 2,147,483,647 views, the largest signed 32-bit number, and YouTube had to switch to 64-bit counters."}] },
       { t: 'example', id: 'unsigned-63', title: "Unpacking a colour", explain: "Shifts (`>>`) and masks (`& 0xFF`) pull the red, green and blue bytes out of one unsigned number.",

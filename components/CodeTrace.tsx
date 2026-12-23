@@ -118,18 +118,12 @@ function event(prev: TStep | undefined, s: TStep) {
   return `Line ${prev.line} ran.`;
 }
 
-export function CodeTrace({ id, title, code, stdin, args, explain }: { id: string; title: string; code: string; stdin?: string; args?: string; explain?: string }) {
-  const [data, setData] = useState<TraceData | null>(null);
-  const [failed, setFailed] = useState(false);
+/** Steps through one gdb trace of `code`: the line about to run, the call stack with its variables, and the output so far. */
+export function TraceView({ data, code, note = 'Every state above was recorded by stepping the compiled program (gcc -O0 -g) line by line in gdb; addresses are from that run and differ on yours.' }: { data: TraceData; code: string; note?: string }) {
   const [k, setK] = useState(0);
-  const [edit, setEdit] = useState(false);
-  useEffect(() => {
-    let live = true;
-    fetch(`/traces/${encodeURIComponent(id)}.json`).then(r => (r.ok ? r.json() : Promise.reject())).then(d => live && setData(d), () => live && setFailed(true));
-    return () => { live = false; };
-  }, [id]);
+  useEffect(() => setK(0), [data]);
   const lines = useMemo(() => code.split('\n'), [code]);
-  const steps = data?.steps ?? [];
+  const steps = data.steps;
   const s = steps[Math.min(k, steps.length - 1)];
   const prev = k > 0 ? steps[k - 1] : undefined;
   // How many times execution has stopped on this line so far (loop iterations, repeated calls).
@@ -139,14 +133,8 @@ export function CodeTrace({ id, title, code, stdin, args, explain }: { id: strin
     const pv = pf?.vars.find(x => x.n === v.n);
     return !!pv && pv.v !== v.v && v.v !== null;
   };
-
-  return (
-    <section className="viz codetrace" aria-label={`Trace: ${title}`}>
-      <div className="codetrace-title"><b>{title}</b> <span className="badge">recorded with gdb</span></div>
-      {explain && <p className="small"><Inline text={explain} /></p>}
-      {failed && <p className="bit-warn">The recorded trace could not be loaded. Open the program in the editor to run it.</p>}
-      {!data && !failed && <p className="muted small">Loading the recorded trace…</p>}
-      {s && <>
+  if (!s) return <p className="muted small">The program ended before reaching a line of main (no steps).</p>;
+  return <>
         <StepControls step={k} count={steps.length} onStep={setK} label="Step" />
         <p className="codetrace-event" aria-live="polite"><Inline text={event(prev, s)} />{visits > 1 && <span className="muted"> (stop {visits} on this line)</span>}</p>
         <div className="codetrace-grid">
@@ -200,10 +188,29 @@ export function CodeTrace({ id, title, code, stdin, args, explain }: { id: strin
           </div>
         </div>
         <p className="small muted">
-          {k === steps.length - 1 && (data!.truncated ? `The recording stops after ${steps.length} steps (the step limit); the real program continues.` : `The program then returns from main with exit status ${data!.status ?? 'unknown'}.`)}{' '}
-          Every state above was recorded by stepping the compiled program (gcc -O0 -g) line by line in gdb; addresses are from that run and differ on yours.
+          {k === steps.length - 1 && (data.truncated ? `The recording stops after ${steps.length} steps (the step limit); the real program continues.` : `The program then returns from main with exit status ${data.status ?? 'unknown'}.`)}{' '}
+          {note}
         </p>
-      </>}
+  </>;
+}
+
+export function CodeTrace({ id, title, code, stdin, args, explain }: { id: string; title: string; code: string; stdin?: string; args?: string; explain?: string }) {
+  const [data, setData] = useState<TraceData | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [edit, setEdit] = useState(false);
+  useEffect(() => {
+    let live = true;
+    fetch(`/traces/${encodeURIComponent(id)}.json`).then(r => (r.ok ? r.json() : Promise.reject())).then(d => live && setData(d), () => live && setFailed(true));
+    return () => { live = false; };
+  }, [id]);
+
+  return (
+    <section className="viz codetrace" aria-label={`Trace: ${title}`}>
+      <div className="codetrace-title"><b>{title}</b> <span className="badge">recorded with gdb</span></div>
+      {explain && <p className="small"><Inline text={explain} /></p>}
+      {failed && <p className="bit-warn">The recorded trace could not be loaded. Open the program in the editor to run it.</p>}
+      {!data && !failed && <p className="muted small">Loading the recorded trace…</p>}
+      {data && <TraceView data={data} code={code} />}
       <button className="ghost" onClick={() => setEdit(e => !e)} aria-expanded={edit}>{edit ? 'Hide the editor' : 'Edit and run this program'}</button>
       {edit && <CodeEditor id={`trace:${id}`} lessonId="lab" initialCode={code} initialStdin={stdin} initialArgs={args} expected={data?.out} />}
     </section>

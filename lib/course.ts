@@ -20,6 +20,7 @@ export const COURSE: Record<string, CourseSection[]> = {
     { title: 'Start here', pages: ['introduction', 'your-first-program'] },
     { title: 'From source code to a program', pages: ['from-source-code-to-a-program', 'include-pastes-a-file', 'watching-the-preprocessor-work', 'what-is-inside-stdio-h'] },
     { title: 'Declarations and linking', pages: ['declarations-telling-the-compiler-the-types', 'linking-finding-the-missing-code', 'the-c-standard-library'] },
+    { title: 'Practice', pages: ['headers-practice-and-assessment'] },
     WRAP('real-world-use'),
   ],
   main: [
@@ -27,6 +28,7 @@ export const COURSE: Record<string, CourseSection[]> = {
     { title: 'Running and returning', pages: ['statements-run-top-to-bottom', 'the-return-value-exit-status', 'who-calls-main'] },
     { title: 'Command-line arguments', pages: ['reading-command-line-arguments', 'arguments-are-strings'] },
     { title: 'Ending a program', pages: ['other-ways-to-end-a-program'] },
+    { title: 'Practice', pages: ['main-practice-and-assessment'] },
     WRAP('real-world-use'),
   ],
   memory: [
@@ -38,12 +40,14 @@ export const COURSE: Record<string, CourseSection[]> = {
     { title: 'Memory and byte order', pages: ['memory-and-addresses', 'byte-order-endianness', 'seeing-the-bytes-of-an-int', 'endianness-on-real-hardware', 'bugs-that-byte-order-causes-and-the-fix', 'reading-bytes-safely-memcpy-and-unions'] },
     { title: 'Applied labs: networks and files', advanced: true, pages: ['talking-to-the-network', 'sending-data-to-files-and-other-machines'],
       note: 'Optional. Real protocols and file formats; they use exact-width types, which the Exact-width types lesson explains in full.' },
+    { title: 'Practice', pages: ['memory-practice-and-assessment'] },
     WRAP('real-world-use'),
   ],
   'types-overview': [
     { title: 'Start here', pages: ['introduction', 'why-types-exist', 'the-family-tree'] },
     { title: 'Size and range', pages: ['how-size-and-range-are-decided', 'how-big-is-each-type', 'sizeof-ask-the-compiler', 'exact-limits-limits-h-and-float-h'] },
     { title: 'Quick reference', pages: ['format-specifiers-at-a-glance', 'complete-reference-table', 'beyond-the-basic-types'] },
+    { title: 'Practice', pages: ['types-overview-practice-and-assessment'] },
     WRAP('real-world-use'),
   ],
   variables: [
@@ -51,6 +55,7 @@ export const COURSE: Record<string, CourseSection[]> = {
     { title: 'Storing and reading values', pages: ['declaration-reserving-bytes', 'initialisation-and-garbage-values', 'assignment-store', 'reading-a-variable-load', 'changing-a-variable-read-modify-write'] },
     { title: 'Values that do not change', pages: ['literals-values-written-in-code', 'constants-const-and-define'] },
     { title: 'Scope and naming types', pages: ['scope-where-a-variable-exists', 'enum-and-typedef', 'type-qualifiers'] },
+    { title: 'Practice', pages: ['variables-practice-and-assessment'] },
     WRAP('real-world-use'),
   ],
   char: [
@@ -59,6 +64,7 @@ export const COURSE: Record<string, CourseSection[]> = {
     { title: 'Signed and unsigned char', pages: ['three-kinds-of-char', 'signed-char', 'unsigned-char', 'is-plain-char-signed-or-unsigned'] },
     { title: 'Reading characters', pages: ['reading-a-character-with-scanf', 'the-leftover-newline-trap', 'eof-why-getchar-returns-int', 'getchar-putchar-and-eof'] },
     { title: 'Beyond ASCII', pages: ['beyond-ascii-bytes-above-127'] },
+    { title: 'Practice', pages: ['char-practice-and-assessment'] },
     WRAP('real-world-use'),
   ],
   int: [
@@ -66,6 +72,7 @@ export const COURSE: Record<string, CourseSection[]> = {
     { title: 'The integer types', pages: ['int', 'short', 'long', 'long-long', 'writing-integer-literals', 'reading-integers-with-scanf'] },
     { title: 'Negative numbers and overflow', pages: ['how-negative-numbers-are-stored', 'negation-and-the-shared-adder', 'signed-overflow', 'checking-for-overflow-safely'] },
     { title: 'Division', pages: ['integer-division', 'division-by-zero', 'division-pitfalls'] },
+    { title: 'Practice', pages: ['int-practice-and-assessment'] },
     { title: 'Applications', pages: ['real-world-use', 'real-world-time-durations'] },
     WRAP(),
   ],
@@ -73,6 +80,7 @@ export const COURSE: Record<string, CourseSection[]> = {
     { title: 'Start here', pages: ['introduction', 'how-unsigned-numbers-are-stored', 'bit-explorer'] },
     { title: 'The unsigned types', pages: ['unsigned-short', 'unsigned-int', 'unsigned-long', 'unsigned-long-long'] },
     { title: 'Wrap-around and its traps', pages: ['two-s-complement-by-hand', 'unsigned-wrap-around', 'overflow', 'the-signed-unsigned-comparison-trap'] },
+    { title: 'Practice', pages: ['unsigned-practice-and-assessment'] },
     { title: 'Applications', pages: ['real-world-use', 'real-world-the-year-2038-problem'] },
     WRAP(),
   ],
@@ -80,6 +88,7 @@ export const COURSE: Record<string, CourseSection[]> = {
     { title: 'Start here', pages: ['introduction', 'why-exact-width-types-exist'] },
     { title: 'The exact-width types', pages: ['how-stdint-h-defines-them', 'int8-t-and-uint8-t', 'int16-t-and-uint16-t', 'int32-t-and-uint32-t', 'int64-t-and-uint64-t'] },
     { title: 'Using them', pages: ['printing-exact-width-integers', 'the-rest-of-stdint-h', 'size-t-the-type-of-sizes'] },
+    { title: 'Practice', pages: ['stdint-practice-and-assessment'] },
     WRAP('real-world-use'),
   ],
   float: [
@@ -88,6 +97,7 @@ export const COURSE: Record<string, CourseSection[]> = {
     { title: 'Inside a floating-point number', pages: ['how-a-floating-point-number-is-stored-ieee-754', 'precision-how-many-digits-survive'] },
     { title: 'Input and output', pages: ['formatting-output', 'reading-decimals-with-scanf'] },
     { title: 'Pitfalls and extras', pages: ['comparing-floating-point-values', 'infinity-and-nan', 'complex-numbers'] },
+    { title: 'Practice', pages: ['float-practice-and-assessment'] },
     { title: 'Applications', pages: ['real-world-use', 'real-world-why-banks-don-t-use-float'] },
     WRAP(),
   ],
@@ -95,11 +105,13 @@ export const COURSE: Record<string, CourseSection[]> = {
     { title: 'Start here', pages: ['introduction'] },
     { title: 'The boolean types', pages: ['bool-the-keyword', 'bool-from-stdbool-h', 'converting-to-bool-always-0-or-1'] },
     { title: 'Truth in conditions', pages: ['how-if-tests-a-condition', 'comparisons-produce-0-or-1', 'bool-in-arithmetic-and-tests'] },
+    { title: 'Practice', pages: ['bool-practice-and-assessment'] },
     WRAP('real-world-use'),
   ],
   void: [
     { title: 'Start here', pages: ['introduction', 'what-void-means'] },
     { title: 'Uses of void', pages: ['functions-that-return-nothing', 'void-in-a-parameter-list', 'casting-to-void', 'void-pointers'] },
+    { title: 'Practice', pages: ['void-practice-and-assessment'] },
     WRAP('real-world-use'),
   ],
   conversions: [
@@ -107,6 +119,7 @@ export const COURSE: Record<string, CourseSection[]> = {
     { title: 'Automatic conversions', pages: ['implicit-conversions', 'integer-promotion', 'the-usual-arithmetic-conversions'] },
     { title: 'Conversions you ask for', pages: ['casting-converting-on-purpose', 'widening-sign-extension-and-zero-extension', 'narrowing-keeping-the-low-bits', 'floating-integer-conversions'] },
     { title: 'Lab', pages: ['conversion-lab'] },
+    { title: 'Practice', pages: ['conversions-practice-and-assessment'] },
     WRAP('real-world-use'),
   ],
   operators: [

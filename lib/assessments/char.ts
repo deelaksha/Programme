@@ -34,7 +34,7 @@ int main(void)
     explain: 'A `char` is a small number ([[char-is-a-number]]): `\'G\'` is stored as 71. `%c` and `%d` are two views of the same value, and `letter + 1` is computed as an `int` and shown as the next character.' },
 
   { t: 'exercise', id: 'asm-char-ex-leftover-newline', kind: 'fix', level: 'easy', title: 'Fix the T-shirt order that reads the newline as the size',
-    task: 'This program reads a quantity and then a size letter, such as:\n`3`\n`L`\nIt should print `3 x size L`, but the size comes out empty because `%c` reads the newline left behind after the number. Fix the second `scanf` so it skips whitespace first. Invalid input prints `invalid order` and exits with status 1.',
+    task: 'This program reads a quantity and then a size letter, such as:\n`3`\n`L`\nIt should print `3 x size L`, but instead of `L` it prints a line break, because `%c` reads the newline left behind after the number. Fix the second `scanf` so it skips whitespace first. Invalid input prints `invalid order` and exits with status 1.',
     starter: `#include <stdio.h>
 
 int main(void)

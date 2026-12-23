@@ -1,4 +1,5 @@
 import type { Lesson } from '../lessons';
+import { charAssessment } from '../assessments/char';
 
 export const lesson: Lesson = {
     id: 'char',
@@ -440,6 +441,8 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Change the stdin text to your name.', 'Add a second line: the newline itself is printed as a "symbol".'] },
+
+      ...charAssessment,
 
       { t: 'h', slug: 'real-world-use', text: 'Real-world use' },
       { t: 'uses', items: [{"icon": "Lock", "title": "Password and input checks", "text": "Sign-up forms count upper-case letters, digits and symbols character by character, exactly as below."}, {"icon": "Globe", "title": "Network protocols", "text": "HTTP, SMTP and FTP messages are plain ASCII text; a web server reads them one `char` at a time."}, {"icon": "Image", "title": "Raw bytes", "text": "Image, audio and zip files are handled as arrays of `unsigned char`, the C name for a byte."}] },
