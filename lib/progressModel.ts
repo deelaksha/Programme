@@ -76,3 +76,16 @@ export const visualUsed = (p: Progress, id: string): Progress => (p.visuals.incl
 export const exerciseAttempted = (p: Progress, id: string): Progress => ({ ...p, attempted: add(p.attempted, id) });
 export const exerciseSolved = (p: Progress, id: string): Progress => ({ ...p, attempted: add(p.attempted, id), solved: add(p.solved, id) });
 export const quizPassed = (p: Progress, id: string): Progress => ({ ...p, quizzes: add(p.quizzes, id) });
+
+/** Forgets everything recorded for one lesson: its pages, examples, labs, exercises and quizzes. Other lessons are untouched. */
+export function forgetLesson(p: Progress, lessonId: string, ids: { examples: string[]; exercises: string[]; quizzes: string[] }): Progress {
+  const page = (k: string) => k.startsWith(`${lessonId}/`);
+  const drop = (xs: string[], gone: string[]) => xs.filter(x => !gone.includes(x));
+  return {
+    ...p,
+    visited: p.visited.filter(k => !page(k)), completed: p.completed.filter(k => !page(k)), incomplete: p.incomplete.filter(k => !page(k)),
+    examples: drop(p.examples, ids.examples), visuals: p.visuals.filter(k => !k.startsWith(`${lessonId}:`)),
+    attempted: drop(p.attempted, ids.exercises), solved: drop(p.solved, ids.exercises), quizzes: drop(p.quizzes, ids.quizzes),
+    lastLesson: p.lastLesson?.href.startsWith(`/learn/${lessonId}/`) || p.lastLesson?.href === `/learn/${lessonId}` ? undefined : p.lastLesson,
+  };
+}

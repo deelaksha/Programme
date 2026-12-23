@@ -115,8 +115,8 @@ int main(void)
 {
     int total;
     scanf("%d", &total);
-    int minutes = /* TODO */;
-    int seconds = /* TODO */;
+    int minutes = 0; /* TODO: replace 0 */
+    int seconds = 0; /* TODO: replace 0 */
     printf("%d:%02d\\n", minutes, seconds);
     return 0;
 }`,

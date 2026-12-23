@@ -18,7 +18,9 @@ const [mod, quiet] = process.argv.slice(2);
 const fs = require('fs'), cp = require('child_process'), os = require('os'), path = require('path');
 const m = require(mod);
 let blocks = [];
-for (const v of Object.values(m)) blocks = blocks.concat(Array.isArray(v) ? v : (v && v.blocks) || []);
+// lessons (blocks), block lists, and catalogue families (items with a body)
+const collect = (v) => Array.isArray(v) ? v.flatMap(x => x && x.items ? x.items.flatMap(i => i.body || []) : x && x.body ? x.body : [x]) : (v && v.blocks) || (v && v.families ? collect(v.families) : []);
+for (const v of Object.values(m)) blocks = blocks.concat(collect(v));
 const known = new Set([...fs.readFileSync('lib/conceptIndex.ts', 'utf8').matchAll(/^ "([^"]+)": \{/gm)].map(x => x[1]));
 for (const b of blocks) if (b.t === 'h' && b.id) known.add(b.id);
 const errors = [];
@@ -44,6 +46,9 @@ for (const b of blocks) {
       if (r.signal || r.error) errors.push(`${b.id}: test ${i + 1} crashed or timed out`);
       if (!quiet) console.log(`--- ${b.id} test ${i + 1}${b.tests[i].label ? ' (' + b.tests[i].label + ')' : ''}, exit ${r.status}\n${r.stdout}`);
     });
+    if (!build('int main(void) { return 0; }\n').status && b.tests.every((t, i) => { const r = exec(t); return r.stdout === outs[i].stdout && r.status === outs[i].status; }))
+      errors.push(`${b.id}: an empty program passes every test`);
+    build(b.solution);
     if (b.kind === 'fix' || b.kind === 'modify') {
       c = build(b.starter);
       if (!c.status && b.tests.every((t, i) => { const r = exec(t); return r.stdout === outs[i].stdout && r.status === outs[i].status; }))
@@ -53,6 +58,16 @@ for (const b of blocks) {
       if (c.status) errors.push(`${b.id}: the starter does not compile (a write/complete starter should compile)\n${c.stderr}`);
     }
   }
+  if (b.t === 'quiz') b.questions.forEach((q, i) => {
+    if (typeof q.answer !== 'number' || !q.options[q.answer]) errors.push(`quiz ${b.id} question ${i + 1}: answer is not an option index`);
+    if (!q.code) return;
+    const c = build(q.code);
+    if (c.status) { if (q.output) errors.push(`quiz ${b.id} question ${i + 1}: the code does not compile\n${c.stderr}`); return; }
+    if (!q.output) return;
+    const r = exec({ stdin: q.stdin });
+    if (r.stdout.replace(/\n$/, '') !== q.options[q.answer]) errors.push(`quiz ${b.id} question ${i + 1}: prints ${JSON.stringify(r.stdout)}, not the answer ${JSON.stringify(q.options[q.answer])}`);
+    if (new Set(q.options).size !== q.options.length) errors.push(`quiz ${b.id} question ${i + 1}: duplicate options`);
+  });
   if (b.t === 'example') {
     const c = build(b.code);
     if (c.status) { errors.push(`${b.id}: example does not compile\n${c.stderr}`); continue; }
@@ -62,6 +77,6 @@ for (const b of blocks) {
   }
 }
 fs.rmSync(d, { recursive: true });
-console.log(errors.length ? `\nFAILED:\n${errors.join('\n')}` : `\nOK: ${blocks.filter(b => b.t === 'exercise').length} exercises, ${blocks.filter(b => b.t === 'example').length} examples`);
+console.log(errors.length ? `\nFAILED:\n${errors.join('\n')}` : `\nOK: ${blocks.filter(b => b.t === 'exercise').length} exercises, ${blocks.filter(b => b.t === 'example').length} examples, ${blocks.filter(b => b.t === 'quiz').reduce((n, b) => n + b.questions.length, 0)} quiz questions`);
 process.exit(errors.length ? 1 : 0);
 JS

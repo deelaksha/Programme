@@ -254,18 +254,16 @@ await check('progress: an intended non-zero exit counts; an edited program that 
   assert(/exit code 3 \(as intended\)/.test(badge), badge);
   assert((await progressOf(p)).examples.includes('main-20'), 'intended exit 3 not counted');
   await p.evaluate(() => localStorage.removeItem('clearn:progress:v3')); await p.reload({ waitUntil: 'networkidle0' });
-  const ta = await p.$('.lesson .editor textarea');
-  await ta.click(); await p.keyboard.down('Control'); await p.keyboard.press('a'); await p.keyboard.up('Control');
-  await p.keyboard.type('int main(void)\n{\nreturn 0;');
+  await p.$eval('.lesson .editor textarea', e => { const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(e, 'int main(void)\n{\n    return 0;\n}\n'); e.dispatchEvent(new Event('input', { bubbles: true })); });
   await p.click('.lesson .editor .run');
-  await p.waitForSelector('.lesson .out-head', { timeout: 60000 });
+  await p.waitForFunction(() => /exit code 0/.test(document.querySelector('.lesson .out-head')?.innerText ?? ''), { timeout: 60000 });
   assert(!((await progressOf(p))?.examples ?? []).includes('main-20'), 'an unrelated program counted as the example');
   await p.close();
 });
 
 await check('progress: a new learner on the last page of the course gets no completion award', async () => {
   const p = await page();
-  await go(p, '/learn/conversions/key-points');
+  await go(p, '/learn/projects/key-points');   // the last page of the last lesson
   const end = await text(p, '.pager');
   assert(!/Course complete/i.test(end) && /0 of \d+ required pages complete/i.test(end), end);
   await p.close();
@@ -309,7 +307,7 @@ await check('editor: run, stale output, reset needs confirmation, runner failure
 await check('search: Ctrl+K, punctuation queries, keyboard selection, Escape', async () => {
   const p = await page();
   await go(p, '/learn/headers/introduction');
-  const QUERIES = { printf: 'printf', fgets: 'fgets', size_t: 'size_t', uint8_t: 'uint8_t', '%zu': '%zu', '%td': '%td', '#include': 'include', '0x8100': '0x8100', '|': 'Bitwise operators', '<<': 'Bitwise operators' };
+  const QUERIES = { printf: 'printf', fgets: 'fgets', size_t: 'size_t', uint8_t: 'uint8_t', '%zu': '%zu', '%td': '%td', '#include': 'include', '0x8100': '0x8100', '|': '|', '<<': '<<' };   // the operator card, e.g. "& | ^ ~"
   const bad = [];
   for (const [q, want] of Object.entries(QUERIES)) {
     await p.keyboard.down('Control'); await p.keyboard.press('k'); await p.keyboard.up('Control');

@@ -430,6 +430,195 @@ int main(void)
 }`,
       tests: [{ stdin: 'Ada 36\nLinus 21\nGrace 85\nKen 21\n' }, { stdin: 'One 5\n' }, { stdin: '' }],
       hints: ['Structures can be assigned with `=`, which copies all members: that makes moving records easy.', 'Use `>` (not `>=`) in the inner loop so equal ages keep their order.'] },
+    { t: 'exercise', id: 'structs-ex-birthday', kind: 'fix', level: 'easy', title: 'A birthday that only changes a copy',
+      task: 'The program reads `name age` into a `struct person`, calls `birthday` to add one year, and prints `NAME is now AGE`. For `Ada 36` it must print `Ada is now 37`, but it prints `Ada is now 36`: `birthday` receives a copy of the structure. Fix `birthday` and its call so the caller\'s structure changes. Invalid input prints `invalid input`.',
+      starter: `#include <stdio.h>
+
+struct person {
+    char name[20];
+    int age;
+};
+
+void birthday(struct person p)
+{
+    p.age++;
+}
+
+int main(void)
+{
+    struct person p;
+    if (scanf("%19s %d", p.name, &p.age) != 2) {
+        printf("invalid input\\n");
+        return 1;
+    }
+    birthday(p);
+    printf("%s is now %d\\n", p.name, p.age);
+    return 0;
+}`,
+      solution: `#include <stdio.h>
+
+struct person {
+    char name[20];
+    int age;
+};
+
+void birthday(struct person *p)
+{
+    p->age++;
+}
+
+int main(void)
+{
+    struct person p;
+    if (scanf("%19s %d", p.name, &p.age) != 2) {
+        printf("invalid input\\n");
+        return 1;
+    }
+    birthday(&p);
+    printf("%s is now %d\\n", p.name, p.age);
+    return 0;
+}`,
+      tests: [{ stdin: 'Ada 36\n', label: 'typical' }, { stdin: 'Baby 0\n', label: 'age zero' }, { stdin: 'Grace -1\n', label: 'negative age' }, { stdin: 'Ken\n', label: 'age missing' }],
+      hints: ['A structure passed by value is copied, exactly like an `int`.', 'Take a `struct person *` and use `p->age`; call it with `&p`.'],
+      explain: '`birthday` now receives the address of the caller\'s structure, so `p->age++` changes the original instead of a local copy.' },
+    { t: 'exercise', id: 'structs-ex-lights', kind: 'modify', level: 'easy', title: 'Add a state to an enum-driven traffic light',
+      task: 'The program reads a number of steps (1 to 20) and prints the traffic-light sequence starting at red, separated by spaces: for `4` it prints `red green yellow red`. Add a fourth state `RED_YELLOW` (printed `red+yellow`) between `RED` and `GREEN`, as in the UK, so that `4` prints `red red+yellow green yellow`. Change only the enum and the name table: `next_light` and `main` already work for any number of states. Invalid input prints `invalid input`.',
+      starter: `#include <stdio.h>
+
+enum light { RED, GREEN, YELLOW, LIGHT_COUNT };
+
+static const char *light_name[LIGHT_COUNT] = { "red", "green", "yellow" };
+
+static enum light next_light(enum light l)
+{
+    return (enum light)((l + 1) % LIGHT_COUNT);
+}
+
+int main(void)
+{
+    int steps;
+    if (scanf("%d", &steps) != 1 || steps < 1 || steps > 20) {
+        printf("invalid input\\n");
+        return 1;
+    }
+    enum light l = RED;
+    for (int i = 0; i < steps; i++) {
+        printf(i ? " %s" : "%s", light_name[l]);
+        l = next_light(l);
+    }
+    printf("\\n");
+    return 0;
+}`,
+      solution: `#include <stdio.h>
+
+enum light { RED, RED_YELLOW, GREEN, YELLOW, LIGHT_COUNT };
+
+static const char *light_name[LIGHT_COUNT] = { "red", "red+yellow", "green", "yellow" };
+
+static enum light next_light(enum light l)
+{
+    return (enum light)((l + 1) % LIGHT_COUNT);
+}
+
+int main(void)
+{
+    int steps;
+    if (scanf("%d", &steps) != 1 || steps < 1 || steps > 20) {
+        printf("invalid input\\n");
+        return 1;
+    }
+    enum light l = RED;
+    for (int i = 0; i < steps; i++) {
+        printf(i ? " %s" : "%s", light_name[l]);
+        l = next_light(l);
+    }
+    printf("\\n");
+    return 0;
+}`,
+      tests: [{ stdin: '4\n', label: 'one full cycle' }, { stdin: '1\n', label: 'one step' }, { stdin: '9\n', label: 'more than two cycles' }, { stdin: '0\n', label: 'out of range' }, { stdin: 'go\n', label: 'not a number' }],
+      hints: ['Enumerators are numbered in order, so inserting `RED_YELLOW` after `RED` shifts the later values and `LIGHT_COUNT` becomes 4.', 'The name table is indexed by the enum: its strings must be in the same order.'],
+      explain: 'Because `LIGHT_COUNT` is the last enumerator it always equals the number of states, so `% LIGHT_COUNT` and the array size follow the enum automatically.' },
+    { t: 'exercise', id: 'structs-ex-shapes', kind: 'write', level: 'hard', title: 'Total area of shapes stored in a tagged union',
+      task: 'Read lines of the form `circle R`, `rect W H` or `tri B H` (non-negative numbers, nothing else on the line). Store each valid shape in an array of at most 10 `struct shape`, a tagged union: an `enum` member says which kind it is and a union holds the radius, or the width and height, or the base and height. A line that does not match prints `line N: invalid` (N counts every line read) and is skipped; reading stops at end of input or when 10 shapes are stored. Then print every stored shape as `KIND AREA` and finally `total T`, areas with 2 decimals (use 3.14159265358979 for pi, a triangle is base times height divided by 2).',
+      starter: `#include <stdio.h>
+#include <string.h>
+
+/* enum kind, struct shape with a union, an area function */
+
+int main(void)
+{
+    /* read lines with fgets, classify with sscanf, store, then print */
+    return 0;
+}`,
+      solution: `#include <stdio.h>
+#include <string.h>
+
+enum kind { CIRCLE, RECT, TRI };
+
+static const char *kind_name[] = { "circle", "rect", "tri" };
+
+struct shape {
+    enum kind kind;
+    union {
+        double r;
+        struct { double w, h; } rect;
+        struct { double b, h; } tri;
+    } u;
+};
+
+static double area(const struct shape *s)
+{
+    switch (s->kind) {
+    case CIRCLE: return 3.14159265358979 * s->u.r * s->u.r;
+    case RECT:   return s->u.rect.w * s->u.rect.h;
+    case TRI:    return s->u.tri.b * s->u.tri.h / 2;
+    }
+    return 0;
+}
+
+int main(void)
+{
+    struct shape s[10];
+    int n = 0, lineno = 0;
+    char line[100], word[16], extra;
+    double a, b;
+    while (n < 10 && fgets(line, sizeof line, stdin) != NULL) {
+        lineno++;
+        int ok = 0;
+        if (sscanf(line, "%15s", word) == 1) {
+            if (strcmp(word, "circle") == 0 && sscanf(line, "%*s %lf %c", &a, &extra) == 1 && a >= 0) {
+                s[n].kind = CIRCLE;
+                s[n].u.r = a;
+                ok = 1;
+            } else if (strcmp(word, "rect") == 0 && sscanf(line, "%*s %lf %lf %c", &a, &b, &extra) == 2 && a >= 0 && b >= 0) {
+                s[n].kind = RECT;
+                s[n].u.rect.w = a;
+                s[n].u.rect.h = b;
+                ok = 1;
+            } else if (strcmp(word, "tri") == 0 && sscanf(line, "%*s %lf %lf %c", &a, &b, &extra) == 2 && a >= 0 && b >= 0) {
+                s[n].kind = TRI;
+                s[n].u.tri.b = a;
+                s[n].u.tri.h = b;
+                ok = 1;
+            }
+        }
+        if (ok)
+            n++;
+        else
+            printf("line %d: invalid\\n", lineno);
+    }
+    double total = 0;
+    for (int i = 0; i < n; i++) {
+        double x = area(&s[i]);
+        printf("%s %.2f\\n", kind_name[s[i].kind], x);
+        total += x;
+    }
+    printf("total %.2f\\n", total);
+    return 0;
+}`,
+      tests: [{ stdin: 'circle 1\nrect 3 4\ntri 3 4\n', label: 'one of each' }, { stdin: 'square 2\ncircle\nrect 2 -1\ntri 1 2 3\ncircle 2\n', label: 'invalid lines are reported' }, { stdin: '', label: 'no input' }, { stdin: '\ncircle 0.5\n', label: 'blank line' }, { stdin: 'rect 1 1\nrect 1 1\nrect 1 1\nrect 1 1\nrect 1 1\nrect 1 1\nrect 1 1\nrect 1 1\nrect 1 1\nrect 1 1\nrect 9 9\n', label: 'more than 10 shapes' }],
+      hints: ['`sscanf(line, "%*s %lf %c", &a, &extra) == 1` reads the number after the word and fails the test if anything else follows (`%*s` skips the word without storing it).', 'Switch on the tag to know which union member is valid; reading another member is a bug.', 'A table of names indexed by the enum prints the kind.'],
+      explain: 'Each `struct shape` stores its kind next to a union, so only the member matching the tag is ever read. Validation happens before a shape is stored, and the loop condition `n < 10` keeps the array in bounds.' },
     { t: 'quiz', id: 'structs-assessment', title: 'Structures: end-of-module assessment', questions: [
       { q: 'What does this print?', output: true, code: `#include <stdio.h>
 struct p { int x, y; };
@@ -462,6 +651,7 @@ union u { char c; int i; double d; };
 int main(void) { printf("%zu\\n", sizeof(union u)); return 0; }`, options: ['8', '13', '16', '4'], answer: 0, why: 'A union is as large as its largest member, here a `double`.' },
       { q: 'With `struct node *p`, which expression is the same as `p->next`?', options: ['`(*p).next`', '`*p.next`', '`&p.next`', '`p.next`'], answer: 0, why: '`->` dereferences the pointer and selects the member; `*p.next` parses as `*(p.next)`.' },
       { q: 'Why should two structures not be compared with `memcmp`?', options: ['padding bytes have unspecified contents and may differ', 'memcmp only works on strings', 'structures cannot be passed by address', 'it always returns 0'], answer: 0, why: 'Equal members can still have different padding bytes.' },
+      { q: 'Why should a function that only reads a large structure take `const struct big *` rather than `struct big`?', options: ['passing by value copies every member on each call; a const pointer passes one address and the compiler rejects accidental writes', 'structures cannot be passed by value in C', 'a `const` pointer makes the function run in parallel', 'passing by value changes the caller\'s copy'], answer: 0, why: 'A structure argument is copied like any other value. A pointer avoids the copy, and `const` documents and enforces that the function only reads it.', wrong: ['', 'C has always allowed passing and returning structures by value.', '`const` only forbids modification through the pointer.', 'By value, the function works on its own copy; the caller never sees changes.'] },
     ] },
 
     /* ───────────────────────── real-world ───────────────────────── */

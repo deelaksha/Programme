@@ -361,6 +361,220 @@ int main(void)
 }`,
       tests: [{ stdin: '2 3\n1 2 3\n4 5 6\n' }, { stdin: '1 1\n42\n' }, { stdin: '3 2\n1 1\n2 2\n3 3\n' }],
       hints: ['`calloc((size_t)rows * cols, sizeof *m)` gives a zeroed block.', 'Element (r, c) of a row-major matrix is at index `r * cols + c`, exactly how a 2-D array is laid out ([[arrays-2d]]).'] },
+    { t: 'exercise', id: 'dynmem-ex-strdup', kind: 'complete', level: 'easy', title: 'Write your own string duplicate function',
+      task: 'Complete `dup_string`: allocate exactly enough memory for a copy of `s` (its characters plus the terminating `\\0`), copy the string into it and return it, or return `NULL` if `malloc` fails. `main` reads one word, upper-cases the copy and prints `original WORD, copy COPY`, so for `hello` it prints `original hello, copy HELLO`. With no word it prints `invalid input`.',
+      starter: `#include <ctype.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+char *dup_string(const char *s)
+{
+    (void)s;
+    return NULL; /* TODO */
+}
+
+int main(void)
+{
+    char word[64];
+    if (scanf("%63s", word) != 1) {
+        printf("invalid input\\n");
+        return 1;
+    }
+    char *copy = dup_string(word);
+    if (copy == NULL) {
+        printf("out of memory\\n");
+        return 1;
+    }
+    for (char *p = copy; *p != '\\0'; p++)
+        *p = (char)toupper((unsigned char)*p);
+    printf("original %s, copy %s\\n", word, copy);
+    free(copy);
+    return 0;
+}`,
+      solution: `#include <ctype.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+char *dup_string(const char *s)
+{
+    size_t len = strlen(s);
+    char *copy = malloc(len + 1);
+    if (copy == NULL)
+        return NULL;
+    memcpy(copy, s, len + 1);
+    return copy;
+}
+
+int main(void)
+{
+    char word[64];
+    if (scanf("%63s", word) != 1) {
+        printf("invalid input\\n");
+        return 1;
+    }
+    char *copy = dup_string(word);
+    if (copy == NULL) {
+        printf("out of memory\\n");
+        return 1;
+    }
+    for (char *p = copy; *p != '\\0'; p++)
+        *p = (char)toupper((unsigned char)*p);
+    printf("original %s, copy %s\\n", word, copy);
+    free(copy);
+    return 0;
+}`,
+      tests: [{ stdin: 'hello\n', label: 'typical' }, { stdin: 'a\n', label: 'one character' }, { stdin: 'MiXed_42\n', label: 'mixed case and digits' }, { stdin: '', label: 'no word' }],
+      hints: ['`strlen` does not count the terminator: allocate `strlen(s) + 1` bytes.', '`memcpy(copy, s, len + 1)` (or `strcpy`) copies the characters and the `\\0`.'],
+      explain: 'The copy lives on the heap, independent of `word`, so changing it leaves the original alone. Ownership passes to the caller, which frees it.' },
+    { t: 'exercise', id: 'dynmem-ex-grow', kind: 'modify', level: 'medium', title: 'Replace a fixed array with one that grows',
+      task: 'The program reads whole numbers until the end of input (or the first thing that is not a number) and prints `count N, mean M` (2 decimals) and then `above mean:` followed by every number greater than the mean. It uses `int a[4]`, so it silently ignores everything after the fourth number. Change it to store the numbers in a `malloc`ed array that starts with room for 4 and doubles with `realloc` (through a temporary pointer) whenever it is full, so any count works. Free the array. With no numbers it still prints `no numbers` and exits with status 1.',
+      starter: `#include <stdio.h>
+#include <stdlib.h>
+
+int main(void)
+{
+    int a[4];
+    int n = 0, x;
+    while (n < 4 && scanf("%d", &x) == 1)
+        a[n++] = x;
+    if (n == 0) {
+        printf("no numbers\\n");
+        return 1;
+    }
+    long sum = 0;
+    for (int i = 0; i < n; i++)
+        sum += a[i];
+    double mean = (double)sum / n;
+    printf("count %d, mean %.2f\\nabove mean:", n, mean);
+    for (int i = 0; i < n; i++)
+        if (a[i] > mean)
+            printf(" %d", a[i]);
+    printf("\\n");
+    return 0;
+}`,
+      solution: `#include <stdio.h>
+#include <stdlib.h>
+
+int main(void)
+{
+    size_t cap = 4;
+    int *a = malloc(cap * sizeof *a);
+    if (a == NULL) {
+        printf("out of memory\\n");
+        return 1;
+    }
+    int n = 0, x;
+    while (scanf("%d", &x) == 1) {
+        if ((size_t)n == cap) {
+            int *t = realloc(a, 2 * cap * sizeof *a);
+            if (t == NULL) {
+                free(a);
+                printf("out of memory\\n");
+                return 1;
+            }
+            a = t;
+            cap *= 2;
+        }
+        a[n++] = x;
+    }
+    if (n == 0) {
+        free(a);
+        printf("no numbers\\n");
+        return 1;
+    }
+    long sum = 0;
+    for (int i = 0; i < n; i++)
+        sum += a[i];
+    double mean = (double)sum / n;
+    printf("count %d, mean %.2f\\nabove mean:", n, mean);
+    for (int i = 0; i < n; i++)
+        if (a[i] > mean)
+            printf(" %d", a[i]);
+    printf("\\n");
+    free(a);
+    return 0;
+}`,
+      tests: [{ stdin: '3 8 1\n', label: 'fewer than 4' }, { stdin: '1 2 3 4\n', label: 'exactly 4' }, { stdin: '5 1 9 2 8 3 7 4 6 100\n', label: 'needs two doublings' }, { stdin: '', label: 'no numbers' }, { stdin: '10 20 x 30\n', label: 'stops at a non-number' }, { stdin: '-4 -2 -9 -1 -7\n', label: 'negative numbers' }],
+      hints: ['Keep a capacity next to the count; when `n == cap`, grow before storing.', 'Write `int *t = realloc(a, ...)` and assign `a = t` only if `t` is not NULL, otherwise the old block is lost.', 'Every return after the `malloc` must free the block.'],
+      explain: 'Doubling the capacity means only a handful of `realloc` calls even for large inputs. The temporary pointer keeps the old block reachable if `realloc` fails, so it can still be freed.' },
+    { t: 'exercise', id: 'dynmem-ex-words', kind: 'write', level: 'hard', title: 'Count distinct words with a growing array',
+      task: 'Read words (separated by whitespace, at most 63 characters each) until the end of input. Keep the distinct words in a dynamic array of `struct entry { char *word; int count; }` that grows with `realloc`; each word is stored in its own `malloc`ed copy, sized exactly. Then print each distinct word in the order it first appeared as `WORD COUNT`, then `N distinct words`. Words are case-sensitive. Free every copy and the array before returning.',
+      starter: `#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct entry {
+    char *word;
+    int count;
+};
+
+int main(void)
+{
+    /* read words, find or add each one, print, free everything */
+    return 0;
+}`,
+      solution: `#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct entry {
+    char *word;
+    int count;
+};
+
+static void free_all(struct entry *e, int n)
+{
+    for (int i = 0; i < n; i++)
+        free(e[i].word);
+    free(e);
+}
+
+int main(void)
+{
+    struct entry *e = NULL;
+    int n = 0, cap = 0;
+    char buf[64];
+    while (scanf("%63s", buf) == 1) {
+        int i = 0;
+        while (i < n && strcmp(e[i].word, buf) != 0)
+            i++;
+        if (i < n) {
+            e[i].count++;
+            continue;
+        }
+        if (n == cap) {
+            int newcap = cap ? 2 * cap : 4;
+            struct entry *t = realloc(e, (size_t)newcap * sizeof *t);
+            if (t == NULL) {
+                free_all(e, n);
+                printf("out of memory\\n");
+                return 1;
+            }
+            e = t;
+            cap = newcap;
+        }
+        size_t len = strlen(buf) + 1;
+        e[n].word = malloc(len);
+        if (e[n].word == NULL) {
+            free_all(e, n);
+            printf("out of memory\\n");
+            return 1;
+        }
+        memcpy(e[n].word, buf, len);
+        e[n].count = 1;
+        n++;
+    }
+    for (int i = 0; i < n; i++)
+        printf("%s %d\\n", e[i].word, e[i].count);
+    printf("%d distinct words\\n", n);
+    free_all(e, n);
+    return 0;
+}`,
+      tests: [{ stdin: 'the cat saw the dog and the cat ran\n', label: 'repeated words' }, { stdin: '', label: 'no input' }, { stdin: 'echo echo echo\n', label: 'one word repeated' }, { stdin: 'a b c d e f g h i j a k\n', label: 'more distinct words than the first capacity' }, { stdin: 'Word word WORD\n\n  word\n', label: 'case-sensitive, extra whitespace' }],
+      hints: ['`realloc(NULL, size)` behaves like `malloc`, so the array can start as `NULL` with capacity 0.', 'Search the existing entries with `strcmp` before adding a new one.', 'Free each `word` first, then the array that holds the pointers.'],
+      explain: 'Two levels of ownership: the array owns the entries and each entry owns its word. The array grows by doubling, each word gets exactly `strlen + 1` bytes, and `free_all` releases everything in the reverse order of allocation.' },
     { t: 'quiz', id: 'dynmem-assessment', title: 'Dynamic memory: end-of-module assessment', questions: [
       { q: 'Which call allocates room for 10 `double`s?', options: ['`malloc(10 * sizeof(double))`', '`malloc(10)`', '`malloc(sizeof(double))`', '`malloc(10 * sizeof(double *))`'], answer: 0, why: '`malloc` counts bytes.' },
       { q: 'What does this print?', output: true, code: `#include <stdio.h>
@@ -392,6 +606,23 @@ int main(void)
     free(t);
     return 0;
 }`, options: ['heap! grows 11', 'heap! 5', 'heap! grows 12'], answer: 0, why: '`realloc` keeps the contents; the 12-byte block holds 11 characters plus `\\0`.' },
+      { q: 'What does this print?', output: true, code: `#include <stdio.h>
+#include <stdlib.h>
+int main(void)
+{
+    int *a = malloc(2 * sizeof *a);
+    if (!a) return 1;
+    a[0] = 1;
+    a[1] = 2;
+    int *t = realloc(a, 4 * sizeof *a);
+    if (!t) { free(a); return 1; }
+    t[2] = t[0] + t[1];
+    t[3] = t[2] * 2;
+    printf("%d %d %d %d\\n", t[0], t[1], t[2], t[3]);
+    free(t);
+    return 0;
+}`, options: ['1 2 3 6', '0 0 3 6', '1 2 0 0', '1 2 3 4'], answer: 0, why: '`realloc` keeps the old contents (1 and 2) in the larger block; the new elements are then computed from them.', wrong: ['', '`realloc` copies the old elements; it does not zero them.', 'The program writes `t[2]` and `t[3]` before printing.', '`t[3]` is `t[2] * 2`, which is 6.'] },
+      { q: 'What is wrong with `char *copy = malloc(strlen(s)); strcpy(copy, s);`?', options: ['it allocates one byte too few: there is no room for the terminating `\\0`', '`strcpy` cannot copy into heap memory', '`malloc` needs `sizeof(char)` or it allocates nothing', 'nothing, as long as `s` is short'], answer: 0, why: '`strlen` does not count the terminator, but `strcpy` writes it, one byte past the block (a heap-buffer-overflow). Allocate `strlen(s) + 1`.', wrong: ['', 'Heap memory is ordinary writable memory.', '`sizeof(char)` is 1 by definition, so leaving it out changes nothing.', 'The overflow happens for every length, including the empty string.'] },
     ] },
 
     /* ───────────────────────── real-world ───────────────────────── */

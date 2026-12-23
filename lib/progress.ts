@@ -53,6 +53,7 @@ export const progress = {
   exerciseSolved: (id: string) => write(M.exerciseSolved(read(), id)),
   quizPassed: (id: string) => write(M.quizPassed(read(), id)),
   reset: () => write({ ...M.EMPTY }),
+  resetLesson: (lessonId: string, ids: { examples: string[]; exercises: string[]; quizzes: string[] }) => write(M.forgetLesson(read(), lessonId, ids)),
 };
 
 function subscribe(l: () => void) {

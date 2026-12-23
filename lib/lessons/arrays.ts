@@ -389,6 +389,103 @@ int main(void)
 }`,
       tests: [{ stdin: '3 1 6 3 5 6 6 2\n' }, { stdin: '7 0 -1 4\n' }, { stdin: '' }],
       hints: ['`count[x]++` uses the face itself as the index; element 0 is simply unused.', 'Check the range before indexing, or a 7 writes outside the array.'] },
+    { t: 'exercise', id: 'arrays-ex-average-fix', kind: 'fix', level: 'medium', title: 'An average that only sees two elements',
+      task: 'The program reads up to 10 whole numbers and should print their average as `average = A` with two decimals, or `no numbers` if none were read. For `2 4 6 8` it prints `average = 3.00` instead of `average = 5.00`. Find the error and fix it (the compiler warning is a clue): pass the number of elements to `average`.',
+      starter: `#include <stdio.h>
+
+double average(const int a[])
+{
+    int n = sizeof a / sizeof a[0];
+    long sum = 0;
+    for (int i = 0; i < n; i++)
+        sum += a[i];
+    return (double)sum / n;
+}
+
+int main(void)
+{
+    int a[10] = {0};
+    int n = 0;
+    while (n < 10 && scanf("%d", &a[n]) == 1)
+        n++;
+    if (n == 0)
+        printf("no numbers\\n");
+    else
+        printf("average = %.2f\\n", average(a));
+    return 0;
+}`,
+      solution: `#include <stdio.h>
+
+double average(const int a[], int n)
+{
+    long sum = 0;
+    for (int i = 0; i < n; i++)
+        sum += a[i];
+    return (double)sum / n;
+}
+
+int main(void)
+{
+    int a[10] = {0};
+    int n = 0;
+    while (n < 10 && scanf("%d", &a[n]) == 1)
+        n++;
+    if (n == 0)
+        printf("no numbers\\n");
+    else
+        printf("average = %.2f\\n", average(a, n));
+    return 0;
+}`,
+      tests: [{ stdin: '2 4 6 8\n', label: 'four numbers' }, { stdin: '5\n', label: 'one number' }, { stdin: '1 2\n', label: 'fractional average' }, { stdin: '-3 -4 10\n', label: 'negative numbers' }, { stdin: '', label: 'empty input' }],
+      hints: ['Inside the function, `a` is a pointer, not an array. What is `sizeof a` on x86-64?', 'Only the caller knows how many elements were read: add an `int n` parameter and pass `n`.'],
+      explain: 'An array parameter is really a pointer, so `sizeof a` is 8 on x86-64 and `n` was always 2. The caller has the count, so it must pass it in.' },
+    { t: 'exercise', id: 'arrays-ex-top3', kind: 'modify', level: 'medium', title: 'Sort descending and keep the top three',
+      task: 'The program reads up to 20 whole numbers, sorts them in ascending order with insertion sort and prints them all on one line separated by spaces. Change it to sort in **descending** order and print only the first three (or fewer, if fewer were read). For `5 1 4 2 3` it prints `5 4 3`. With no input it prints an empty line.',
+      starter: `#include <stdio.h>
+
+int main(void)
+{
+    int a[20];
+    int n = 0;
+    while (n < 20 && scanf("%d", &a[n]) == 1)
+        n++;
+    for (int i = 1; i < n; i++) {
+        int x = a[i], j = i - 1;
+        while (j >= 0 && a[j] > x) {
+            a[j + 1] = a[j];
+            j--;
+        }
+        a[j + 1] = x;
+    }
+    for (int i = 0; i < n; i++)
+        printf(i > 0 ? " %d" : "%d", a[i]);
+    printf("\\n");
+    return 0;
+}`,
+      solution: `#include <stdio.h>
+
+int main(void)
+{
+    int a[20];
+    int n = 0;
+    while (n < 20 && scanf("%d", &a[n]) == 1)
+        n++;
+    for (int i = 1; i < n; i++) {
+        int x = a[i], j = i - 1;
+        while (j >= 0 && a[j] < x) {
+            a[j + 1] = a[j];
+            j--;
+        }
+        a[j + 1] = x;
+    }
+    for (int i = 0; i < n && i < 3; i++)
+        printf(i > 0 ? " %d" : "%d", a[i]);
+    printf("\\n");
+    return 0;
+}`,
+      tests: [{ stdin: '5 1 4 2 3\n', label: 'five numbers' }, { stdin: '7 7 1\n', label: 'duplicates' }, { stdin: '9\n', label: 'one number' }, { stdin: '-1 -5 0 -2\n', label: 'negative numbers' }, { stdin: '', label: 'empty input' }],
+      hints: ['Insertion sort moves an element left past every element that should come after it. For descending order, which comparison changes?', 'Stop the printing loop at 3 **and** at `n`: `i < n && i < 3`.'],
+      explain: 'Changing `a[j] > x` to `a[j] < x` moves smaller elements to the right, which sorts in descending order. The second condition in the print loop stops after three elements without reading past `n`.' },
     { t: 'quiz', id: 'arrays-assessment', title: 'Arrays: end-of-module assessment', questions: [
       { q: 'What does this print?', output: true, code: `#include <stdio.h>
 int main(void)
@@ -425,6 +522,16 @@ int main(void)
 }`, options: ['5', '4', '2', '6'], answer: 0, why: 'Row-major order: the elements are stored 1 2 3 4 5 6, so the fifth (index 4) is 5.' },
       { q: '`int a[4];` Which access is undefined behaviour?', options: ['`a[4] = 1;`', '`a[0] = 1;`', '`a[3] = 1;`', '`int x = sizeof a[4];`'], answer: 0, why: 'Valid indexes are 0 to 3. (`sizeof a[4]` does not evaluate its operand, so it is fine.)' },
       { q: 'Binary search needs the array to be…', options: ['sorted', 'of even length', 'of type int', 'shorter than 1000 elements'], answer: 0, why: 'Discarding half the range is only valid if the elements are in order.' },
+      { q: 'What does this print?', output: true, code: `#include <stdio.h>
+int main(void)
+{
+    int a[5] = {1, 2, 3, 4, 5};
+    for (int i = 0; i < 4; i++)
+        a[i + 1] += a[i];
+    printf("%d %d\\n", a[2], a[4]);
+    return 0;
+}`, options: ['6 15', '5 9', '3 5', '6 9'], answer: 0, why: 'Each element gets the already-updated element before it added, so the array becomes the running totals 1 3 6 10 15.', wrong: ['', 'That adds the **original** neighbours (2 + 3, 4 + 5), but `a[i]` has already been updated when it is added.', 'Those are the original values; the loop changes `a[1]` to `a[4]`.', '`a[2]` is right, but `a[4]` is 10 + 5, not 4 + 5.'] },
+      { q: '`int a[3] = {1, 2, 3}, b[3];` How do you copy `a` into `b`?', options: ['copy element by element in a loop (or with `memcpy`)', '`b = a;`', '`b[] = a[];`', '`b[3] = a[3];`'], answer: 0, why: 'An array is not assignable as a whole in C; its elements must be copied one by one, or as bytes with `memcpy(b, a, sizeof a)`.', wrong: ['', 'An array name is not a modifiable lvalue: `b = a` does not compile.', 'This is not valid C syntax.', 'This assigns the element one past the end of `a` to the element one past the end of `b`: undefined behaviour.'] },
     ] },
 
     /* ───────────────────────── real-world ───────────────────────── */

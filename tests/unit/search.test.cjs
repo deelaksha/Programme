@@ -73,7 +73,7 @@ test('every exercise title finds that exercise among the first results', () => {
   const { LESSONS } = require(`${process.env.LIB}/lessons.js`);
   const missing = [];
   for (const l of LESSONS) for (const b of l.blocks) if (b.t === 'exercise') {
-    const hit = search(index, b.title).slice(0, 5).find(r => r.e.k === 'Exercise' && r.e.h.endsWith(`#ex-${b.id.replace(/[^a-z0-9]+/gi, '-')}`));
+    const hit = search(index, b.title).slice(0, 5).find(r => r.e.k === 'Exercise' && r.e.h === `/practice/${l.id}/${b.id.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`);
     if (!hit) missing.push(`${b.id} "${b.title}"`);
   }
   assert.deepEqual(missing, []);

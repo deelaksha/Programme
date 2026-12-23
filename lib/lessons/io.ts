@@ -163,7 +163,7 @@ int main(void)
 int main(void)
 {
     int a, b;
-    if (/* TODO: did scanf store both numbers? */) {
+    if (0 /* TODO: replace 0 with a test: did scanf store both numbers? */) {
         printf("please type two whole numbers\\n");
         return 1;
     }

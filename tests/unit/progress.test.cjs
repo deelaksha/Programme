@@ -113,3 +113,12 @@ test('practice pages: marking or running a solution does not complete them; solv
   const intro = lessonParts(nums)[0];
   assert.equal(pageStatus({ ...M.EMPTY, completed: [partKey('practice-numbers', intro.slug)] }, nums, intro).done, true);
 });
+
+test('resetting one lesson forgets only that lesson', () => {
+  let p = { ...M.EMPTY, visited: ['loops/introduction', 'arrays/introduction'], completed: ['loops/introduction', 'arrays/introduction'],
+    examples: ['loops-1', 'arrays-1'], visuals: ['loops:x', 'arrays:y'], attempted: ['loops-ex-a', 'arrays-ex-b'], solved: ['loops-ex-a', 'arrays-ex-b'], quizzes: ['loops-q', 'arrays-q'],
+    lastLesson: { href: '/learn/loops/introduction', title: 'x', at: 1 } };
+  p = M.forgetLesson(p, 'loops', { examples: ['loops-1'], exercises: ['loops-ex-a'], quizzes: ['loops-q'] });
+  assert.deepEqual([p.visited, p.completed, p.examples, p.visuals, p.solved, p.quizzes], [['arrays/introduction'], ['arrays/introduction'], ['arrays-1'], ['arrays:y'], ['arrays-ex-b'], ['arrays-q']]);
+  assert.equal(p.lastLesson, undefined);
+});

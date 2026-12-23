@@ -413,6 +413,74 @@ int main(void)
 }`,
       tests: [{ stdin: '6\n' }, { stdin: '1\n' }, { stdin: '7\n' }, { stdin: '27\n' }],
       hints: ['Print the first value before the loop, then print each new value inside it.', 'The loop condition is `n != 1`.'] },
+    { t: 'exercise', id: 'loops-ex-largest', kind: 'complete', level: 'easy', title: 'Count the numbers and find the largest',
+      task: 'The program reads whole numbers until the input ends (or until something that is not a number). Complete the loop body so it counts the numbers and keeps the largest. It then prints `count = N, largest = L`, or `no numbers` if there were none. For `3 9 4` it prints `count = 3, largest = 9`; for `-5 -2 -9` it prints `count = 3, largest = -2`.',
+      starter: `#include <stdio.h>
+
+int main(void)
+{
+    int x, count = 0, largest = 0;
+    while (scanf("%d", &x) == 1) {
+        /* TODO: count x, and keep the largest value seen so far */
+    }
+    if (count == 0)
+        printf("no numbers\\n");
+    else
+        printf("count = %d, largest = %d\\n", count, largest);
+    return 0;
+}`,
+      solution: `#include <stdio.h>
+
+int main(void)
+{
+    int x, count = 0, largest = 0;
+    while (scanf("%d", &x) == 1) {
+        if (count == 0 || x > largest)
+            largest = x;
+        count++;
+    }
+    if (count == 0)
+        printf("no numbers\\n");
+    else
+        printf("count = %d, largest = %d\\n", count, largest);
+    return 0;
+}`,
+      tests: [{ stdin: '3 9 4\n', label: 'largest in the middle' }, { stdin: '-5 -2 -9\n', label: 'all negative' }, { stdin: '7\n', label: 'one number' }, { stdin: '', label: 'empty input' }, { stdin: '1 2 x 9\n', label: 'stops at a non-number' }],
+      hints: ['`count++` counts each number that was read.', 'Starting `largest` at 0 is wrong when every number is negative: let the first number become the largest (`count == 0`).'],
+      explain: 'The first number always becomes `largest`; after that a number replaces it only if it is bigger. scanf returns 0 at `x` and EOF at the end, and both stop the loop.' },
+    { t: 'exercise', id: 'loops-ex-stop', kind: 'modify', level: 'medium', title: 'Stop the sum at a negative and skip the outliers',
+      task: 'The program adds up every number it reads and prints `sum = S from N numbers`. Change the loop: stop reading at the first negative number (it is not added), and skip numbers greater than 100 (not added and not counted) with `continue`. For `200 10 -3 4` it prints `sum = 10 from 1 numbers`.',
+      starter: `#include <stdio.h>
+
+int main(void)
+{
+    int x, sum = 0, used = 0;
+    while (scanf("%d", &x) == 1) {
+        sum += x;
+        used++;
+    }
+    printf("sum = %d from %d numbers\\n", sum, used);
+    return 0;
+}`,
+      solution: `#include <stdio.h>
+
+int main(void)
+{
+    int x, sum = 0, used = 0;
+    while (scanf("%d", &x) == 1) {
+        if (x < 0)
+            break;
+        if (x > 100)
+            continue;
+        sum += x;
+        used++;
+    }
+    printf("sum = %d from %d numbers\\n", sum, used);
+    return 0;
+}`,
+      tests: [{ stdin: '1 2 3\n', label: 'no special values' }, { stdin: '5 -1 7\n', label: 'stops at -1' }, { stdin: '200 10 -3 4\n', label: 'skip, then stop' }, { stdin: '100 101\n', label: '100 is kept, 101 skipped' }, { stdin: '-1\n', label: 'negative first' }, { stdin: '', label: 'empty input' }],
+      hints: ['`break` leaves the loop; `continue` jumps to the next test of the condition.', 'Put both tests **before** the lines that add and count.'],
+      explain: '`break` ends the loop at the first negative number, so nothing after it is read. `continue` skips the rest of the body for numbers above 100, so they are neither added nor counted.' },
     { t: 'quiz', id: 'loops-assessment', title: 'Loops: end-of-module assessment', questions: [
       { q: 'What does this print?', output: true, code: `#include <stdio.h>
 int main(void)
@@ -467,6 +535,7 @@ int main(void)
 }`, options: ['5', '4', '0', '6'], answer: 0, why: 'The `;` is the empty body. The loop counts to 5, the value that makes `i < 5` false.' },
       { q: 'An array has `n` elements. Which loop visits each element exactly once?', options: ['`for (i = 0; i < n; i++)`', '`for (i = 0; i <= n; i++)`', '`for (i = 1; i <= n; i++)`', '`for (i = 1; i < n; i++)`'], answer: 0, why: 'Valid indexes are 0 to n−1.' },
       { q: 'Why does `for (unsigned u = 3; u >= 0; u--)` never end?', options: ['an unsigned value is always ≥ 0: after 0, `u--` wraps to 4294967295', 'the update runs before the test', '`>=` does not work with unsigned', 'it ends after 4 iterations'], answer: 0, why: 'Unsigned arithmetic wraps around modulo 2³², so the condition can never be false.' },
+      { q: 'A menu must be shown at least once and shown again until the user chooses 0. Which loop fits best?', options: ['`do { … } while (choice != 0);`', '`while (choice != 0) { … }` with `choice` uninitialised', '`for (int i = 0; i < 1; i++) { … }`', '`if (choice != 0) { … }`'], answer: 0, why: 'A do-while tests its condition **after** the body, so the menu always appears once, and the loop repeats until the choice read inside the body is 0.', wrong: ['', 'Reading an uninitialised `choice` is undefined; it may skip the menu entirely.', 'This runs exactly once and never repeats.', 'An `if` runs at most once; it is not a loop.'] },
     ] },
 
     /* ───────────────────────── real-world ───────────────────────── */

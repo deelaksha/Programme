@@ -95,7 +95,7 @@ int main(void)
 {
     int mark;
     scanf("%d", &mark);
-    if (/* TODO */)
+    if (0 /* TODO: replace 0 with the condition */)
         printf("pass\\n");
     else
         printf("fail\\n");
@@ -473,6 +473,39 @@ int main(void)
 }`,
       tests: [{ stdin: '3 3 3\n' }, { stdin: '3 3 5\n' }, { stdin: '5 3 3\n' }, { stdin: '3 4 5\n' }, { stdin: '1 2 3\n' }, { stdin: '0 4 4\n' }],
       hints: ['Check "not a triangle" first, so the later tests only see valid triangles.', 'Equilateral must be tested before isosceles: an equilateral triangle also has two equal sides.'] },
+    { t: 'exercise', id: 'decisions-ex-shipping', kind: 'modify', level: 'medium', title: 'Add a middle band to the shipping rule',
+      task: 'The program reads an order total in whole euros and prints `shipping: 5` below 50 and `shipping: 0` otherwise. Change it to these rules: a negative total prints `invalid total`; below 50 prints `shipping: 5`; 50 to 99 prints `shipping: 2`; 100 or more prints `shipping: 0`.',
+      starter: `#include <stdio.h>
+
+int main(void)
+{
+    int total;
+    scanf("%d", &total);
+    if (total < 50)
+        printf("shipping: 5\\n");
+    else
+        printf("shipping: 0\\n");
+    return 0;
+}`,
+      solution: `#include <stdio.h>
+
+int main(void)
+{
+    int total;
+    scanf("%d", &total);
+    if (total < 0)
+        printf("invalid total\\n");
+    else if (total < 50)
+        printf("shipping: 5\\n");
+    else if (total < 100)
+        printf("shipping: 2\\n");
+    else
+        printf("shipping: 0\\n");
+    return 0;
+}`,
+      tests: [{ stdin: '20\n', label: 'small order' }, { stdin: '49\n', label: 'just below 50' }, { stdin: '50\n', label: 'exactly 50' }, { stdin: '99\n', label: 'just below 100' }, { stdin: '100\n', label: 'exactly 100' }, { stdin: '-1\n', label: 'negative total' }],
+      hints: ['Turn the `if … else` into an `else if` chain with four branches.', 'Test the invalid case first; then each later test only needs the upper limit of its band.'],
+      explain: 'The chain tests the bands in increasing order, so when `total < 100` is reached the value is already known to be at least 50. Only the first true branch runs.' },
     { t: 'quiz', id: 'decisions-assessment', title: 'Decisions: end-of-module assessment', questions: [
       { q: 'What does this print?', output: true, code: `#include <stdio.h>
 int main(void)
@@ -539,6 +572,7 @@ int main(void)
             printf("only a\\n");
     return 0;
 }`, options: ['only a', 'both', '(nothing)'], answer: 0, why: 'The `else` belongs to the nearest `if`, `if (b > 0)`; here the indentation happens to agree.' },
+      { q: 'A grading chain is written `if (mark >= 50) … else if (mark >= 80) … else if (mark >= 90) …`. What is wrong with it?', options: ['every mark of 50 or more takes the first branch, so the 80 and 90 branches can never run', 'an `else if` chain may contain at most two conditions', 'the conditions must use `==` to compare marks', 'nothing: C checks all the conditions and picks the best one'], answer: 0, why: 'An else-if chain runs the **first** true branch and skips the rest. With overlapping ranges, put the most restrictive test first: `>= 90`, then `>= 80`, then `>= 50`.', wrong: ['', 'A chain can have any number of `else if` branches.', '`>=` is the right operator for a range; `==` would only match one exact mark.', 'C stops at the first condition that is true; it does not compare branches.'] },
     ] },
 
     /* ───────────────────────── real-world ───────────────────────── */

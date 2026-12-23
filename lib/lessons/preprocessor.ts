@@ -360,6 +360,172 @@ int main(void)
 }`,
       tests: [{ stdin: '5\n' }, { stdin: '0\n', label: 'zero' }, { stdin: '1000\n', label: 'largest allowed' }, { stdin: '1001\n', label: 'out of range' }, { stdin: '\n', label: 'empty input' }],
       hints: ['`#x` turns the argument text into a string literal.', 'Cast the value to `long` so `%ld` is right for any integer argument.'] },
+    { t: 'exercise', id: 'pp-ex-inline', kind: 'modify', level: 'medium', title: 'Turn a MAX macro into an inline function',
+      task: 'The program clamps six values from `next_value()` to at least 0 and should print `clamped: 4 0 7 0 3 0` and then `next_value called 6 times`. Because `MAX` is a macro, its argument `next_value()` appears twice in the expansion and is called twice whenever it wins the comparison, so values are skipped and the count is wrong. Replace the macro with a `static inline int max_int(int a, int b)` function and use it in `main`.',
+      starter: `#include <stdio.h>
+
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+
+static const int data[] = { 4, -2, 7, -5, 3, -1 };
+static int pos = 0, calls = 0;
+
+static int next_value(void)
+{
+    calls++;
+    return data[pos++ % 6];
+}
+
+int main(void)
+{
+    printf("clamped:");
+    for (int i = 0; i < 6; i++)
+        printf(" %d", MAX(next_value(), 0));
+    printf("\\nnext_value called %d times\\n", calls);
+    return 0;
+}`,
+      solution: `#include <stdio.h>
+
+static inline int max_int(int a, int b)
+{
+    return a > b ? a : b;
+}
+
+static const int data[] = { 4, -2, 7, -5, 3, -1 };
+static int pos = 0, calls = 0;
+
+static int next_value(void)
+{
+    calls++;
+    return data[pos++ % 6];
+}
+
+int main(void)
+{
+    printf("clamped:");
+    for (int i = 0; i < 6; i++)
+        printf(" %d", max_int(next_value(), 0));
+    printf("\\nnext_value called %d times\\n", calls);
+    return 0;
+}`,
+      tests: [{}],
+      hints: ['Expand `MAX(next_value(), 0)` by hand: how many times does `next_value()` appear?', 'A function evaluates each argument exactly once before the call; `static inline` lets the compiler substitute the body just as cheaply.'],
+      explain: 'Function arguments are evaluated once, so each call of `next_value()` produces one value. The macro pasted the call text twice, which doubled the side effect when the value was positive.' },
+    { t: 'exercise', id: 'pp-ex-xmacro', kind: 'write', level: 'medium', title: 'Generate an enum and its name table from one X-macro list',
+      task: '`STATUS_LIST(X)` calls `X(name, code)` once per status. Use it (do not repeat the names) to generate `enum status { ST_OK, ST_NOT_FOUND, …, ST_COUNT }`, a table of the names as strings (with `#name`) and a table of the codes. The program prints `4 statuses`, then reads whole numbers until the end of input or a non-number, and for each prints `CODE NAME` if a status has that code, otherwise `CODE unknown`. For `404` it prints `404 NOT_FOUND`.',
+      starter: `#include <stdio.h>
+
+#define STATUS_LIST(X) \\
+    X(OK, 200)         \\
+    X(NOT_FOUND, 404)  \\
+    X(FORBIDDEN, 403)  \\
+    X(SERVER_ERROR, 500)
+
+/* TODO: the enum, the name table and the code table, all built from STATUS_LIST */
+
+int main(void)
+{
+    /* TODO */
+    return 0;
+}`,
+      solution: `#include <stdio.h>
+
+#define STATUS_LIST(X) \\
+    X(OK, 200)         \\
+    X(NOT_FOUND, 404)  \\
+    X(FORBIDDEN, 403)  \\
+    X(SERVER_ERROR, 500)
+
+#define AS_ENUM(name, code) ST_##name,
+#define AS_NAME(name, code) #name,
+#define AS_CODE(name, code) code,
+
+enum status { STATUS_LIST(AS_ENUM) ST_COUNT };
+
+static const char *status_name[ST_COUNT] = { STATUS_LIST(AS_NAME) };
+static const int status_code[ST_COUNT] = { STATUS_LIST(AS_CODE) };
+
+int main(void)
+{
+    printf("%d statuses\\n", ST_COUNT);
+    int c;
+    while (scanf("%d", &c) == 1) {
+        int i = 0;
+        while (i < ST_COUNT && status_code[i] != c)
+            i++;
+        if (i < ST_COUNT)
+            printf("%d %s\\n", c, status_name[i]);
+        else
+            printf("%d unknown\\n", c);
+    }
+    return 0;
+}`,
+      tests: [{ stdin: '404\n200\n', label: 'known codes' }, { stdin: '418\n', label: 'unknown code' }, { stdin: '', label: 'no input' }, { stdin: '500 403 x 200\n', label: 'stops at a non-number' }],
+      hints: ['Define a small macro such as `#define AS_NAME(name, code) #name,` and write `STATUS_LIST(AS_NAME)` inside the braces of an array.', '`ST_##name` pastes `ST_` and the name into one identifier; putting `ST_COUNT` last gives the number of statuses.'],
+      explain: 'Each table is the same list expanded with a different `X`, so adding a status to `STATUS_LIST` updates the enum, the names and the codes together and they can never get out of step.' },
+    { t: 'exercise', id: 'pp-ex-config', kind: 'write', level: 'hard', title: 'Compile-time configuration with #if and #ifdef',
+      task: 'Two build switches are defined at the top, as `-DMODE=2 -DVERBOSE` would on the command line: `MODE` (1: count and sum, 2: also the mean, 3: also the largest value) and `VERBOSE`. Use `#if`/`#ifdef`, not run-time `if`, so that code for disabled features is not compiled, and stop the build with `#error` if `MODE` is not 1, 2 or 3. The program prints `config: mode MODE, verbose` (or `quiet` when `VERBOSE` is not defined), then reads whole numbers until the end of input or a non-number. With `VERBOSE` it prints `read X` for each one. Then it prints `count N, sum S`; from mode 2 on, `mean M` (2 decimals, or `mean -` when there are no numbers); in mode 3, `max X` (or `max -`). Keep `MODE 2` and `VERBOSE` as given when you submit.',
+      starter: `#include <stdio.h>
+
+#define MODE 2      /* 1: count and sum, 2: also the mean, 3: also the largest */
+#define VERBOSE     /* remove this line for quiet output */
+
+int main(void)
+{
+    /* TODO */
+    return 0;
+}`,
+      solution: `#include <stdio.h>
+
+#define MODE 2      /* 1: count and sum, 2: also the mean, 3: also the largest */
+#define VERBOSE     /* remove this line for quiet output */
+
+#if MODE < 1 || MODE > 3
+#error "MODE must be 1, 2 or 3"
+#endif
+
+#ifdef VERBOSE
+#define OUTPUT_NAME "verbose"
+#else
+#define OUTPUT_NAME "quiet"
+#endif
+
+int main(void)
+{
+    printf("config: mode %d, %s\\n", MODE, OUTPUT_NAME);
+    long sum = 0;
+    int count = 0, x;
+#if MODE >= 3
+    int max = 0;
+#endif
+    while (scanf("%d", &x) == 1) {
+#ifdef VERBOSE
+        printf("read %d\\n", x);
+#endif
+#if MODE >= 3
+        if (count == 0 || x > max)
+            max = x;
+#endif
+        sum += x;
+        count++;
+    }
+    printf("count %d, sum %ld\\n", count, sum);
+#if MODE >= 2
+    if (count > 0)
+        printf("mean %.2f\\n", (double)sum / count);
+    else
+        printf("mean -\\n");
+#endif
+#if MODE >= 3
+    if (count > 0)
+        printf("max %d\\n", max);
+    else
+        printf("max -\\n");
+#endif
+    return 0;
+}`,
+      tests: [{ stdin: '4 9 2\n', label: 'three numbers' }, { stdin: '', label: 'no numbers' }, { stdin: '7\n', label: 'one number' }, { stdin: '-3 -6\n', label: 'negative mean' }, { stdin: '5 x 6\n', label: 'stops at a non-number' }],
+      hints: ['`#if MODE >= 2` … `#endif` around the mean code removes it entirely in mode 1; `#ifdef VERBOSE` does the same for the `read` lines.', 'Choose the word `verbose`/`quiet` with `#ifdef VERBOSE` / `#else` defining a string macro.', 'Try changing `MODE` to 3 or 4 and deleting the `VERBOSE` line to check every branch before you submit.'],
+      explain: 'The preprocessor removes the disabled branches before compilation, so a mode-1 build contains no mean or max code at all, and an impossible `MODE` stops the build with a clear `#error` message.' },
     { t: 'quiz', id: 'pp-assessment', title: 'Preprocessor and multiple files: end-of-module assessment', questions: [
       { q: 'What does this print?', output: true, code: `#include <stdio.h>
 #define TWICE(x) x + x
@@ -387,6 +553,14 @@ int main(void)
       { q: 'Where does `int counter = 0;` (shared by several files) belong?', options: ['in exactly one .c file, with `extern int counter;` in the header', 'in the header, so every file sees it', 'in every .c file that uses it', 'in a #define'], answer: 0, why: 'A definition in a header is repeated in every file that includes it, giving "multiple definition" at link time.' },
       { q: 'The linker reports `undefined reference to \'parse_line\'`. Most likely?', options: ['the .c file that defines parse_line was not compiled into the program', 'the header has no include guard', 'parse_line is not declared', 'a missing semicolon'], answer: 0, why: 'A missing declaration is a compiler error; an undefined reference means the linker found no definition.' },
       { q: 'What does `static` mean on a function defined at file scope?', options: ['it is visible only inside its own .c file', 'it keeps its local variables between calls', 'it is inlined', 'it can be called before main'], answer: 0, why: '`static` at file scope gives internal linkage.' },
+      { q: 'What does this print?', output: true, code: `#include <stdio.h>
+#define SHOW(x) printf(#x " = %d\\n", (x))
+int main(void)
+{
+    SHOW(2 + 3 * 4);
+    return 0;
+}`, options: ['2 + 3 * 4 = 14', 'x = 14', '2 + 3 * 4 = 20', '14 = 14'], answer: 0, why: '`#x` turns the argument text into the string `"2 + 3 * 4"`, which is joined with the adjacent literal; `(x)` is the value, 14.', wrong: ['', '`#x` is replaced by the argument, not by the parameter name.', 'The expression is evaluated with normal precedence: multiplication first.', '`#x` gives the text of the argument, not its value.'] },
+      { q: 'A file contains `#define DEBUG 0` and later `#ifdef DEBUG` … `#endif`. Is the code between them compiled?', options: ['yes: `#ifdef` only asks whether DEBUG is defined, not what its value is', 'no: DEBUG is 0, so the test is false', 'only when compiled with `-O0`', 'it is a compile error to test a macro defined as 0'], answer: 0, why: 'To switch on the value, write `#if DEBUG`; to switch on existence, use `#ifdef` and remove the `#define` (or use `-DDEBUG`).', wrong: ['', 'That is what `#if DEBUG` would do; `#ifdef` ignores the value.', 'Optimisation flags do not affect preprocessing.', 'Testing any defined macro with `#ifdef` is valid.'] },
     ] },
 
     /* ───────────────────────── real-world ───────────────────────── */

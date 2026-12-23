@@ -27,7 +27,9 @@ async function runOnce(code: string, stdin: string, args: string, signal: AbortS
 }
 
 /** A coding exercise: edit, then check against every test case with the real compiler. */
-export function ExerciseBlock({ id, kind, title, task, starter, solution, tests, hints = [], explain, level, solutionStdin }: {
+export function ExerciseBlock({ id, kind, title, task, starter, solution, tests, hints = [], explain, level, solutionStdin, milestones }: {
+  /** project milestones: each is reached when all of its tests pass */
+  milestones?: { title: string; tests: number[] }[];
   /** input for running the reference solution in its own editor (defaults to the first test's) */
   solutionStdin?: string;
   id: string; kind: keyof typeof KIND_LABEL; title: string; task: string; starter: string; solution: string;
@@ -45,6 +47,8 @@ export function ExerciseBlock({ id, kind, title, task, starter, solution, tests,
   const backupKey = `clearn:exercise-backup:${id}`;
   const [backup, setBackup] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const msKey = `clearn:milestones:${id}`;
+  const [reached, setReached] = useState<number[]>([]);
   const abort = useRef<AbortController | null>(null);
   const prog = useProgress();
   const solved = prog.solved.includes(id), attempted = prog.attempted.includes(id);
@@ -54,6 +58,7 @@ export function ExerciseBlock({ id, kind, title, task, starter, solution, tests,
   useEffect(() => { if (code === starter) localStorage.removeItem(storeKey); else localStorage.setItem(storeKey, code); }, [code, starter, storeKey]);
   useEffect(() => () => abort.current?.abort(), []);
   useEffect(() => { setBackup(localStorage.getItem(backupKey)); }, [backupKey]);
+  useEffect(() => { try { setReached(JSON.parse(localStorage.getItem(msKey) ?? '[]')); } catch { setReached([]); } }, [msKey]);
   const same = (a: string, b: string) => a.replace(/\s+/g, '') === b.replace(/\s+/g, '');
   function loadSolution() {
     if (code !== starter && !window.confirm('Replace the code in your editor with the reference solution? Your current code is kept, and "Restore my code" brings it back.')) return;
@@ -91,6 +96,12 @@ export function ExerciseBlock({ id, kind, title, task, starter, solution, tests,
     const allPass = out.length === tests.length && out.every(r => r.pass);
     // The reference solution itself passes every test, but checking it is not solving the exercise.
     setCopied(allPass && same(code, solution));
+    if (milestones && !same(code, solution)) {
+      // A milestone, once reached with your own code, stays reached (the best you have done, not the last run).
+      const now = milestones.flatMap((m, mi) => (m.tests.every(t => out[t]?.pass) ? [mi] : []));
+      const next = [...new Set([...reached, ...now])].sort((a, b) => a - b);
+      if (next.length !== reached.length) { setReached(next); localStorage.setItem(msKey, JSON.stringify(next)); }
+    }
     if (allPass && !same(code, solution)) progress.exerciseSolved(id); else progress.exerciseAttempted(id);
   }
 
@@ -116,6 +127,13 @@ export function ExerciseBlock({ id, kind, title, task, starter, solution, tests,
       </div>
       <h3 className="exercise-title">{title}</h3>
       <div className="para"><Inline text={task} /></div>
+      {milestones && <div className="ex-milestones">
+        <p><b>Milestones</b> <span className="muted small">{reached.length} of {milestones.length} reached · build the program step by step; each Check updates the list</span></p>
+        <ol>{milestones.map((m, mi) => (
+          <li key={mi} className={reached.includes(mi) ? 'done' : ''}>{reached.includes(mi) ? <Check size={13} aria-label="reached" /> : <span className="ms-dot" aria-hidden />} {m.title}
+            <small className="muted"> · test{m.tests.length === 1 ? '' : 's'} {m.tests.map(t => t + 1).join(', ')}</small></li>
+        ))}</ol>
+      </div>}
       <div className="editor">
         <div className="editor-bar">
           <span className="filename">main.c{code !== starter && <span className="edited"> • edited</span>}</span>

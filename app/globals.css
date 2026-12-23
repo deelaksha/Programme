@@ -1208,3 +1208,26 @@ html[data-theme='dark'] .quiz-opt.wrong { background: #3b1a1a; color: #ffe3e3; }
 .px-done { color: color-mix(in oklab, #2b8a3e 80%, var(--ink)); flex: none; }
 .px-projects { list-style: none; margin: 26px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
 .px-project { height: 100%; --lc: #364fc7; }
+
+/* ───────── /progress dashboard ───────── */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pd-totals { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 12px; margin: 18px 0; }
+.pd-total { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; display: grid; gap: 6px; }
+.pd-total b { font-size: 24px; }
+.pd-total b small { font-size: 13px; color: var(--muted); font-weight: 500; }
+.pd-total span { color: var(--muted); font-size: 13px; }
+.pd-review { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+.pd-list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; }
+.pd-list h3 { font-size: 15px; margin: 0 0 8px; }
+.pd-list ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.pd-table tr.done td:first-child a { font-weight: 600; }
+.pd-table td a { display: inline-flex; align-items: center; gap: 6px; color: var(--lc, inherit); }
+button.danger { color: var(--bad, #c92a2a); border-color: currentColor; }
+
+/* project milestones */
+.ex-milestones { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; margin: 12px 0; }
+.ex-milestones p { margin: 0 0 6px; }
+.ex-milestones ol { margin: 0; padding-left: 22px; display: grid; gap: 3px; columns: 2 280px; display: block; }
+.ex-milestones li { break-inside: avoid; }
+.ex-milestones li.done { color: var(--good, #2b8a3e); }
+.ms-dot { display: inline-block; width: 9px; height: 9px; border: 1.5px solid var(--muted); border-radius: 50%; margin: 0 2px; }

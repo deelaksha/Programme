@@ -62,7 +62,8 @@ export type Block =
   | { t: 'tool'; id: string; title: string; tool: 'gdb' | 'asan' | 'ubsan' | 'warnings'; code: string; stdin?: string; gdb?: string[]; flags?: string; explain?: string }
   | { t: 'exercise'; id: string; kind: 'complete' | 'fix' | 'modify' | 'write'; title: string; task: string; starter: string; solution: string;
       tests: { stdin?: string; args?: string; label?: string }[]; hints?: string[]; explain?: string; level?: 'easy' | 'medium' | 'hard';
-      /** input used when the reference solution is run in its own editor */ solutionStdin?: string }
+      /** input used when the reference solution is run in its own editor */ solutionStdin?: string;
+      /** project milestones: each is reached when all of its tests (indices into tests) pass */ milestones?: { title: string; tests: number[] }[] }
   /**
    * Questions with explanations. A question with `code` and `output: true` asks for the program's output: generate.sh
    * compiles it and fails unless options[answer] is exactly what it prints.

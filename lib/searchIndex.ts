@@ -4,6 +4,7 @@ import { lessonParts, partHref } from './parts';
 import type { Entry, Kind } from './search';
 import { plainText, slug } from './slug';
 import { typeFamilies } from './typeIndex';
+import { exerciseHref } from './practiceIndex';
 
 const KIND: Record<string, Kind> = {
   functions: 'Library function', headers: 'Header', 'format-specifiers': 'Format specifier', keywords: 'Keyword', 'escapes-literals': 'Escape or literal', operators: 'Operator', tools: 'Tool',
@@ -62,7 +63,7 @@ export function buildSearchIndex(): Entry[] {
         if (b.t === 'sub') out.push({ k: 'Section', t: b.text, s: `${l.title} · ${p.title}`, h: `${href}#${slug(b.text)}`, x: '' });
         if (b.t === 'typecard') out.push({ k: 'Data type', t: b.name, s: `${b.bytes} byte${b.bytes === 1 ? '' : 's'} on x86-64 · printf ${b.printf}`, h: href, n: b.name.split(/\s+and\s+|\s*\/\s*/).map(n => n.replace(/\s+/g, '-')).join(' ') + ' ' + b.name.replace(/\s+/g, ' '), x: '' });
         if (b.t === 'example') out.push({ k: 'Example', t: b.title, s: where, h: `${href}#ex-${slug(b.id)}`, x: '' });   // its code is searched on its page
-        if (b.t === 'exercise') out.push({ k: 'Exercise', t: b.title, s: `${where}${b.level ? ` · ${b.level}` : ''}`, h: `${href}#ex-${b.id.replace(/[^a-z0-9]+/gi, '-')}`, x: plainText(b.task).toLowerCase() });
+        if (b.t === 'exercise') out.push({ k: 'Exercise', t: b.title, s: `${where}${b.level ? ` · ${b.level}` : ''}`, h: exerciseHref(l.id, b.id), x: plainText(b.task).toLowerCase() });
         if (b.t === 'quiz') out.push({ k: 'Quiz', t: b.title, s: where, h: `${href}#quiz-${b.id.replace(/[^a-z0-9]+/gi, '-')}`, x: b.questions.map(q => plainText(q.q)).join('\n').toLowerCase() });
         if (b.t === 'trace' || b.t === 'expand' || b.t === 'files' || b.t === 'tool')
           out.push({ k: 'Lab', t: b.title, s: `${where} · ${b.t === 'trace' ? 'step-through trace' : b.t === 'expand' ? 'preprocessor output' : b.t === 'files' ? 'multi-file build' : 'recorded tool session'}`, h: href, x: plainText(b.explain ?? '').toLowerCase() });

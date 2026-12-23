@@ -424,7 +424,17 @@ int main(void)
       task: 'Write `int gcd(int a, int b)` using Euclid\'s rule: `gcd(a, 0)` is `a`, and `gcd(a, b)` is `gcd(b, a % b)`. Then write `int lcm(int a, int b)` that returns `a / gcd(a, b) * b`. `main` reads two positive numbers and prints `gcd = G, lcm = L`.',
       starter: `#include <stdio.h>
 
-/* write gcd and lcm here */
+int gcd(int a, int b)
+{
+    /* Euclid's rule */
+    return 0;
+}
+
+int lcm(int a, int b)
+{
+    /* use gcd */
+    return 0;
+}
 
 int main(void)
 {
@@ -456,6 +466,116 @@ int main(void)
 }`,
       tests: [{ stdin: '12 18\n' }, { stdin: '7 13\n' }, { stdin: '100 10\n' }, { stdin: '1 1\n' }],
       hints: ['Both functions must be defined (or declared) before `main` calls them.', 'Dividing before multiplying in `lcm` keeps the intermediate value small.'] },
+    { t: 'exercise', id: 'functions-ex-line', kind: 'modify', level: 'medium', title: 'Give the line-drawing function parameters',
+      task: '`print_line` always prints 10 dashes. Change it to `void print_line(int n, char c)`, which prints `n` copies of `c` and a newline. `main` reads a width `w`: print `w` `=` signs, then `Report`, then `w` `-` signs. If `w` is less than 6 (or not a number), print `width too small` and return 1. For `8`: `========`, `Report`, `--------`.',
+      starter: `#include <stdio.h>
+
+void print_line(void)
+{
+    for (int i = 0; i < 10; i++)
+        putchar('-');
+    putchar('\\n');
+}
+
+int main(void)
+{
+    int w = 0;
+    scanf("%d", &w);
+    print_line();
+    printf("Report\\n");
+    print_line();
+    return 0;
+}`,
+      solution: `#include <stdio.h>
+
+void print_line(int n, char c)
+{
+    for (int i = 0; i < n; i++)
+        putchar(c);
+    putchar('\\n');
+}
+
+int main(void)
+{
+    int w = 0;
+    scanf("%d", &w);
+    if (w < 6) {
+        printf("width too small\\n");
+        return 1;
+    }
+    print_line(w, '=');
+    printf("Report\\n");
+    print_line(w, '-');
+    return 0;
+}`,
+      tests: [{ stdin: '8\n', label: 'width 8' }, { stdin: '10\n', label: 'width 10' }, { stdin: '6\n', label: 'smallest allowed' }, { stdin: '5\n', label: 'too small' }, { stdin: 'abc\n', label: 'not a number' }],
+      hints: ['Replace the `10` with the parameter `n`, and the `\'-\'` with `c`.', 'Each call passes the values for that line: `print_line(w, \'=\')`.'],
+      explain: 'The parameters turn one fixed job into a reusable one: the caller decides the length and the character for each call. `w` starts at 0, so input that is not a number also counts as too small.' },
+    { t: 'exercise', id: 'functions-ex-prime', kind: 'write', level: 'hard', title: 'Primes between two numbers, with helper functions',
+      task: 'Write `int is_prime(int n)`, which returns 1 if `n` is prime and 0 otherwise (numbers below 2 are not prime), and `int print_primes(int lo, int hi)`, which prints every prime from `lo` to `hi` on one line separated by spaces, followed by a newline, and returns how many it printed. `main` reads `lo hi` and then prints `N primes`. If `lo > hi`, `main` prints `empty range` and returns 1 instead. For `10 30`: `11 13 17 19 23 29` and `6 primes`. When there are no primes the first line is empty.',
+      starter: `#include <stdio.h>
+
+int is_prime(int n)
+{
+    /* TODO */
+    return 0;
+}
+
+int print_primes(int lo, int hi)
+{
+    /* TODO */
+    return 0;
+}
+
+int main(void)
+{
+    int lo = 0, hi = 0;
+    scanf("%d %d", &lo, &hi);
+    /* TODO */
+    return 0;
+}`,
+      solution: `#include <stdio.h>
+
+int is_prime(int n)
+{
+    if (n < 2)
+        return 0;
+    for (int d = 2; d * d <= n; d++)
+        if (n % d == 0)
+            return 0;
+    return 1;
+}
+
+int print_primes(int lo, int hi)
+{
+    int count = 0;
+    for (int n = lo; n <= hi; n++) {
+        if (is_prime(n)) {
+            if (count > 0)
+                putchar(' ');
+            printf("%d", n);
+            count++;
+        }
+    }
+    putchar('\\n');
+    return count;
+}
+
+int main(void)
+{
+    int lo = 0, hi = 0;
+    scanf("%d %d", &lo, &hi);
+    if (lo > hi) {
+        printf("empty range\\n");
+        return 1;
+    }
+    int n = print_primes(lo, hi);
+    printf("%d primes\\n", n);
+    return 0;
+}`,
+      tests: [{ stdin: '10 30\n', label: 'a normal range' }, { stdin: '1 2\n', label: '1 is not prime' }, { stdin: '-10 10\n', label: 'negative start' }, { stdin: '24 28\n', label: 'no primes' }, { stdin: '97 97\n', label: 'one-number range' }, { stdin: '20 10\n', label: 'reversed range' }],
+      hints: ['In `is_prime`, it is enough to try divisors `d` while `d * d <= n`.', 'Print a space before every prime except the first: a counter tells you whether one was already printed.'],
+      explain: '`is_prime` answers one question and `print_primes` uses it, so each function has one job. Returning the count from `print_primes` lets `main` report it without counting again.' },
     { t: 'quiz', id: 'functions-assessment', title: 'Functions: end-of-module assessment', questions: [
       { q: 'What does this print?', output: true, code: `#include <stdio.h>
 void bump(int x) { x = x + 10; }
@@ -484,6 +604,7 @@ int main(void) { printf("%g\\n", half(7)); return 0; }`, options: ['3.5', '3', '
       { q: 'Which is a correct prototype for `double area(double w, double h) { … }`?', options: ['`double area(double w, double h);`', '`area(double, double);`', '`double area(w, h);`', '`double area();` followed by the body'], answer: 0, why: 'A prototype repeats the return type and the parameter types, ending with `;`.' },
       { q: 'A recursive function has no base case. What happens when it is called?', options: ['it recurses until the stack runs out and the program crashes (stack overflow)', 'the compiler refuses it', 'it returns 0', 'it loops forever using no memory'], answer: 0, why: 'Each call adds a frame; the stack is finite, so the program is eventually killed (SIGSEGV on Linux).' },
       { q: 'Which statement about local variables is true?', options: ['each call of the function gets its own fresh copies', 'they keep their values between calls', 'other functions can read them by name', 'they are initialised to 0 automatically'], answer: 0, why: 'Automatic locals live in the call\'s frame; they start indeterminate unless initialised ([[initialization]]).' },
+      { q: '`void swap(int a, int b)` exchanges `a` and `b` inside its body. After `swap(x, y);` in `main`, why are `x` and `y` unchanged?', options: ['the function received copies of the values; it swapped its own copies', 'a `void` function cannot change anything', '`swap` must return both values', 'the compiler removes the call because it has no effect'], answer: 0, why: 'C passes arguments **by value**: `a` and `b` are new local variables initialised from `x` and `y`. To change the caller\'s variables the function needs their addresses (Pointers lesson).', wrong: ['', 'A `void` function can print, change globals or change data through pointers; it just returns no value.', 'A C function returns at most one value, and the swap problem is about copies, not return values.', 'The call happens; it only changes the copies, which then disappear.'] },
     ] },
 
     /* ───────────────────────── real-world ───────────────────────── */
