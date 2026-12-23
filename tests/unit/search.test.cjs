@@ -33,6 +33,12 @@ const EXPECT = {
   '&&': /logical|&&/i,
   '||': /logical|\|\|/i,
   malloc: /malloc/,
+  'double pointer': /pointers to pointers|double pointer/i,
+  backtrace: /backtrace/i,
+  '-Wall': /-Wall/,
+  fopen: /fopen|opening and closing files/i,
+  'binary search': /binary search/i,
+  'subnet calculator': /subnet/i,
 };
 
 test('case-sensitive specifiers rank the exact one first', () => {

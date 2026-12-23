@@ -4,10 +4,11 @@ import { CATALOG as headers } from './headers';
 import { CATALOG as keywords } from './keywords';
 import { CATALOG as operators } from './operators';
 import { CATALOG as specifiers } from './specifiers';
+import { CATALOG as tools } from './tools';
 import type { Catalog, CatalogItem } from './types';
 
 /** Reference catalogues, in sidebar order (the data-types catalogue lives at /types). */
-export const CATALOGS: Catalog[] = [functions, headers, specifiers, operators, keywords, escapes];
+export const CATALOGS: Catalog[] = [functions, headers, specifiers, operators, keywords, escapes, tools];
 
 export const catalogHref = (c: string) => `/ref/${c}`;
 export const itemHref = (c: string, item: string) => `/ref/${c}/${item}`;

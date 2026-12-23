@@ -1,6 +1,6 @@
 /** Search over the index built by lib/searchIndex.ts. Pure: used by the search dialog and the unit tests. */
 
-export type Kind = 'Lesson' | 'Lesson page' | 'Section' | 'Library function' | 'Header' | 'Keyword' | 'Operator' | 'Format specifier' | 'Escape or literal' | 'Data type' | 'Example';
+export type Kind = 'Lesson' | 'Lesson page' | 'Section' | 'Library function' | 'Header' | 'Keyword' | 'Operator' | 'Format specifier' | 'Escape or literal' | 'Tool' | 'Data type' | 'Example';
 
 export type Entry = {
   k: Kind;
@@ -15,7 +15,7 @@ export type Entry = {
   x: string;
 };
 
-export const GROUP_ORDER: Kind[] = ['Library function', 'Format specifier', 'Operator', 'Keyword', 'Header', 'Escape or literal', 'Data type', 'Lesson', 'Lesson page', 'Section', 'Example'];
+export const GROUP_ORDER: Kind[] = ['Library function', 'Format specifier', 'Operator', 'Keyword', 'Header', 'Escape or literal', 'Tool', 'Data type', 'Lesson', 'Lesson page', 'Section', 'Example'];
 
 const count = (hay: string, needle: string) => {
   let n = 0;

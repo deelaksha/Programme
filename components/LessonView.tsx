@@ -16,6 +16,7 @@ import { TypeCard } from './TypeCard';
 import { UseCards } from './UseCards';
 import { ExerciseBlock, QuizBlock } from './Practice';
 import { CodeTrace } from './CodeTrace';
+import { ExpandView, FilesView, ToolView } from './BuildViews';
 import { Visual } from './Visuals';
 
 const countOf = (blocks: { b: Block }[], t: Block['t']) => blocks.filter(x => x.b.t === t).length;
@@ -381,6 +382,9 @@ export function BlockView({ b, id, lessonId, n, showHint }: { b: Block; id: stri
         </div>
       );
     }
+    case 'expand': return <div className="visual-wrap" onClickCapture={() => progress.visualUsed(`${lessonId}:expand:${b.id}`)}><ExpandView id={b.id} title={b.title} code={b.code} explain={b.explain} /></div>;
+    case 'tool': return <div className="visual-wrap" onClickCapture={() => progress.visualUsed(`${lessonId}:tool:${b.id}`)}><ToolView id={b.id} title={b.title} code={b.code} explain={b.explain} /></div>;
+    case 'files': return <div className="visual-wrap" onClickCapture={() => progress.visualUsed(`${lessonId}:files:${b.id}`)}><FilesView id={b.id} title={b.title} files={b.files} explain={b.explain} /></div>;
     case 'exercise': { const { t: _t, ...ex } = b; return <ExerciseBlock {...ex} />; }
     case 'quiz': return <QuizBlock id={b.id} title={b.title} questions={b.questions} />;
     case 'typecard': { const { t: _t, ...card } = b; return <TypeCard {...card} />; }

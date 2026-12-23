@@ -45,6 +45,11 @@ The living tracker for the "Complete core C programming course" request. Update 
 | Step player (run, pause, previous, next, reset, speed) shared by tracers | Verified | `components/StepControls.tsx` |
 | Input-buffer model and lab (scanf / getchar / fgets) | Verified | `lib/stdinSim.ts`; `tests/unit/stdinSim.test.cjs` runs 23 scenarios through gcc and requires identical results; `components/InputLab.tsx` (visual `inputLab`) |
 | Recorded execution traces (control flow, loops, call stack, recursion, arrays) | Verified | `trace` block. `npm run gen` steps the real program in gdb (`scripts/gdbtrace.py`), writes `public/traces/<id>.json`, and fails if the traced run differs from a normal run. `components/CodeTrace.tsx` shows the line, the call stack with variables, the output so far, and visit counts. A step limit (`max`) caps long loops |
+| Recorded preprocessor output and multi-file builds | Tested | `expand` and `files` blocks; gen runs `gcc -E -P` / builds all `.c` files and writes `public/traces/<id>.json`; `components/BuildViews.tsx` |
+| Struct layout, pointer targets, watched heap expressions in traces | Tested | gdb records member offsets and sizes, addresses (`addrs`), `watch` expressions; the player draws padding, "→ x" labels and heap blocks |
+| Recorded tool sessions | Tested | `tool` block: gen compiles and runs gdb (`set trace-commands on`, one merged stream), ASan, UBSan or the warning build; `ToolView` shows source and terminal |
+| Reference: compiler and debugger catalogue | Tested | `lib/catalog/tools.ts`: 16 gcc options, 14 gdb commands, linked to the lessons; search kind `Tool` |
+| Reproducible traces | Tested | gdb runs with a fixed environment, so traces are byte-identical whoever runs gen |
 | Exercises: complete / fix / modify / write, several test cases | Verified | `exercise` block, `components/Practice.tsx`; expected output recorded from the reference solution by gen (`lib/exercises.ts`); gen fails if a fix/modify starter already passes |
 | Quizzes (end-of-module assessment) | Verified | `quiz` block; "what does it print" answers are checked against gcc by gen |
 | Operator reference catalogue | Tested | `lib/catalog/operators.ts`, 19 cards, prefix `op:` |
@@ -62,11 +67,11 @@ The living tracker for the "Complete core C programming course" request. Update 
 | 7 Strings | `strings` | 71–84 | Tested: 13 pages, 3 byte-level traces (terminator, strlen/strcpy, strtok), 6 examples, 5 exercises, 7-question assessment |
 | 8 Pointers | `pointers` | 85–100 | Tested: 12 pages; pointer lab = 4 traces with recorded addresses and "→ x" / "→ a[2]" labels; 6 examples (incl. NULL crash), 5 exercises, 7-question assessment; "double pointer" page |
 | 9 Structures, unions, enums | `structs` | 101–112 | Tested: 12 pages; layout visualiser = 4 traces with member offsets, sizes and hatched padding (recorded from gdb type info); 5 examples, 3 exercises, 7-question assessment |
-| 10 Dynamic memory | `dynamic-memory` | 113–120 | Pending |
-| 11 Preprocessor and multiple files | `preprocessor` | 121–129 | Pending |
-| 12 File handling | `files` | 130–139 | Pending |
-| 13 Debugging | `debugging` | 140–147 | Pending |
-| 14 Practice and projects | `/practice`, `/projects` | §7 A–G | Pending |
+| 10 Dynamic memory | `dynamic-memory` | 113–120 | Tested: 9 pages; allocation lab = 2 traces with gdb-watched heap blocks (`*p@n`); 3 examples (incl. double-free abort), 3 exercises, 6-question assessment |
+| 11 Preprocessor and multiple files | `preprocessor` | 121–129 | Tested: 10 pages; before/after = 3 `expand` blocks recorded with `gcc -E -P`; multi-file view = `files` block built and run with gcc; stage-by-stage build table; variadic, predefined, `#error`, `#line`, include paths; 3 examples, 2 exercises, 6-question assessment |
+| 12 File handling | `files` | 130–139 | Tested: 8 pages; all 12 modes; file lab = real gdb trace watching `ftell`, `feof`, `ferror`, bytes written/read, contents read back (real execution with `tmpfile`, no simulation); 4 examples, 2 exercises, 6-question assessment. Live-runner file creation not yet verified |
+| 13 Debugging | `debugging` | 140–147 | Tested: 13 pages; kinds of errors; flags incl. `-Wpedantic`, `-Wconversion`; errno/perror/strerror and assert examples; 6 recorded `tool` sessions (gcc warnings; gdb stepping, crash backtrace, watchpoint; ASan heap overflow; UBSan overflow and shift), all real; 1 exercise, 6-question assessment |
+| 14 Practice and projects | `/practice`, `/projects` | §7 A–G | Tested: 6 practice modules (numbers 20, arrays 13, strings 13, matrices 7, bitwise 11, networking 13 = 77 programs, easy/medium/hard pages, `lib/practice.ts` helper); 10 guided projects (`lib/projects/*.ts`), each with statement, requirements, prerequisites, I/O table, steps, exercise with 3–5 tests, error table, improvements and a runnable solution; `/practice` (difficulty filter, solved state) and `/projects` index pages; homepage section. All expected outputs from gcc. `scripts/check-blocks.sh` checks one file in isolation |
 
 ## Verification log
 

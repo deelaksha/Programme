@@ -27,9 +27,9 @@ async function runOnce(code: string, stdin: string, args: string, signal: AbortS
 }
 
 /** A coding exercise: edit, then check against every test case with the real compiler. */
-export function ExerciseBlock({ id, kind, title, task, starter, solution, tests, hints = [], explain }: {
+export function ExerciseBlock({ id, kind, title, task, starter, solution, tests, hints = [], explain, level }: {
   id: string; kind: keyof typeof KIND_LABEL; title: string; task: string; starter: string; solution: string;
-  tests: { stdin?: string; args?: string; label?: string }[]; hints?: string[]; explain?: string;
+  tests: { stdin?: string; args?: string; label?: string }[]; hints?: string[]; explain?: string; level?: 'easy' | 'medium' | 'hard';
 }) {
   const storeKey = `clearn:exercise:${id}`;
   const [code, setCode] = useState(starter);
@@ -90,6 +90,7 @@ export function ExerciseBlock({ id, kind, title, task, starter, solution, tests,
     <section className="exercise" id={`ex-${id.replace(/[^a-z0-9]+/gi, '-')}`} aria-label={`Exercise: ${title}`}>
       <div className="exercise-head">
         <span className="exercise-kind"><ListChecks size={15} /> Exercise · {KIND_LABEL[kind]}</span>
+        {level && <span className={`ex-level ex-level-${level}`}>{level === 'easy' ? 'Easy' : level === 'medium' ? 'Medium' : 'Hard'}</span>}
         {solved ? <span className="badge good">Solved</span> : attempted ? <span className="badge warn">Attempted</span> : null}
       </div>
       <h3 className="exercise-title">{title}</h3>

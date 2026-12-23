@@ -22,7 +22,7 @@ function activitiesOf(kind: Part['kind'], blocks: { b: Block }[]): Activity[] {
   const has = (t: Block['t']) => blocks.some(x => x.b.t === t);
   const a: Activity[] = [];
   if (has('example')) a.push('code');
-  if (has('visual') || has('trace')) a.push('lab');
+  if (has('visual') || has('trace') || has('expand') || has('files') || has('tool')) a.push('lab');
   if (has('exercise')) a.push('exercise');
   if (has('quiz')) a.push('quiz');
   if (has('table') || has('typecard')) a.push('reference');

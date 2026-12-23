@@ -1,0 +1,1 @@
+{"out":"distance 5.0\n2 points measured\n","status":0,"cmd":"gcc -std=c17 -Wall -Wextra main.c geometry.c -o prog -lm","env":"gcc 13.3.0"}

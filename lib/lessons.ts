@@ -21,6 +21,16 @@ import { lesson as stringsLesson } from './lessons/strings';
 import { lesson as pointersLesson } from './lessons/pointers';
 import { lesson as structsLesson } from './lessons/structs';
 import { lesson as dynamicMemoryLesson } from './lessons/dynamic-memory';
+import { lesson as preprocessorLesson } from './lessons/preprocessor';
+import { lesson as filesLesson } from './lessons/files';
+import { lesson as debuggingLesson } from './lessons/debugging';
+import { lesson as practiceMatricesLesson } from './lessons/practice-matrices';
+import { lesson as practiceNumbersLesson } from './lessons/practice-numbers';
+import { lesson as practiceArraysLesson } from './lessons/practice-arrays';
+import { lesson as practiceStringsLesson } from './lessons/practice-strings';
+import { lesson as practiceBitwiseLesson } from './lessons/practice-bitwise';
+import { lesson as practiceNetworkingLesson } from './lessons/practice-networking';
+import { lesson as projectsLesson } from './lessons/projects';
 
 export type Block =
   | { t: 'p'; text: string }
@@ -44,8 +54,14 @@ export type Block =
    */
   /** A program whose real execution (recorded with gdb by `npm run gen`) can be stepped through line by line. */
   | { t: 'trace'; id: string; title: string; code: string; stdin?: string; args?: string; explain?: string; max?: number; /** record the address of every variable */ addrs?: boolean; /** gdb expressions shown at every step where they can be evaluated, e.g. `*a@n` for a heap block */ watch?: string[] }
+  /** Source and the real output of the preprocessor (`gcc -E -P`), recorded by `npm run gen`. */
+  | { t: 'expand'; id: string; title: string; code: string; explain?: string; flags?: string }
+  /** A program in several files, built together with gcc by `npm run gen`; its real output is recorded. */
+  | { t: 'files'; id: string; title: string; files: { name: string; code: string }[]; stdin?: string; explain?: string }
+  /** A real tool session recorded by `npm run gen`: a gdb transcript, a sanitizer report or compiler warnings. */
+  | { t: 'tool'; id: string; title: string; tool: 'gdb' | 'asan' | 'ubsan' | 'warnings'; code: string; stdin?: string; gdb?: string[]; flags?: string; explain?: string }
   | { t: 'exercise'; id: string; kind: 'complete' | 'fix' | 'modify' | 'write'; title: string; task: string; starter: string; solution: string;
-      tests: { stdin?: string; args?: string; label?: string }[]; hints?: string[]; explain?: string }
+      tests: { stdin?: string; args?: string; label?: string }[]; hints?: string[]; explain?: string; level?: 'easy' | 'medium' | 'hard' }
   /**
    * Questions with explanations. A question with `code` and `output: true` asks for the program's output: generate.sh
    * compiles it and fails unless options[answer] is exactly what it prints.
@@ -94,7 +110,11 @@ export const GROUPS: Record<string, string> = {
   'Pointers': 'Working with addresses: the key to functions that change data, arrays, strings and memory.',
   'Structures': 'Your own types: grouping related data, and how it is laid out in memory.',
   'Memory management': 'Memory whose size and lifetime you control: the heap.',
+  'Building programs': 'The preprocessor, multiple source files, and how they are built.',
+  'Files': 'Keeping data after the program ends: reading and writing files.',
+  'Debugging': 'Finding and fixing bugs with the compiler, gdb and sanitizers.',
+  'Practice': 'Programs to write yourself, by topic and difficulty, each checked with the real compiler.',
 };
 
 /** Lessons in course order. Each lesson lives in lib/lessons/<id>.ts. */
-export const LESSONS: Lesson[] = [headersLesson, mainLesson, memoryLesson, typesOverviewLesson, variablesLesson, charLesson, intLesson, unsignedLesson, stdintLesson, floatLesson, boolLesson, voidLesson, conversionsLesson, operatorsLesson, ioLesson, decisionsLesson, loopsLesson, functionsLesson, arraysLesson, stringsLesson, pointersLesson, structsLesson, dynamicMemoryLesson];
+export const LESSONS: Lesson[] = [headersLesson, mainLesson, memoryLesson, typesOverviewLesson, variablesLesson, charLesson, intLesson, unsignedLesson, stdintLesson, floatLesson, boolLesson, voidLesson, conversionsLesson, operatorsLesson, ioLesson, decisionsLesson, loopsLesson, functionsLesson, arraysLesson, stringsLesson, pointersLesson, structsLesson, dynamicMemoryLesson, preprocessorLesson, filesLesson, debuggingLesson, practiceNumbersLesson, practiceArraysLesson, practiceStringsLesson, practiceMatricesLesson, practiceBitwiseLesson, practiceNetworkingLesson, projectsLesson];

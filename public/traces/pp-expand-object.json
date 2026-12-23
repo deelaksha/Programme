@@ -1,0 +1,1 @@
+{"expanded":"char buffer[256];\nint port = 8080;\nconst char *text = \"PORT_TEXT is not replaced inside a string\";\nconst char *msg = \"hello\";\nint other = PORT;\n","cmd":"gcc -std=c17 -E -P file.c","env":"gcc 13.3.0"}

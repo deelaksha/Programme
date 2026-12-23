@@ -1,0 +1,1 @@
+{"transcript":"$ gcc -std=c17 -Wall -Wextra -g -fsanitize=undefined prog.c -o prog -lm\n$ ./prog\nprog.c:7:9: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'\nprog.c:9:24: runtime error: shift exponent 40 is too large for 32-bit type 'unsigned int'\n-2147483648 256\n","env":"gcc 13.3.0"}

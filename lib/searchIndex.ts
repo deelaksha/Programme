@@ -5,7 +5,7 @@ import type { Entry, Kind } from './search';
 import { plainText, slug } from './slug';
 
 const KIND: Record<string, Kind> = {
-  functions: 'Library function', headers: 'Header', 'format-specifiers': 'Format specifier', keywords: 'Keyword', 'escapes-literals': 'Escape or literal', operators: 'Operator',
+  functions: 'Library function', headers: 'Header', 'format-specifiers': 'Format specifier', keywords: 'Keyword', 'escapes-literals': 'Escape or literal', operators: 'Operator', tools: 'Tool',
 };
 
 /** Searchable text of blocks: prose without markup, table cells, and code as written. */

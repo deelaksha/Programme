@@ -753,5 +753,1571 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
       "stdout": "",
       "status": 0
     }
+  ],
+  "dynmem-ex-reverse": [
+    {
+      "stdout": "3\n2\n1\n",
+      "status": 0
+    },
+    {
+      "stdout": "110\n100\n90\n80\n70\n60\n50\n40\n30\n20\n10\n",
+      "status": 0
+    },
+    {
+      "stdout": "",
+      "status": 0
+    }
+  ],
+  "dynmem-ex-leak": [
+    {
+      "stdout": "[a bb ccc] 8\n",
+      "status": 0
+    },
+    {
+      "stdout": "[one] 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "[x y] 3\n",
+      "status": 0
+    }
+  ],
+  "dynmem-ex-matrix": [
+    {
+      "stdout": "5 7 9\n",
+      "status": 0
+    },
+    {
+      "stdout": "42\n",
+      "status": 0
+    },
+    {
+      "stdout": "6 6\n",
+      "status": 0
+    }
+  ],
+  "pp-ex-macro": [
+    {
+      "stdout": "area 50, perimeter 30, 3 cm = 1.18 in\n",
+      "status": 0
+    }
+  ],
+  "pp-ex-debug": [
+    {
+      "stdout": "trace: total = 15\ndone\n",
+      "status": 0
+    }
+  ],
+  "files-ex-feof": [
+    {
+      "stdout": "sum 60\n3 numbers\n",
+      "status": 0
+    }
+  ],
+  "files-ex-grep": [
+    {
+      "stdout": "2: error: disk\n4: another error here\n2 matches\n",
+      "status": 0
+    },
+    {
+      "stdout": "0 matches\n",
+      "status": 0
+    }
+  ],
+  "debug-ex-off-by-one": [
+    {
+      "stdout": "max 91\nmax -3\n",
+      "status": 0
+    }
+  ],
+  "pn-even-odd": [
+    {
+      "stdout": "4 is even\n",
+      "status": 0
+    },
+    {
+      "stdout": "-7 is odd\n",
+      "status": 0
+    },
+    {
+      "stdout": "0 is even\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
+    }
+  ],
+  "pn-sign": [
+    {
+      "stdout": "positive\n",
+      "status": 0
+    },
+    {
+      "stdout": "negative\n",
+      "status": 0
+    },
+    {
+      "stdout": "zero\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
+    }
+  ],
+  "pn-largest": [
+    {
+      "stdout": "largest 9\n",
+      "status": 0
+    },
+    {
+      "stdout": "largest -1\n",
+      "status": 0
+    },
+    {
+      "stdout": "largest 7\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
+    }
+  ],
+  "pn-leap-year": [
+    {
+      "stdout": "2024 is a leap year\n",
+      "status": 0
+    },
+    {
+      "stdout": "1900 is not a leap year\n",
+      "status": 0
+    },
+    {
+      "stdout": "2000 is a leap year\n",
+      "status": 0
+    },
+    {
+      "stdout": "out of range\n",
+      "status": 1
+    }
+  ],
+  "pn-table": [
+    {
+      "stdout": "7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n7 x 5 = 35\n7 x 6 = 42\n7 x 7 = 49\n7 x 8 = 56\n7 x 9 = 63\n7 x 10 = 70\n",
+      "status": 0
+    },
+    {
+      "stdout": "-3 x 1 = -3\n-3 x 2 = -6\n-3 x 3 = -9\n-3 x 4 = -12\n-3 x 5 = -15\n-3 x 6 = -18\n-3 x 7 = -21\n-3 x 8 = -24\n-3 x 9 = -27\n-3 x 10 = -30\n",
+      "status": 0
+    },
+    {
+      "stdout": "0 x 1 = 0\n0 x 2 = 0\n0 x 3 = 0\n0 x 4 = 0\n0 x 5 = 0\n0 x 6 = 0\n0 x 7 = 0\n0 x 8 = 0\n0 x 9 = 0\n0 x 10 = 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "out of range\n",
+      "status": 1
+    }
+  ],
+  "pn-sum-digits": [
+    {
+      "stdout": "sum 15\n",
+      "status": 0
+    },
+    {
+      "stdout": "sum 16\n",
+      "status": 0
+    },
+    {
+      "stdout": "sum 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "sum 46\n",
+      "status": 0
+    }
+  ],
+  "pn-reverse": [
+    {
+      "stdout": "4321\n",
+      "status": 0
+    },
+    {
+      "stdout": "-65\n",
+      "status": 0
+    },
+    {
+      "stdout": "0\n",
+      "status": 0
+    },
+    {
+      "stdout": "7463847412\n",
+      "status": 0
+    }
+  ],
+  "pn-factorial": [
+    {
+      "stdout": "0! = 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "20! = 2432902008176640000\n",
+      "status": 0
+    },
+    {
+      "stdout": "21! is too large for unsigned long long\n",
+      "status": 1
+    },
+    {
+      "stdout": "out of range\n",
+      "status": 1
+    }
+  ],
+  "pn-fibonacci": [
+    {
+      "stdout": "0 1 1 2 3 5 8 13 21 34\n",
+      "status": 0
+    },
+    {
+      "stdout": "0\n",
+      "status": 0
+    },
+    {
+      "stdout": "0 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987 1597 2584 4181 6765 10946 17711 28657 46368 75025 121393 196418 317811 514229 832040 1346269 2178309 3524578 5702887 9227465 14930352 24157817 39088169 63245986 102334155 165580141 267914296 433494437 701408733 1134903170 1836311903 2971215073 4807526976 7778742049 12586269025 20365011074 32951280099 53316291173 86267571272 139583862445 225851433717 365435296162 591286729879 956722026041 1548008755920 2504730781961 4052739537881 6557470319842 10610209857723 17167680177565 27777890035288 44945570212853 72723460248141 117669030460994 190392490709135 308061521170129 498454011879264 806515533049393 1304969544928657 2111485077978050 3416454622906707 5527939700884757 8944394323791464 14472334024676221 23416728348467685 37889062373143906 61305790721611591 99194853094755497 160500643816367088 259695496911122585 420196140727489673 679891637638612258 1100087778366101931 1779979416004714189 2880067194370816120 4660046610375530309 7540113804746346429 12200160415121876738\n",
+      "status": 0
+    },
+    {
+      "stdout": "out of range\n",
+      "status": 1
+    }
+  ],
+  "pn-prime": [
+    {
+      "stdout": "2 is prime\n",
+      "status": 0
+    },
+    {
+      "stdout": "91 is not prime\n",
+      "status": 0
+    },
+    {
+      "stdout": "1 is not prime\n",
+      "status": 0
+    },
+    {
+      "stdout": "2147483647 is prime\n",
+      "status": 0
+    }
+  ],
+  "pn-palindrome": [
+    {
+      "stdout": "12321 is a palindrome\n",
+      "status": 0
+    },
+    {
+      "stdout": "10 is not a palindrome\n",
+      "status": 0
+    },
+    {
+      "stdout": "-121 is not a palindrome\n",
+      "status": 0
+    },
+    {
+      "stdout": "0 is a palindrome\n",
+      "status": 0
+    }
+  ],
+  "pn-gcd": [
+    {
+      "stdout": "gcd 6\n",
+      "status": 0
+    },
+    {
+      "stdout": "gcd 6\n",
+      "status": 0
+    },
+    {
+      "stdout": "gcd 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "gcd 2147483648\n",
+      "status": 0
+    }
+  ],
+  "pn-lcm": [
+    {
+      "stdout": "lcm 12\n",
+      "status": 0
+    },
+    {
+      "stdout": "lcm 12\n",
+      "status": 0
+    },
+    {
+      "stdout": "lcm 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "lcm 4611686011984936962\n",
+      "status": 0
+    }
+  ],
+  "pn-dec-to-bin": [
+    {
+      "stdout": "1010\n",
+      "status": 0
+    },
+    {
+      "stdout": "0\n",
+      "status": 0
+    },
+    {
+      "stdout": "1\n",
+      "status": 0
+    },
+    {
+      "stdout": "1111111111111111111111111111111\n",
+      "status": 0
+    }
+  ],
+  "pn-primes-range": [
+    {
+      "stdout": "11 13 17 19 23 29\n",
+      "status": 0
+    },
+    {
+      "stdout": "none\n",
+      "status": 0
+    },
+    {
+      "stdout": "none\n",
+      "status": 0
+    },
+    {
+      "stdout": "2147483629 2147483647\n",
+      "status": 0
+    }
+  ],
+  "pn-armstrong": [
+    {
+      "stdout": "153 is an Armstrong number\n",
+      "status": 0
+    },
+    {
+      "stdout": "9474 is an Armstrong number\n",
+      "status": 0
+    },
+    {
+      "stdout": "100 is not an Armstrong number\n",
+      "status": 0
+    },
+    {
+      "stdout": "0 is an Armstrong number\n",
+      "status": 0
+    }
+  ],
+  "pn-perfect": [
+    {
+      "stdout": "6 is perfect\n",
+      "status": 0
+    },
+    {
+      "stdout": "8128 is perfect\n",
+      "status": 0
+    },
+    {
+      "stdout": "12 is not perfect\n",
+      "status": 0
+    },
+    {
+      "stdout": "1 is not perfect\n",
+      "status": 0
+    }
+  ],
+  "pn-strong": [
+    {
+      "stdout": "145 is a strong number\n",
+      "status": 0
+    },
+    {
+      "stdout": "40585 is a strong number\n",
+      "status": 0
+    },
+    {
+      "stdout": "123 is not a strong number\n",
+      "status": 0
+    },
+    {
+      "stdout": "0 is not a strong number\n",
+      "status": 0
+    }
+  ],
+  "pn-bin-to-dec": [
+    {
+      "stdout": "10\n",
+      "status": 0
+    },
+    {
+      "stdout": "0\n",
+      "status": 0
+    },
+    {
+      "stdout": "18446744073709551615\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
+    }
+  ],
+  "pn-dec-to-hex": [
+    {
+      "stdout": "FF\n",
+      "status": 0
+    },
+    {
+      "stdout": "0\n",
+      "status": 0
+    },
+    {
+      "stdout": "7FFFFFFF\n",
+      "status": 0
+    },
+    {
+      "stdout": "out of range\n",
+      "status": 1
+    }
+  ],
+  "pa-sum": [
+    {
+      "stdout": "sum 15\naverage 3.00\n",
+      "status": 0
+    },
+    {
+      "stdout": "sum 1\naverage 0.33\n",
+      "status": 0
+    },
+    {
+      "stdout": "sum 0\nno average\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
+    }
+  ],
+  "pa-minmax": [
+    {
+      "stdout": "min -9\nmax 12\n",
+      "status": 0
+    },
+    {
+      "stdout": "min -7\nmax -7\n",
+      "status": 0
+    },
+    {
+      "stdout": "empty array\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
+    }
+  ],
+  "pa-reverse": [
+    {
+      "stdout": "5 4 3 2 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "8 0 0 -1\n",
+      "status": 0
+    },
+    {
+      "stdout": "42\n",
+      "status": 0
+    },
+    {
+      "stdout": "\n",
+      "status": 0
+    }
+  ],
+  "pa-count": [
+    {
+      "stdout": "3 3\n1 2\n-2 2\n7 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "5 4\n",
+      "status": 0
+    },
+    {
+      "stdout": "",
+      "status": 0
+    }
+  ],
+  "pa-linear": [
+    {
+      "stdout": "found at index 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "not found\n",
+      "status": 0
+    },
+    {
+      "stdout": "not found\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
+    }
+  ],
+  "pa-second": [
+    {
+      "stdout": "second largest 7\n",
+      "status": 0
+    },
+    {
+      "stdout": "second largest -5\n",
+      "status": 0
+    },
+    {
+      "stdout": "no second largest\n",
+      "status": 0
+    },
+    {
+      "stdout": "no second largest\n",
+      "status": 0
+    }
+  ],
+  "pa-dedup": [
+    {
+      "stdout": "length 5\n3 1 -2 7 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "length 1\n4\n",
+      "status": 0
+    },
+    {
+      "stdout": "length 0\n\n",
+      "status": 0
+    }
+  ],
+  "pa-binary": [
+    {
+      "stdout": "found at index 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "not found\n",
+      "status": 0
+    },
+    {
+      "stdout": "not found\n",
+      "status": 0
+    },
+    {
+      "stdout": "not sorted\n",
+      "status": 0
+    }
+  ],
+  "pa-bubble": [
+    {
+      "stdout": "-1 0 2 3 3 5\nswaps 9\n",
+      "status": 0
+    },
+    {
+      "stdout": "1 2 3 4\nswaps 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "1 2 3 4\nswaps 6\n",
+      "status": 0
+    },
+    {
+      "stdout": "\nswaps 0\n",
+      "status": 0
+    }
+  ],
+  "pa-rotate": [
+    {
+      "stdout": "4 5 1 2 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "4 5 1 2 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
+    }
+  ],
+  "pa-merge": [
+    {
+      "stdout": "-3 0 1 1 2 4 9 10 12\n",
+      "status": 0
+    },
+    {
+      "stdout": "5 5 6\n",
+      "status": 0
+    },
+    {
+      "stdout": "not sorted\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
+    }
+  ],
+  "pa-selection": [
+    {
+      "stdout": "-4 29 10 -4 3\n-4 -4 10 29 3\n-4 -4 3 29 10\n-4 -4 3 10 29\nsorted: -4 -4 3 10 29\n",
+      "status": 0
+    },
+    {
+      "stdout": "sorted: 7\n",
+      "status": 0
+    },
+    {
+      "stdout": "sorted:\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
+    }
+  ],
+  "pa-insertion": [
+    {
+      "stdout": "-2 4 7 1 4\n-2 4 7 1 4\n-2 1 4 7 4\n-2 1 4 4 7\nshifts 4\n",
+      "status": 0
+    },
+    {
+      "stdout": "1 2 3 4\n1 2 3 4\n1 2 3 4\nshifts 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "shifts 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
+    }
+  ],
+  "ps-length": [
+    {
+      "stdout": "length 11\n",
+      "status": 0
+    },
+    {
+      "stdout": "length 5\n",
+      "status": 0
+    },
+    {
+      "stdout": "length 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "length 0\n",
+      "status": 0
+    }
+  ],
+  "ps-reverse": [
+    {
+      "stdout": "desserts\n",
+      "status": 0
+    },
+    {
+      "stdout": "!nuf si C\n",
+      "status": 0
+    },
+    {
+      "stdout": "x\n",
+      "status": 0
+    },
+    {
+      "stdout": "\n",
+      "status": 0
+    }
+  ],
+  "ps-vowels": [
+    {
+      "stdout": "vowels 3\nconsonants 7\n",
+      "status": 0
+    },
+    {
+      "stdout": "vowels 5\nconsonants 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "vowels 0\nconsonants 0\n",
+      "status": 0
+    }
+  ],
+  "ps-words": [
+    {
+      "stdout": "words 4\n",
+      "status": 0
+    },
+    {
+      "stdout": "words 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "words 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "words 0\n",
+      "status": 0
+    }
+  ],
+  "ps-case": [
+    {
+      "stdout": "upper: HELLO, WORLD 42!\nlower: hello, world 42!\nswapped: hELLO, wORLD 42!\n",
+      "status": 0
+    },
+    {
+      "stdout": "upper: ALREADY LOWER\nlower: already lower\nswapped: ALREADY LOWER\n",
+      "status": 0
+    },
+    {
+      "stdout": "upper: \nlower: \nswapped: \n",
+      "status": 0
+    }
+  ],
+  "ps-palindrome": [
+    {
+      "stdout": "palindrome\npalindrome\nnot palindrome\n",
+      "status": 0
+    },
+    {
+      "stdout": "palindrome\nnot palindrome\npalindrome\n",
+      "status": 0
+    },
+    {
+      "stdout": "palindrome\npalindrome\n",
+      "status": 0
+    }
+  ],
+  "ps-frequency": [
+    {
+      "stdout": "d 1\ne 1\nh 1\nl 3\no 2\nr 1\nw 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "a 4\nb 2\n",
+      "status": 0
+    },
+    {
+      "stdout": "no letters\n",
+      "status": 0
+    }
+  ],
+  "ps-dedup": [
+    {
+      "stdout": "progamin\n",
+      "status": 0
+    },
+    {
+      "stdout": "Aa b\n",
+      "status": 0
+    },
+    {
+      "stdout": "\n",
+      "status": 0
+    }
+  ],
+  "ps-compare": [
+    {
+      "stdout": "first < second\n",
+      "status": 0
+    },
+    {
+      "stdout": "first < second\n",
+      "status": 0
+    },
+    {
+      "stdout": "equal\n",
+      "status": 0
+    },
+    {
+      "stdout": "first < second\n",
+      "status": 0
+    }
+  ],
+  "ps-anagram": [
+    {
+      "stdout": "anagrams\n",
+      "status": 0
+    },
+    {
+      "stdout": "anagrams\n",
+      "status": 0
+    },
+    {
+      "stdout": "not anagrams\n",
+      "status": 0
+    },
+    {
+      "stdout": "anagrams\n",
+      "status": 0
+    }
+  ],
+  "ps-concat": [
+    {
+      "stdout": "result: Hello, world\n",
+      "status": 0
+    },
+    {
+      "stdout": "result: concatenationis\ntruncated\n",
+      "status": 0
+    },
+    {
+      "stdout": "result: 0123456789abcde\n",
+      "status": 0
+    },
+    {
+      "stdout": "result: \n",
+      "status": 0
+    }
+  ],
+  "ps-substring": [
+    {
+      "stdout": "found at index 5\noccurrences 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "found at index 0\noccurrences 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "not found\noccurrences 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "found at index 0\noccurrences 0\n",
+      "status": 0
+    }
+  ],
+  "ps-numeric": [
+    {
+      "stdout": "valid\nvalid\nvalid\nvalid\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid: empty\ninvalid: sign without digits\ninvalid: sign without digits\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid: unexpected 'a' at position 2\ninvalid: unexpected ' ' at position 0\ninvalid: unexpected '.' at position 1\ninvalid: unexpected '-' at position 1\n",
+      "status": 0
+    }
+  ],
+  "pm-add": [
+    {
+      "stdout": "11 22 33\n44 55 66\n",
+      "status": 0
+    },
+    {
+      "stdout": "0\n",
+      "status": 0
+    },
+    {
+      "stdout": "sizes differ\n",
+      "status": 0
+    }
+  ],
+  "pm-sub": [
+    {
+      "stdout": "8 6\n4 2\n",
+      "status": 0
+    },
+    {
+      "stdout": "-1 2 -3\n",
+      "status": 0
+    },
+    {
+      "stdout": "sizes differ\n",
+      "status": 0
+    }
+  ],
+  "pm-transpose": [
+    {
+      "stdout": "1 4\n2 5\n3 6\n",
+      "status": 0
+    },
+    {
+      "stdout": "7\n8\n9\n10\n",
+      "status": 0
+    },
+    {
+      "stdout": "1 4 7\n2 5 8\n3 6 9\n",
+      "status": 0
+    }
+  ],
+  "pm-diagonal": [
+    {
+      "stdout": "main 15\nanti 15\n",
+      "status": 0
+    },
+    {
+      "stdout": "main 42\nanti 42\n",
+      "status": 0
+    },
+    {
+      "stdout": "not square\n",
+      "status": 0
+    }
+  ],
+  "pm-identity": [
+    {
+      "stdout": "identity\n",
+      "status": 0
+    },
+    {
+      "stdout": "not identity\n",
+      "status": 0
+    },
+    {
+      "stdout": "not identity\n",
+      "status": 0
+    }
+  ],
+  "pm-symmetric": [
+    {
+      "stdout": "symmetric\n",
+      "status": 0
+    },
+    {
+      "stdout": "not symmetric\n",
+      "status": 0
+    },
+    {
+      "stdout": "not symmetric\n",
+      "status": 0
+    }
+  ],
+  "pm-multiply": [
+    {
+      "stdout": "58 64\n139 154\n",
+      "status": 0
+    },
+    {
+      "stdout": "5 6\n7 8\n",
+      "status": 0
+    },
+    {
+      "stdout": "cannot multiply\n",
+      "status": 0
+    }
+  ],
+  "pb-set": [
+    {
+      "stdout": "0x0000001F\n",
+      "status": 0
+    },
+    {
+      "stdout": "0x80000000\n",
+      "status": 0
+    },
+    {
+      "stdout": "0x000000FF\n",
+      "status": 0
+    },
+    {
+      "stdout": "position out of range\n",
+      "status": 0
+    }
+  ],
+  "pb-clear": [
+    {
+      "stdout": "0x000000FE\n",
+      "status": 0
+    },
+    {
+      "stdout": "0x7FFFFFFF\n",
+      "status": 0
+    },
+    {
+      "stdout": "0x00000010\n",
+      "status": 0
+    },
+    {
+      "stdout": "position out of range\n",
+      "status": 0
+    }
+  ],
+  "pb-toggle": [
+    {
+      "stdout": "0x00000008\n",
+      "status": 0
+    },
+    {
+      "stdout": "0x0000000B\n",
+      "status": 0
+    },
+    {
+      "stdout": "0x00000000\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 0
+    }
+  ],
+  "pb-check": [
+    {
+      "stdout": "bit 3 is 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "bit 2 is 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "bit 31 is 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "position out of range\n",
+      "status": 0
+    }
+  ],
+  "pb-popcount": [
+    {
+      "stdout": "set bits: 4\n",
+      "status": 0
+    },
+    {
+      "stdout": "set bits: 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "set bits: 32\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 0
+    }
+  ],
+  "pb-extract": [
+    {
+      "stdout": "field = 18 (0x12)\n",
+      "status": 0
+    },
+    {
+      "stdout": "field = 1 (0x1)\n",
+      "status": 0
+    },
+    {
+      "stdout": "field = 3735928559 (0xDEADBEEF)\n",
+      "status": 0
+    },
+    {
+      "stdout": "field out of range\n",
+      "status": 0
+    }
+  ],
+  "pb-mask": [
+    {
+      "stdout": "hex 0x0000FF00\nbin 00000000 00000000 11111111 00000000\n",
+      "status": 0
+    },
+    {
+      "stdout": "hex 0xFFFFFFFF\nbin 11111111 11111111 11111111 11111111\n",
+      "status": 0
+    },
+    {
+      "stdout": "hex 0x80000000\nbin 10000000 00000000 00000000 00000000\n",
+      "status": 0
+    },
+    {
+      "stdout": "mask does not fit in 32 bits\n",
+      "status": 0
+    }
+  ],
+  "pb-pow2": [
+    {
+      "stdout": "96 is not a power of two\n",
+      "status": 0
+    },
+    {
+      "stdout": "0 is not a power of two\n",
+      "status": 0
+    },
+    {
+      "stdout": "2147483648 is a power of two (2^31)\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 0
+    }
+  ],
+  "pb-endian": [
+    {
+      "stdout": "value 0x12345678\nmemory: 78 56 34 12\nlittle-endian\n",
+      "status": 0
+    },
+    {
+      "stdout": "value 0x000000FF\nmemory: FF 00 00 00\nlittle-endian\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 0
+    }
+  ],
+  "pb-swap": [
+    {
+      "stdout": "0x3412\n",
+      "status": 0
+    },
+    {
+      "stdout": "0x78563412\n",
+      "status": 0
+    },
+    {
+      "stdout": "value does not fit in 16 bits\n",
+      "status": 0
+    },
+    {
+      "stdout": "width must be 16 or 32\n",
+      "status": 0
+    }
+  ],
+  "pb-pack": [
+    {
+      "stdout": "0x1E90FF\n",
+      "status": 0
+    },
+    {
+      "stdout": "r 255 g 128 b 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "component out of range\n",
+      "status": 0
+    },
+    {
+      "stdout": "value out of range\n",
+      "status": 0
+    }
+  ],
+  "pnet-ipv4-valid": [
+    {
+      "stdout": "192.168.1.1: valid\n0.0.0.0: valid\n255.255.255.255: valid\n",
+      "status": 0
+    },
+    {
+      "stdout": "256.1.1.1: invalid\n1.2.3: invalid\n1.2.3.4.5: invalid\n1..2.3: invalid\n",
+      "status": 0
+    },
+    {
+      "stdout": "+1.2.3.4: invalid\n1.2.3.4 : invalid\n01.2.3.4: invalid\n10.0.0.1: valid\n",
+      "status": 0
+    }
+  ],
+  "pnet-leading-zero": [
+    {
+      "stdout": "\"0\": accepted (0)\n\"7\": accepted (7)\n\"255\": accepted (255)\n",
+      "status": 0
+    },
+    {
+      "stdout": "\"01\": rejected (leading zero)\n\"00\": rejected (leading zero)\n\"010\": rejected (leading zero)\n",
+      "status": 0
+    },
+    {
+      "stdout": "\"256\": rejected (out of range)\n\"1000\": rejected (out of range)\n\"\": rejected (empty)\n\"-1\": rejected (not a decimal number)\n\"1a\": rejected (not a decimal number)\n",
+      "status": 0
+    }
+  ],
+  "pnet-combine": [
+    {
+      "stdout": "big-endian (network order): 0x8100\nbytes swapped: 0x0081\n",
+      "status": 0
+    },
+    {
+      "stdout": "big-endian (network order): 0x0800\nbytes swapped: 0x0008\n",
+      "status": 0
+    },
+    {
+      "stdout": "byte out of range\n",
+      "status": 0
+    }
+  ],
+  "pnet-tpid": [
+    {
+      "stdout": "0x8100: 802.1Q VLAN tag\n",
+      "status": 0
+    },
+    {
+      "stdout": "0x88A8: 802.1ad service tag\n",
+      "status": 0
+    },
+    {
+      "stdout": "0x0800: no VLAN tag (this is the EtherType)\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 0
+    }
+  ],
+  "pnet-ip-to-int": [
+    {
+      "stdout": "decimal 3232235786\nhex 0xC0A8010A\n",
+      "status": 0
+    },
+    {
+      "stdout": "decimal 0\nhex 0x00000000\n",
+      "status": 0
+    },
+    {
+      "stdout": "decimal 4294967295\nhex 0xFFFFFFFF\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid address\n",
+      "status": 0
+    }
+  ],
+  "pnet-int-to-ip": [
+    {
+      "stdout": "3232235786 -> 192.168.1.10\n",
+      "status": 0
+    },
+    {
+      "stdout": "4294967295 -> 255.255.255.255\n",
+      "status": 0
+    },
+    {
+      "stdout": "not a 32-bit number\n",
+      "status": 0
+    },
+    {
+      "stdout": "not a 32-bit number\n",
+      "status": 0
+    }
+  ],
+  "pnet-mac-valid": [
+    {
+      "stdout": "00:1A:2b:3C:4d:5E: valid\n00-1A-2B-3C-4D-5E: valid\nff:ff:ff:ff:ff:ff: valid\n",
+      "status": 0
+    },
+    {
+      "stdout": "00:1A-2B:3C:4D:5E: invalid\n00:1A:2B:3C:4D: invalid\n00:1A:2B:3C:4D:5G: invalid\n",
+      "status": 0
+    },
+    {
+      "stdout": "0:1A:2B:3C:4D:5E:6: invalid\n001A.2B3C.4D5E: invalid\n",
+      "status": 0
+    }
+  ],
+  "pnet-vlan-id": [
+    {
+      "stdout": "VLAN ID 100\n",
+      "status": 0
+    },
+    {
+      "stdout": "VLAN ID 0 (reserved: priority tag only)\n",
+      "status": 0
+    },
+    {
+      "stdout": "VLAN ID 4095 (reserved)\n",
+      "status": 0
+    },
+    {
+      "stdout": "TCI must fit in 16 bits\n",
+      "status": 0
+    }
+  ],
+  "pnet-pcp-dei": [
+    {
+      "stdout": "PCP 5 DEI 0 VID 200\n",
+      "status": 0
+    },
+    {
+      "stdout": "PCP 7 DEI 1 VID 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "PCP 0 DEI 0 VID 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 0
+    }
+  ],
+  "pnet-mask": [
+    {
+      "stdout": "/24 = 255.255.255.0\n/0 = 0.0.0.0\n/32 = 255.255.255.255\n/20 = 255.255.240.0\n",
+      "status": 0
+    },
+    {
+      "stdout": "255.255.255.0 = /24\n255.255.240.0 = /20\n0.0.0.0 = /0\n255.255.255.255 = /32\n",
+      "status": 0
+    },
+    {
+      "stdout": "255.0.255.0: not a valid mask\n255.255.255.1: not a valid mask\n/33: prefix out of range\n/x: invalid input\n",
+      "status": 0
+    }
+  ],
+  "pnet-network": [
+    {
+      "stdout": "address 192.168.10.77\nmask 255.255.240.0\nnetwork 192.168.0.0\n",
+      "status": 0
+    },
+    {
+      "stdout": "address 10.1.2.3\nmask 255.0.0.0\nnetwork 10.0.0.0\n",
+      "status": 0
+    },
+    {
+      "stdout": "address 172.16.5.4\nmask 0.0.0.0\nnetwork 0.0.0.0\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 0
+    }
+  ],
+  "pnet-broadcast": [
+    {
+      "stdout": "broadcast 192.168.15.255\n",
+      "status": 0
+    },
+    {
+      "stdout": "broadcast 10.255.255.255\n",
+      "status": 0
+    },
+    {
+      "stdout": "broadcast 10.1.2.3\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 0
+    }
+  ],
+  "pnet-ethernet": [
+    {
+      "stdout": "destination FF:FF:FF:FF:FF:FF\nsource 00:1A:2B:3C:4D:5E\nEtherType 0x0806 (ARP)\npayload 2 bytes\n",
+      "status": 0
+    },
+    {
+      "stdout": "destination 00:11:22:33:44:55\nsource 66:77:88:99:AA:BB\nVLAN PCP 3 DEI 0 VID 100\nEtherType 0x0800 (IPv4)\npayload 4 bytes\n",
+      "status": 0
+    },
+    {
+      "stdout": "frame too short\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid byte\n",
+      "status": 0
+    }
+  ],
+  "project-calculator-ex": [
+    {
+      "stdout": "2 + 3 = 5\n7 / 2 = 3.5\n-1.5 * 4 = -6\n10 - 12 = -2\nbye\n",
+      "status": 0
+    },
+    {
+      "stdout": "line 1: division by zero\nline 2: unknown operator '%'\nline 3: expected: number operator number\nline 4: expected: number operator number\n8 / 4 = 2\nbye\n",
+      "status": 0
+    },
+    {
+      "stdout": "1 + 1 = 2\nbye\n",
+      "status": 0
+    },
+    {
+      "stdout": "bye\n",
+      "status": 0
+    }
+  ],
+  "project-student-records-ex": [
+    {
+      "stdout": "added 101\nadded 102\nadded 103\n   id  name                  score\n  101  Ana                    87.5\n  102  Ben                    92.0\n  103  Cara                   78.5\n  102  Ben                    92.0\nupdated 103\nstudents: 3\naverage:  86.83\nhighest:  92.0 (Ben)\nlowest:   81.0 (Cara)\nsorted by name\n   id  name                  score\n  101  Ana                    87.5\n  102  Ben                    92.0\n  103  Cara                   81.0\nsorted by score\n   id  name                  score\n  102  Ben                    92.0\n  101  Ana                    87.5\n  103  Cara                   81.0\ndeleted 101\n   id  name                  score\n  102  Ben                    92.0\n  103  Cara                   81.0\nbye\n",
+      "status": 0
+    },
+    {
+      "stdout": "added 101\nerror: id 101 already exists\nerror: id must be a whole number from 1 to 99999\nerror: id must be a whole number from 1 to 99999\nerror: score must be a number from 0 to 100\nerror: score must be a number from 0 to 100\nerror: usage: add ID NAME SCORE\nerror: usage: add ID NAME SCORE\nerror: name longer than 31 characters\nerror: no student with id 999\nerror: usage: find ID\nerror: no student with id 999\nerror: no student with id 999\nerror: score must be a number from 0 to 100\nerror: usage: sort id|name|score\nerror: unknown command 'hello'\n   id  name                  score\n  101  Ana                    87.5\nbye\n",
+      "status": 0
+    },
+    {
+      "stdout": "no students\nno students\nsorted by name\nerror: no student with id 1\nbye\n",
+      "status": 0
+    },
+    {
+      "stdout": "added 1\nadded 2\nadded 3\nadded 4\nadded 5\nadded 6\nadded 7\nadded 8\nadded 9\nadded 10\nadded 11\nadded 12\nadded 13\nadded 14\nadded 15\nadded 16\nadded 17\nadded 18\nadded 19\nadded 20\nadded 21\nadded 22\nadded 23\nadded 24\nadded 25\nadded 26\nadded 27\nadded 28\nadded 29\nadded 30\nadded 31\nadded 32\nadded 33\nadded 34\nadded 35\nadded 36\nadded 37\nadded 38\nadded 39\nadded 40\nadded 41\nadded 42\nadded 43\nadded 44\nadded 45\nadded 46\nadded 47\nadded 48\nadded 49\nadded 50\nerror: list is full (50 students)\nstudents: 50\naverage:  54.50\nhighest:  59.0 (S10)\nlowest:   50.0 (S1)\nbye\n",
+      "status": 0
+    }
+  ],
+  "project-contacts-ex": [
+    {
+      "stdout": "added Ben\nadded Ana\nadded Cara_Lee\nAna             5551234          ana@mail.example.com\nBen             +441632960123    ben@example.org\nCara_Lee        0201234567       cara@uni.ac.uk\n3 contacts\nAna             5551234          ana@mail.example.com\nCara_Lee        0201234567       cara@uni.ac.uk\nBen             +441632960123    ben@example.org\nupdated Ana\nupdated Ben\ndeleted Cara_Lee\nAna             +15550001111     ana@mail.example.com\nBen             +441632960123    ben.b@example.org\n2 contacts\nbye\n",
+      "status": 0
+    },
+    {
+      "stdout": "error: invalid phone '12345' (optional +, then 7 to 15 digits)\nerror: invalid phone '12a4567' (optional +, then 7 to 15 digits)\nerror: invalid phone '++1234567' (optional +, then 7 to 15 digits)\nerror: invalid phone '1234567890123456' (optional +, then 7 to 15 digits)\nerror: invalid email 'dx.com'\nerror: invalid email 'd@@x.com'\nerror: invalid email '@x.com'\nerror: invalid email 'd@.com'\nerror: invalid email 'd@x.'\nerror: usage: add NAME PHONE EMAIL\nadded Dan\nDan             1234567          d@x.com\n1 contact\nbye\n",
+      "status": 0
+    },
+    {
+      "stdout": "added Dan\nerror: Dan already exists\nno contact matches 'Zed'\nerror: no contact named Zed\nerror: no contact named Zed\nerror: usage: update NAME phone|email VALUE\nerror: invalid phone '12' (optional +, then 7 to 15 digits)\nerror: invalid email 'nobody'\nerror: unknown command 'call'\nDan             1234567          d@x.com\n1 contact\nbye\n",
+      "status": 0
+    },
+    {
+      "stdout": "0 contacts\nno contact matches 'A'\nadded P1\nadded P2\nadded P3\nadded P4\nadded P5\nadded P6\nadded P7\nadded P8\nadded P9\nadded P10\nadded P11\nadded P12\nadded P13\nadded P14\nadded P15\nadded P16\nadded P17\nadded P18\nadded P19\nadded P20\nadded P21\nadded P22\nadded P23\nadded P24\nadded P25\nadded P26\nadded P27\nadded P28\nadded P29\nadded P30\nadded P31\nadded P32\nadded P33\nadded P34\nadded P35\nadded P36\nadded P37\nadded P38\nadded P39\nadded P40\nadded P41\nadded P42\nadded P43\nadded P44\nadded P45\nadded P46\nadded P47\nadded P48\nadded P49\nadded P50\nerror: contact list is full (50 contacts)\nP5              5551004          p5@example.org\nP50             5551049          p50@example.org\nbye\n",
+      "status": 0
+    }
+  ],
+  "project-library-ex": [
+    {
+      "stdout": "added 3: Nineteen Eighty-Four\nadded 1: Pride and Prejudice\nadded 2: The Hobbit\n   3  Nineteen Eighty-Four           Orwell           1949  available\n   1  Pride and Prejudice            Austen           1813  available\n   2  The Hobbit                     Tolkien          1937  available\nborrowed 2: The Hobbit\nborrowed 1: Pride and Prejudice\nreturned 1: Pride and Prejudice\nbooks: 3, available: 2, borrowed: 1\n   1  Pride and Prejudice            Austen           1813  available\nsorted by year\n   1  Pride and Prejudice            Austen           1813  available\n   2  The Hobbit                     Tolkien          1937  borrowed\n   3  Nineteen Eighty-Four           Orwell           1949  available\nsorted by title\n   3  Nineteen Eighty-Four           Orwell           1949  available\n   1  Pride and Prejudice            Austen           1813  available\n   2  The Hobbit                     Tolkien          1937  borrowed\nbye\n",
+      "status": 0
+    },
+    {
+      "stdout": "added 1: The Hobbit\nerror: no book with id 7\nborrowed 1: The Hobbit\nerror: book 1 is already borrowed\nerror: book 1 is borrowed and cannot be deleted\nreturned 1: The Hobbit\nerror: book 1 is not borrowed\nerror: no book with id 7\nerror: usage: borrow ID\nerror: usage: borrow ID\nerror: usage: borrow ID\ndeleted 1\nno books\nbooks: 0, available: 0, borrowed: 0\nbye\n",
+      "status": 0
+    },
+    {
+      "stdout": "added 1: The Hobbit\nerror: book 1 already exists\nerror: usage: add ID YEAR AUTHOR TITLE\nerror: usage: add ID YEAR AUTHOR TITLE\nerror: id must be a whole number from 1 to 9999\nerror: year must be a whole number from 1 to 2100\nerror: title longer than 47 characters\nno title contains 'Dune'\nerror: usage: find TEXT\nerror: usage: sort id|title|year\nerror: unknown command 'lend'\n   1  The Hobbit                     Tolkien          1937  available\nbye\n",
+      "status": 0
+    },
+    {
+      "stdout": "added 1: Book number 1\nadded 2: Book number 2\nadded 3: Book number 3\nadded 4: Book number 4\nadded 5: Book number 5\nadded 6: Book number 6\nadded 7: Book number 7\nadded 8: Book number 8\nadded 9: Book number 9\nadded 10: Book number 10\nadded 11: Book number 11\nadded 12: Book number 12\nadded 13: Book number 13\nadded 14: Book number 14\nadded 15: Book number 15\nadded 16: Book number 16\nadded 17: Book number 17\nadded 18: Book number 18\nadded 19: Book number 19\nadded 20: Book number 20\nadded 21: Book number 21\nadded 22: Book number 22\nadded 23: Book number 23\nadded 24: Book number 24\nadded 25: Book number 25\nadded 26: Book number 26\nadded 27: Book number 27\nadded 28: Book number 28\nadded 29: Book number 29\nadded 30: Book number 30\nadded 31: Book number 31\nadded 32: Book number 32\nadded 33: Book number 33\nadded 34: Book number 34\nadded 35: Book number 35\nadded 36: Book number 36\nadded 37: Book number 37\nadded 38: Book number 38\nadded 39: Book number 39\nadded 40: Book number 40\nadded 41: Book number 41\nadded 42: Book number 42\nadded 43: Book number 43\nadded 44: Book number 44\nadded 45: Book number 45\nadded 46: Book number 46\nadded 47: Book number 47\nadded 48: Book number 48\nadded 49: Book number 49\nadded 50: Book number 50\nerror: library is full (50 books)\nbooks: 50, available: 50, borrowed: 0\nbye\n",
+      "status": 0
+    }
+  ],
+  "project-record-file-ex": [
+    {
+      "stdout": "added 101\nadded 102\nadded 103\nsaved 3 records to class.txt\ndeleted 101\nadded 104\n  102  Ben                   92.00\n  103  Cara                  78.25\n  104  Dev                   60.00\nloaded 3 records from class.txt\n  101  Ana                   87.50\n  102  Ben                   92.00\n  103  Cara                  78.25\nbye\n",
+      "status": 0
+    },
+    {
+      "stdout": "added 1\nerror: cannot open missing.txt: No such file or directory\nerror: cannot open nodir/x.txt: No such file or directory\nerror: usage: save FILE\nerror: usage: save FILE\nerror: usage: load FILE\n    1  Ann                   50.00\nbye\n",
+      "status": 0
+    },
+    {
+      "stdout": "saved 0 records to empty.txt\nadded 1\nsaved 1 record to one.txt\nadded 2\nadded 3\nloaded 1 record from one.txt\n    1  Ann                   33.33\nloaded 0 records from empty.txt\nno records\nbye\n",
+      "status": 0
+    },
+    {
+      "stdout": "error: id must be a whole number from 1 to 99999\nerror: score must be a number from 0 to 100\nerror: invalid name\nadded 1\nerror: duplicate id\nerror: no record with id 9\nsaved 1 record to valid.txt\nloaded 1 record from valid.txt\n    1  Ann                   50.00\nbye\n",
+      "status": 0
+    }
+  ],
+  "project-text-stats-ex": [
+    {
+      "stdout": "lines: 2\nwords: 16\ncharacters: 80\nletters: 61\ndigits: 0\nsentences: 3\nlongest word: sleeps (6 characters)\naverage word length: 3.81\ntop words:\n  1. the 4\n  2. dog 2\n  3. fox 2\n  4. away 1\n  5. brown 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "lines: 1\nwords: 7\ncharacters: 40\nletters: 33\ndigits: 0\nsentences: 1\nlongest word: alpha (5 characters)\naverage word length: 4.71\ntop words:\n  1. alpha 2\n  2. beta 2\n  3. gamma 2\n  4. delta 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "lines: 2\nwords: 9\ncharacters: 43\nletters: 26\ndigits: 3\nsentences: 4\nlongest word: Wait (4 characters)\naverage word length: 3.22\ntop words:\n  1. 101 1\n  2. don 1\n  3. free 1\n  4. is 1\n  5. room 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "lines: 0\nwords: 0\ncharacters: 0\nletters: 0\ndigits: 0\nsentences: 0\nlongest word: (none)\naverage word length: 0.00\ntop words: (none)\n",
+      "status": 0
+    }
+  ],
+  "project-config-parser-ex": [
+    {
+      "stdout": "0 errors, 4 settings\nserver.host = \"example.org\"\nserver.port = \"8080\"\nserver.greeting = \"  Hello, world  \"\ndatabase.name = \"shop # not a comment\"\nqueries:\nserver.port = \"8080\"\nserver.greeting = \"  Hello, world  \"\ndatabase.name = \"shop # not a comment\"\ndatabase.user: not found\n",
+      "status": 0
+    },
+    {
+      "stdout": "line 1: key 'debug' outside any section\nline 3: missing '=' (expected key = value)\nline 4: empty key\nline 6: duplicate key 'level' in [app] (first defined on line 5)\nline 7: unterminated quoted value\nline 8: empty section name\nline 9: missing ']' in section header\n7 errors, 3 settings\napp.level = \"1\"\napp.mode = \"fast\"\napp.empty = \"\"\nqueries:\napp.level = \"1\"\napp.empty = \"\"\nline 16: unknown query (expected: get section.key)\nline 17: expected section.key\n",
+      "status": 0
+    },
+    {
+      "stdout": "line 2: line longer than 120 characters\n1 error, 1 setting\na.ok = \"yes\"\n",
+      "status": 0
+    },
+    {
+      "stdout": "0 errors, 2 settings\nnet.mtu = \"9100\"\nnet.address = \"10.0.0.1\"\n",
+      "status": 0
+    },
+    {
+      "stdout": "0 errors, 0 settings\n",
+      "status": 0
+    }
+  ],
+  "project-iface-validator-ex": [
+    {
+      "stdout": "interface Ethernet0 (line 2)\n  result: valid\ninterface Ethernet4 (line 10)\n  result: valid\ninterface Loopback0 (line 17)\n  result: valid\nsummary: 3 interfaces, 3 valid, 0 invalid, 0 other errors\n",
+      "status": 0
+    },
+    {
+      "stdout": "interface Ethernet4 (line 1)\n  line 2: ip 10.0.0.0/24: this is the network address of the subnet\n  line 3: mtu 10000: must be a number from 68 to 9216\n  line 4: mac 01:00:5e:00:00:01: multicast address (lowest bit of the first octet is set)\n  line 5: vlan 4095: must be from 1 to 4094 (0 and 4095 are reserved)\n  line 6: admin enabled: must be up or down\n  result: INVALID (5 errors)\ninterface Ethernet8 (line 8)\n  line 9: ip 192.168.1.255/24: this is the broadcast address of the subnet\n  line 10: mac 00:00:00:00:00:00: the all-zero address is not allowed\n  line 11: vlan 0: must be from 1 to 4094 (0 and 4095 are reserved)\n  line 12: mtu 67: must be a number from 68 to 9216\n  result: INVALID (4 errors)\ninterface Ethernet12 (line 14)\n  line 15: mac ff:ff:ff:ff:ff:ff: multicast address (lowest bit of the first octet is set)\n  line 16: speed 100G: unknown setting\n  line 17: mtu: missing value\n  result: INVALID (3 errors)\nsummary: 3 interfaces, 0 valid, 3 invalid, 0 other errors\n",
+      "status": 0
+    },
+    {
+      "stdout": "interface A (line 1)\n  line 2: ip 10.0.0.256/24: number greater than 255\n  result: INVALID (1 error)\ninterface B (line 4)\n  line 5: ip 010.1.1.1/24: leading zero in a number\n  result: INVALID (1 error)\ninterface C (line 7)\n  line 8: ip 10.0.0/24: expected four numbers separated by dots\n  result: INVALID (1 error)\ninterface D (line 10)\n  line 11: ip 10.0.0.1: missing /prefix\n  result: INVALID (1 error)\ninterface E (line 13)\n  line 14: ip 10.0.0.1/33: prefix must be a number from 0 to 32\n  result: INVALID (1 error)\ninterface F (line 16)\n  line 17: ip 10.0.0.1.2/8: unexpected characters after the address\n  result: INVALID (1 error)\ninterface G (line 19)\n  line 20: ip 0.0.0.0/0: this is the network address of the subnet\n  result: INVALID (1 error)\ninterface H (line 22)\n  result: valid\nsummary: 8 interfaces, 1 valid, 7 invalid, 0 other errors\n",
+      "status": 0
+    },
+    {
+      "stdout": "line 1: 'mtu' outside an interface block\ninterface Ethernet0 (line 2)\n  line 4: ip 10.0.0.2/24: given twice\n  result: INVALID (1 error)\ninterface Ethernet4 (line 6)\n  line 7: ip 10.0.0.1/24: address already used by Ethernet0\n  line 8: vlan: too many values\n  line 9: missing 'end' before the next interface\n  result: INVALID (3 errors)\ninterface Ethernet0 (line 9)\n  line 9: interface Ethernet0 is defined twice\n  result: INVALID (1 error)\nline 12: 'end' without an interface\ninterface Ethernet16 (line 13)\n  line 14: missing 'end' at the end of input\n  result: INVALID (1 error)\nsummary: 4 interfaces, 0 valid, 4 invalid, 2 other errors\n",
+      "status": 0
+    },
+    {
+      "stdout": "summary: 0 interfaces, 0 valid, 0 invalid, 0 other errors\n",
+      "status": 0
+    }
+  ],
+  "project-subnet-calc-ex": [
+    {
+      "stdout": "192.168.10.37/26\n  address:    192.168.10.37\n  mask:       255.255.255.192\n  wildcard:   0.0.0.63\n  network:    192.168.10.0\n  broadcast:  192.168.10.63\n  first host: 192.168.10.1\n  last host:  192.168.10.62\n  usable:     62\n  binary address: 11000000.10101000.00001010.00100101\n  binary mask:    11111111.11111111.11111111.11000000\n172.16.5.4/12\n  address:    172.16.5.4\n  mask:       255.240.0.0\n  wildcard:   0.15.255.255\n  network:    172.16.0.0\n  broadcast:  172.31.255.255\n  first host: 172.16.0.1\n  last host:  172.31.255.254\n  usable:     1048574\n  binary address: 10101100.00010000.00000101.00000100\n  binary mask:    11111111.11110000.00000000.00000000\n10.20.30.40/8\n  address:    10.20.30.40\n  mask:       255.0.0.0\n  wildcard:   0.255.255.255\n  network:    10.0.0.0\n  broadcast:  10.255.255.255\n  first host: 10.0.0.1\n  last host:  10.255.255.254\n  usable:     16777214\n  binary address: 00001010.00010100.00011110.00101000\n  binary mask:    11111111.00000000.00000000.00000000\n",
+      "status": 0
+    },
+    {
+      "stdout": "0.0.0.0/0\n  address:    0.0.0.0\n  mask:       0.0.0.0\n  wildcard:   255.255.255.255\n  network:    0.0.0.0\n  broadcast:  255.255.255.255\n  first host: 0.0.0.1\n  last host:  255.255.255.254\n  usable:     4294967294\n  binary address: 00000000.00000000.00000000.00000000\n  binary mask:    00000000.00000000.00000000.00000000\n203.0.113.200/0\n  address:    203.0.113.200\n  mask:       0.0.0.0\n  wildcard:   255.255.255.255\n  network:    0.0.0.0\n  broadcast:  255.255.255.255\n  first host: 0.0.0.1\n  last host:  255.255.255.254\n  usable:     4294967294\n  binary address: 11001011.00000000.01110001.11001000\n  binary mask:    00000000.00000000.00000000.00000000\n198.51.100.6/30\n  address:    198.51.100.6\n  mask:       255.255.255.252\n  wildcard:   0.0.0.3\n  network:    198.51.100.4\n  broadcast:  198.51.100.7\n  first host: 198.51.100.5\n  last host:  198.51.100.6\n  usable:     2\n  binary address: 11000110.00110011.01100100.00000110\n  binary mask:    11111111.11111111.11111111.11111100\n10.1.2.3/31\n  address:    10.1.2.3\n  mask:       255.255.255.254\n  wildcard:   0.0.0.1\n  network:    10.1.2.2\n  broadcast:  none (point-to-point link, RFC 3021)\n  first host: 10.1.2.2\n  last host:  10.1.2.3\n  usable:     2\n  binary address: 00001010.00000001.00000010.00000011\n  binary mask:    11111111.11111111.11111111.11111110\n10.1.2.3/32\n  address:    10.1.2.3\n  mask:       255.255.255.255\n  wildcard:   0.0.0.0\n  network:    10.1.2.3\n  broadcast:  none (single host)\n  first host: 10.1.2.3\n  last host:  10.1.2.3\n  usable:     1\n  binary address: 00001010.00000001.00000010.00000011\n  binary mask:    11111111.11111111.11111111.11111111\n",
+      "status": 0
+    },
+    {
+      "stdout": "192.168.10.37 and 192.168.10.62: same subnet 192.168.10.0/26\n192.168.10.37 and 192.168.10.90: different subnets (192.168.10.0/26 and 192.168.10.64/26)\n10.0.0.1 and 200.1.1.1: same subnet 0.0.0.0/0\n10.1.2.2 and 10.1.2.3: same subnet 10.1.2.2/31\n",
+      "status": 0
+    },
+    {
+      "stdout": "line 2: 10.0.0.1/33: prefix must be a number from 0 to 32\nline 3: 10.0.0.256/24: number greater than 255\nline 4: 010.0.0.1/8: leading zero in a number\nline 5: 10.0.0/8: expected four numbers separated by dots\nline 6: 10.0.0.1: missing /prefix\nline 7: 10.0.0.1/: prefix must be a number from 0 to 32\nline 8: 10.0.0.1/-1: prefix must be a number from 0 to 32\nline 9: expected: same A.B.C.D/P E.F.G.H\nline 10: 1.2.3: expected four numbers separated by dots\nline 11: expected one address such as 192.168.10.37/26\n192.168.1.1/24\n  address:    192.168.1.1\n  mask:       255.255.255.0\n  wildcard:   0.0.0.255\n  network:    192.168.1.0\n  broadcast:  192.168.1.255\n  first host: 192.168.1.1\n  last host:  192.168.1.254\n  usable:     254\n  binary address: 11000000.10101000.00000001.00000001\n  binary mask:    11111111.11111111.11111111.00000000\n",
+      "status": 0
+    }
+  ],
+  "project-vlan-manager-ex": [
+    {
+      "stdout": "no VLANs\nVLAN 20 (servers) added\nVLAN 10 (users) added\nEthernet0 added to VLAN 10 (untagged)\nEthernet4 added to VLAN 10 (tagged)\nEthernet4 added to VLAN 20 (untagged)\nEthernet0 added to VLAN 20 (tagged)\nVLAN 10 users: Ethernet0 untagged, Ethernet4 tagged\nVLAN 20 servers: Ethernet4 untagged, Ethernet0 tagged\nEthernet4 removed from VLAN 10\nVLAN 20 deleted\nVLAN 10 users: Ethernet0 untagged\nbye\n",
+      "status": 0
+    },
+    {
+      "stdout": "VLAN 10 (users) added\nline 2: VLAN 10 already exists\nline 3: VLAN ID must be from 1 to 4094 (0 and 4095 are reserved)\nline 4: VLAN ID must be from 1 to 4094 (0 and 4095 are reserved)\nline 5: VLAN ID must be from 1 to 4094 (0 and 4095 are reserved)\nline 6: name longer than 32 characters\nline 7: usage: vlan add ID NAME\nEthernet0 added to VLAN 10 (untagged)\nVLAN 20 (servers) added\nline 10: Ethernet0 is already untagged in VLAN 10\nline 11: Ethernet0 is already a member of VLAN 10\nline 12: VLAN 99 does not exist\nline 13: mode must be tagged or untagged\nline 14: port name longer than 15 characters\nline 15: Ethernet8 is not a member of VLAN 20\nline 16: VLAN 30 does not exist\nline 17: unknown command\nVLAN 10 users: Ethernet0 untagged\nVLAN 20 servers: no ports\nbye\n",
+      "status": 0
+    },
+    {
+      "stdout": "VLAN 10 (users) added\nVLAN 20 (servers) added\nEthernet0 added to VLAN 10 (untagged)\nEthernet4 added to VLAN 10 (tagged)\nEthernet4 added to VLAN 20 (untagged)\nsaved 2 VLANs to saved-vlans.cfg\nVLAN 10 deleted\nVLAN 30 (guests) added\nVLAN 20 servers: Ethernet4 untagged\nVLAN 30 guests: no ports\nloaded 2 VLANs from saved-vlans.cfg\nVLAN 10 users: Ethernet0 untagged, Ethernet4 tagged\nVLAN 20 servers: Ethernet4 untagged\nbye\n",
+      "status": 0
+    },
+    {
+      "stdout": "VLAN 7 (seven) added\ncannot open 'missing.cfg'; configuration unchanged\nVLAN 7 seven: no ports\nline 4: file name: 1 to 63 letters, digits, '.', '_' or '-', not starting with '.'\nline 5: file name: 1 to 63 letters, digits, '.', '_' or '-', not starting with '.'\nline 6: usage: load FILE\nbye\n",
+      "status": 0
+    }
   ]
 };

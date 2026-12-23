@@ -1179,3 +1179,32 @@ html[data-theme='dark'] .quiz-opt.wrong { background: #3b1a1a; color: #ffe3e3; }
 .ct-bytes { display: flex; flex-wrap: wrap; gap: 1px; }
 .ct-byte { width: 18px; height: 18px; font-size: 9px; font-family: var(--mono); display: inline-grid; place-items: center; background: var(--ibc); color: #fff; border-radius: 2px; }
 .ct-byte.pad { background: repeating-linear-gradient(45deg, var(--chip), var(--chip) 3px, var(--line) 3px, var(--line) 6px); color: var(--ink); }
+
+/* Preprocessor and multi-file views */
+.buildview-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+@media (max-width: 760px) { .buildview-grid { grid-template-columns: minmax(0, 1fr); } }
+.bv-pre { padding: 8px 12px; max-height: 26em; overflow: auto; white-space: pre; }
+.bv-pre code { background: none; color: inherit; padding: 0; }
+.bv-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.bv-tabs .chip { font-family: var(--mono); }
+.bv-term { max-height: 30em; font-size: 12.5px; white-space: pre-wrap; word-break: break-word; }
+.bv-cmd { font-weight: 700; color: color-mix(in oklab, #2b8a3e 70%, var(--ink)); }
+.ex-level { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; }
+.ex-level-easy { color: color-mix(in oklab, #2b8a3e 75%, var(--ink)); }
+.ex-level-medium { color: color-mix(in oklab, #b35c00 75%, var(--ink)); }
+.ex-level-hard { color: color-mix(in oklab, #c92a2a 75%, var(--ink)); }
+
+/* Practice and projects index pages */
+.px-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 22px 0 4px; }
+.px-filter .muted { margin-left: auto; }
+.px-topic .type-family-head h2 a { color: inherit; text-decoration: none; }
+.px-topic .type-family-head h2 a:hover { text-decoration: underline; }
+.px-icon { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: #fff; background: color-mix(in oklab, var(--lc) 70%, #000); align-self: center; }
+.px-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 8px; }
+.px-item { display: flex; align-items: center; gap: 9px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); text-decoration: none; min-height: 44px; }
+.px-item:hover { border-color: color-mix(in oklab, var(--lc) 60%, var(--line)); }
+.px-title { flex: 1; min-width: 0; }
+.px-dot { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--muted); flex: none; }
+.px-done { color: color-mix(in oklab, #2b8a3e 80%, var(--ink)); flex: none; }
+.px-projects { list-style: none; margin: 26px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.px-project { height: 100%; --lc: #364fc7; }

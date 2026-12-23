@@ -150,7 +150,11 @@ def snapshot():
     snap = {'line': frames[0]['line'], 'frames': frames, 'out': out, 'globals': globals_of(gdb.newest_frame())}
     # Watched expressions (for heap blocks and other things that are not variables), evaluated in the newest frame.
     watch = []
+    unset = {v['n'] for v in frames[0]['vars'] if v['v'] is None}
+    import re as _re
     for e in json.loads(os.environ.get('TRACE_WATCH', '[]')):
+        if unset & set(_re.findall(r'[A-Za-z_]\w*', e)):
+            continue  # an expression using a variable that is not set yet would read garbage
         try:
             watch.append({'e': e, 'v': fmt(gdb.parse_and_eval(e))})
         except gdb.error:
@@ -161,6 +165,10 @@ def snapshot():
 
 steps, truncated = [], False
 gdb.execute('break main', to_string=True)
+# A fixed environment: stack addresses depend on its size, so recorded traces stay the same whoever runs gen.
+gdb.execute('unset environment', to_string=True)
+gdb.execute('set environment PATH=/usr/bin:/bin', to_string=True)
+gdb.execute('set environment LANG=C', to_string=True)
 gdb.execute('run < %s > %s' % (os.environ['TRACE_IN'], OUT), to_string=True)
 while True:
     try:

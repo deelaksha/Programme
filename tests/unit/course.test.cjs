@@ -34,6 +34,16 @@ const TARGET = {
   pointers: 'introduction addresses-and-pointer-variables null-and-invalid-pointers pointers-as-function-parameters pointer-arithmetic pointers-and-arrays const-and-pointers pointers-to-pointers common-pointer-bugs pointers-practice-and-assessment real-world-use key-points',
   structs: 'introduction defining-and-using-a-structure structures-and-pointers structures-and-functions arrays-of-structures-and-nesting memory-layout-and-padding unions enumerations bit-fields structs-practice-and-assessment real-world-use key-points',
   'dynamic-memory': 'introduction where-memory-comes-from malloc-and-free calloc-and-realloc ownership-and-lifetimes memory-bugs dynamic-memory-practice-and-assessment real-world-use key-points',
+  preprocessor: 'introduction object-like-macros function-like-macros conditional-compilation splitting-a-program-into-files extern-static-and-linking building-with-gcc-and-make preprocessor-practice-and-assessment real-world-use key-points',
+  files: 'introduction opening-and-closing-files reading-and-writing-text the-file-position binary-files handling-file-errors files-practice-and-assessment real-world-use key-points',
+  debugging: 'introduction kinds-of-errors reading-compiler-messages debugging-with-printf errno-perror-and-assert stepping-through-with-gdb finding-a-crash watchpoints-and-conditional-breakpoints sanitizers a-debugging-strategy debugging-practice-and-assessment real-world-use key-points',
+  'practice-numbers': 'introduction easy medium hard key-points',
+  'practice-arrays': 'introduction easy medium hard key-points',
+  'practice-strings': 'introduction easy medium hard key-points',
+  'practice-matrices': 'introduction easy medium hard key-points',
+  'practice-bitwise': 'introduction easy medium hard key-points',
+  'practice-networking': 'introduction easy medium hard key-points',
+  projects: 'introduction calculator student-records contacts library record-file text-stats config-parser iface-validator subnet-calc vlan-manager key-points',
 };
 
 const allExamples = () => [
@@ -130,7 +140,7 @@ test('next/previous navigation visits every lesson page exactly once, both ways'
 
 test('page activity labels match the content', () => {
   for (const l of LESSONS) for (const p of lessonParts(l)) {
-    const hasEx = p.blocks.some(x => x.b.t === 'example'), hasViz = p.blocks.some(x => x.b.t === 'visual' || x.b.t === 'trace');
+    const hasEx = p.blocks.some(x => x.b.t === 'example'), hasViz = p.blocks.some(x => ['visual', 'trace', 'expand', 'files', 'tool'].includes(x.b.t));
     assert.equal(p.activities.includes('code'), hasEx, `${l.id}/${p.slug} code`);
     assert.equal(p.activities.includes('lab'), hasViz, `${l.id}/${p.slug} lab`);
     assert.ok(p.activities.length > 0);
@@ -145,5 +155,15 @@ test('every trace block has a recorded trace from gdb', () => {
     const t = JSON.parse(fs.readFileSync(f, 'utf8'));
     assert.ok(t.steps.length > 0, b.id);
     assert.ok(t.steps.every(s => s.line >= 1 && s.line <= b.code.split('\n').length), `${b.id}: a step points outside the code`);
+  }
+});
+
+test('every preprocessor view and multi-file program has its recorded gcc result', () => {
+  const fs = require('node:fs');
+  for (const l of LESSONS) for (const b of l.blocks.filter(x => x.t === 'expand' || x.t === 'files' || x.t === 'tool')) {
+    const f = `public/traces/${b.id}.json`;
+    assert.ok(fs.existsSync(f), `${f} is missing: run npm run gen`);
+    const r = JSON.parse(fs.readFileSync(f, 'utf8'));
+    assert.ok(b.t === 'expand' ? r.expanded.length > 0 : b.t === 'tool' ? r.transcript.length > 0 : typeof r.out === 'string', b.id);
   }
 });

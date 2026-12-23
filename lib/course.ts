@@ -191,4 +191,62 @@ export const COURSE: Record<string, CourseSection[]> = {
     { title: 'Practice', pages: ['dynamic-memory-practice-and-assessment'] },
     WRAP('real-world-use'),
   ],
+  preprocessor: [
+    { title: 'Start here', pages: ['introduction'] },
+    { title: 'Macros', pages: ['object-like-macros', 'function-like-macros', 'conditional-compilation'] },
+    { title: 'Multiple files', pages: ['splitting-a-program-into-files', 'extern-static-and-linking', 'building-with-gcc-and-make'] },
+    { title: 'Practice', pages: ['preprocessor-practice-and-assessment'] },
+    WRAP('real-world-use'),
+  ],
+  files: [
+    { title: 'Start here', pages: ['introduction'] },
+    { title: 'Files and streams', pages: ['opening-and-closing-files', 'reading-and-writing-text', 'the-file-position', 'binary-files'] },
+    { title: 'Getting it right', pages: ['handling-file-errors'] },
+    { title: 'Practice', pages: ['files-practice-and-assessment'] },
+    WRAP('real-world-use'),
+  ],
+  debugging: [
+    { title: 'Start here', pages: ['introduction', 'kinds-of-errors', 'reading-compiler-messages', 'debugging-with-printf', 'errno-perror-and-assert'] },
+    { title: 'Using gdb', pages: ['stepping-through-with-gdb', 'finding-a-crash', 'watchpoints-and-conditional-breakpoints'] },
+    { title: 'Automatic checks', pages: ['sanitizers', 'a-debugging-strategy'] },
+    { title: 'Practice', pages: ['debugging-practice-and-assessment'] },
+    WRAP('real-world-use'),
+  ],
+  'practice-matrices': [
+    { title: 'Start here', pages: ['introduction'] },
+    { title: 'Programs', pages: ['easy', 'medium', 'hard'] },
+    WRAP(),
+  ],
+  'practice-numbers': [
+    { title: 'Start here', pages: ['introduction'] },
+    { title: 'Programs', pages: ['easy', 'medium', 'hard'] },
+    WRAP(),
+  ],
+  'practice-arrays': [
+    { title: 'Start here', pages: ['introduction'] },
+    { title: 'Programs', pages: ['easy', 'medium', 'hard'] },
+    WRAP(),
+  ],
+  'practice-strings': [
+    { title: 'Start here', pages: ['introduction'] },
+    { title: 'Programs', pages: ['easy', 'medium', 'hard'] },
+    WRAP(),
+  ],
+  'practice-bitwise': [
+    { title: 'Start here', pages: ['introduction'] },
+    { title: 'Programs', pages: ['easy', 'medium', 'hard'] },
+    WRAP(),
+  ],
+  'practice-networking': [
+    { title: 'Start here', pages: ['introduction'] },
+    { title: 'Programs', pages: ['easy', 'medium', 'hard'] },
+    WRAP(),
+  ],
+  projects: [
+    { title: 'Start here', pages: ['introduction'] },
+    { title: 'Records and files', pages: ['calculator', 'student-records', 'contacts', 'library', 'record-file'] },
+    { title: 'Text and configuration', pages: ['text-stats', 'config-parser'] },
+    { title: 'Networking', pages: ['iface-validator', 'subnet-calc', 'vlan-manager'] },
+    WRAP(),
+  ],
 };

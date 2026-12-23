@@ -1,0 +1,1 @@
+{"expanded":"int a = a + 1 * a + 1;\nint b = ((a + 1) * (a + 1));\nint c = 10 * (3) + (3);\nint d = 10 * ((3) + (3));\nint e = ((i++) * (i++));\n","cmd":"gcc -std=c17 -E -P file.c","env":"gcc 13.3.0"}

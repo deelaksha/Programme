@@ -10,6 +10,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/',
     ...LESSONS.flatMap(l => [`/learn/${l.id}`, ...lessonParts(l).map(p => partHref(l.id, p.slug))]),
     '/types',
+    '/practice',
+    '/projects',
     ...CATALOGS.flatMap(c => [catalogHref(c.id), ...flatItems(c).map(it => itemHref(c.id, it.slug))]),
   ];
   return paths.map(p => ({ url: new URL(p, SITE_URL).toString() }));

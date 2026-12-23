@@ -1,0 +1,1 @@
+{"expanded":"const char *mode = \"normal\";\nvoid start(void) { ((void)0); }\n","cmd":"gcc -std=c17 -E -P -DLEVEL=2 file.c","env":"gcc 13.3.0"}

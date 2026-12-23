@@ -110,7 +110,7 @@ if (tmp == NULL) {
     { t: 'sub', text: 'A growing array' },
     { t: 'p', text: 'The most common use of `realloc` is an array that grows as data arrives: keep a count and a capacity, and when they meet, **double** the capacity. Doubling keeps the total copying proportional to the number of elements, so adding an element takes constant time on average.' },
     { t: 'trace', id: 'dynmem-trace-grow', title: 'A vector that doubles its capacity', stdin: '5 8 13 21 34 55\n', watch: ['*data@count', 'data'], max: 250,
-      explain: 'Capacity goes 1 → 2 → 4 → 8. Watch `data` after each `realloc`: the block may move to a new address, which is why the old pointer must never be used again.',
+      explain: 'Capacity goes 1 → 2 → 4 → 8. In this recorded run glibc had room to grow the small block in place, so `data` keeps the same address; when there is no room, `realloc` copies the contents to a new block and frees the old one, which is why only the pointer it returns may be used afterwards.',
       code: `#include <stdio.h>
 #include <stdlib.h>
 
@@ -240,7 +240,7 @@ int main(void)
       ['wrong size', '`int *a = malloc(n);` (bytes, not ints)', 'out-of-bounds writes later'],
       ['`realloc` leak', '`p = realloc(p, n);` failing', 'old block leaked, `p` is `NULL`'],
     ] },
-    { t: 'example', id: 'dynmem-bugs-1', edge: true, title: 'A double free', explain: 'glibc detects the second `free` of the same block, prints a message on stderr and aborts the program (SIGABRT). Not every such bug is detected; some silently corrupt the heap.',
+    { t: 'example', id: 'dynmem-bugs-1', edge: true, title: 'A double free', explain: 'gcc already warns at compile time here (`-Wuse-after-free`, enabled by `-Wall`). At run time glibc detects the second `free` of the same block, prints a message on stderr and aborts the program (SIGABRT). Not every such bug is detected; some silently corrupt the heap.',
       code: `#include <stdio.h>
 #include <stdlib.h>
 
