@@ -71,6 +71,8 @@ test('counters agree and a new learner gets no completion', () => {
   assert.ok(c.examples > 150);     // required pages only
   let p = M.EMPTY;
   for (const part of lessonParts(headers)) p = M.setPageComplete(p, `headers/${part.slug}`, true);
+  assert.equal(lessonStats(p, headers).complete, false, 'marking does not complete the practice page');
+  for (const b of headers.blocks) if (b.t === 'exercise') p = M.exerciseSolved(p, b.id); else if (b.t === 'quiz') p = M.quizPassed(p, b.id);
   assert.equal(lessonStats(p, headers).complete, true);
   assert.equal(courseStats(p, LESSONS).lessonsDone, 1);
   assert.equal(courseStats(p, LESSONS).complete, false);

@@ -63,6 +63,10 @@ export const EXPR_PRESETS: Record<string, Preset[]> = {
     { label: '1 << 4', decls: '', expr: '1 << 4' }, { label: '16 >> 2', decls: '', expr: '16 >> 2' }, { label: '5 + 3 * 2', decls: '', expr: '5 + 3 * 2' },
     { label: '(5 + 3) * 2', decls: '', expr: '(5 + 3) * 2' }, { label: '5 > 3 && 2 < 4', decls: '', expr: '5 > 3 && 2 < 4' },
     { label: 'a += 5', decls: 'int a = 1;', expr: 'a += 5' }, { label: 'x = a > b ? a : b', decls: 'int a = 4, b = 9, x = 0;', expr: 'x = a > b ? a : b' },
+    { label: '(uint8_t)300', decls: '', expr: '(uint8_t)300' }, { label: '0x81 << 8 | 0x00', decls: '', expr: '0x81 << 8 | 0x00' },
+    { label: '(double)7 / 2', decls: '', expr: '(double)7 / 2' }, { label: 'sizeof(long) * 2', decls: '', expr: 'sizeof(long) * 2' },
+    { label: 'comma: (x = 3, x + 1)', decls: 'int x = 0;', expr: '(x = 3, x + 1)' }, { label: 'short-circuit: a && b++', decls: 'int a = 0, b = 1;', expr: 'a && b++' },
+    { label: '-1 < 1u', decls: '', expr: '-1 < 1u' }, { label: 'UB: i++ + i++', decls: 'int i = 0;', expr: 'i++ + i++' }, { label: 'UB: INT_MAX + 1', decls: 'int big = 2147483647;', expr: 'big + 1' },
   ],
 };
 

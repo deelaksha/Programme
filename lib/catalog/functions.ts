@@ -1,4 +1,6 @@
 import { MORE_FAMILIES } from './functions-more';
+import { EXTRA_CONVERSION_ITEMS, EXTRA_ERROR_ITEMS, EXTRA_MEMORY_ITEMS, EXTRA_STRING_ITEMS } from './functions-extra';
+import { FILE_FAMILY } from './functions-files';
 import type { Catalog } from './types';
 
 export const CATALOG: Catalog = {
@@ -951,6 +953,10 @@ int main(void)
         },
       ],
     },
-    ...MORE_FAMILIES,
+    // The extra cards join their families; file functions get a family of their own after Input and output.
+    ...MORE_FAMILIES.map(f => ({
+      ...f,
+      items: [...f.items, ...({ Strings: EXTRA_STRING_ITEMS, 'Text to numbers': EXTRA_CONVERSION_ITEMS, 'Program control': [...EXTRA_MEMORY_ITEMS, ...EXTRA_ERROR_ITEMS] } as Record<string, typeof f.items>)[f.title] ?? []],
+    })).flatMap((f, i) => (i === 0 ? [FILE_FAMILY, f] : [f])),
   ],
 };

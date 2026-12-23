@@ -66,7 +66,7 @@ test('every term must match', () => {
 test('results are grouped and every link points somewhere real', () => {
   const g = grouped(search(index, 'printf'));
   assert.ok(g.length > 1);
-  for (const e of index) assert.match(e.h, /^\/(learn|ref)\//);
+  for (const e of index) assert.match(e.h, /^\/(learn|ref|practice)\//);
 });
 
 test('every exercise title finds that exercise among the first results', () => {
@@ -88,4 +88,10 @@ test('projects, quizzes, labs and every data-type card are searchable', () => {
   for (const q of ['Validate IPv4 addresses', 'Leading-zero rules for an octet', 'Read the TPID from two bytes', 'VLAN ID from the TCI', 'Parse an Ethernet header'])
     assert.match(top(q, 3).join('\n'), new RegExp(`Exercise: ${q}`), q);
   assert.match(top('1 | 2', 5).join('\n'), /bitwise|\|/i);
+});
+
+test('every library function the course names has a reference card', () => {
+  const want = 'strcat strncat strstr strtok strspn strrchr strncmp strpbrk calloc realloc memset memcmp memchr fopen fclose fread fwrite fseek ftell rewind feof ferror clearerr remove rename tmpfile fgetc fputc fputs ungetc perror strerror abort strtoul strtoll strtoull strtof'.split(' ');
+  const missing = want.filter(f => !search(index, f).slice(0, 3).some(r => r.e.k === 'Library function' && r.e.n.split(' ').includes(f)));
+  assert.deepEqual(missing, []);
 });

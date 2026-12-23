@@ -1,0 +1,339 @@
+'use client';
+
+import Link from 'next/link';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, Bug, Calculator, Cpu, Files, FolderOpen, Footprints, History, Play, Plus, SquareTerminal, Trash2, X } from 'lucide-react';
+import { CodeEditor, Highlighted } from './CodeEditor';
+import { TraceView, type TraceData } from './CodeTrace';
+import { ExprLab } from './ExprLab';
+import { MULTI_FILE, TEMPLATES } from '@/lib/playgroundTemplates';
+import type { GdbResult, OutFile, RunResult, RunnerInfo, TraceResult } from '@/lib/runner/types';
+
+type Mode = 'run' | 'step' | 'memory' | 'expr' | 'files' | 'workspace' | 'debug';
+const MODES: { id: Mode; label: string; icon: typeof Play; need?: keyof RunnerInfo['can']; about: string }[] = [
+  { id: 'run', label: 'Write and run', icon: Play, about: 'Compile with gcc -std=c17 -Wall -Wextra and run, with keyboard input and command-line arguments.' },
+  { id: 'step', label: 'Step by step', icon: Footprints, need: 'trace', about: 'Your exact program is compiled with -g -O0 and stepped line by line in gdb: the call stack, every variable and the output at each stop. Loops and branches show as jumps between lines.' },
+  { id: 'memory', label: 'Memory', icon: Cpu, need: 'trace', about: 'The same live gdb recording, with the address of every variable: see where locals live, what pointers point to, and how arrays and structures are laid out.' },
+  { id: 'expr', label: 'Expressions', icon: Calculator, about: 'Type a C expression and see how it is parsed and evaluated, step by step, with types, conversions and warnings for undefined behaviour.' },
+  { id: 'files', label: 'Multi-file', icon: Files, need: 'files', about: 'Several .c and .h files compiled and linked together, like gcc main.c calculator.c -o prog.' },
+  { id: 'workspace', label: 'File workspace', icon: FolderOpen, need: 'workspace', about: 'Give the program files to read, run it in a folder of its own, and see every file it created or changed, with its contents.' },
+  { id: 'debug', label: 'Debugging', icon: Bug, need: 'sanitize', about: 'Runs are compiled with AddressSanitizer and UndefinedBehaviorSanitizer, so out-of-bounds access, use after free and signed overflow are reported with the line number. Below the editor, drive a real gdb session: breakpoints, stepping, printing, backtraces and watchpoints.' },
+];
+
+type Snapshot = { code: string; stdin: string; args: string };
+type HistoryItem = Snapshot & { at: number; summary: string };
+type Incoming = Snapshot & { title: string; back: string };
+
+const HISTORY_KEY = 'clearn:playground:history';
+const IMPORT_KEY = 'clearn:playground:import';
+
+function summarize(r: RunResult) {
+  if (r.stage === 'compile') return 'did not compile';
+  if (r.stage === 'error') return 'runner error';
+  if (r.timedOut) return 'timed out';
+  if (r.signal) return `crashed (${r.signal})`;
+  return `exit ${r.exitCode}`;
+}
+
+/** /playground: one place to write, run, step through, inspect and debug any C program. */
+export function Playground() {
+  const [mode, setMode] = useState<Mode>('run');
+  const [info, setInfo] = useState<RunnerInfo | null>(null);
+  // `start` seeds the editor; changing editorKey remounts it with a new start (template, history, imported example).
+  const [start, setStart] = useState<Snapshot & { id: string }>({ id: 'hello', code: TEMPLATES[1].code, stdin: '', args: '' });
+  const [editorKey, setEditorKey] = useState(0);
+  const [current, setCurrent] = useState<Snapshot>({ code: TEMPLATES[1].code, stdin: '', args: '' });
+  const [history, setHistory] = useState<HistoryItem[]>([]);
+  const [incoming, setIncoming] = useState<Incoming | null>(null);
+  const [showSide, setShowSide] = useState(true);
+  const [dataFiles, setDataFiles] = useState([{ name: 'data.txt', content: '12 7 30\n5\n' }]);
+  const [lastRun, setLastRun] = useState<RunResult | null>(null);
+
+  useEffect(() => {
+    fetch('/api/run', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(setInfo, () => setInfo(null));
+    try { setHistory(JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '[]')); } catch { /* ignore */ }
+    // An example opened with "Open in playground": its code, input and the way back.
+    try {
+      const raw = sessionStorage.getItem(IMPORT_KEY);
+      if (raw) {
+        const x = JSON.parse(raw) as Incoming;
+        sessionStorage.removeItem(IMPORT_KEY);   // once: a later visit starts fresh
+        setIncoming(x);
+        setStart({ id: 'import', code: x.code, stdin: x.stdin, args: x.args });
+        setEditorKey(k => k + 1);
+      }
+    } catch { /* ignore */ }
+    const m = new URLSearchParams(window.location.search).get('mode');
+    if (m && MODES.some(x => x.id === m)) setMode(m as Mode);
+  }, []);
+
+  const load = (s: Snapshot & { id: string }) => {
+    if (current.code !== start.code && !window.confirm('Replace the code in the editor? Your current code stays in the history only if you ran it.')) return;
+    setStart(s); setEditorKey(k => k + 1);
+  };
+  const onChange = useCallback((s: Snapshot) => setCurrent(s), []);
+  const onResult = useCallback((r: RunResult, ran: Snapshot) => {
+    setLastRun(r);
+    setHistory(h => {
+      const next = [{ ...ran, at: Date.now(), summary: summarize(r) }, ...h.filter(x => x.code !== ran.code || x.stdin !== ran.stdin || x.args !== ran.args)].slice(0, 20);
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(next)); } catch { /* full */ }
+      return next;
+    });
+  }, []);
+
+  const m = MODES.find(x => x.id === mode)!;
+  const unavailable = !!(m.need && info && !info.can?.[m.need]);
+
+  return (
+    <div className="playground">
+      <header className="pg-head">
+        <h1><SquareTerminal size={22} /> Playground</h1>
+        {incoming && <Link className="pg-back" href={incoming.back}><ArrowLeft size={14} /> Back to {incoming.title}</Link>}
+        <span className="muted small">{info ? <>Code runs on {info.label}.</> : 'Checking the code runner…'}</span>
+      </header>
+      <div className="pg-modes" role="tablist" aria-label="Playground mode">
+        {MODES.map(x => (
+          <button key={x.id} role="tab" aria-selected={mode === x.id} className={`chip ${mode === x.id ? 'on' : ''}`} onClick={() => setMode(x.id)}>
+            <x.icon size={14} /> {x.label}{x.need && info && !info.can?.[x.need] ? <span className="muted"> (unavailable here)</span> : null}
+          </button>
+        ))}
+        <button className="ghost small pg-side-toggle" onClick={() => setShowSide(v => !v)} aria-expanded={showSide}>{showSide ? 'Hide' : 'Show'} templates and history</button>
+      </div>
+      <p className="small muted pg-about">{m.about}</p>
+
+      <div className={`pg-body ${showSide && mode !== 'expr' && mode !== 'files' ? 'with-side' : ''}`}>
+        <div className="pg-main">
+          {unavailable ? (
+            <p className="bit-warn">This mode needs the site&apos;s own runner (gcc and gdb on the server). This deployment compiles with {info?.label}, which runs single files without a debugger. Everything else here works; the step-by-step traces inside the lessons were recorded with gdb and still play.</p>
+          ) : mode === 'expr' ? (
+            <ExprLab preset="playground" />
+          ) : mode === 'files' ? (
+            <MultiFile />
+          ) : (
+            <>
+              <CodeEditor key={`${editorKey}`} id={`playground:${start.id}`} lessonId="playground" initialCode={start.code} initialStdin={start.stdin} initialArgs={start.args}
+                track={false} onChange={onChange} onResult={onResult} sanitize={mode === 'debug'} extra={mode === 'workspace' ? { dataFiles } : undefined} />
+              {(mode === 'step' || mode === 'memory') && <LiveTrace snap={current} addrs={mode === 'memory'} />}
+              {mode === 'debug' && <GdbConsole snap={current} available={!!info?.can?.gdb} />}
+              {mode === 'workspace' && <FileWorkspace files={dataFiles} setFiles={setDataFiles} last={lastRun} onExample={() => load({ id: 'files-workspace', code: FILE_EXAMPLE, stdin: '', args: '' })} />}
+            </>
+          )}
+        </div>
+        {showSide && mode !== 'expr' && mode !== 'files' && (
+          <aside className="pg-side" aria-label="Templates and history">
+            <details open>
+              <summary><b>Templates</b></summary>
+              <ul className="pg-list">
+                {TEMPLATES.map(t => <li key={t.id}><button className="linklike" onClick={() => load({ id: t.id, code: t.code, stdin: t.stdin ?? '', args: '' })}>{t.title}</button></li>)}
+              </ul>
+            </details>
+            <details open>
+              <summary><b><History size={13} /> History</b> <small className="muted">({history.length})</small></summary>
+              {history.length ? <>
+                <ul className="pg-list">
+                  {history.map(h => (
+                    <li key={h.at}><button className="linklike" onClick={() => load({ id: 'history', code: h.code, stdin: h.stdin, args: h.args })} title={h.code.slice(0, 300)}>
+                      {new Date(h.at).toLocaleTimeString()} · {h.summary}</button></li>
+                  ))}
+                </ul>
+                <button className="ghost small" onClick={() => { if (window.confirm('Clear the run history?')) { setHistory([]); localStorage.removeItem(HISTORY_KEY); } }}><Trash2 size={13} /> Clear</button>
+              </> : <p className="muted small">Every program you run appears here (kept in this browser).</p>}
+            </details>
+          </aside>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** A live gdb recording of the code as it is now. A recording of earlier code is never shown for changed code. */
+function LiveTrace({ snap, addrs }: { snap: Snapshot; addrs: boolean }) {
+  const [busy, setBusy] = useState(false);
+  const [res, setRes] = useState<{ for: Snapshot & { addrs: boolean }; r: TraceResult } | null>(null);
+  const fresh = res && res.for.code === snap.code && res.for.stdin === snap.stdin && res.for.args === snap.args && res.for.addrs === addrs;
+  async function record() {
+    setBusy(true);
+    const ask = { ...snap, addrs };
+    let r: TraceResult;
+    try {
+      const x = await fetch('/api/trace', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(ask) });
+      r = await x.json();
+    } catch { r = { stage: 'error', message: 'Could not reach the code runner.' }; }
+    setRes({ for: ask, r }); setBusy(false);
+  }
+  return (
+    <section className="viz codetrace pg-trace" aria-label="Step-by-step recording">
+      <div className="codetrace-title"><b>Step through your program</b> <span className="badge">live gdb recording</span></div>
+      <button className="run" onClick={record} disabled={busy}><Footprints size={14} /> {busy ? 'Recording with gdb…' : fresh ? 'Record again' : 'Record step by step'}</button>
+      {res && !fresh && <p className="ex-stale">Your code, input or mode changed since the last recording. Record again to step through the program as it is now.</p>}
+      {res && fresh && (res.r.stage === 'trace'
+        ? <TraceView data={res.r.trace as unknown as TraceData} code={res.for.code}
+            note={`Recorded just now by compiling your code with gcc -O0 -g and stepping it in gdb${res.r.trace.truncated ? ' (stopped at the step limit)' : ''}. Addresses are from this run.`} />
+        : res.r.stage === 'compile' ? <pre className="terminal">{res.r.diagnostics}</pre>
+        : <p className="bit-warn">{res.r.message}</p>)}
+    </section>
+  );
+}
+
+/** Several source files compiled and linked together. */
+function MultiFile() {
+  const [files, setFiles] = useState(MULTI_FILE);
+  const [tab, setTab] = useState(0);
+  const [stdin, setStdin] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [r, setR] = useState<RunResult | null>(null);
+  const [ranWith, setRanWith] = useState('');
+  const sig = useMemo(() => JSON.stringify([files, stdin]), [files, stdin]);
+  const f = files[Math.min(tab, files.length - 1)];
+  const setCode = (code: string) => setFiles(fs => fs.map((x, i) => (i === tab ? { ...x, code } : x)));
+  function addFile() {
+    const name = window.prompt('File name (ending in .c or .h):', 'util.c');
+    if (!name) return;
+    if (!/^[A-Za-z0-9_][A-Za-z0-9_.-]{0,40}\.[ch]$/.test(name) || files.some(x => x.name === name)) { window.alert('Use a new name of letters, digits, _ . - ending in .c or .h'); return; }
+    setFiles(fs => [...fs, { name, code: name.endsWith('.h') ? '' : '#include <stdio.h>\n' }]); setTab(files.length);
+  }
+  function removeFile(i: number) {
+    if (files.length === 1 || !window.confirm(`Remove ${files[i].name}?`)) return;
+    setFiles(fs => fs.filter((_, j) => j !== i)); setTab(0);
+  }
+  async function build() {
+    setBusy(true);
+    try {
+      const x = await fetch('/api/run', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: '', files, stdin, args: '' }) });
+      setR(await x.json());
+    } catch { setR({ stage: 'error', message: 'Could not reach the code runner.' }); }
+    setRanWith(sig); setBusy(false);
+  }
+  const cmd = `gcc -std=c17 -Wall -Wextra ${files.filter(x => x.name.endsWith('.c')).map(x => x.name).join(' ')} -o prog`;
+  return (
+    <div className="pg-files">
+      <div className="bv-tabs" role="tablist" aria-label="Files">
+        {files.map((x, i) => (
+          <span key={x.name} className="pg-tab">
+            <button role="tab" aria-selected={i === tab} className={`chip ${i === tab ? 'on' : ''}`} onClick={() => setTab(i)}>{x.name}</button>
+            {files.length > 1 && <button className="ghost pg-tab-x" aria-label={`Remove ${x.name}`} title={`Remove ${x.name}`} onClick={() => removeFile(i)}><X size={12} /></button>}
+          </span>
+        ))}
+        <button className="ghost small" onClick={addFile}><Plus size={13} /> File</button>
+        <button className="ghost small" onClick={() => { if (window.confirm('Restore the original three files?')) { setFiles(MULTI_FILE); setTab(0); setR(null); } }}>Reset</button>
+      </div>
+      <div className="editor pg-file-editor">
+        <div className="editor-body">
+          <div className="code-scroll"><div className="code-layer">
+            <pre aria-hidden><Highlighted code={f.code} />{'\n'}</pre>
+            <textarea value={f.code} onChange={e => setCode(e.target.value)} spellCheck={false} autoCapitalize="off" autoComplete="off" autoCorrect="off" wrap="off" aria-label={`Contents of ${f.name}`} />
+          </div></div>
+        </div>
+        <label className="stdin"><span>Keyboard input</span> <small>(stdin)</small><textarea rows={2} value={stdin} onChange={e => setStdin(e.target.value)} /></label>
+      </div>
+      <p><button className="run" onClick={build} disabled={busy}><Play size={14} /> {busy ? 'Building…' : 'Build and run'}</button> <code className="small">{cmd}</code></p>
+      {r && <div className="output-region">
+        {ranWith !== sig && <p className="ex-stale">The files changed since this build. Build again.</p>}
+        {r.stage === 'compile' && <pre className="terminal">{r.diagnostics}</pre>}
+        {r.stage === 'error' && <p className="bit-warn">{r.message}</p>}
+        {r.stage === 'run' && <>
+          {r.warnings && <pre className="terminal">{r.warnings}</pre>}
+          <pre className="terminal">{r.stdout || '(no output)'}{r.stderr && `\n${r.stderr}`}</pre>
+          <p className="small muted">exit code {r.exitCode}{r.signal ? `, ${r.signal}` : ''}</p>
+        </>}
+      </div>}
+    </div>
+  );
+}
+
+const FILE_EXAMPLE = `#include <stdio.h>
+
+int main(void)
+{
+    FILE *in = fopen("data.txt", "r");
+    if (in == NULL) {
+        perror("data.txt");
+        return 1;
+    }
+    FILE *out = fopen("report.txt", "w");
+    if (out == NULL) {
+        perror("report.txt");
+        fclose(in);
+        return 1;
+    }
+    int x, n = 0;
+    long sum = 0;
+    while (fscanf(in, "%d", &x) == 1) {
+        n++;
+        sum += x;
+        fprintf(out, "value %d: %d\\n", n, x);
+    }
+    fprintf(out, "count %d, sum %ld\\n", n, sum);
+    fclose(in);
+    fclose(out);
+    printf("wrote report.txt (%d values)\\n", n);
+    return 0;
+}
+`;
+
+/** Files given to the program before it runs, and the files it left behind. */
+function FileWorkspace({ files, setFiles, last, onExample }: { files: { name: string; content: string }[]; setFiles: (f: { name: string; content: string }[]) => void; last: RunResult | null; onExample: () => void }) {
+  const out: OutFile[] | undefined = last?.stage === 'run' ? last.outFiles : undefined;
+  return (
+    <section className="viz pg-workspace" aria-label="File workspace">
+      <div className="codetrace-title"><b>The program&apos;s folder</b> <span className="badge">real files, created by running your program</span></div>
+      <p className="small muted">Each run starts in an empty folder holding only these files. The program opens them by name, e.g. <code>fopen(&quot;data.txt&quot;, &quot;r&quot;)</code>. <button className="linklike" onClick={onExample}>Load an example program that reads data.txt</button></p>
+      {files.map((f, i) => (
+        <div key={i} className="pg-datafile">
+          <input aria-label="File name" value={f.name} onChange={e => setFiles(files.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
+          <button className="ghost small" aria-label={`Remove ${f.name}`} onClick={() => setFiles(files.filter((_, j) => j !== i))}><X size={12} /></button>
+          <textarea aria-label={`Contents of ${f.name}`} rows={4} value={f.content} onChange={e => setFiles(files.map((x, j) => (j === i ? { ...x, content: e.target.value } : x)))} spellCheck={false} />
+        </div>
+      ))}
+      {files.length < 8 && <button className="ghost small" onClick={() => setFiles([...files, { name: `file${files.length + 1}.txt`, content: '' }])}><Plus size={13} /> Input file</button>}
+      <div className="exprlab-h">After the last run</div>
+      {!out ? <p className="muted small">Run the program (the Run button above) to see the folder afterwards.</p> : out.length === 0 ? <p className="muted small">The folder is empty.</p> : (
+        <ul className="pg-outfiles">
+          {out.map(f => (
+            <li key={f.name}>
+              <b><code>{f.name}</code></b> <span className={`badge ${f.kind === 'created' || f.kind === 'changed' ? 'good' : ''}`}>{f.kind}</span> <small className="muted">{f.size} bytes</small>
+              {f.content !== undefined && <pre className="terminal">{f.content || '(empty)'}{f.truncated ? '\n…' : ''}</pre>}
+              {f.hex && <pre className="terminal" aria-label="first bytes in hexadecimal">{f.hex}{f.truncated || f.size > 256 ? ' …' : ''}</pre>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+const GDB_PRESETS: { label: string; cmds: string }[] = [
+  { label: 'Stop in main and step', cmds: 'break main\nrun\nnext\nnext\ninfo locals' },
+  { label: 'Where did it crash?', cmds: 'run\nbacktrace\ninfo locals' },
+  { label: 'Watch a variable', cmds: 'break main\nrun\nwatch sum\ncontinue\ncontinue' },
+];
+
+/** A real gdb session on the code in the editor, with the learner's commands. */
+function GdbConsole({ snap, available }: { snap: Snapshot; available: boolean }) {
+  const [cmds, setCmds] = useState(GDB_PRESETS[0].cmds);
+  const [busy, setBusy] = useState(false);
+  const [res, setRes] = useState<{ for: string; r: GdbResult } | null>(null);
+  const sig = JSON.stringify([snap, cmds]);
+  async function go() {
+    setBusy(true);
+    let r: GdbResult;
+    try {
+      const x = await fetch('/api/gdb', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...snap, commands: cmds.split('\n').map(c => c.trim()).filter(Boolean) }) });
+      r = await x.json();
+    } catch { r = { stage: 'error', message: 'Could not reach the code runner.' }; }
+    setRes({ for: sig, r }); setBusy(false);
+  }
+  if (!available) return null;
+  return (
+    <section className="viz pg-gdb" aria-label="gdb session">
+      <div className="codetrace-title"><b>Debug with gdb</b> <span className="badge">real gdb session</span></div>
+      <p className="small muted">One command per line. <code>run</code> uses the keyboard input and arguments from the editor. Available: break, run, next, step, continue, finish, print, display, backtrace, frame, up, down, info locals/args, watch, list, x, ptype, delete.</p>
+      <div className="pg-modes">{GDB_PRESETS.map(p => <button key={p.label} className={`chip ${cmds === p.cmds ? 'on' : ''}`} onClick={() => setCmds(p.cmds)}>{p.label}</button>)}</div>
+      <textarea className="pg-gdb-cmds" aria-label="gdb commands, one per line" rows={6} value={cmds} onChange={e => setCmds(e.target.value)} spellCheck={false} />
+      <p><button className="run" onClick={go} disabled={busy}><Bug size={14} /> {busy ? 'Running gdb…' : 'Run gdb'}</button></p>
+      {res && res.for !== sig && <p className="ex-stale">The code, input or commands changed since this session. Run gdb again.</p>}
+      {res && res.for === sig && (res.r.stage === 'gdb' ? <pre className="terminal bv-term">{res.r.transcript}</pre>
+        : res.r.stage === 'compile' ? <pre className="terminal">{res.r.diagnostics}</pre> : <p className="bit-warn">{res.r.message}</p>)}
+    </section>
+  );
+}

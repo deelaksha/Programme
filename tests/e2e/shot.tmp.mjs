@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const p = await b.newPage(); await p.setViewport({ width: 1366, height: 900 });
+await p.goto('http://localhost:3100/playground', { waitUntil: 'networkidle0' });
+await p.evaluate(() => [...document.querySelectorAll('.pg-modes .chip')].find(b => /Memory/.test(b.textContent)).click());
+await p.evaluate(() => { const e = document.querySelector('.pg-main .editor textarea'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(e, '#include <stdio.h>\n\nint main(void)\n{\n    int a = 5, b = 9;\n    int *p = &a;\n    int **q = &p;\n    **q = 7;\n    p = &b;\n    printf("%d %d %d\\n", a, b, *p);\n    return 0;\n}\n'); e.dispatchEvent(new Event('input', { bubbles: true })); });
+await p.click('.pg-trace > .run');
+await p.waitForSelector('.pg-trace .codetrace-code', { timeout: 60000 });
+for (let i = 0; i < 5; i++) await p.evaluate(() => [...document.querySelectorAll('.pg-trace button')].find(b => /Next/i.test(b.getAttribute('aria-label') ?? b.textContent))?.click());
+await (await p.$('.pg-trace')).screenshot({ path: process.argv[2] + '/pg-memory.png' });
+await p.screenshot({ path: process.argv[2] + '/pg-top.png' });
+await b.close();

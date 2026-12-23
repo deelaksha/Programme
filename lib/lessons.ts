@@ -25,6 +25,7 @@ import { lesson as preprocessorLesson } from './lessons/preprocessor';
 import { lesson as filesLesson } from './lessons/files';
 import { lesson as debuggingLesson } from './lessons/debugging';
 import { lesson as practiceMatricesLesson } from './lessons/practice-matrices';
+import { lesson as practicePatternsLesson } from './lessons/practice-patterns';
 import { lesson as practiceNumbersLesson } from './lessons/practice-numbers';
 import { lesson as practiceArraysLesson } from './lessons/practice-arrays';
 import { lesson as practiceStringsLesson } from './lessons/practice-strings';
@@ -119,4 +120,4 @@ export const GROUPS: Record<string, string> = {
 };
 
 /** Lessons in course order. Each lesson lives in lib/lessons/<id>.ts. */
-export const LESSONS: Lesson[] = [headersLesson, mainLesson, memoryLesson, typesOverviewLesson, variablesLesson, charLesson, intLesson, unsignedLesson, stdintLesson, floatLesson, boolLesson, voidLesson, conversionsLesson, operatorsLesson, ioLesson, decisionsLesson, loopsLesson, functionsLesson, arraysLesson, stringsLesson, pointersLesson, structsLesson, dynamicMemoryLesson, preprocessorLesson, filesLesson, debuggingLesson, practiceNumbersLesson, practiceArraysLesson, practiceStringsLesson, practiceMatricesLesson, practiceBitwiseLesson, practiceNetworkingLesson, projectsLesson];
+export const LESSONS: Lesson[] = [headersLesson, mainLesson, memoryLesson, typesOverviewLesson, variablesLesson, charLesson, intLesson, unsignedLesson, stdintLesson, floatLesson, boolLesson, voidLesson, conversionsLesson, operatorsLesson, ioLesson, decisionsLesson, loopsLesson, functionsLesson, arraysLesson, stringsLesson, pointersLesson, structsLesson, dynamicMemoryLesson, preprocessorLesson, filesLesson, debuggingLesson, practiceNumbersLesson, practicePatternsLesson, practiceArraysLesson, practiceStringsLesson, practiceMatricesLesson, practiceBitwiseLesson, practiceNetworkingLesson, projectsLesson];

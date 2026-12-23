@@ -184,7 +184,7 @@ export const COURSE: Record<string, CourseSection[]> = {
     { title: 'Start here', pages: ['introduction'] },
     { title: 'Pointer basics', pages: ['addresses-and-pointer-variables', 'null-and-invalid-pointers', 'pointers-as-function-parameters'] },
     { title: 'Pointers and arrays', pages: ['pointer-arithmetic', 'pointers-and-arrays'] },
-    { title: 'More pointer types', pages: ['const-and-pointers', 'pointers-to-pointers'] },
+    { title: 'More pointer types', pages: ['pointers-to-pointers', 'reading-pointer-declarations', 'const-and-pointers'] },
     { title: 'Getting it right', pages: ['common-pointer-bugs'] },
     { title: 'Practice', pages: ['pointers-practice-and-assessment'] },
     WRAP('real-world-use'),
@@ -224,6 +224,11 @@ export const COURSE: Record<string, CourseSection[]> = {
     { title: 'Automatic checks', pages: ['sanitizers', 'a-debugging-strategy'] },
     { title: 'Practice', pages: ['debugging-practice-and-assessment'] },
     WRAP('real-world-use'),
+  ],
+  'practice-patterns': [
+    { title: 'Start here', pages: ['introduction'] },
+    { title: 'Programs', pages: ['easy', 'medium', 'hard'] },
+    WRAP(),
   ],
   'practice-matrices': [
     { title: 'Start here', pages: ['introduction'] },

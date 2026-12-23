@@ -139,7 +139,7 @@ export const textStats: Block[] = [
     '**Lines** are counted at each `\\n`; a last line without a newline also counts. **Characters** are all bytes read, newlines included.',
     'A **sentence** ends at `.`, `!` or `?` if at least one word came since the previous end, so `...` or `?!` ends only one sentence. Words after the last terminator count as one more sentence.',
     'Print the **longest word** as it appears in the text (the first one if several have the same length) with its length, and the **average word length** with two decimals.',
-    'Print the **top 5 words** in lower case with their counts: highest count first, ties in alphabetical order. Store at most 1000 different words of up to 63 characters each.',
+    'Print the **top 5 words** in lower case with their counts: highest count first, ties in alphabetical order. Store at most 1000 different words of up to 63 characters each; if there are more, print `note: more than 1000 different words; later new words were not counted` after the top words.',
     'For empty input (or input without words), print zeros and `(none)` instead of dividing by zero.',
   ] },
   { t: 'sub', text: 'Concepts you need' },

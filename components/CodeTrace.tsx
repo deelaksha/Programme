@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { CodeEditor, Highlighted } from './CodeEditor';
 import { Inline } from './Inline';
 import { StepControls } from './StepControls';
+import { callTree, countCalls, maxDepth, type CallNode } from '@/lib/callTree';
 
 /** One recorded step: gdb stopped before running `line`. Frames are newest first. */
 type TField = { n: string; t: string; off: number; size: number; bits?: number; bit?: number };
@@ -133,6 +134,8 @@ export function TraceView({ data, code, note = 'Every state above was recorded b
     const pv = pf?.vars.find(x => x.n === v.n);
     return !!pv && pv.v !== v.v && v.v !== null;
   };
+  const tree = useMemo(() => callTree(steps), [steps]);
+  const [showTree, setShowTree] = useState(false);
   if (!s) return <p className="muted small">The program ended before reaching a line of main (no steps).</p>;
   return <>
         <StepControls step={k} count={steps.length} onStep={setK} label="Step" />
@@ -187,6 +190,13 @@ export function TraceView({ data, code, note = 'Every state above was recorded b
             <pre className="ct-out">{s.out || <span className="muted">(nothing yet)</span>}</pre>
           </div>
         </div>
+        {tree && tree.kids.length > 0 && <>
+          <button className="ghost small" onClick={() => setShowTree(v => !v)} aria-expanded={showTree}>{showTree ? 'Hide' : 'Show'} the call tree ({countCalls(tree) - 1} call{countCalls(tree) === 2 ? '' : 's'}, deepest stack {maxDepth(tree)} frames)</button>
+          {showTree && <div className="ct-tree" aria-label="Call tree: every function call in this run; the calls active at this step are highlighted">
+            <CallTreeNode n={tree} k={k} onStep={setK} />
+            <p className="small muted">Each box is one call, with the arguments it received. Calls on the current call stack are highlighted; select a call to jump to the step where it starts.</p>
+          </div>}
+        </>}
         <p className="small muted">
           {k === steps.length - 1 && (data.truncated ? `The recording stops after ${steps.length} steps (the step limit); the real program continues.` : `The program then returns from main with exit status ${data.status ?? 'unknown'}.`)}{' '}
           {note}
@@ -215,4 +225,14 @@ export function CodeTrace({ id, title, code, stdin, args, explain }: { id: strin
       {edit && <CodeEditor id={`trace:${id}`} lessonId="lab" initialCode={code} initialStdin={stdin} initialArgs={args} expected={data?.out} />}
     </section>
   );
+}
+
+function CallTreeNode({ n, k, onStep }: { n: CallNode; k: number; onStep: (k: number) => void }) {
+  const active = k >= n.from && k <= n.to;
+  return <div className={`ct-tnode ${active ? 'on' : ''} ${k > n.to ? 'done' : ''}`}>
+    <button className="ct-tcall" onClick={() => onStep(n.from)} aria-current={active ? 'true' : undefined} title={`steps ${n.from + 1} to ${n.to + 1}`}>
+      <code>{n.fn}({n.args})</code>{k > n.to && <small className="muted"> returned</small>}
+    </button>
+    {n.kids.length > 0 && <div className="ct-tkids">{n.kids.map((c, i) => <CallTreeNode key={i} n={c} k={k} onStep={onStep} />)}</div>}
+  </div>;
 }

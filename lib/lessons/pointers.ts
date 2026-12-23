@@ -323,42 +323,6 @@ int main(void)
       tests: [{ stdin: 'pointer\n' }, { stdin: 'ab\n' }, { stdin: 'x\n' }, { stdin: '\n' }],
       hints: ['`r` starts at `s + strlen(s) - 1`: careful with the empty string, where that would point before the array.', 'Loop while `l < r`.'] },
 
-    /* ───────────────────────── const ───────────────────────── */
-    { t: 'h', slug: 'const-and-pointers', text: 'const and pointers', id: 'const-pointers' },
-    { t: 'p', text: 'A pointer declaration involves two objects, the pointer and the thing it points to, and `const` can apply to either. Read the declaration from the name outwards: `const` applies to what is immediately to its left, or to its right if nothing is on the left ([[kw:const]]).' },
-    { t: 'table', head: ['Declaration', '`*p = …`', '`p = …`', 'Use'], rows: [
-      ['`int *p`', 'yes', 'yes', 'ordinary pointer'],
-      ['`const int *p` (= `int const *p`)', '**no**', 'yes', 'read-only access to the data: function parameters such as `strlen(const char *s)`'],
-      ['`int *const p`', 'yes', '**no**', 'a pointer fixed to one object: hardware registers'],
-      ['`const int *const p`', 'no', 'no', 'both fixed'],
-    ] },
-    { t: 'p', text: 'A `T *` converts to `const T *` automatically (adding a promise is safe), but not the other way round without a cast. Mark pointer parameters `const` whenever the function only reads through them: the compiler catches accidental writes and callers can pass read-only data.' },
-    { t: 'example', id: 'pointers-const-1', title: 'What const forbids', explain: 'The commented-out lines are compile errors; uncomment one to see the message, "assignment of read-only location".',
-      code: `#include <stdio.h>
-
-int count_char(const char *s, char c)
-{
-    int n = 0;
-    for (; *s != '\\0'; s++)        /* moving s is fine */
-        if (*s == c)
-            n++;
-    /* *s = 'x';                       error: the data is const */
-    return n;
-}
-
-int main(void)
-{
-    int x = 1, y = 2;
-    const int *read_only = &x;
-    int *const fixed = &x;
-    read_only = &y;                 /* fine: the pointer can move */
-    /* *read_only = 5;                 error */
-    *fixed = 7;                     /* fine: the data can change */
-    /* fixed = &y;                     error */
-    printf("x = %d, *read_only = %d, l's in \\"hello world\\" = %d\\n", x, *read_only, count_char("hello world", 'l'));
-    return 0;
-}` },
-
     /* ───────────────────────── double ───────────────────────── */
     { t: 'h', slug: 'pointers-to-pointers', text: 'Pointers to pointers (double pointers)', id: 'double-pointers' },
     { t: 'p', text: 'A pointer is a variable, so it has an address too, and that address can be stored in a **pointer to a pointer**: `int **pp = &p;`. `*pp` is `p`, and `**pp` is what `p` points to. Two uses are common:' },
@@ -401,6 +365,317 @@ int main(int argc, char **argv)
     printf("**p = '%c', *(p + 1) = \\"%s\\"\\n", **p, *(p + 1));
     return 0;
 }` },
+
+    /* ───────────────────────── declarations ───────────────────────── */
+    { t: 'h', slug: 'reading-pointer-declarations', text: 'Reading pointer declarations', id: 'pointer-declarations' },
+    { t: 'p', text: 'C declarations are written the way the variable is **used**: `int *p` says "`*p` is an `int`", and `int (*p)[5]` says "`(*p)[i]` is an `int`". Once you have more than one `*`, `[]` or `()` in a declaration, read it with the **right-left rule** (also called the spiral rule):' },
+    { t: 'list', items: [
+      'Start at the **name** of the variable.',
+      'Look **right**: `[N]` reads "array of N", `(…)` reads "function taking … returning". Keep going right until you reach a `)` or the end.',
+      'Then look **left**: `*` reads "pointer to", `const` reads "const", and finally the base type.',
+      'When you hit a parenthesis, finish everything inside it first, then step outside and continue: right first, then left.',
+    ] },
+    { t: 'p', text: 'The key fact is that `[]` and `()` bind tighter than `*`. So `int *p[5]` is read "p is an **array of 5** pointers to int" (right first), while the parentheses in `int (*p)[5]` force "p is a **pointer to** an array of 5 ints". The same goes for functions: `int *f(void)` is a function returning `int *`, and `int (*f)(void)` is a pointer to a function returning `int`.' },
+    { t: 'table', head: ['Declaration', 'Read as', '`sizeof p` (x86-64)', 'What `p + 1` moves by', 'Typical use'], rows: [
+      ['`int *p`', 'p is a pointer to int', '8', '4 bytes (one `int`)', 'point at one `int`, walk an `int` array'],
+      ['`int **p`', 'p is a pointer to a pointer to int', '8', '8 bytes (one `int *`)', 'change the caller\'s pointer; walk an array of pointers ([[double-pointers]])'],
+      ['`int *p[5]`', 'p is an array of 5 pointers to int', '40', '8 bytes (`p` decays to `int **`)', 'a table of strings of different lengths, like `argv`'],
+      ['`int (*p)[5]`', 'p is a pointer to an array of 5 ints', '8', '20 bytes (one whole row)', 'the rows of a 2-D array `int m[][5]` ([[arrays-2d]])'],
+      ['`int *f(void)`', 'f is a function returning a pointer to int', 'not an object: `sizeof` is invalid', 'not allowed', 'a function that hands back an address'],
+      ['`int (*f)(void)`', 'f is a pointer to a function returning int', '8', 'not allowed in standard C', 'callbacks, such as the comparison function of `qsort`'],
+    ] },
+    { t: 'p', text: 'The sizes and steps above were measured with gcc on x86-64 Linux. Every object pointer is 8 bytes there; what differs is the **pointed-to type**, and that decides how far `p + 1` moves ([[pointer-arithmetic]]). The example below prints the step in bytes by converting both pointers to `char *` and subtracting them.' },
+    { t: 'example', id: 'pointers-decl-sizes', title: 'Sizes and step sizes of four declarations',
+      explain: 'All the pointers are 8 bytes, but the array of 5 pointers is 40. The step of `p + 1` is the size of what `p` points to: an `int` (4), an `int *` (8), an `int *` again for the decayed array (8), and a whole `int[5]` (20) for the pointer to an array.',
+      code: `#include <stdio.h>
+
+int main(void)
+{
+    int x = 0, *ip = &x, **ipp = &ip;
+    int *arr_of_ptrs[5] = {0};
+    int five[5] = {0};
+    int (*ptr_to_arr)[5] = &five;
+
+    printf("sizeof(int *)       = %zu, p + 1 moves %td bytes\\n",
+           sizeof ip, (char *)(ip + 1) - (char *)ip);
+    printf("sizeof(int **)      = %zu, p + 1 moves %td bytes\\n",
+           sizeof ipp, (char *)(ipp + 1) - (char *)ipp);
+    printf("sizeof(int *[5])    = %zu, p + 1 moves %td bytes\\n",
+           sizeof arr_of_ptrs, (char *)(arr_of_ptrs + 1) - (char *)arr_of_ptrs);
+    printf("sizeof(int (*)[5])  = %zu, p + 1 moves %td bytes\\n",
+           sizeof ptr_to_arr, (char *)(ptr_to_arr + 1) - (char *)ptr_to_arr);
+    printf("sizeof *ptr_to_arr  = %zu (the whole array it points to)\\n", sizeof *ptr_to_arr);
+    return 0;
+}` },
+    { t: 'sub', text: 'An array of pointers: ragged strings' },
+    { t: 'p', text: 'An array of `char *` stores only the **addresses** of the strings, so every string can have its own length ("ragged"). A 2-D `char` array instead stores the characters themselves, and every row must be as long as the longest string. String literals are read-only, so the pointers are declared `const char *` ([[string-literals]]).' },
+    { t: 'example', id: 'pointers-decl-ragged', title: 'An array of pointers to strings',
+      explain: '`names` is 4 pointers (32 bytes); the characters live in the string literals elsewhere. `grid` holds the characters in 4 rows of 13, the size the longest name needs. `names[3][1]` first picks the pointer `names[3]`, then the character at index 1 of that string.',
+      code: `#include <stdio.h>
+#include <string.h>
+
+int main(void)
+{
+    const char *names[4] = { "lo", "eth0", "wlan0", "bridge-mgmt0" };  /* 4 pointers */
+    char grid[4][13] = { "lo", "eth0", "wlan0", "bridge-mgmt0" };  /* 4 rows of 13 chars */
+
+    for (int i = 0; i < 4; i++)
+        printf("names[%d] = %-13s strlen %zu\\n", i, names[i], strlen(names[i]));
+    printf("sizeof names = %zu (4 pointers), sizeof grid = %zu (4 x 13 chars)\\n",
+           sizeof names, sizeof grid);
+    printf("names[3][1] = '%c', *names[2] = '%c'\\n", names[3][1], *names[2]);
+    return 0;
+}` },
+    { t: 'sub', text: 'A pointer to an array: walking the rows of a 2-D array' },
+    { t: 'p', text: 'A 2-D array `int m[3][5]` is an array of 3 rows, each an `int[5]`. In an expression `m` decays to a pointer to its first **row**, whose type is `int (*)[5]`. Incrementing such a pointer moves a whole row (20 bytes). This is also what a function parameter written `int m[][5]` really is.' },
+    { t: 'example', id: 'pointers-decl-rows', title: 'Walking a 2-D array row by row',
+      explain: '`row` starts at `m[0]`; `*row` is the whole current row, so `(*row)[c]` is one element. `row++` moves to the next row, 20 bytes further. `row[2][4]` works too, because `row[2]` is `*(row + 2)`, the third row.',
+      code: `#include <stdio.h>
+
+int main(void)
+{
+    int m[3][5] = {
+        { 1,  2,  3,  4,  5},
+        { 6,  7,  8,  9, 10},
+        {11, 12, 13, 14, 15},
+    };
+    int (*row)[5] = m;          /* m decays to &m[0]: a pointer to the first row */
+
+    for (int r = 0; r < 3; r++, row++) {
+        int sum = 0;
+        for (int c = 0; c < 5; c++)
+            sum += (*row)[c];   /* or row[0][c] */
+        printf("row %d: first %2d, sum %d\\n", r, (*row)[0], sum);
+    }
+    row = m;
+    printf("row + 1 is %td bytes further; row[2][4] = %d\\n",
+           (char *)(row + 1) - (char *)row, row[2][4]);
+    return 0;
+}` },
+    { t: 'sub', text: 'A pointer to a pointer: changing the caller\'s pointer' },
+    { t: 'example', id: 'pointers-decl-caller', title: 'Moving the caller\'s cursor',
+      explain: '`skip_spaces_copy` moves its own copy of the pointer, so `p` in `main` does not move. `skip_spaces` receives `&p`, a `const char **`: `*cursor` is `main`\'s `p`, and `(*cursor)++` moves it. `**cursor` is the character it points to.',
+      code: `#include <stdio.h>
+
+/* Moves the caller's pointer past leading spaces. */
+void skip_spaces(const char **cursor)
+{
+    while (**cursor == ' ')
+        (*cursor)++;
+}
+
+/* Only gets a copy of the pointer: the caller's pointer does not move. */
+void skip_spaces_copy(const char *cursor)
+{
+    while (*cursor == ' ')
+        cursor++;
+}
+
+int main(void)
+{
+    const char *line = "   show ip route";
+    const char *p = line;
+    skip_spaces_copy(p);
+    printf("after copy version:  p is %td chars in\\n", p - line);
+    skip_spaces(&p);
+    printf("after &p version:    p is %td chars in, rest \\"%s\\"\\n", p - line, p);
+    return 0;
+}` },
+    { t: 'trace', id: 'pointers-trace-lab', title: 'Pointer lab: two levels of indirection', addrs: true,
+      explain: '`p` points to `a` (**→ a**) and `q` points to `p` (**→ p**). `**q = 10` follows both arrows and writes `a`. `*q = &b` follows one arrow and changes `p` itself, which now shows **→ b**. The second `**q = 20` therefore writes `b`, and `a` keeps 10.',
+      code: `#include <stdio.h>
+
+int main(void)
+{
+    int a = 1, b = 2, *p = &a, **q = &p;
+    **q = 10;
+    *q = &b;
+    **q = 20;
+    printf("a = %d, b = %d, *p = %d\\n", a, b, *p);
+    return 0;
+}` },
+    { t: 'sub', text: 'Function declarations' },
+    { t: 'p', text: '`int *f(void)` declares a function; `int (*fp)(void)` declares a variable that can hold the address of such a function. A function\'s name decays to a pointer to it, so `fp = answer;` needs no `&`, and `fp()` calls it.' },
+    { t: 'example', id: 'pointers-decl-functions', title: 'A function returning a pointer, and a pointer to a function',
+      explain: '`next_slot` returns the address of a `static` variable, which lives for the whole program, so the pointer stays valid after the return. `fp` is an ordinary 8-byte variable holding the address of `answer`.',
+      code: `#include <stdio.h>
+
+static int counter = 41;
+
+int *next_slot(void)            /* function returning int *            */
+{
+    return &counter;
+}
+
+int answer(void)
+{
+    return 42;
+}
+
+int main(void)
+{
+    int (*fp)(void) = answer;   /* pointer to a function returning int  */
+    int *ip = next_slot();
+    *ip += 1;
+    printf("counter = %d, fp() = %d, sizeof fp = %zu\\n", counter, fp(), sizeof fp);
+    return 0;
+}` },
+    { t: 'sub', text: 'Common mistakes' },
+    { t: 'list', items: [
+      '`int* a, b;` declares **one** pointer: the `*` belongs to `a` only, and `b` is a plain `int`. Write `int *a, *b;` or, better, one declaration per line.',
+      'Confusing `int *p[5]` (5 pointers, 40 bytes) with `int (*p)[5]` (one pointer to a row). Read from the name: right before left, unless parentheses say otherwise.',
+      'Passing a 2-D array `int m[3][5]` to a parameter `int **p`: the types are incompatible (gcc warns), because `m` decays to `int (*)[5]`, not `int **`. There are no pointers stored in `m`.',
+      'Writing `*p++` when you mean `(*p)++`, and `*q = …` when you mean `**q = …`: count the stars to know which object you change.',
+    ] },
+    { t: 'example', id: 'pointers-decl-mistake', title: 'int* a, b declares one pointer',
+      explain: '`sizeof b` is 4: `b` is an `int`, although the declaration reads as if `int*` were its type. `c` and `d` are both pointers because each has its own `*`.',
+      code: `#include <stdio.h>
+
+int main(void)
+{
+    int* a, b;        /* a is int *, b is plain int */
+    int *c, *d;       /* both pointers */
+    int x = 7;
+    a = &x;
+    b = x;
+    c = d = &x;
+    printf("sizeof a = %zu, sizeof b = %zu, sizeof c = %zu, sizeof d = %zu\\n",
+           sizeof a, sizeof b, sizeof c, sizeof d);
+    printf("*a = %d, b = %d, *c + *d = %d\\n", *a, b, *c + *d);
+    return 0;
+}` },
+
+    /* ───────────────────────── const ───────────────────────── */
+    { t: 'h', slug: 'const-and-pointers', text: 'const and pointers', id: 'const-pointers' },
+    { t: 'p', text: 'A pointer declaration involves two objects, the pointer and the thing it points to, and `const` can apply to either. Read the declaration from the name outwards: `const` applies to what is immediately to its left, or to its right if nothing is on the left ([[kw:const]]).' },
+    { t: 'p', text: 'The right-left rule from [[pointer-declarations]] gives the same answer. Start at `p` and read leftwards:' },
+    { t: 'list', items: [
+      '`const int *p` and `int const *p`: "p is a pointer to an int that is const". The two spellings mean exactly the same; `const` is on the **data** side of the `*`.',
+      '`int *const p`: "p is a const pointer to int". The `const` is right next to the name, on the **pointer** side of the `*`.',
+      '`const int *const p`: "p is a const pointer to a const int". Neither may change.',
+    ] },
+    { t: 'table', head: ['Declaration', '`*p = …` (change the data)', '`p = …` / `p++` (move the pointer)', 'Use'], rows: [
+      ['`int *p`', 'yes', 'yes', 'ordinary pointer'],
+      ['`const int *p` (= `int const *p`)', '**no**', 'yes', 'read-only access to the data: function parameters such as `strlen(const char *s)`'],
+      ['`int *const p`', 'yes', '**no**', 'a pointer fixed to one object: hardware registers'],
+      ['`const int *const p`', '**no**', '**no**', 'both fixed: a fixed pointer to read-only data'],
+    ] },
+    { t: 'p', text: 'A pointer to const only restricts access **through that pointer**. If the object itself is not const, it can still be changed by other means, and the pointer then sees the new value (the second example below shows this).' },
+    { t: 'p', text: 'A `T *` converts to `const T *` automatically (adding a promise is safe), but not the other way round without a cast. Mark pointer parameters `const` whenever the function only reads through them: the compiler catches accidental writes and callers can pass read-only data.' },
+    { t: 'example', id: 'pointers-const-1', title: 'What const forbids', explain: 'The commented-out lines are compile errors; uncomment one to see the message: "assignment of read-only location" for a write through a pointer to const, "assignment of read-only variable" for moving a const pointer.',
+      code: `#include <stdio.h>
+
+int count_char(const char *s, char c)
+{
+    int n = 0;
+    for (; *s != '\\0'; s++)        /* moving s is fine */
+        if (*s == c)
+            n++;
+    /* *s = 'x';                       error: the data is const */
+    return n;
+}
+
+int main(void)
+{
+    int x = 1, y = 2;
+    const int *read_only = &x;
+    int *const fixed = &x;
+    read_only = &y;                 /* fine: the pointer can move */
+    /* *read_only = 5;                 error */
+    *fixed = 7;                     /* fine: the data can change */
+    /* fixed = &y;                     error */
+    printf("x = %d, *read_only = %d, l's in \\"hello world\\" = %d\\n", x, *read_only, count_char("hello world", 'l'));
+    return 0;
+}` },
+    { t: 'sub', text: 'The forbidden operations' },
+    { t: 'p', text: 'This file tries all four forbidden operations at once. It does not compile, so it is shown here as plain code:' },
+    { t: 'code', caption: 'err.c', code: `#include <stdio.h>
+
+int main(void)
+{
+    int x = 1, y = 2;
+    const int *pc = &x;        /* pointer to const int */
+    int *const cp = &x;        /* const pointer to int */
+    const int *const cc = &x;  /* const pointer to const int */
+    *pc = 5;
+    cp = &y;
+    *cc = 5;
+    cc = &y;
+    printf("%d %d %d\\n", *pc, *cp, *cc);
+    return 0;
+}` },
+    { t: 'p', text: 'gcc reports (gcc 13, `gcc -std=c17 -Wall -Wextra -c err.c`):' },
+    { t: 'code', code: `err.c: In function 'main':
+err.c:9:9: error: assignment of read-only location '*pc'
+    9 |     *pc = 5;
+      |         ^
+err.c:10:8: error: assignment of read-only variable 'cp'
+   10 |     cp = &y;
+      |        ^
+err.c:11:9: error: assignment of read-only location '*(const int *)cc'
+   11 |     *cc = 5;
+      |         ^
+err.c:12:8: error: assignment of read-only variable 'cc'
+   12 |     cc = &y;
+      |        ^` },
+    { t: 'p', text: '"read-only **location**" means a write through a pointer to const data; "read-only **variable**" means an assignment to a pointer that is itself const. These are errors, not warnings: the program is not built.' },
+    { t: 'sub', text: 'Why string functions take const char *' },
+    { t: 'p', text: 'The standard library declares every parameter it only reads as a pointer to const: `size_t strlen(const char *s)`, `int strcmp(const char *s1, const char *s2)`, and the source of `char *strcpy(char *dest, const char *src)`. That is a promise in the type: the function will not change your string. It also means you can pass **anything**: a `char` array, a `const char` array, or a string literal. A function that takes plain `char *` cannot be given read-only data without a warning.' },
+    { t: 'example', id: 'pointers-const-2', title: 'A const char * parameter accepts every kind of string',
+      explain: '`count_vowels` takes `const char *`, so it accepts the modifiable `name`, the read-only `motd` and the string behind `banner`. `view` is a pointer to const, but `name` itself is not const: after `name[0] = \'I\'`, `view` sees the capital I. Moving `view` is allowed because the pointer itself is not const.',
+      code: `#include <stdio.h>
+#include <string.h>
+
+size_t count_vowels(const char *s)       /* promises not to write through s */
+{
+    size_t n = 0;
+    for (; *s != '\\0'; s++)              /* s itself may move */
+        if (strchr("aeiou", *s) != NULL)
+            n++;
+    return n;
+}
+
+int main(void)
+{
+    char name[] = "interface";           /* modifiable array */
+    const char motd[] = "welcome";       /* read-only array */
+    const char *const banner = "router"; /* neither the pointer nor the text may change */
+
+    printf("vowels: %zu %zu %zu\\n", count_vowels(name), count_vowels(motd), count_vowels(banner));
+    const char *view = name;             /* char * -> const char *: automatic */
+    name[0] = 'I';                       /* name is not const: still allowed */
+    printf("view sees \\"%s\\"\\n", view);
+    view += 2;                           /* moving a pointer to const: fine */
+    printf("after view += 2: \\"%s\\", strlen(banner) = %zu\\n", view, strlen(banner));
+    return 0;
+}` },
+    { t: 'p', text: 'The other direction is the dangerous one. If `upcase(char *s)` writes to its argument and you pass the `const char motd[]`, gcc reports:' },
+    { t: 'code', code: `up.c:12:12: warning: passing argument 1 of 'upcase' discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+   12 |     upcase(motd);
+      |            ^~~~
+up.c:3:19: note: expected 'char *' but argument is of type 'const char *'
+    3 | void upcase(char *s)
+      |             ~~~~~~^` },
+    { t: 'sub', text: 'char * to const char * is fine; char ** to const char ** is not' },
+    { t: 'p', text: 'Converting `char *` to `const char *` only adds a promise, so it happens automatically. You might expect `char **` to convert to `const char **` in the same way, but C does not allow it implicitly, because it would open a hole in `const`:' },
+    { t: 'code', caption: 'hole.c', code: `#include <stdio.h>
+
+int main(void)
+{
+    const char greeting[] = "hi";
+    char *s;
+    const char **pp = &s;      /* suppose this were allowed...      */
+    *pp = greeting;            /* ...then s points to const data    */
+    s[0] = 'H';                /* ...and this writes to it          */
+    printf("%s\\n", greeting);
+    return 0;
+}` },
+    { t: 'p', text: 'Through `pp`, the assignment `*pp = greeting` stores the address of read-only data into `s`, a plain `char *`, with no cast anywhere; `s[0] = \'H\'` would then modify a const array. gcc reports:' },
+    { t: 'code', code: `hole.c: In function 'main':
+hole.c:7:23: warning: initialization of 'const char **' from incompatible pointer type 'char **' [-Wincompatible-pointer-types]
+    7 |     const char **pp = &s;      /* suppose this were allowed...      */
+      |                       ^` },
+    { t: 'p', text: 'gcc 13 reports this as a warning and still builds the program; treat it as an error. C adds `const` implicitly only at the **first** level of pointing; even `char **` to `const char *const *`, which would be safe, gets the same warning from gcc in C (C++ allows it). Where a function needs a `const char **` parameter, pass the address of a `const char *` variable, as `skip_spaces(&p)` does in [[pointer-declarations]].' },
 
     /* ───────────────────────── bugs ───────────────────────── */
     { t: 'h', slug: 'common-pointer-bugs', text: 'Common pointer bugs', id: 'pointer-bugs' },

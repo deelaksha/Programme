@@ -269,6 +269,72 @@ await check('progress: a new learner on the last page of the course gets no comp
   await p.close();
 });
 
+/* ───────── playground, workspaces, dashboard ───────── */
+
+const setValue = (p, sel, v) => p.$eval(sel, (e, v) => { const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(e, v); e.dispatchEvent(new Event('input', { bubbles: true })); }, v);
+
+await check('playground: run, live step-by-step recording, stale after an edit, multi-file build, sanitizer, history', async () => {
+  const p = await page();
+  p.on('dialog', d => d.accept());
+  await go(p, '/playground');
+  await p.click('.pg-main .editor .run');
+  await p.waitForFunction(() => /Hello, world!/.test(document.querySelector('.pg-main .terminal')?.innerText ?? ''), { timeout: 60000 });
+  await p.waitForFunction(() => document.querySelectorAll('.pg-side .pg-list')[1]?.innerText.includes('exit 0'));
+  // step mode: a live gdb recording of exactly this code
+  await p.evaluate(() => [...document.querySelectorAll('.pg-modes .chip')].find(b => /Step by step/.test(b.textContent)).click());
+  await p.click('.pg-trace > .run');
+  await p.waitForSelector('.pg-trace .codetrace-code', { timeout: 60000 });
+  assert(/live gdb recording/.test(await text(p, '.pg-trace')), 'not labelled as a live recording');
+  await setValue(p, '.pg-main .editor textarea', '#include <stdio.h>\nint main(void)\n{\n    int a = 4;\n    a *= 2;\n    printf("%d\\n", a);\n    return 0;\n}\n');
+  await p.waitForSelector('.pg-trace .ex-stale');
+  assert(!(await p.$('.pg-trace .codetrace-code')), 'an old recording is shown for changed code');
+  await p.click('.pg-trace > .run');
+  await p.waitForFunction(() => document.querySelector('.pg-trace .codetrace-code')?.innerText.includes('a *= 2'), { timeout: 60000 });
+  // multi-file
+  await p.evaluate(() => [...document.querySelectorAll('.pg-modes .chip')].find(b => /Multi-file/.test(b.textContent)).click());
+  await p.evaluate(() => [...document.querySelectorAll('.pg-files button.run')][0].click());
+  await p.waitForFunction(() => /calls so far: 2/.test(document.querySelector('.pg-files .terminal')?.innerText ?? ''), { timeout: 60000 });
+  // debugging: sanitizers report an out-of-bounds read with its line
+  await p.evaluate(() => [...document.querySelectorAll('.pg-modes .chip')].find(b => /Debugging/.test(b.textContent)).click());
+  await setValue(p, '.pg-main .editor textarea', '#include <stdio.h>\nint main(void)\n{\n    int a[3] = {1, 2, 3};\n    int i = 3;\n    printf("%d\\n", a[i]);\n    return 0;\n}\n');
+  await p.click('.pg-main .editor .run');
+  await p.waitForFunction(() => /out of bounds|stack-buffer-overflow/.test(document.querySelector('.pg-main .output-region, .pg-main .editor')?.innerText ?? ''), { timeout: 60000 });
+  await p.close();
+});
+
+await check('playground: an example opens in the playground with its code and a way back', async () => {
+  const p = await page();
+  await go(p, '/learn/main/the-return-value-exit-status');
+  const code = await p.$eval('.lesson .editor textarea', e => e.value);
+  await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }), p.click('.lesson .editor button[aria-label="Open in the playground"]')]);
+  assert(p.url().endsWith('/playground'), p.url());
+  await p.waitForFunction(c => document.querySelector('.pg-main .editor textarea')?.value === c, {}, code);
+  const back = await p.$eval('.pg-back', a => a.getAttribute('href'));
+  assert(back.startsWith('/learn/main/the-return-value-exit-status#ex-'), back);
+  await p.close();
+});
+
+await check('workspace and dashboard: an exercise has its own page; solving it shows on /progress; resetting the lesson clears it', async () => {
+  const p = await page();
+  p.on('dialog', d => d.accept());
+  await go(p, '/practice/headers/asm-headers-ex-cube');
+  assert(/See it in the lesson/.test(await text(p, '.part-head')), 'no link to the lesson');
+  await p.evaluate(() => {
+    const k = 'clearn:progress:v3';
+    const v = JSON.parse(localStorage.getItem(k) ?? '{"v":3,"visited":[],"completed":[],"incomplete":[],"examples":[],"visuals":[],"attempted":[],"solved":[],"quizzes":[]}');
+    v.attempted.push('asm-headers-ex-missing-prototype'); v.solved.push('asm-headers-ex-cube'); v.visited.push('headers/introduction');
+    localStorage.setItem(k, JSON.stringify(v));
+  });
+  await go(p, '/progress');
+  assert(/1 of \d+ Exercises solved/.test(await text(p, '.pd-totals')), await text(p, '.pd-totals'));
+  assert((await text(p, '.pd-review')).includes('A function called before the compiler has seen it'), 'the unsolved attempt is not listed for review');
+  await p.click('button[aria-label="Reset progress in Header files"]').catch(async () => {
+    const b = await p.$$('.pd-table button'); await b[0].click();
+  });
+  await p.waitForFunction(() => /0 of \d+ Exercises solved/.test(document.querySelector('.pd-totals').innerText.replace(/\s+/g, ' ')));
+  await p.close();
+});
+
 /* ───────── editor and runner ───────── */
 
 await check('editor: run, stale output, reset needs confirmation, runner failure → retry, cancel', async () => {

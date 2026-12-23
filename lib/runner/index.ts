@@ -1,5 +1,5 @@
-import { GCC_FLAGS, runLocal, traceLocal } from './local.mjs';
-import type { RunRequest, RunResult, RunnerInfo, RunnerName, TraceResult } from './types';
+import { GCC_FLAGS, gdbLocal, runLocal, traceLocal } from './local.mjs';
+import type { GdbResult, RunRequest, RunResult, RunnerInfo, RunnerName, TraceResult } from './types';
 
 /*
  * Which runner executes code:
@@ -17,9 +17,10 @@ export function selectRunner(): RunnerName {
 export function runnerInfo(): RunnerInfo {
   const r = selectRunner();
   // Step-by-step (gdb), multi-file builds and sanitizers need the site's own gcc: Compiler Explorer runs one file only.
-  if (r === 'godbolt') return { runner: r, label: 'Compiler Explorer (godbolt.org)', thirdParty: true, url: 'https://godbolt.org/', can: { trace: false, files: false, sanitize: false } };
-  if (r === 'remote') return { runner: r, label: 'this site’s own runner', thirdParty: false, can: { trace: true, files: true, sanitize: true } };
-  return { runner: r, label: 'gcc on this machine', thirdParty: false, can: { trace: true, files: true, sanitize: true } };
+  if (r === 'godbolt') return { runner: r, label: 'Compiler Explorer (godbolt.org)', thirdParty: true, url: 'https://godbolt.org/', can: { trace: false, files: false, sanitize: false, gdb: false, workspace: false } };
+  const all = { trace: true, files: true, sanitize: true, gdb: true, workspace: true };
+  if (r === 'remote') return { runner: r, label: 'this site’s own runner', thirdParty: false, can: all };
+  return { runner: r, label: 'gcc on this machine', thirdParty: false, can: all };
 }
 
 /** Overall budget for one request, below the platform's function limit (maxDuration in the route). */
@@ -29,8 +30,25 @@ export async function run(req: RunRequest): Promise<RunResult> {
   const r = selectRunner();
   if (r === 'local') return runLocal(req);
   if (r === 'remote') return runRemote(req);
-  if (req.files || req.sanitize) return { stage: 'error', message: 'Multi-file programs and sanitizers need the site’s own runner; this deployment compiles with Compiler Explorer, one file at a time.', runner: r };
+  if (req.files || req.sanitize || req.dataFiles) return { stage: 'error', message: 'Multi-file programs and sanitizers need the site’s own runner; this deployment compiles with Compiler Explorer, one file at a time.', runner: r };
   return runGodbolt(req);
+}
+
+/** A gdb session with the learner's commands (local gcc or the self-hosted runner only). */
+export async function gdbSession(req: RunRequest & { commands: string[] }): Promise<GdbResult> {
+  const r = selectRunner();
+  if (r === 'local') return gdbLocal(req);
+  if (r === 'godbolt') return { stage: 'error', message: 'A gdb session needs the site’s own runner; this deployment compiles with Compiler Explorer, which has no debugger. The recorded gdb sessions in the Debugging lesson still show real output.' };
+  try {
+    const res = await fetch(process.env.RUNNER_URL!.replace(/\/+$/, '') + '/gdb', {
+      method: 'POST', headers: { 'content-type': 'application/json', ...(process.env.RUNNER_TOKEN ? { authorization: `Bearer ${process.env.RUNNER_TOKEN}` } : {}) },
+      body: JSON.stringify(req), signal: AbortSignal.timeout(DEADLINE_MS), cache: 'no-store',
+    });
+    if (!res.ok) return { stage: 'error', message: `The runner answered with HTTP ${res.status}.` };
+    return await res.json() as GdbResult;
+  } catch {
+    return { stage: 'error', message: 'The runner did not answer in time. Please try again.' };
+  }
 }
 
 /** A live gdb recording of the program (local gcc or the self-hosted runner only). */

@@ -689,7 +689,7 @@ int main(void)
     free(arr);
     return 0;
 }
-`, stdin: '1 2 3 4 5 6 7 8 9 10\n', tryThis: ['Grow by `cap + 1` instead of `cap * 2` and count the resizes.', 'Start with `arr = NULL` instead of the `malloc` call: the first `realloc(NULL, n)` acts like `malloc`.'] },
+`, stdin: '1 2 3 4 5 6 7 8 9 10\n', tryThis: ['Grow by `cap + 1` instead of `cap * 2` and count the resizes.', 'Start with `cap = 0` and `arr = NULL` (no `malloc`), and grow to `cap ? cap * 2 : 2`: the first `realloc(NULL, ...)` acts like `malloc`.'] },
       { t: 'example', id: 'functions/realloc-2', edge: true, title: 'When realloc fails, the old block survives', explain: 'The block holds 10, 20, 30, 40. The program then asks to grow it to the number of bytes read from the input, 10^18, which no x86-64 process can have. `realloc` returns `NULL`, `tmp` stays `NULL`, and `arr` still points to the unchanged data, which is printed and then freed. Shrinking to 2 elements succeeds and keeps the first two values. Had the code written `arr = realloc(arr, ...)`, the failure would have overwritten `arr` with `NULL` and leaked the block.',
         code: `#include <stdio.h>
 #include <stdlib.h>

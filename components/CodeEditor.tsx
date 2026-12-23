@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Check, ChevronDown, SquareChevronRight, CircleCheck, Eye, EyeOff, Lightbulb, CircleX, Clock, Copy, Download, Eraser, FileCode2, Info, Keyboard, Maximize2, Minimize2, Play, RefreshCw, RotateCcw, Square, SquareTerminal, TriangleAlert } from 'lucide-react';
 import { highlightC } from '@/lib/highlight';
+import { slug } from '@/lib/slug';
 import { EXPECTED_ENV } from '@/lib/expected';
 import { progress } from '@/lib/progress';
 import type { RunnerInfo, RunResult as ApiResult } from '@/lib/runner/types';
@@ -69,7 +70,9 @@ export function endedAsIntended(r: RunResult, want: ExpectedOutcome = {}) {
   return !r.signal && r.exitCode === (want.status ?? 0);
 }
 
-export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArgs, expected, outcome, showHint, track = true, onChange, onResult, sanitize }: {
+export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArgs, expected, outcome, showHint, track = true, onChange, onResult, sanitize, extra }: {
+  /** extra request fields, e.g. the file workspace's data files */
+  extra?: Record<string, unknown>;
   /** the playground: follows edits, records runs, and can compile with sanitizers */
   onChange?: (s: { code: string; stdin: string; args: string }) => void;
   onResult?: (r: RunResult, ran: { code: string; stdin: string; args: string }) => void;
@@ -146,7 +149,7 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
     try {
       const res = await fetch('/api/run', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ code, stdin, args, ...(sanitize ? { sanitize } : {}) }), signal: ctrl.signal,
+        body: JSON.stringify({ code, stdin, args, ...(sanitize ? { sanitize } : {}), ...extra }), signal: ctrl.signal,
       });
       let data: RunResult | null = null;
       try { data = await res.json(); } catch { /* not JSON */ }
@@ -175,6 +178,13 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
     const sameInput = snapshot.stdin === (initialStdin ?? '') && snapshot.args === (initialArgs ?? '');
     const sameOutput = expected === undefined || outcome?.varies || (next.stage === 'run' && next.stdout === expected);
     if (track && endedAsIntended(next, outcome) && sameInput && sameOutput) progress.exampleSucceeded(id);
+  }
+
+  /** Hands the code, input and arguments to /playground, with the way back to this editor. */
+  function openInPlayground() {
+    const h1 = document.querySelector('h1')?.textContent?.trim();
+    sessionStorage.setItem('clearn:playground:import', JSON.stringify({ code, stdin, args, title: h1 || 'the lesson', back: `${window.location.pathname}#ex-${slug(id)}` }));
+    window.location.assign('/playground');
   }
 
   function cancel() {
@@ -259,6 +269,7 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
         <button className="ghost" onClick={() => setShowArgs(v => !v)} aria-pressed={showArgs} title="Command-line arguments passed to main(argc, argv)"><SquareChevronRight size={14} /> <span className="lbl">Args</span></button>
         <button className="ghost" onClick={copy} title="Copy code">{copied ? <Check size={14} /> : <Copy size={14} />} <span className="lbl">{copied ? 'Copied' : 'Copy'}</span></button>
         <button className="ghost" onClick={download} title="Download as main.c" aria-label="Download as main.c"><Download size={14} /></button>
+        {!onChange && <button className="ghost" onClick={openInPlayground} title="Open this program in the playground (step through it, inspect memory, debug)" aria-label="Open in the playground"><SquareTerminal size={14} /></button>}
         <button className="ghost" onClick={() => {
           if (!window.confirm('Discard your changes and restore the original code, input and arguments?')) return;
           setCode(initialCode); setStdin(initialStdin ?? ''); setArgs(initialArgs ?? ''); setResult(null); setRanWith(null);

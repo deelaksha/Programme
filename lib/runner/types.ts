@@ -7,7 +7,14 @@ export type RunRequest = {
   files?: { name: string; code: string }[];
   /** compile with AddressSanitizer and UndefinedBehaviorSanitizer */
   sanitize?: boolean;
+  /** files placed in the program's working directory before it runs (the file workspace) */
+  dataFiles?: { name: string; content: string }[];
+  /** gdb commands, for a debugging session */
+  commands?: string[];
 };
+
+/** A file in the working directory after the run. */
+export type OutFile = { name: string; size: number; kind: 'created' | 'changed' | 'unchanged' | 'removed' | 'directory'; content?: string; hex?: string; truncated?: boolean };
 
 export type RunResult =
   | { stage: 'compile'; ok: false; diagnostics: string; ms: number; runner: RunnerName }
@@ -19,13 +26,17 @@ export type RunResult =
       /** e.g. 'SIGFPE' when the program was killed by a signal (not set for timeouts). */
       signal: string | null;
       timedOut: boolean; truncated: boolean; ms: number;
+      outFiles?: OutFile[];
     }
   | { stage: 'error'; message: string; runner?: RunnerName };
 
 /** What the editor shows before a run: who executes the code. */
 export type RunnerInfo = { runner: RunnerName; label: string; thirdParty: boolean; url?: string;
   /** what this runner can do besides compile-and-run */
-  can: { trace: boolean; files: boolean; sanitize: boolean } };
+  can: { trace: boolean; files: boolean; sanitize: boolean; gdb: boolean; workspace: boolean } };
+
+/** A gdb session transcript. */
+export type GdbResult = { stage: 'gdb'; transcript: string; warnings: string } | { stage: 'compile'; ok: false; diagnostics: string; ms: number; runner: RunnerName } | { stage: 'error'; message: string };
 
 /** A live gdb recording of the learner's own program (same shape as the recorded traces in public/traces). */
 export type TraceResult =
