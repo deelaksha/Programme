@@ -351,6 +351,8 @@ int main(void)
       hints: ['Save the value before changing it, in a second variable.', 'Do the increment in its own statement, then print both variables.'],
       explain: 'With gcc 13 on x86-64 the original happens to print `6 6`, because gcc evaluates the arguments right to left: the increment runs before `i` is read. Another compiler, or another optimisation level, may print `5 6`. Separate statements remove the question.' },
 
+    { t: 'p', text: 'Why `a++ = 3` and `++a = 3` do not compile, and what `*p++`, `(*p)++`, `++*p` and `*++p` each change, is explained in [[lvalue-basics]].' },
+
     /* ───────────────────────── relational ───────────────────────── */
     { t: 'h', slug: 'relational-operators', text: 'Relational and equality operators', id: 'relational-operators' },
     { t: 'p', text: '`<` `>` `<=` `>=` compare order, `==` and `!=` compare equality. Each produces the `int` **1** if the comparison holds and **0** if not ([[comparison-results]]). As with arithmetic, both operands are converted to a common type first.' },
@@ -713,6 +715,8 @@ int main(void)
 }` },
     { t: 'p', text: 'Use the playground to experiment with any mixture of arithmetic, comparison, logical, bitwise, assignment and conditional operators. It shows the tokens, the grouping, the tree, every promotion and conversion, and the variables before and after. For anything it does not model (function calls, arrays, pointers), or to confirm a result, press **Check with the real compiler**: it builds an equivalent C program for gcc.' },
     { t: 'visual', name: 'exprLab', preset: 'playground' },
+
+    { t: 'p', text: 'The exact sequencing rule (which reads and writes may meet in one expression) and the default argument promotions are covered in [[sequencing]] and [[default-argument-promotions]].' },
 
     /* ───────────────────────── practice ───────────────────────── */
     { t: 'h', slug: 'operators-practice-and-assessment', text: 'Practice and assessment' },

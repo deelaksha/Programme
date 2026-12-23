@@ -1,0 +1,13 @@
+lesson:scope-linkage scope-kinds storage-duration linkage-kinds storage-classes static-contexts
+lesson:declarations declarations-definitions tentative-definitions complete-incomplete-types compatible-types declarator-reading type-names identifier-namespaces reserved-identifiers
+lesson:initialization aggregate-initialization designated-initializers zero-initialization indeterminate-values compound-literals constant-expressions
+lesson:lvalues lvalue-basics lvalue-conversion function-to-pointer default-argument-promotions sequencing
+lesson:function-pointers function-pointer-basics callbacks function-pointer-typedef dispatch-tables qsort-bsearch-comparators
+lesson:variadic stdarg-basics va-copy mini-printf
+lesson:advanced-structs self-referential-structs opaque-types flexible-array-members anonymous-members deep-copy common-initial-sequence offsetof
+lesson:advanced-memory aligned-allocation effective-type strict-aliasing object-representation allocation-overflow realloc-failure pointer-aliasing-ownership
+lesson:behavior behavior-categories undefined-behavior unspecified-behavior implementation-defined constraint-violations unsequenced-modifications
+lesson:language-extras translation-phases line-continuation hosted-freestanding universal-character-names digraphs-trigraphs line-error-pragma predefined-macros func-identifier
+lesson:build-your-own
+fn:bsearch fn:aligned-alloc fn:setbuf-setvbuf fn:freopen fn:fgetpos-fsetpos fn:vprintf-family fn:vscanf-family fn:strtold fn:strcoll-strxfrm fn:rand-srand fn:div-ldiv-lldiv fn:getenv fn:quick-exit fn:underscore-exit fn:atol-atoll fn:system fn:getc-putc fn:clock-difftime fn:localtime-ctime fn:timespec-get fn:multibyte-conversions fn:setlocale-localeconv fn:signal-raise fn:setjmp-longjmp fn:wide-strings fn:wide-classification fn:uchar-conversions fn:fenv-functions fn:thread-functions fn:mutex-functions fn:condition-variables fn:atomic-operations
+hdr:stdarg-h hdr:stdalign-h hdr:stdatomic-h hdr:stdnoreturn-h hdr:threads-h hdr:signal-h hdr:setjmp-h hdr:locale-h hdr:wchar-h hdr:wctype-h hdr:uchar-h hdr:fenv-h hdr:tgmath-h hdr:iso646-h

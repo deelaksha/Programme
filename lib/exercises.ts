@@ -134,6 +134,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "usage: greet <name>\n",
       "status": 2
+    },
+    {
+      "stdout": "Hello, Zoe!\n",
+      "status": 0
+    },
+    {
+      "stdout": "Hello, 42!\n",
+      "status": 0
     }
   ],
   "asm-main-ex-argv-index": [
@@ -148,6 +156,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "usage: add <a> <b>\n",
       "status": 1
+    },
+    {
+      "stdout": "usage: add <a> <b>\n",
+      "status": 1
+    },
+    {
+      "stdout": "0 + 0 = 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "-7 + -8 = -15\n",
+      "status": 0
     },
     {
       "stdout": "usage: add <a> <b>\n",
@@ -1192,6 +1212,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "invalid input\n",
       "status": 1
+    },
+    {
+      "stdout": "area = 1\ndouble area = 2\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
+    },
+    {
+      "stdout": "area = 12\nreturned 12\narea = 63\nreturned 63\n",
+      "status": 0
     }
   ],
   "asm-void-bar-limit": [
@@ -1414,6 +1446,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "60:00\n",
       "status": 0
+    },
+    {
+      "stdout": "0:00\n",
+      "status": 0
+    },
+    {
+      "stdout": "59:59\n",
+      "status": 0
     }
   ],
   "operators-ex-average": [
@@ -1428,6 +1468,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "average = -0.33\n",
       "status": 0
+    },
+    {
+      "stdout": "average = 0.00\n",
+      "status": 0
+    },
+    {
+      "stdout": "average = 1.33\n",
+      "status": 0
+    },
+    {
+      "stdout": "average = -1.67\n",
+      "status": 0
     }
   ],
   "operators-ex-incdec": [
@@ -1441,6 +1493,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "0 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "2147483646 2147483647\n",
+      "status": 0
+    },
+    {
+      "stdout": "-2147483648 -2147483647\n",
       "status": 0
     }
   ],
@@ -1459,6 +1519,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "2023 is not a leap year\n",
+      "status": 0
+    },
+    {
+      "stdout": "2100 is not a leap year\n",
+      "status": 0
+    },
+    {
+      "stdout": "2400 is a leap year\n",
       "status": 0
     }
   ],
@@ -1544,6 +1612,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "please type two whole numbers\n",
       "status": 1
+    },
+    {
+      "stdout": "please type two whole numbers\n",
+      "status": 1
+    },
+    {
+      "stdout": "please type two whole numbers\n",
+      "status": 1
+    },
+    {
+      "stdout": "sum = 0\n",
+      "status": 0
     }
   ],
   "io-ex-lf": [
@@ -1557,6 +1637,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "area = 314.16\n",
+      "status": 0
+    },
+    {
+      "stdout": "area = 0.00\n",
+      "status": 0
+    },
+    {
+      "stdout": "area = 0.79\n",
       "status": 0
     }
   ],
@@ -1576,6 +1664,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "vowels = 0\n",
       "status": 0
+    },
+    {
+      "stdout": "vowels = 5\n",
+      "status": 0
+    },
+    {
+      "stdout": "vowels = 4\n",
+      "status": 0
     }
   ],
   "io-ex-newline": [
@@ -1594,6 +1690,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "[] 0\n",
       "status": 0
+    },
+    {
+      "stdout": "[  spaced out  ] 14\n",
+      "status": 0
+    },
+    {
+      "stdout": "[first] 5\n",
+      "status": 0
     }
   ],
   "io-ex-leftover": [
@@ -1607,6 +1711,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "2000:   New York\n",
+      "status": 0
+    },
+    {
+      "stdout": "1535: Lima\n",
+      "status": 0
+    },
+    {
+      "stdout": "-44: Rome\n",
       "status": 0
     }
   ],
@@ -1622,9 +1734,33 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "total: 0.00\nskipped: 0\n",
       "status": 0
+    },
+    {
+      "stdout": "  0 x 9.99 =     0.00\ntotal: 0.00\nskipped: 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "  2 x 3.50 =     7.00\ntotal: 7.00\nskipped: 2\n",
+      "status": 0
+    },
+    {
+      "stdout": "total: 0.00\nskipped: 2\n",
+      "status": 0
+    },
+    {
+      "stdout": "  1 x 1.00 =     1.00\n  2 x 2.00 =     4.00\ntotal: 5.00\nskipped: 0\n",
+      "status": 0
     }
   ],
   "decisions-ex-pass": [
+    {
+      "stdout": "pass\n",
+      "status": 0
+    },
+    {
+      "stdout": "fail\n",
+      "status": 0
+    },
     {
       "stdout": "pass\n",
       "status": 0
@@ -1683,6 +1819,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "status\n",
+      "status": 0
+    },
+    {
+      "stdout": "unknown choice\n",
+      "status": 0
+    },
+    {
+      "stdout": "unknown choice\n",
+      "status": 0
+    },
+    {
+      "stdout": "unknown choice\n",
       "status": 0
     },
     {
@@ -1780,6 +1928,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "3 digits\n",
       "status": 0
+    },
+    {
+      "stdout": "1 digits\n",
+      "status": 0
+    },
+    {
+      "stdout": "2 digits\n",
+      "status": 0
+    },
+    {
+      "stdout": "10 digits\n",
+      "status": 0
     }
   ],
   "loops-ex-sum": [
@@ -1816,6 +1976,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "####\n#  #\n#  #\n#  #\n####\n",
       "status": 0
+    },
+    {
+      "stdout": "##\n##\n##\n##\n",
+      "status": 0
+    },
+    {
+      "stdout": "######\n######\n",
+      "status": 0
+    },
+    {
+      "stdout": "###\n# #\n###\n",
+      "status": 0
     }
   ],
   "loops-ex-offbyone": [
@@ -1829,6 +2001,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "\n",
+      "status": 0
+    },
+    {
+      "stdout": "**\n",
+      "status": 0
+    },
+    {
+      "stdout": "************\n",
       "status": 0
     }
   ],
@@ -1847,6 +2027,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "27 82 41 124 62 31 94 47 142 71 214 107 322 161 484 242 121 364 182 91 274 137 412 206 103 310 155 466 233 700 350 175 526 263 790 395 1186 593 1780 890 445 1336 668 334 167 502 251 754 377 1132 566 283 850 425 1276 638 319 958 479 1438 719 2158 1079 3238 1619 4858 2429 7288 3644 1822 911 2734 1367 4102 2051 6154 3077 9232 4616 2308 1154 577 1732 866 433 1300 650 325 976 488 244 122 61 184 92 46 23 70 35 106 53 160 80 40 20 10 5 16 8 4 2 1\nsteps: 111\n",
+      "status": 0
+    },
+    {
+      "stdout": "2 1\nsteps: 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "3 10 5 16 8 4 2 1\nsteps: 7\n",
+      "status": 0
+    },
+    {
+      "stdout": "16 8 4 2 1\nsteps: 4\n",
       "status": 0
     }
   ],
@@ -1914,6 +2106,22 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "max = -5\n",
       "status": 0
+    },
+    {
+      "stdout": "max = 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "max = 5\n",
+      "status": 0
+    },
+    {
+      "stdout": "max3(1, 3, 2) = 3\nmax3(2, 1, 3) = 3\nmax3(7, 7, 7) = 7\n",
+      "status": 0
+    },
+    {
+      "stdout": "max3(-2147483648, 2147483647, 0) = 2147483647\nmax3(2147483647, -2147483648, 2147483647) = 2147483647\n",
+      "status": 0
     }
   ],
   "functions-ex-missing-return": [
@@ -1931,6 +2139,22 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "C\n",
+      "status": 0
+    },
+    {
+      "stdout": "A\n",
+      "status": 0
+    },
+    {
+      "stdout": "B\n",
+      "status": 0
+    },
+    {
+      "stdout": "C\n",
+      "status": 0
+    },
+    {
+      "stdout": "F\n",
       "status": 0
     }
   ],
@@ -1950,6 +2174,30 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "10^5 = 100000\n",
       "status": 0
+    },
+    {
+      "stdout": "0^0 = 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "0^5 = 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "-1^7 = -1\n",
+      "status": 0
+    },
+    {
+      "stdout": "2^62 = 4611686018427387904\n",
+      "status": 0
+    },
+    {
+      "stdout": "power(3, 4) = 81\npower(5, 1) = 5\npower(-2, 2) = 4\n",
+      "status": 0
+    },
+    {
+      "stdout": "power(-2, 63) = -9223372036854775808\npower(1, 1000) = 1\n",
+      "status": 0
     }
   ],
   "functions-ex-gcd": [
@@ -1967,6 +2215,26 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "gcd = 1, lcm = 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "gcd = 6, lcm = 36\n",
+      "status": 0
+    },
+    {
+      "stdout": "gcd = 17, lcm = 17\n",
+      "status": 0
+    },
+    {
+      "stdout": "gcd = 100000, lcm = 200000\n",
+      "status": 0
+    },
+    {
+      "stdout": "gcd(9, 0) = 9, lcm(9, 0) = 0\ngcd(21, 6) = 3, lcm(21, 6) = 42\n",
+      "status": 0
+    },
+    {
+      "stdout": "gcd(35, 64) = 1, lcm(35, 64) = 2240\ngcd(48, 180) = 12, lcm(48, 180) = 720\n",
       "status": 0
     }
   ],
@@ -2034,6 +2302,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "\n",
       "status": 0
+    },
+    {
+      "stdout": "100 90 80 70 60 50 40 30 20 10\n",
+      "status": 0
+    },
+    {
+      "stdout": "2147483647 -2147483648 0 -4\n",
+      "status": 0
+    },
+    {
+      "stdout": "9 8 7\n",
+      "status": 0
     }
   ],
   "arrays-ex-count": [
@@ -2066,6 +2346,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "0 1\n0 0\n1 0\n",
       "status": 0
+    },
+    {
+      "stdout": "-1 -4\n-2 -5\n-3 -6\n",
+      "status": 0
+    },
+    {
+      "stdout": "2147483647 9\n-2147483648 8\n0 7\n",
+      "status": 0
+    },
+    {
+      "stdout": "6 3\n5 2\n4 1\n",
+      "status": 0
     }
   ],
   "arrays-ex-histogram": [
@@ -2075,6 +2367,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "1: 0 \n2: 0 \n3: 0 \n4: 1 *\n5: 0 \n6: 0 \n",
+      "status": 0
+    },
+    {
+      "stdout": "1: 0 \n2: 0 \n3: 0 \n4: 0 \n5: 0 \n6: 0 \n",
+      "status": 0
+    },
+    {
+      "stdout": "1: 1 *\n2: 1 *\n3: 1 *\n4: 1 *\n5: 1 *\n6: 1 *\n",
+      "status": 0
+    },
+    {
+      "stdout": "1: 1 *\n2: 0 \n3: 0 \n4: 0 \n5: 0 \n6: 10 **********\n",
       "status": 0
     },
     {
@@ -2138,6 +2442,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "\n",
       "status": 0
+    },
+    {
+      "stdout": "TAB\tHERE  X\n",
+      "status": 0
+    },
+    {
+      "stdout": "to_upper(\"abcxyz\") -> \"ABCXYZ\", byte after the terminator: z\nto_upper(\"@[`{ AZ az 09\") -> \"@[`{ AZ AZ 09\", byte after the terminator: z\nto_upper(\"\") -> \"\", byte after the terminator: z\n",
+      "status": 0
+    },
+    {
+      "stdout": "to_upper(\"ALREADY UPPER!\") -> \"ALREADY UPPER!\", byte after the terminator: z\nto_upper(\"q\") -> \"Q\", byte after the terminator: z\n",
+      "status": 0
     }
   ],
   "strings-ex-overflow": [
@@ -2156,6 +2472,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "Hello, Maximili\n(shortened from 18 characters)\n",
       "status": 0
+    },
+    {
+      "stdout": "Hello, Charles!\n",
+      "status": 0
+    },
+    {
+      "stdout": "Hello, Kimberly\n(shortened from 16 characters)\n",
+      "status": 0
+    },
+    {
+      "stdout": "Hello, Wolfesch\n(shortened from 43 characters)\n",
+      "status": 0
     }
   ],
   "strings-ex-palindrome": [
@@ -2169,6 +2497,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "palindrome\n",
+      "status": 0
+    },
+    {
+      "stdout": "palindrome\n",
+      "status": 0
+    },
+    {
+      "stdout": "palindrome\n",
+      "status": 0
+    },
+    {
+      "stdout": "not a palindrome\n",
       "status": 0
     },
     {
@@ -2192,6 +2532,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "access granted\n",
       "status": 0
+    },
+    {
+      "stdout": "access denied\n",
+      "status": 0
+    },
+    {
+      "stdout": "access denied\n",
+      "status": 0
+    },
+    {
+      "stdout": "access denied\n",
+      "status": 0
     }
   ],
   "strings-ex-wordcount": [
@@ -2210,6 +2562,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "longest:  (0)\n",
       "status": 0
+    },
+    {
+      "stdout": "longest: defg (4)\n",
+      "status": 0
+    },
+    {
+      "stdout": "longest: supercalifragilistic (20)\n",
+      "status": 0
+    },
+    {
+      "stdout": "longest: one (3)\n",
+      "status": 0
     }
   ],
   "pointers-ex-minmax": [
@@ -2223,6 +2587,22 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "min -8 max -1\n",
+      "status": 0
+    },
+    {
+      "stdout": "min -2147483648 max 2147483647\n",
+      "status": 0
+    },
+    {
+      "stdout": "min 4 max 4\n",
+      "status": 0
+    },
+    {
+      "stdout": "min_max of 1 element(s): lo 5 hi 5\nmin_max of 2 element(s): lo 1 hi 9\nmin_max of 3 element(s): lo 1 hi 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "min_max of 3 element(s): lo -5 hi -5\nmin_max of 4 element(s): lo -9 hi 8\n",
       "status": 0
     }
   ],
@@ -2242,6 +2622,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "\n",
       "status": 0
+    },
+    {
+      "stdout": "cba\n",
+      "status": 0
+    },
+    {
+      "stdout": "321 dlrow olleh\n",
+      "status": 0
+    },
+    {
+      "stdout": "reverse(\"abcd\") -> \"dcba\", byte after the terminator: #\nreverse(\"abcde\") -> \"edcba\", byte after the terminator: #\nreverse(\"\") -> \"\", byte after the terminator: #\n",
+      "status": 0
     }
   ],
   "pointers-ex-dangling": [
@@ -2251,6 +2643,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "Hi, Linus!\n",
+      "status": 0
+    },
+    {
+      "stdout": "Hi, X!\n",
+      "status": 0
+    },
+    {
+      "stdout": "Hi, Maximilianusxyz!\n",
+      "status": 0
+    },
+    {
+      "stdout": "size 32: \"Hi, Ada!\", byte after the buffer: #\nsize 9: \"Hi, Ada!\", byte after the buffer: #\nsize 8: \"Hi, Ada\", byte after the buffer: #\nsize 1: \"\", byte after the buffer: #\n",
       "status": 0
     }
   ],
@@ -2269,6 +2673,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "[]\n",
+      "status": 0
+    },
+    {
+      "stdout": "[trail]\n",
+      "status": 0
+    },
+    {
+      "stdout": "[a   b]\n",
+      "status": 0
+    },
+    {
+      "stdout": "[ab] starts at offset 2 of the buffer\n[x] starts at offset 1 of the buffer\n[] starts at offset 0 of the buffer\n",
       "status": 0
     }
   ],
@@ -2310,6 +2726,26 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "area 1, contains 0\n",
       "status": 0
+    },
+    {
+      "stdout": "area 12, contains 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "area 12, contains 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "area 12, contains 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "area 0, contains 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "rect (0,0) 4x3, point (0,0): area 12, contains 1\nrect (0,0) 4x3, point (4,0): area 12, contains 1\nrect (0,0) 4x3, point (0,-1): area 12, contains 0\nrect (0,0) 4x3, point (5,3): area 12, contains 0\nrect (10,20) 7x6, point (13,26): area 42, contains 1\n",
+      "status": 0
     }
   ],
   "structs-ex-best": [
@@ -2324,6 +2760,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "best: A (80.0)\n",
       "status": 0
+    },
+    {
+      "stdout": "best: Top (99.7)\n",
+      "status": 0
+    },
+    {
+      "stdout": "best: One (0.3)\n",
+      "status": 0
+    },
+    {
+      "stdout": "best: S10 (59.0)\n",
+      "status": 0
     }
   ],
   "structs-ex-sort": [
@@ -2337,6 +2785,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "",
+      "status": 0
+    },
+    {
+      "stdout": "10 A\n20 B\n30 C\n40 D\n50 E\n",
+      "status": 0
+    },
+    {
+      "stdout": "3 Dee\n7 Ann\n7 Bob\n7 Cid\n",
+      "status": 0
+    },
+    {
+      "stdout": "1 P10\n2 P9\n3 P8\n4 P7\n5 P6\n6 P5\n7 P4\n8 P3\n9 P2\n10 P1\n",
       "status": 0
     }
   ],
@@ -2356,6 +2816,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "invalid input\n",
       "status": 1
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
+    },
+    {
+      "stdout": "Linus is now 55\n",
+      "status": 0
     }
   ],
   "structs-ex-lights": [
@@ -2414,6 +2886,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "",
       "status": 0
+    },
+    {
+      "stdout": "7\n",
+      "status": 0
+    },
+    {
+      "stdout": "-9223372036854775808\n9223372036854775807\n0\n-5\n",
+      "status": 0
+    },
+    {
+      "stdout": "5\n4\n3\n2\n1\n",
+      "status": 0
     }
   ],
   "dynmem-ex-leak": [
@@ -2428,6 +2912,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "[x y] 3\n",
       "status": 0
+    },
+    {
+      "stdout": "[hello world again and again] 27\n",
+      "status": 0
+    },
+    {
+      "stdout": "[lead trail] 10\n",
+      "status": 0
+    },
+    {
+      "stdout": "[abcdefghijklmnopqrstuvwxyz01234 z] 33\n",
+      "status": 0
     }
   ],
   "dynmem-ex-matrix": [
@@ -2441,6 +2937,22 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "6 6\n",
+      "status": 0
+    },
+    {
+      "stdout": "-4 2\n",
+      "status": 0
+    },
+    {
+      "stdout": "1 2 3 4\n",
+      "status": 0
+    },
+    {
+      "stdout": "10\n",
+      "status": 0
+    },
+    {
+      "stdout": "4294967294\n",
       "status": 0
     }
   ],
@@ -2460,6 +2972,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "invalid input\n",
       "status": 1
+    },
+    {
+      "stdout": "original two, copy TWO\n",
+      "status": 0
+    },
+    {
+      "stdout": "dup_string(\"hello\") -> \"*ello\" (length 5), separate block: yes\ndup_string(\"\") -> \"\" (length 0), separate block: yes\ndup_string(\"A1 b2\") -> \"*1 b2\" (length 5), separate block: yes\n",
+      "status": 0
     }
   ],
   "dynmem-ex-grow": [
@@ -2596,6 +3116,10 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "4 statuses\n500 SERVER_ERROR\n403 FORBIDDEN\n",
       "status": 0
+    },
+    {
+      "stdout": "4 statuses\n0 unknown\n-404 unknown\n201 unknown\n404 NOT_FOUND\n404 NOT_FOUND\n",
+      "status": 0
     }
   ],
   "pp-ex-config": [
@@ -2654,6 +3178,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "0 matches\n",
       "status": 0
+    },
+    {
+      "stdout": "1: ab ab ab\n3: ab\n2 matches\n",
+      "status": 0
+    },
+    {
+      "stdout": "0 matches\n",
+      "status": 0
+    },
+    {
+      "stdout": "1: x\n2: x\n5: x\n3 matches\n",
+      "status": 0
     }
   ],
   "files-ex-numbered": [
@@ -2672,6 +3208,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "size 13 bytes\n1| first\n2| \n3| third\n3 lines\n",
       "status": 0
+    },
+    {
+      "stdout": "size 3 bytes\n1| \n2| \n3| \n3 lines\n",
+      "status": 0
+    },
+    {
+      "stdout": "size 15 bytes\n1| tail\n2| no newline\n2 lines\n",
+      "status": 0
     }
   ],
   "files-ex-save-load": [
@@ -2689,6 +3233,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "file has 12 bytes\nloaded 3: -1 2147483647 -2147483648\n",
+      "status": 0
+    },
+    {
+      "stdout": "save_numbers(4 numbers) returned 1\nload_numbers(max 2) returned 2; the whole array: 5 6 0 0 0 0 0 0 0 0\nload_numbers of a missing file returned 0\nsave_numbers into a missing directory returned 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "save_numbers(0 numbers) returned 1\nload_numbers(max 10) returned 0; the whole array: 0 0 0 0 0 0 0 0 0 0\nload_numbers of a missing file returned 0\nsave_numbers into a missing directory returned 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "save_numbers(3 numbers) returned 1\nload_numbers(max 10) returned 3; the whole array: 0 -7 1000000 0 0 0 0 0 0 0\nload_numbers of a missing file returned 0\nsave_numbers into a missing directory returned 0\n",
       "status": 0
     }
   ],
@@ -2778,6 +3334,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "error: : No such file or directory (errno 2)\n",
       "status": 1
+    },
+    {
+      "stdout": "error: : No such file or directory (errno 2)\n",
+      "status": 1
+    },
+    {
+      "stdout": "hello from the file\n",
+      "status": 0
+    },
+    {
+      "stdout": "error: no/such/dir/file.txt: No such file or directory (errno 2)\n",
+      "status": 1
     }
   ],
   "debug-ex-average": [
@@ -2840,6 +3408,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "invalid input\n",
       "status": 1
+    },
+    {
+      "stdout": "15 is odd\n",
+      "status": 0
+    },
+    {
+      "stdout": "-2147483648 is even\n",
+      "status": 0
     }
   ],
   "pn-sign": [
@@ -2858,6 +3434,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "invalid input\n",
       "status": 1
+    },
+    {
+      "stdout": "positive\n",
+      "status": 0
+    },
+    {
+      "stdout": "negative\n",
+      "status": 0
     }
   ],
   "pn-largest": [
@@ -2871,6 +3455,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "largest 7\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
+    },
+    {
+      "stdout": "largest 9\n",
       "status": 0
     },
     {
@@ -2894,6 +3486,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "out of range\n",
       "status": 1
+    },
+    {
+      "stdout": "2023 is not a leap year\n",
+      "status": 0
+    },
+    {
+      "stdout": "1 is not a leap year\n",
+      "status": 0
+    },
+    {
+      "stdout": "out of range\n",
+      "status": 1
     }
   ],
   "pn-table": [
@@ -2907,6 +3511,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "0 x 1 = 0\n0 x 2 = 0\n0 x 3 = 0\n0 x 4 = 0\n0 x 5 = 0\n0 x 6 = 0\n0 x 7 = 0\n0 x 8 = 0\n0 x 9 = 0\n0 x 10 = 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "out of range\n",
+      "status": 1
+    },
+    {
+      "stdout": "1000 x 1 = 1000\n1000 x 2 = 2000\n1000 x 3 = 3000\n1000 x 4 = 4000\n1000 x 5 = 5000\n1000 x 6 = 6000\n1000 x 7 = 7000\n1000 x 8 = 8000\n1000 x 9 = 9000\n1000 x 10 = 10000\n",
+      "status": 0
+    },
+    {
+      "stdout": "-1000 x 1 = -1000\n-1000 x 2 = -2000\n-1000 x 3 = -3000\n-1000 x 4 = -4000\n-1000 x 5 = -5000\n-1000 x 6 = -6000\n-1000 x 7 = -7000\n-1000 x 8 = -8000\n-1000 x 9 = -9000\n-1000 x 10 = -10000\n",
       "status": 0
     },
     {
@@ -2930,6 +3546,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "sum 46\n",
       "status": 0
+    },
+    {
+      "stdout": "sum 47\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
     }
   ],
   "pn-reverse": [
@@ -2947,6 +3571,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "7463847412\n",
+      "status": 0
+    },
+    {
+      "stdout": "-8463847412\n",
+      "status": 0
+    },
+    {
+      "stdout": "1\n",
       "status": 0
     }
   ],
@@ -2966,6 +3598,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "out of range\n",
       "status": 1
+    },
+    {
+      "stdout": "5! = 120\n",
+      "status": 0
+    },
+    {
+      "stdout": "1! = 1\n",
+      "status": 0
     }
   ],
   "pn-fibonacci": [
@@ -2979,6 +3619,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "0 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987 1597 2584 4181 6765 10946 17711 28657 46368 75025 121393 196418 317811 514229 832040 1346269 2178309 3524578 5702887 9227465 14930352 24157817 39088169 63245986 102334155 165580141 267914296 433494437 701408733 1134903170 1836311903 2971215073 4807526976 7778742049 12586269025 20365011074 32951280099 53316291173 86267571272 139583862445 225851433717 365435296162 591286729879 956722026041 1548008755920 2504730781961 4052739537881 6557470319842 10610209857723 17167680177565 27777890035288 44945570212853 72723460248141 117669030460994 190392490709135 308061521170129 498454011879264 806515533049393 1304969544928657 2111485077978050 3416454622906707 5527939700884757 8944394323791464 14472334024676221 23416728348467685 37889062373143906 61305790721611591 99194853094755497 160500643816367088 259695496911122585 420196140727489673 679891637638612258 1100087778366101931 1779979416004714189 2880067194370816120 4660046610375530309 7540113804746346429 12200160415121876738\n",
+      "status": 0
+    },
+    {
+      "stdout": "out of range\n",
+      "status": 1
+    },
+    {
+      "stdout": "0 1\n",
       "status": 0
     },
     {
@@ -3002,6 +3650,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "2147483647 is prime\n",
       "status": 0
+    },
+    {
+      "stdout": "49 is not prime\n",
+      "status": 0
+    },
+    {
+      "stdout": "-7 is not prime\n",
+      "status": 0
     }
   ],
   "pn-palindrome": [
@@ -3019,6 +3675,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "0 is a palindrome\n",
+      "status": 0
+    },
+    {
+      "stdout": "1231 is not a palindrome\n",
+      "status": 0
+    },
+    {
+      "stdout": "7 is a palindrome\n",
       "status": 0
     }
   ],
@@ -3038,6 +3702,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "gcd 2147483648\n",
       "status": 0
+    },
+    {
+      "stdout": "gcd 7\n",
+      "status": 0
+    },
+    {
+      "stdout": "gcd 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
     }
   ],
   "pn-lcm": [
@@ -3055,6 +3731,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "lcm 4611686011984936962\n",
+      "status": 0
+    },
+    {
+      "stdout": "lcm 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "lcm 15\n",
+      "status": 0
+    },
+    {
+      "stdout": "lcm 12\n",
       "status": 0
     }
   ],
@@ -3074,6 +3762,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "1111111111111111111111111111111\n",
       "status": 0
+    },
+    {
+      "stdout": "100000000\n",
+      "status": 0
+    },
+    {
+      "stdout": "out of range\n",
+      "status": 1
     }
   ],
   "pn-primes-range": [
@@ -3091,6 +3787,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "2147483629 2147483647\n",
+      "status": 0
+    },
+    {
+      "stdout": "2\n",
+      "status": 0
+    },
+    {
+      "stdout": "none\n",
       "status": 0
     }
   ],
@@ -3110,6 +3814,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "0 is an Armstrong number\n",
       "status": 0
+    },
+    {
+      "stdout": "9 is an Armstrong number\n",
+      "status": 0
+    },
+    {
+      "stdout": "out of range\n",
+      "status": 1
+    },
+    {
+      "stdout": "2147483647 is not an Armstrong number\n",
+      "status": 0
     }
   ],
   "pn-perfect": [
@@ -3128,6 +3844,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "1 is not perfect\n",
       "status": 0
+    },
+    {
+      "stdout": "33550336 is perfect\n",
+      "status": 0
+    },
+    {
+      "stdout": "out of range\n",
+      "status": 1
     }
   ],
   "pn-strong": [
@@ -3146,6 +3870,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "0 is not a strong number\n",
       "status": 0
+    },
+    {
+      "stdout": "1 is a strong number\n",
+      "status": 0
+    },
+    {
+      "stdout": "2 is a strong number\n",
+      "status": 0
+    },
+    {
+      "stdout": "out of range\n",
+      "status": 1
     }
   ],
   "pn-bin-to-dec": [
@@ -3163,6 +3899,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "invalid input\n",
+      "status": 1
+    },
+    {
+      "stdout": "3\n",
+      "status": 0
+    },
+    {
+      "stdout": "out of range\n",
       "status": 1
     }
   ],
@@ -3182,6 +3926,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "out of range\n",
       "status": 1
+    },
+    {
+      "stdout": "A\n",
+      "status": 0
+    },
+    {
+      "stdout": "10\n",
+      "status": 0
     }
   ],
   "ppat-stars-up": [
@@ -3510,6 +4262,10 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "invalid input\n",
       "status": 1
+    },
+    {
+      "stdout": "unknown pattern\n",
+      "status": 1
     }
   ],
   "pa-sum": [
@@ -3523,6 +4279,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "sum 0\nno average\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
+    },
+    {
+      "stdout": "sum -5\naverage -5.00\n",
+      "status": 0
+    },
+    {
+      "stdout": "sum 4294967294\naverage 2147483647.00\n",
       "status": 0
     },
     {
@@ -3546,6 +4314,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "invalid input\n",
       "status": 1
+    },
+    {
+      "stdout": "min 1\nmax 10\n",
+      "status": 0
+    },
+    {
+      "stdout": "min -2147483648\nmax 2147483647\n",
+      "status": 0
     }
   ],
   "pa-reverse": [
@@ -3564,6 +4340,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "\n",
       "status": 0
+    },
+    {
+      "stdout": "-7 7\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
     }
   ],
   "pa-count": [
@@ -3578,6 +4362,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "",
       "status": 0
+    },
+    {
+      "stdout": "9 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "1 1\n2 1\n3 1\n4 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
     }
   ],
   "pa-linear": [
@@ -3596,6 +4392,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "invalid input\n",
       "status": 1
+    },
+    {
+      "stdout": "found at index 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "found at index 0\n",
+      "status": 0
     }
   ],
   "pa-second": [
@@ -3609,6 +4413,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "no second largest\n",
+      "status": 0
+    },
+    {
+      "stdout": "no second largest\n",
+      "status": 0
+    },
+    {
+      "stdout": "second largest 4\n",
+      "status": 0
+    },
+    {
+      "stdout": "second largest -2147483648\n",
       "status": 0
     },
     {
@@ -3628,6 +4444,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "length 0\n\n",
       "status": 0
+    },
+    {
+      "stdout": "length 1\n8\n",
+      "status": 0
+    },
+    {
+      "stdout": "length 4\n1 2 3 4\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
     }
   ],
   "pa-binary": [
@@ -3646,6 +4474,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "not sorted\n",
       "status": 0
+    },
+    {
+      "stdout": "found at index 4\n",
+      "status": 0
+    },
+    {
+      "stdout": "not found\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
     }
   ],
   "pa-bubble": [
@@ -3664,6 +4504,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "\nswaps 0\n",
       "status": 0
+    },
+    {
+      "stdout": "-5\nswaps 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "-9 9\nswaps 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
     }
   ],
   "pa-rotate": [
@@ -3677,6 +4529,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
+    },
+    {
+      "stdout": "1 2 3 4 5\n",
+      "status": 0
+    },
+    {
+      "stdout": "1 2 3 4 5\n",
       "status": 0
     },
     {
@@ -3700,6 +4564,22 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "invalid input\n",
       "status": 1
+    },
+    {
+      "stdout": "\n",
+      "status": 0
+    },
+    {
+      "stdout": "1 2 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "1 2 3 5 6\n",
+      "status": 0
+    },
+    {
+      "stdout": "not sorted\n",
+      "status": 0
     }
   ],
   "pa-selection": [
@@ -3718,6 +4598,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "invalid input\n",
       "status": 1
+    },
+    {
+      "stdout": "1 2 3 4\n1 2 3 4\n1 2 3 4\nsorted: 1 2 3 4\n",
+      "status": 0
+    },
+    {
+      "stdout": "1 3 2 4\n1 2 3 4\n1 2 3 4\nsorted: 1 2 3 4\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
     }
   ],
   "pa-insertion": [
@@ -3727,6 +4619,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "1 2 3 4\n1 2 3 4\n1 2 3 4\nshifts 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "shifts 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
+    },
+    {
+      "stdout": "3 4 2 1\n2 3 4 1\n1 2 3 4\nshifts 6\n",
       "status": 0
     },
     {
@@ -3754,6 +4658,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "length 0\n",
       "status": 0
+    },
+    {
+      "stdout": "length 7\n",
+      "status": 0
+    },
+    {
+      "stdout": "length 200\n",
+      "status": 0
     }
   ],
   "ps-reverse": [
@@ -3772,6 +4684,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "\n",
       "status": 0
+    },
+    {
+      "stdout": "ba\n",
+      "status": 0
+    },
+    {
+      "stdout": "  dne\n",
+      "status": 0
     }
   ],
   "ps-vowels": [
@@ -3781,6 +4701,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "vowels 5\nconsonants 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "vowels 0\nconsonants 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "vowels 2\nconsonants 11\n",
       "status": 0
     },
     {
@@ -3804,6 +4732,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "words 0\n",
       "status": 0
+    },
+    {
+      "stdout": "words 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "words 2\n",
+      "status": 0
     }
   ],
   "ps-case": [
@@ -3817,6 +4753,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "upper: \nlower: \nswapped: \n",
+      "status": 0
+    },
+    {
+      "stdout": "upper: SHOUT IT\nlower: shout it\nswapped: shout it\n",
+      "status": 0
+    },
+    {
+      "stdout": "upper: @AZ[ `AZ{\nlower: @az[ `az{\nswapped: @az[ `AZ{\n",
       "status": 0
     }
   ],
@@ -3832,6 +4776,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "palindrome\npalindrome\n",
       "status": 0
+    },
+    {
+      "stdout": "palindrome\npalindrome\nnot palindrome\n",
+      "status": 0
+    },
+    {
+      "stdout": "palindrome\nnot palindrome\npalindrome\n",
+      "status": 0
     }
   ],
   "ps-frequency": [
@@ -3841,6 +4793,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "a 4\nb 2\n",
+      "status": 0
+    },
+    {
+      "stdout": "no letters\n",
+      "status": 0
+    },
+    {
+      "stdout": "a 1\nz 3\n",
       "status": 0
     },
     {
@@ -3860,6 +4820,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "\n",
       "status": 0
+    },
+    {
+      "stdout": "a\n",
+      "status": 0
+    },
+    {
+      "stdout": "abc\n",
+      "status": 0
     }
   ],
   "ps-compare": [
@@ -3877,6 +4845,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "first < second\n",
+      "status": 0
+    },
+    {
+      "stdout": "first > second\n",
+      "status": 0
+    },
+    {
+      "stdout": "equal\n",
+      "status": 0
+    },
+    {
+      "stdout": "first > second\n",
       "status": 0
     }
   ],
@@ -3896,6 +4876,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "anagrams\n",
       "status": 0
+    },
+    {
+      "stdout": "not anagrams\n",
+      "status": 0
+    },
+    {
+      "stdout": "not anagrams\n",
+      "status": 0
     }
   ],
   "ps-concat": [
@@ -3913,6 +4901,30 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "result: \n",
+      "status": 0
+    },
+    {
+      "stdout": "result: Hello, world!!!\n",
+      "status": 0
+    },
+    {
+      "stdout": "result: Hello, world!!!\ntruncated\n",
+      "status": 0
+    },
+    {
+      "stdout": "my_strcat(\"ab\", 4, \"cdef\") returned 1, dest \"abc\"\n",
+      "status": 0
+    },
+    {
+      "stdout": "my_strcat(\"abc\", 4, \"x\") returned 1, dest \"abc\"\n",
+      "status": 0
+    },
+    {
+      "stdout": "my_strcat(\"\", 1, \"x\") returned 1, dest \"\"\n",
+      "status": 0
+    },
+    {
+      "stdout": "my_strcat(\"abc\", 8, \"\") returned 0, dest \"abc\"\n",
       "status": 0
     }
   ],
@@ -3932,6 +4944,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "found at index 0\noccurrences 0\n",
       "status": 0
+    },
+    {
+      "stdout": "found at index 6\noccurrences 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "found at index 1\noccurrences 1\n",
+      "status": 0
     }
   ],
   "ps-numeric": [
@@ -3946,6 +4966,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "invalid: unexpected 'a' at position 2\ninvalid: unexpected ' ' at position 0\ninvalid: unexpected '.' at position 1\ninvalid: unexpected '-' at position 1\n",
       "status": 0
+    },
+    {
+      "stdout": "valid\nvalid\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid: unexpected ' ' at position 2\ninvalid: unexpected '+' at position 1\ninvalid: unexpected '-' at position 1\ninvalid: unexpected 'x' at position 0\n",
+      "status": 0
     }
   ],
   "pm-add": [
@@ -3955,6 +4983,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "0\n",
+      "status": 0
+    },
+    {
+      "stdout": "sizes differ\n",
+      "status": 0
+    },
+    {
+      "stdout": "0\n0\n0\n",
       "status": 0
     },
     {
@@ -3974,6 +5010,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "sizes differ\n",
       "status": 0
+    },
+    {
+      "stdout": "4 3 2\n1 0 -1\n",
+      "status": 0
+    },
+    {
+      "stdout": "5\n0\n",
+      "status": 0
     }
   ],
   "pm-transpose": [
@@ -3987,6 +5031,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "1 4 7\n2 5 8\n3 6 9\n",
+      "status": 0
+    },
+    {
+      "stdout": "1 2 3 4\n",
+      "status": 0
+    },
+    {
+      "stdout": "-3\n",
       "status": 0
     }
   ],
@@ -4002,9 +5054,33 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "not square\n",
       "status": 0
+    },
+    {
+      "stdout": "main 5\nanti 5\n",
+      "status": 0
+    },
+    {
+      "stdout": "main 2\nanti 10\n",
+      "status": 0
+    },
+    {
+      "stdout": "not square\n",
+      "status": 0
     }
   ],
   "pm-identity": [
+    {
+      "stdout": "identity\n",
+      "status": 0
+    },
+    {
+      "stdout": "not identity\n",
+      "status": 0
+    },
+    {
+      "stdout": "not identity\n",
+      "status": 0
+    },
     {
       "stdout": "identity\n",
       "status": 0
@@ -4030,6 +5106,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "not symmetric\n",
       "status": 0
+    },
+    {
+      "stdout": "symmetric\n",
+      "status": 0
+    },
+    {
+      "stdout": "not symmetric\n",
+      "status": 0
+    },
+    {
+      "stdout": "symmetric\n",
+      "status": 0
     }
   ],
   "pm-multiply": [
@@ -4043,6 +5131,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "cannot multiply\n",
+      "status": 0
+    },
+    {
+      "stdout": "32\n",
+      "status": 0
+    },
+    {
+      "stdout": "4 5\n8 10\n-12 -15\n",
+      "status": 0
+    },
+    {
+      "stdout": "20000000000\n",
       "status": 0
     }
   ],
@@ -4062,6 +5162,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "position out of range\n",
       "status": 0
+    },
+    {
+      "stdout": "0x00000001\n",
+      "status": 0
+    },
+    {
+      "stdout": "position out of range\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 0
     }
   ],
   "pb-clear": [
@@ -4079,6 +5191,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "position out of range\n",
+      "status": 0
+    },
+    {
+      "stdout": "0x80000000\n",
+      "status": 0
+    },
+    {
+      "stdout": "position out of range\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
       "status": 0
     }
   ],
@@ -4098,6 +5222,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "invalid input\n",
       "status": 0
+    },
+    {
+      "stdout": "0x80000000\n",
+      "status": 0
+    },
+    {
+      "stdout": "position out of range\n",
+      "status": 0
+    },
+    {
+      "stdout": "position out of range\n",
+      "status": 0
     }
   ],
   "pb-check": [
@@ -4115,6 +5251,22 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "position out of range\n",
+      "status": 0
+    },
+    {
+      "stdout": "bit 0 is 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "bit 31 is 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "position out of range\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
       "status": 0
     }
   ],
@@ -4134,6 +5286,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "invalid input\n",
       "status": 0
+    },
+    {
+      "stdout": "set bits: 2\n",
+      "status": 0
+    },
+    {
+      "stdout": "set bits: 31\n",
+      "status": 0
     }
   ],
   "pb-extract": [
@@ -4151,6 +5311,26 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "field out of range\n",
+      "status": 0
+    },
+    {
+      "stdout": "field = 1 (0x1)\n",
+      "status": 0
+    },
+    {
+      "stdout": "field out of range\n",
+      "status": 0
+    },
+    {
+      "stdout": "field out of range\n",
+      "status": 0
+    },
+    {
+      "stdout": "field out of range\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
       "status": 0
     }
   ],
@@ -4170,6 +5350,26 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "mask does not fit in 32 bits\n",
       "status": 0
+    },
+    {
+      "stdout": "hex 0x00000001\nbin 00000000 00000000 00000000 00000001\n",
+      "status": 0
+    },
+    {
+      "stdout": "hex 0xFFFFFFFE\nbin 11111111 11111111 11111111 11111110\n",
+      "status": 0
+    },
+    {
+      "stdout": "mask does not fit in 32 bits\n",
+      "status": 0
+    },
+    {
+      "stdout": "mask does not fit in 32 bits\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 0
     }
   ],
   "pb-pow2": [
@@ -4188,6 +5388,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "invalid input\n",
       "status": 0
+    },
+    {
+      "stdout": "1 is a power of two (2^0)\n",
+      "status": 0
+    },
+    {
+      "stdout": "4294967295 is not a power of two\n",
+      "status": 0
+    },
+    {
+      "stdout": "2147483647 is not a power of two\n",
+      "status": 0
     }
   ],
   "pb-endian": [
@@ -4201,6 +5413,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "invalid input\n",
+      "status": 0
+    },
+    {
+      "stdout": "value 0x11111111\nmemory: 11 11 11 11\nlittle-endian\n",
+      "status": 0
+    },
+    {
+      "stdout": "value 0x00000000\nmemory: 00 00 00 00\nlittle-endian\n",
+      "status": 0
+    },
+    {
+      "stdout": "value 0xDEADBEEF\nmemory: EF BE AD DE\nlittle-endian\n",
       "status": 0
     }
   ],
@@ -4220,6 +5444,22 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "width must be 16 or 32\n",
       "status": 0
+    },
+    {
+      "stdout": "0xFFFF\n",
+      "status": 0
+    },
+    {
+      "stdout": "value does not fit in 16 bits\n",
+      "status": 0
+    },
+    {
+      "stdout": "0x000000FF\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 0
     }
   ],
   "pb-pack": [
@@ -4238,6 +5478,26 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "value out of range\n",
       "status": 0
+    },
+    {
+      "stdout": "0x000000\n",
+      "status": 0
+    },
+    {
+      "stdout": "component out of range\n",
+      "status": 0
+    },
+    {
+      "stdout": "r 255 g 255 b 255\n",
+      "status": 0
+    },
+    {
+      "stdout": "unknown command\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 0
     }
   ],
   "pnet-ipv4-valid": [
@@ -4251,6 +5511,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "+1.2.3.4: invalid\n1.2.3.4 : invalid\n01.2.3.4: invalid\n10.0.0.1: valid\n",
+      "status": 0
+    },
+    {
+      "stdout": "255.255.255.256: invalid\n0.0.0.00: invalid\n1.2.3.010: invalid\n1000.1.1.1: invalid\n249.250.199.100: valid\n",
+      "status": 0
+    },
+    {
+      "stdout": ".1.2.3: invalid\n1.2.3.: invalid\n1.2.3.4.: invalid\n...: invalid\n",
+      "status": 0
+    },
+    {
+      "stdout": "1.2.3.4x: invalid\na.b.c.d: invalid\n: invalid\n 1.2.3.4: invalid\n1,2,3,4: invalid\n1.2.3.-4: invalid\n",
       "status": 0
     }
   ],
@@ -4266,6 +5538,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "\"256\": rejected (out of range)\n\"1000\": rejected (out of range)\n\"\": rejected (empty)\n\"-1\": rejected (not a decimal number)\n\"1a\": rejected (not a decimal number)\n",
       "status": 0
+    },
+    {
+      "stdout": "\"0a\": rejected (not a decimal number)\n\"0256\": rejected (leading zero)\n\"0000\": rejected (leading zero)\n",
+      "status": 0
+    },
+    {
+      "stdout": "\"254\": accepted (254)\n\"100\": accepted (100)\n\"999\": rejected (out of range)\n\" 1\": rejected (not a decimal number)\n\"+5\": rejected (not a decimal number)\n",
+      "status": 0
     }
   ],
   "pnet-combine": [
@@ -4279,6 +5559,22 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "byte out of range\n",
+      "status": 0
+    },
+    {
+      "stdout": "big-endian (network order): 0xFF01\nbytes swapped: 0x01FF\n",
+      "status": 0
+    },
+    {
+      "stdout": "byte out of range\n",
+      "status": 0
+    },
+    {
+      "stdout": "big-endian (network order): 0xFFFF\nbytes swapped: 0xFFFF\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
       "status": 0
     }
   ],
@@ -4298,6 +5594,14 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "invalid input\n",
       "status": 0
+    },
+    {
+      "stdout": "0x8101: no VLAN tag (this is the EtherType)\n",
+      "status": 0
+    },
+    {
+      "stdout": "byte out of range\n",
+      "status": 0
     }
   ],
   "pnet-ip-to-int": [
@@ -4311,6 +5615,30 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "decimal 4294967295\nhex 0xFFFFFFFF\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid address\n",
+      "status": 0
+    },
+    {
+      "stdout": "decimal 2147483649\nhex 0x80000001\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid address\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid address\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid address\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid address\n",
       "status": 0
     },
     {
@@ -4334,6 +5662,30 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "not a 32-bit number\n",
       "status": 0
+    },
+    {
+      "stdout": "0 -> 0.0.0.0\n",
+      "status": 0
+    },
+    {
+      "stdout": "4294967295 -> 255.255.255.255\n",
+      "status": 0
+    },
+    {
+      "stdout": "not a 32-bit number\n",
+      "status": 0
+    },
+    {
+      "stdout": "167772161 -> 10.0.0.1\n",
+      "status": 0
+    },
+    {
+      "stdout": "not a 32-bit number\n",
+      "status": 0
+    },
+    {
+      "stdout": "not a 32-bit number\n",
+      "status": 0
     }
   ],
   "pnet-mac-valid": [
@@ -4347,6 +5699,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "0:1A:2B:3C:4D:5E:6: invalid\n001A.2B3C.4D5E: invalid\n",
+      "status": 0
+    },
+    {
+      "stdout": "FF-FF-FF-FF-FF-FF: valid\n00:00:00:00:00:00: valid\naA:bB:cC:dD:eE:fF: valid\n",
+      "status": 0
+    },
+    {
+      "stdout": "00:1A:2B:3C:4D:5E:: invalid\n 00:1A:2B:3C:4D:5E: invalid\n00:1A:2B:3C:4D:5E : invalid\n: invalid\n001A2B3C4D5E: invalid\n",
+      "status": 0
+    },
+    {
+      "stdout": "00-1A-2B-3C-4D:5E: invalid\n00.1A.2B.3C.4D.5E: invalid\n000:1A:2B:3C:4D:5: invalid\n",
       "status": 0
     }
   ],
@@ -4366,6 +5730,22 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "TCI must fit in 16 bits\n",
       "status": 0
+    },
+    {
+      "stdout": "VLAN ID 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "VLAN ID 4094\n",
+      "status": 0
+    },
+    {
+      "stdout": "VLAN ID 4095 (reserved)\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 0
     }
   ],
   "pnet-pcp-dei": [
@@ -4384,6 +5764,22 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "invalid input\n",
       "status": 0
+    },
+    {
+      "stdout": "PCP 7 DEI 1 VID 4095\n",
+      "status": 0
+    },
+    {
+      "stdout": "PCP 0 DEI 1 VID 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "PCP 1 DEI 0 VID 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "TCI must fit in 16 bits\n",
+      "status": 0
     }
   ],
   "pnet-mask": [
@@ -4398,6 +5794,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "255.0.255.0: not a valid mask\n255.255.255.1: not a valid mask\n/33: prefix out of range\n/x: invalid input\n",
       "status": 0
+    },
+    {
+      "stdout": "/1 = 128.0.0.0\n/31 = 255.255.255.254\n/9 = 255.128.0.0\n",
+      "status": 0
+    },
+    {
+      "stdout": "128.0.0.0 = /1\n255.255.255.254 = /31\n0.0.0.1: not a valid mask\n127.255.255.255: not a valid mask\n",
+      "status": 0
+    },
+    {
+      "stdout": ": invalid input\n/: invalid input\n/99: prefix out of range\n255.255.255: invalid input\n255.255.255.00: invalid input\n255.255.0.0 : invalid input\n",
+      "status": 0
     }
   ],
   "pnet-network": [
@@ -4411,6 +5819,30 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "address 172.16.5.4\nmask 0.0.0.0\nnetwork 0.0.0.0\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 0
+    },
+    {
+      "stdout": "address 255.255.255.255\nmask 255.255.255.255\nnetwork 255.255.255.255\n",
+      "status": 0
+    },
+    {
+      "stdout": "address 192.168.1.131\nmask 255.255.255.254\nnetwork 192.168.1.130\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
       "status": 0
     },
     {
@@ -4434,6 +5866,22 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "invalid input\n",
       "status": 0
+    },
+    {
+      "stdout": "broadcast 255.255.255.255\n",
+      "status": 0
+    },
+    {
+      "stdout": "broadcast 192.168.1.1\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 0
     }
   ],
   "pnet-ethernet": [
@@ -4451,6 +5899,26 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "invalid byte\n",
+      "status": 0
+    },
+    {
+      "stdout": "destination 00:11:22:33:44:55\nsource 66:77:88:99:AA:BB\nEtherType 0x86DD (IPv6)\npayload 0 bytes\n",
+      "status": 0
+    },
+    {
+      "stdout": "frame too short\n",
+      "status": 0
+    },
+    {
+      "stdout": "destination 00:11:22:33:44:55\nsource 66:77:88:99:AA:BB\nVLAN PCP 7 DEI 0 VID 4095\nEtherType 0x0806 (ARP)\npayload 0 bytes\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid byte\n",
+      "status": 0
+    },
+    {
+      "stdout": "destination 00:11:22:33:44:55\nsource 66:77:88:99:AA:BB\nEtherType 0x0800 (IPv4)\npayload 50 bytes\n",
       "status": 0
     }
   ],

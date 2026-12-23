@@ -1031,6 +1031,361 @@ export const CONCEPTS: Record<string, Concept> = {
   "href": "/learn/debugging/guided-debugging",
   "kind": "concept"
  },
+ "lesson:scope-linkage": {
+  "title": "Scope, lifetime and linkage",
+  "href": "/learn/scope-linkage",
+  "kind": "lesson"
+ },
+ "scope-kinds": {
+  "title": "Scope: where a name can be used",
+  "href": "/learn/scope-linkage/scope",
+  "kind": "concept"
+ },
+ "storage-duration": {
+  "title": "Storage duration: how long an object lives",
+  "href": "/learn/scope-linkage/storage-duration",
+  "kind": "concept"
+ },
+ "linkage-kinds": {
+  "title": "Linkage: one name, one object across files",
+  "href": "/learn/scope-linkage/linkage",
+  "kind": "concept"
+ },
+ "storage-classes": {
+  "title": "The storage-class specifiers",
+  "href": "/learn/scope-linkage/storage-class-specifiers",
+  "kind": "concept"
+ },
+ "static-contexts": {
+  "title": "static in every context",
+  "href": "/learn/scope-linkage/static-in-every-context",
+  "kind": "concept"
+ },
+ "lesson:declarations": {
+  "title": "Declarations and definitions",
+  "href": "/learn/declarations",
+  "kind": "lesson"
+ },
+ "declarations-definitions": {
+  "title": "Declaration, definition, initialisation and assignment",
+  "href": "/learn/declarations/declarations-and-definitions",
+  "kind": "concept"
+ },
+ "tentative-definitions": {
+  "title": "Tentative definitions",
+  "href": "/learn/declarations/tentative-definitions",
+  "kind": "concept"
+ },
+ "complete-incomplete-types": {
+  "title": "Complete and incomplete types",
+  "href": "/learn/declarations/complete-and-incomplete-types",
+  "kind": "concept"
+ },
+ "compatible-types": {
+  "title": "Compatible and composite types",
+  "href": "/learn/declarations/compatible-and-composite-types",
+  "kind": "concept"
+ },
+ "declarator-reading": {
+  "title": "Reading declarators, one declaration at a time",
+  "href": "/learn/declarations/reading-declarators",
+  "kind": "concept"
+ },
+ "type-names": {
+  "title": "Type names and abstract declarators",
+  "href": "/learn/declarations/type-names-and-abstract-declarators",
+  "kind": "concept"
+ },
+ "identifier-namespaces": {
+  "title": "Name spaces of identifiers",
+  "href": "/learn/declarations/identifier-namespaces",
+  "kind": "concept"
+ },
+ "reserved-identifiers": {
+  "title": "Reserved identifiers",
+  "href": "/learn/declarations/reserved-identifiers",
+  "kind": "concept"
+ },
+ "lesson:initialization": {
+  "title": "Initialization in depth",
+  "href": "/learn/initialization",
+  "kind": "lesson"
+ },
+ "zero-initialization": {
+  "title": "Static and automatic objects: when the initializer runs",
+  "href": "/learn/initialization/static-and-automatic-initialization",
+  "kind": "concept"
+ },
+ "indeterminate-values": {
+  "title": "Indeterminate values",
+  "href": "/learn/initialization/indeterminate-values",
+  "kind": "concept"
+ },
+ "aggregate-initialization": {
+  "title": "Arrays: full, partial and sized by the initializer",
+  "href": "/learn/initialization/array-initialization",
+  "kind": "concept"
+ },
+ "designated-initializers": {
+  "title": "Designated initializers",
+  "href": "/learn/initialization/designated-initializers",
+  "kind": "concept"
+ },
+ "compound-literals": {
+  "title": "Compound literals",
+  "href": "/learn/initialization/compound-literals",
+  "kind": "concept"
+ },
+ "constant-expressions": {
+  "title": "Constant expressions and integer constant expressions",
+  "href": "/learn/initialization/constant-expressions",
+  "kind": "concept"
+ },
+ "lesson:lvalues": {
+  "title": "Lvalues and expression behavior",
+  "href": "/learn/lvalues",
+  "kind": "lesson"
+ },
+ "lvalue-basics": {
+  "title": "Objects, lvalues and modifiable lvalues",
+  "href": "/learn/lvalues/lvalues-and-objects",
+  "kind": "concept"
+ },
+ "lvalue-conversion": {
+  "title": "Lvalue conversion and array-to-pointer conversion",
+  "href": "/learn/lvalues/lvalue-conversion",
+  "kind": "concept"
+ },
+ "function-to-pointer": {
+  "title": "Function designators and function-to-pointer conversion",
+  "href": "/learn/lvalues/function-to-pointer-conversion",
+  "kind": "concept"
+ },
+ "default-argument-promotions": {
+  "title": "Default argument promotions",
+  "href": "/learn/lvalues/default-argument-promotions",
+  "kind": "concept"
+ },
+ "sequencing": {
+  "title": "Side effects, sequencing and evaluation order",
+  "href": "/learn/lvalues/side-effects-and-sequencing",
+  "kind": "concept"
+ },
+ "lesson:function-pointers": {
+  "title": "Function pointers and callbacks",
+  "href": "/learn/function-pointers",
+  "kind": "lesson"
+ },
+ "function-pointer-basics": {
+  "title": "Function addresses and function pointer declarations",
+  "href": "/learn/function-pointers/function-addresses-and-pointer-declarations",
+  "kind": "concept"
+ },
+ "callbacks": {
+  "title": "Callbacks: passing a function to a function",
+  "href": "/learn/function-pointers/passing-a-function-to-a-function",
+  "kind": "concept"
+ },
+ "function-pointer-typedef": {
+  "title": "Returning function pointers, and typedef",
+  "href": "/learn/function-pointers/returning-function-pointers-and-typedef",
+  "kind": "concept"
+ },
+ "qsort-bsearch-comparators": {
+  "title": "qsort and bsearch with custom comparators",
+  "href": "/learn/function-pointers/qsort-and-bsearch-comparators",
+  "kind": "concept"
+ },
+ "dispatch-tables": {
+  "title": "Dispatch tables: a command interpreter",
+  "href": "/learn/function-pointers/command-dispatch-tables",
+  "kind": "concept"
+ },
+ "lesson:variadic": {
+  "title": "Variadic functions and stdarg.h",
+  "href": "/learn/variadic",
+  "kind": "lesson"
+ },
+ "stdarg-basics": {
+  "title": "va_list, va_start, va_arg and va_end",
+  "href": "/learn/variadic/va-list-va-start-va-arg-va-end",
+  "kind": "concept"
+ },
+ "va-copy": {
+  "title": "va_copy: walking the arguments twice",
+  "href": "/learn/variadic/va-copy-walking-the-arguments-twice",
+  "kind": "concept"
+ },
+ "mini-printf": {
+  "title": "A simplified printf",
+  "href": "/learn/variadic/a-simplified-printf",
+  "kind": "concept"
+ },
+ "lesson:advanced-structs": {
+  "title": "Advanced structures and flexible arrays",
+  "href": "/learn/advanced-structs",
+  "kind": "lesson"
+ },
+ "self-referential-structs": {
+  "title": "Self-referential structures",
+  "href": "/learn/advanced-structs/self-referential-structures",
+  "kind": "concept"
+ },
+ "opaque-types": {
+  "title": "Opaque structures: hiding the members",
+  "href": "/learn/advanced-structs/opaque-structures",
+  "kind": "concept"
+ },
+ "anonymous-members": {
+  "title": "Nested structures and anonymous members",
+  "href": "/learn/advanced-structs/nested-and-anonymous-members",
+  "kind": "concept"
+ },
+ "deep-copy": {
+  "title": "Structure assignment, shallow and deep copies",
+  "href": "/learn/advanced-structs/assignment-shallow-and-deep-copies",
+  "kind": "concept"
+ },
+ "common-initial-sequence": {
+  "title": "The common initial sequence rule",
+  "href": "/learn/advanced-structs/common-initial-sequence",
+  "kind": "concept"
+ },
+ "offsetof": {
+  "title": "Alignment, padding and offsetof",
+  "href": "/learn/advanced-structs/alignment-padding-and-offsetof",
+  "kind": "concept"
+ },
+ "flexible-array-members": {
+  "title": "Flexible array members",
+  "href": "/learn/advanced-structs/flexible-array-members",
+  "kind": "concept"
+ },
+ "lesson:advanced-memory": {
+  "title": "Advanced memory management",
+  "href": "/learn/advanced-memory",
+  "kind": "lesson"
+ },
+ "aligned-allocation": {
+  "title": "Alignment requirements and aligned_alloc",
+  "href": "/learn/advanced-memory/alignment-and-aligned-alloc",
+  "kind": "concept"
+ },
+ "object-representation": {
+  "title": "Object representation: the bytes of an object",
+  "href": "/learn/advanced-memory/object-representation",
+  "kind": "concept"
+ },
+ "effective-type": {
+  "title": "Effective types",
+  "href": "/learn/advanced-memory/effective-types",
+  "kind": "concept"
+ },
+ "strict-aliasing": {
+  "title": "Strict aliasing: which pointers may read an object",
+  "href": "/learn/advanced-memory/strict-aliasing",
+  "kind": "concept"
+ },
+ "allocation-overflow": {
+  "title": "Allocation size calculations and overflow",
+  "href": "/learn/advanced-memory/allocation-size-calculations",
+  "kind": "concept"
+ },
+ "realloc-failure": {
+  "title": "realloc: growing in place, moving, failing",
+  "href": "/learn/advanced-memory/realloc-success-move-failure",
+  "kind": "concept"
+ },
+ "pointer-aliasing-ownership": {
+  "title": "Several pointers to one allocation",
+  "href": "/learn/advanced-memory/ownership-aliasing-and-pointer-lifetime",
+  "kind": "concept"
+ },
+ "lesson:behavior": {
+  "title": "Defined, undefined and unspecified behavior",
+  "href": "/learn/behavior",
+  "kind": "lesson"
+ },
+ "behavior-categories": {
+  "title": "The categories of behavior",
+  "href": "/learn/behavior/the-categories-of-behavior",
+  "kind": "concept"
+ },
+ "constraint-violations": {
+  "title": "Constraint violations and compilation errors",
+  "href": "/learn/behavior/constraint-violations-and-compilation-errors",
+  "kind": "concept"
+ },
+ "undefined-behavior": {
+  "title": "Undefined behavior",
+  "href": "/learn/behavior/undefined-behavior",
+  "kind": "concept"
+ },
+ "unspecified-behavior": {
+  "title": "Unspecified behavior",
+  "href": "/learn/behavior/unspecified-behavior",
+  "kind": "concept"
+ },
+ "implementation-defined": {
+  "title": "Implementation-defined behavior",
+  "href": "/learn/behavior/implementation-defined-behavior",
+  "kind": "concept"
+ },
+ "unsequenced-modifications": {
+  "title": "Unsequenced modifications: i = i++ and friends",
+  "href": "/learn/behavior/unsequenced-modifications",
+  "kind": "concept"
+ },
+ "lesson:language-extras": {
+  "title": "Translation phases, predefined macros and other details",
+  "href": "/learn/language-extras",
+  "kind": "lesson"
+ },
+ "translation-phases": {
+  "title": "The eight translation phases",
+  "href": "/learn/language-extras/translation-phases",
+  "kind": "concept"
+ },
+ "line-continuation": {
+  "title": "Line continuation",
+  "href": "/learn/language-extras/line-continuation",
+  "kind": "concept"
+ },
+ "hosted-freestanding": {
+  "title": "Hosted and freestanding environments",
+  "href": "/learn/language-extras/hosted-and-freestanding-environments",
+  "kind": "concept"
+ },
+ "universal-character-names": {
+  "title": "Universal character names",
+  "href": "/learn/language-extras/universal-character-names",
+  "kind": "concept"
+ },
+ "digraphs-trigraphs": {
+  "title": "Punctuators and digraphs",
+  "href": "/learn/language-extras/punctuators-and-digraphs",
+  "kind": "concept"
+ },
+ "line-error-pragma": {
+  "title": "#line, #error, #pragma and the null directive",
+  "href": "/learn/language-extras/line-error-pragma-and-the-null-directive",
+  "kind": "concept"
+ },
+ "predefined-macros": {
+  "title": "Predefined macros",
+  "href": "/learn/language-extras/predefined-macros",
+  "kind": "concept"
+ },
+ "func-identifier": {
+  "title": "__func__: a predefined identifier, not a macro",
+  "href": "/learn/language-extras/func-the-predefined-identifier",
+  "kind": "concept"
+ },
+ "historical-features": {
+  "title": "Reference: historical features you may meet",
+  "href": "/learn/language-extras/historical-features",
+  "kind": "concept"
+ },
  "lesson:practice-numbers": {
   "title": "Practice: number programs",
   "href": "/learn/practice-numbers",
@@ -1065,6 +1420,86 @@ export const CONCEPTS: Record<string, Concept> = {
   "title": "Practice: networking programs",
   "href": "/learn/practice-networking",
   "kind": "lesson"
+ },
+ "lesson:build-your-own": {
+  "title": "Practice: build the standard functions yourself",
+  "href": "/learn/build-your-own",
+  "kind": "lesson"
+ },
+ "build-strlen": {
+  "title": "strlen: counting up to the terminator",
+  "href": "/learn/build-your-own/my-strlen",
+  "kind": "concept"
+ },
+ "build-strcpy": {
+  "title": "strcpy and strncpy: copying, terminator included",
+  "href": "/learn/build-your-own/my-strcpy-and-strncpy",
+  "kind": "concept"
+ },
+ "build-strcat": {
+  "title": "strcat: find the end, then copy",
+  "href": "/learn/build-your-own/my-strcat",
+  "kind": "concept"
+ },
+ "build-strcmp": {
+  "title": "strcmp: the first difference decides",
+  "href": "/learn/build-your-own/my-strcmp",
+  "kind": "concept"
+ },
+ "build-strchr": {
+  "title": "strchr: finding a character",
+  "href": "/learn/build-your-own/my-strchr",
+  "kind": "concept"
+ },
+ "build-strstr": {
+  "title": "strstr: finding a substring",
+  "href": "/learn/build-your-own/my-strstr",
+  "kind": "concept"
+ },
+ "build-memmove": {
+  "title": "memcpy and memmove: copying bytes, with and without overlap",
+  "href": "/learn/build-your-own/my-memcpy-and-memmove",
+  "kind": "concept"
+ },
+ "build-memset": {
+  "title": "memset: filling bytes",
+  "href": "/learn/build-your-own/my-memset",
+  "kind": "concept"
+ },
+ "build-memcmp": {
+  "title": "memcmp: comparing bytes",
+  "href": "/learn/build-your-own/my-memcmp",
+  "kind": "concept"
+ },
+ "build-atoi": {
+  "title": "atoi: text to an int, without overflow",
+  "href": "/learn/build-your-own/my-atoi",
+  "kind": "concept"
+ },
+ "build-itoa": {
+  "title": "Integer to string: digits from the right",
+  "href": "/learn/build-your-own/integer-to-string",
+  "kind": "concept"
+ },
+ "build-reverse": {
+  "title": "Reversing a string in place",
+  "href": "/learn/build-your-own/string-reversal",
+  "kind": "concept"
+ },
+ "build-binary-search": {
+  "title": "Binary search: halving the window",
+  "href": "/learn/build-your-own/binary-search",
+  "kind": "concept"
+ },
+ "build-ctype": {
+  "title": "Character classification: isdigit, isalpha, toupper",
+  "href": "/learn/build-your-own/character-classification",
+  "kind": "concept"
+ },
+ "build-printf": {
+  "title": "Printing numbers and strings with putchar only",
+  "href": "/learn/build-your-own/simplified-printf",
+  "kind": "concept"
  },
  "lesson:projects": {
   "title": "Guided projects",
@@ -1181,6 +1616,21 @@ export const CONCEPTS: Record<string, Concept> = {
   "href": "/ref/functions/fflush",
   "kind": "fn"
  },
+ "fn:vprintf-family": {
+  "title": "vprintf, vfprintf, vsprintf, vsnprintf",
+  "href": "/ref/functions/vprintf-family",
+  "kind": "fn"
+ },
+ "fn:vscanf-family": {
+  "title": "vscanf, vfscanf, vsscanf",
+  "href": "/ref/functions/vscanf-family",
+  "kind": "fn"
+ },
+ "fn:getc-putc": {
+  "title": "getc, putc",
+  "href": "/ref/functions/getc-putc",
+  "kind": "fn"
+ },
  "fn:fopen-fclose": {
   "title": "fopen, fclose",
   "href": "/ref/functions/fopen-fclose",
@@ -1224,6 +1674,21 @@ export const CONCEPTS: Record<string, Concept> = {
  "fn:tmpfile": {
   "title": "tmpfile",
   "href": "/ref/functions/tmpfile",
+  "kind": "fn"
+ },
+ "fn:setbuf-setvbuf": {
+  "title": "setbuf, setvbuf",
+  "href": "/ref/functions/setbuf-setvbuf",
+  "kind": "fn"
+ },
+ "fn:freopen": {
+  "title": "freopen",
+  "href": "/ref/functions/freopen",
+  "kind": "fn"
+ },
+ "fn:fgetpos-fsetpos": {
+  "title": "fgetpos, fsetpos",
+  "href": "/ref/functions/fgetpos-fsetpos",
   "kind": "fn"
  },
  "fn:strlen": {
@@ -1286,6 +1751,11 @@ export const CONCEPTS: Record<string, Concept> = {
   "href": "/ref/functions/strspn-strpbrk",
   "kind": "fn"
  },
+ "fn:strcoll-strxfrm": {
+  "title": "strcoll, strxfrm",
+  "href": "/ref/functions/strcoll-strxfrm",
+  "kind": "fn"
+ },
  "fn:ctype-tests": {
   "title": "isdigit, isalpha, isupper, islower, isspace, ispunct, iscntrl",
   "href": "/ref/functions/ctype-tests",
@@ -1314,6 +1784,16 @@ export const CONCEPTS: Record<string, Concept> = {
  "fn:strtof": {
   "title": "strtof",
   "href": "/ref/functions/strtof",
+  "kind": "fn"
+ },
+ "fn:strtold": {
+  "title": "strtold",
+  "href": "/ref/functions/strtold",
+  "kind": "fn"
+ },
+ "fn:atol-atoll": {
+  "title": "atol, atoll",
+  "href": "/ref/functions/atol-atoll",
   "kind": "fn"
  },
  "fn:abs-llabs": {
@@ -1359,6 +1839,21 @@ export const CONCEPTS: Record<string, Concept> = {
  "fn:complex-functions": {
   "title": "creal, cimag, cabs, csqrt",
   "href": "/ref/functions/complex-functions",
+  "kind": "fn"
+ },
+ "fn:div-ldiv-lldiv": {
+  "title": "div, ldiv, lldiv, labs",
+  "href": "/ref/functions/div-ldiv-lldiv",
+  "kind": "fn"
+ },
+ "fn:rand-srand": {
+  "title": "rand, srand",
+  "href": "/ref/functions/rand-srand",
+  "kind": "fn"
+ },
+ "fn:fenv-functions": {
+  "title": "feclearexcept, fetestexcept, fegetround, fesetround",
+  "href": "/ref/functions/fenv-functions",
   "kind": "fn"
  },
  "fn:exit-atexit": {
@@ -1416,9 +1911,109 @@ export const CONCEPTS: Record<string, Concept> = {
   "href": "/ref/functions/abort",
   "kind": "fn"
  },
+ "fn:bsearch": {
+  "title": "bsearch",
+  "href": "/ref/functions/bsearch",
+  "kind": "fn"
+ },
+ "fn:aligned-alloc": {
+  "title": "aligned_alloc",
+  "href": "/ref/functions/aligned-alloc",
+  "kind": "fn"
+ },
+ "fn:getenv": {
+  "title": "getenv",
+  "href": "/ref/functions/getenv",
+  "kind": "fn"
+ },
+ "fn:system": {
+  "title": "system",
+  "href": "/ref/functions/system",
+  "kind": "fn"
+ },
+ "fn:quick-exit": {
+  "title": "quick_exit, at_quick_exit",
+  "href": "/ref/functions/quick-exit",
+  "kind": "fn"
+ },
+ "fn:underscore-exit": {
+  "title": "_Exit",
+  "href": "/ref/functions/underscore-exit",
+  "kind": "fn"
+ },
+ "fn:signal-raise": {
+  "title": "signal, raise",
+  "href": "/ref/functions/signal-raise",
+  "kind": "fn"
+ },
+ "fn:setjmp-longjmp": {
+  "title": "setjmp, longjmp",
+  "href": "/ref/functions/setjmp-longjmp",
+  "kind": "fn"
+ },
  "fn:time-functions": {
   "title": "mktime, gmtime, strftime",
   "href": "/ref/functions/time-functions",
+  "kind": "fn"
+ },
+ "fn:clock-difftime": {
+  "title": "clock, difftime",
+  "href": "/ref/functions/clock-difftime",
+  "kind": "fn"
+ },
+ "fn:localtime-ctime": {
+  "title": "localtime, asctime, ctime",
+  "href": "/ref/functions/localtime-ctime",
+  "kind": "fn"
+ },
+ "fn:timespec-get": {
+  "title": "timespec_get",
+  "href": "/ref/functions/timespec-get",
+  "kind": "fn"
+ },
+ "fn:setlocale-localeconv": {
+  "title": "setlocale, localeconv",
+  "href": "/ref/functions/setlocale-localeconv",
+  "kind": "fn"
+ },
+ "fn:multibyte-conversions": {
+  "title": "mblen, mbtowc, wctomb, mbstowcs, wcstombs",
+  "href": "/ref/functions/multibyte-conversions",
+  "kind": "fn"
+ },
+ "fn:wide-strings": {
+  "title": "wprintf, fgetws, wcslen, wcscpy, wcscmp, wcschr, wcsstr, wcstol, wmemcpy, fwide",
+  "href": "/ref/functions/wide-strings",
+  "kind": "fn"
+ },
+ "fn:wide-classification": {
+  "title": "iswalpha, iswdigit, iswspace, towupper, towlower, wctype, iswctype",
+  "href": "/ref/functions/wide-classification",
+  "kind": "fn"
+ },
+ "fn:uchar-conversions": {
+  "title": "mbrtoc16, c16rtomb, mbrtoc32, c32rtomb",
+  "href": "/ref/functions/uchar-conversions",
+  "kind": "fn"
+ },
+ "fn:thread-functions": {
+  "title": "thrd_create, thrd_join, thrd_detach, thrd_current, thrd_sleep, thrd_yield, thrd_exit, call_once, tss_*",
+  "href": "/ref/functions/thread-functions",
+  "kind": "fn"
+ },
+ "fn:mutex-functions": {
+  "title": "mtx_init, mtx_lock, mtx_trylock, mtx_timedlock, mtx_unlock, mtx_destroy",
+  "href": "/ref/functions/mutex-functions",
+  "kind": "fn"
+ },
+ "fn:condition-variables": {
+  "title": "cnd_init, cnd_wait, cnd_timedwait, cnd_signal, cnd_broadcast, cnd_destroy",
+  "href": "/ref/functions/condition-variables",
+  "kind": "fn"
+ },
+ "fn:atomic-operations": {
+  "title": "atomic_load, atomic_store, atomic_fetch_add, atomic_compare_exchange_strong, atomic_flag",
+  "href": "/ref/functions/atomic-operations",
   "kind": "fn"
  },
  "hdr:stdio-h": {
@@ -1499,6 +2094,76 @@ export const CONCEPTS: Record<string, Concept> = {
  "hdr:assert-h": {
   "title": "<assert.h>",
   "href": "/ref/headers/assert-h",
+  "kind": "hdr"
+ },
+ "hdr:stdarg-h": {
+  "title": "<stdarg.h>",
+  "href": "/ref/headers/stdarg-h",
+  "kind": "hdr"
+ },
+ "hdr:stdalign-h": {
+  "title": "<stdalign.h>",
+  "href": "/ref/headers/stdalign-h",
+  "kind": "hdr"
+ },
+ "hdr:stdnoreturn-h": {
+  "title": "<stdnoreturn.h>",
+  "href": "/ref/headers/stdnoreturn-h",
+  "kind": "hdr"
+ },
+ "hdr:iso646-h": {
+  "title": "<iso646.h>",
+  "href": "/ref/headers/iso646-h",
+  "kind": "hdr"
+ },
+ "hdr:tgmath-h": {
+  "title": "<tgmath.h>",
+  "href": "/ref/headers/tgmath-h",
+  "kind": "hdr"
+ },
+ "hdr:setjmp-h": {
+  "title": "<setjmp.h>",
+  "href": "/ref/headers/setjmp-h",
+  "kind": "hdr"
+ },
+ "hdr:signal-h": {
+  "title": "<signal.h>",
+  "href": "/ref/headers/signal-h",
+  "kind": "hdr"
+ },
+ "hdr:locale-h": {
+  "title": "<locale.h>",
+  "href": "/ref/headers/locale-h",
+  "kind": "hdr"
+ },
+ "hdr:wchar-h": {
+  "title": "<wchar.h>",
+  "href": "/ref/headers/wchar-h",
+  "kind": "hdr"
+ },
+ "hdr:wctype-h": {
+  "title": "<wctype.h>",
+  "href": "/ref/headers/wctype-h",
+  "kind": "hdr"
+ },
+ "hdr:uchar-h": {
+  "title": "<uchar.h>",
+  "href": "/ref/headers/uchar-h",
+  "kind": "hdr"
+ },
+ "hdr:fenv-h": {
+  "title": "<fenv.h>",
+  "href": "/ref/headers/fenv-h",
+  "kind": "hdr"
+ },
+ "hdr:stdatomic-h": {
+  "title": "<stdatomic.h>",
+  "href": "/ref/headers/stdatomic-h",
+  "kind": "hdr"
+ },
+ "hdr:threads-h": {
+  "title": "<threads.h>",
+  "href": "/ref/headers/threads-h",
   "kind": "hdr"
  },
  "fmt:d-i": {
@@ -2218,4 +2883,4 @@ export const CONCEPTS: Record<string, Concept> = {
  }
 };
 /** [regex source, concept id], longest first: finds concepts used in example code. */
-export const CODE_MATCH: [string, string][] = [["\\bunsigned\\b(?!\\s+(?:char|short|long|int)\\b)","type:unsigned-int"],["#\\s*include\\s*<inttypes\\.h>","hdr:inttypes-h"],["\\bunsigned\\s+long\\s+long\\b","type:unsigned-long-long"],["#\\s*include\\s*<complex\\.h>","hdr:complex-h"],["#\\s*include\\s*<stdbool\\.h>","hdr:stdbool-h"],["#\\s*include\\s*<string\\.h>","hdr:string-h"],["#\\s*include\\s*<stdint\\.h>","hdr:stdint-h"],["#\\s*include\\s*<limits\\.h>","hdr:limits-h"],["#\\s*include\\s*<stddef\\.h>","hdr:stddef-h"],["#\\s*include\\s*<stdlib\\.h>","hdr:stdlib-h"],["#\\s*include\\s*<assert\\.h>","hdr:assert-h"],["#\\s*include\\s*<stdio\\.h>","hdr:stdio-h"],["#\\s*include\\s*<ctype\\.h>","hdr:ctype-h"],["#\\s*include\\s*<float\\.h>","hdr:float-h"],["#\\s*include\\s*<errno\\.h>","hdr:errno-h"],["#\\s*include\\s*<math\\.h>","hdr:math-h"],["#\\s*include\\s*<time\\.h>","hdr:time-h"],["\\bunsigned\\s+short\\b","type:unsigned-short"],["\\bunsigned\\s+char\\b","type:unsigned-char"],["\\bunsigned\\s+long\\b","type:unsigned-long"],["\\bunsigned\\s+int\\b","type:unsigned-int"],["\\b_Static_assert\\b","kw:static-assert"],["\\bsigned\\s+char\\b","type:signed-char"],["\\blong\\s+double\\b","type:long-double"],["\\b_Thread_local\\b","kw:thread-local"],["\\blong\\s+long\\b","type:long-long"],["\\bsnprintf\\s*\\(","fn:snprintf"],["\\bclearerr\\s*\\(","fn:feof-ferror-clearerr"],["\\bstrtoull\\s*\\(","fn:strtoul-strtoll-strtoull"],["\\bstrerror\\s*\\(","fn:perror-strerror"],["\\bstrftime\\s*\\(","fn:time-functions"],["\\bgetchar\\s*\\(","fn:getchar"],["\\bputchar\\s*\\(","fn:putchar"],["\\bsprintf\\s*\\(","fn:snprintf"],["\\bfprintf\\s*\\(","fn:fprintf"],["\\btmpfile\\s*\\(","fn:tmpfile"],["\\bstrncpy\\s*\\(","fn:strcpy-strncpy"],["\\bstrcspn\\s*\\(","fn:strcspn"],["\\bmemmove\\s*\\(","fn:memcpy-memmove"],["\\bstrncat\\s*\\(","fn:strcat-strncat"],["\\bstrncmp\\s*\\(","fn:strncmp"],["\\bstrrchr\\s*\\(","fn:strrchr"],["\\bstrpbrk\\s*\\(","fn:strspn-strpbrk"],["\\bisdigit\\s*\\(","fn:ctype-tests"],["\\bisalpha\\s*\\(","fn:ctype-tests"],["\\bisupper\\s*\\(","fn:ctype-tests"],["\\bislower\\s*\\(","fn:ctype-tests"],["\\bisspace\\s*\\(","fn:ctype-tests"],["\\bispunct\\s*\\(","fn:ctype-tests"],["\\biscntrl\\s*\\(","fn:ctype-tests"],["\\btoupper\\s*\\(","fn:toupper-tolower"],["\\btolower\\s*\\(","fn:toupper-tolower"],["\\bstrtoul\\s*\\(","fn:strtoul-strtoll-strtoull"],["\\bstrtoll\\s*\\(","fn:strtoul-strtoll-strtoull"],["\\brealloc\\s*\\(","fn:realloc"],["\\bprintf\\s*\\(","fn:printf"],["\\bsscanf\\s*\\(","fn:sscanf"],["\\bfflush\\s*\\(","fn:fflush"],["\\bfclose\\s*\\(","fn:fopen-fclose"],["\\bungetc\\s*\\(","fn:ungetc"],["\\bfwrite\\s*\\(","fn:fread-fwrite"],["\\brewind\\s*\\(","fn:fseek-ftell-rewind"],["\\bferror\\s*\\(","fn:feof-ferror-clearerr"],["\\bremove\\s*\\(","fn:remove-rename"],["\\brename\\s*\\(","fn:remove-rename"],["\\bstrlen\\s*\\(","fn:strlen"],["\\bstrcmp\\s*\\(","fn:strcmp"],["\\bstrcpy\\s*\\(","fn:strcpy-strncpy"],["\\bstrchr\\s*\\(","fn:strchr"],["\\bmemcpy\\s*\\(","fn:memcpy-memmove"],["\\bstrcat\\s*\\(","fn:strcat-strncat"],["\\bstrstr\\s*\\(","fn:strstr"],["\\bstrtok\\s*\\(","fn:strtok"],["\\bstrspn\\s*\\(","fn:strspn-strpbrk"],["\\bstrtol\\s*\\(","fn:strtol-strtod"],["\\bstrtod\\s*\\(","fn:strtol-strtod"],["\\bstrtof\\s*\\(","fn:strtof"],["\\blround\\s*\\(","fn:floor-ceil-round-trunc"],["\\batexit\\s*\\(","fn:exit-atexit"],["\\bassert\\s*\\(","fn:assert"],["\\bmalloc\\s*\\(","fn:malloc-free"],["\\bcalloc\\s*\\(","fn:calloc"],["\\bmemset\\s*\\(","fn:memset"],["\\bmemcmp\\s*\\(","fn:memcmp"],["\\bmemchr\\s*\\(","fn:memchr"],["\\bperror\\s*\\(","fn:perror-strerror"],["\\bmktime\\s*\\(","fn:time-functions"],["\\bgmtime\\s*\\(","fn:time-functions"],["\\b_Noreturn\\b","kw:noreturn"],["\\buint16_t\\b","type:int16-t-uint16-t"],["\\buint32_t\\b","type:int32-t-uint32-t"],["\\buint64_t\\b","type:int64-t-uint64-t"],["\\bscanf\\s*\\(","fn:scanf"],["\\bfgets\\s*\\(","fn:fgets"],["\\bfopen\\s*\\(","fn:fopen-fclose"],["\\bfgetc\\s*\\(","fn:fgetc-fputc"],["\\bfputc\\s*\\(","fn:fgetc-fputc"],["\\bfputs\\s*\\(","fn:fputs"],["\\bfread\\s*\\(","fn:fread-fwrite"],["\\bfseek\\s*\\(","fn:fseek-ftell-rewind"],["\\bftell\\s*\\(","fn:fseek-ftell-rewind"],["\\bllabs\\s*\\(","fn:abs-llabs"],["\\bfloor\\s*\\(","fn:floor-ceil-round-trunc"],["\\bround\\s*\\(","fn:floor-ceil-round-trunc"],["\\btrunc\\s*\\(","fn:floor-ceil-round-trunc"],["\\bisnan\\s*\\(","fn:isnan"],["\\bhypot\\s*\\(","fn:math-misc"],["\\bcreal\\s*\\(","fn:complex-functions"],["\\bcimag\\s*\\(","fn:complex-functions"],["\\bcsqrt\\s*\\(","fn:complex-functions"],["\\bqsort\\s*\\(","fn:qsort"],["\\babort\\s*\\(","fn:abort"],["\\bvolatile\\b","kw:volatile"],["\\brestrict\\b","kw:restrict"],["\\bregister\\b","kw:register"],["\\bcontinue\\b","kw:continue"],["\\b_Alignas\\b","kw:alignas"],["\\b_Alignof\\b","kw:alignof"],["\\b_Generic\\b","kw:generic"],["\\buint8_t\\b","type:int8-t-uint8-t"],["\\bint16_t\\b","type:int16-t-uint16-t"],["\\bint32_t\\b","type:int32-t-uint32-t"],["\\bint64_t\\b","type:int64-t-uint64-t"],["\\bputs\\s*\\(","fn:puts"],["\\bfeof\\s*\\(","fn:feof-ferror-clearerr"],["\\batoi\\s*\\(","fn:atoi-atof"],["\\batof\\s*\\(","fn:atoi-atof"],["\\bfabs\\s*\\(","fn:fabs"],["\\bsqrt\\s*\\(","fn:sqrt"],["\\bceil\\s*\\(","fn:floor-ceil-round-trunc"],["\\bfmod\\s*\\(","fn:fmod"],["\\bfmax\\s*\\(","fn:math-misc"],["\\bcabs\\s*\\(","fn:complex-functions"],["\\bexit\\s*\\(","fn:exit-atexit"],["\\bfree\\s*\\(","fn:malloc-free"],["\\b_Atomic\\b","kw:atomic"],["\\btypedef\\b","kw:typedef"],["\\bint8_t\\b","type:int8-t-uint8-t"],["\\bdouble\\b","type:double"],["\\babs\\s*\\(","fn:abs-llabs"],["\\bpow\\s*\\(","fn:pow"],["\\bsin\\s*\\(","fn:math-misc"],["\\bcos\\s*\\(","fn:math-misc"],["\\blog\\s*\\(","fn:math-misc"],["\\bstatic\\b","kw:static"],["\\bextern\\b","kw:extern"],["\\bswitch\\b","kw:switch"],["\\bstruct\\b","kw:struct"],["\\bsizeof\\b","kw:sizeof"],["\\binline\\b","kw:inline"],["\\bshort\\b","type:short"],["\\bfloat\\b","type:float"],["\\b_Bool\\b","type:_bool"],["\\bconst\\b","kw:const"],["\\bbreak\\b","kw:break"],["\\bunion\\b","kw:union"],["\\bchar\\b","type:char"],["\\blong\\b","type:long"],["\\bbool\\b","type:bool"],["\\bauto\\b","kw:auto"],["\\bgoto\\b","kw:goto"],["\\benum\\b","kw:enum"],["\\bint\\b","type:int"],["\\bdo\\b","kw:do"]];
+export const CODE_MATCH: [string, string][] = [["\\bunsigned\\b(?!\\s+(?:char|short|long|int)\\b)","type:unsigned-int"],["\\batomic_compare_exchange_strong\\s*\\(","fn:atomic-operations"],["#\\s*include\\s*<stdnoreturn\\.h>","hdr:stdnoreturn-h"],["#\\s*include\\s*<stdatomic\\.h>","hdr:stdatomic-h"],["#\\s*include\\s*<inttypes\\.h>","hdr:inttypes-h"],["#\\s*include\\s*<stdalign\\.h>","hdr:stdalign-h"],["\\bunsigned\\s+long\\s+long\\b","type:unsigned-long-long"],["#\\s*include\\s*<complex\\.h>","hdr:complex-h"],["#\\s*include\\s*<stdbool\\.h>","hdr:stdbool-h"],["#\\s*include\\s*<threads\\.h>","hdr:threads-h"],["#\\s*include\\s*<string\\.h>","hdr:string-h"],["#\\s*include\\s*<stdint\\.h>","hdr:stdint-h"],["#\\s*include\\s*<limits\\.h>","hdr:limits-h"],["#\\s*include\\s*<stddef\\.h>","hdr:stddef-h"],["#\\s*include\\s*<stdlib\\.h>","hdr:stdlib-h"],["#\\s*include\\s*<assert\\.h>","hdr:assert-h"],["#\\s*include\\s*<stdarg\\.h>","hdr:stdarg-h"],["#\\s*include\\s*<iso646\\.h>","hdr:iso646-h"],["#\\s*include\\s*<tgmath\\.h>","hdr:tgmath-h"],["#\\s*include\\s*<setjmp\\.h>","hdr:setjmp-h"],["#\\s*include\\s*<signal\\.h>","hdr:signal-h"],["#\\s*include\\s*<locale\\.h>","hdr:locale-h"],["#\\s*include\\s*<wctype\\.h>","hdr:wctype-h"],["#\\s*include\\s*<stdio\\.h>","hdr:stdio-h"],["#\\s*include\\s*<ctype\\.h>","hdr:ctype-h"],["#\\s*include\\s*<float\\.h>","hdr:float-h"],["#\\s*include\\s*<errno\\.h>","hdr:errno-h"],["#\\s*include\\s*<wchar\\.h>","hdr:wchar-h"],["#\\s*include\\s*<uchar\\.h>","hdr:uchar-h"],["\\batomic_fetch_add\\s*\\(","fn:atomic-operations"],["#\\s*include\\s*<math\\.h>","hdr:math-h"],["#\\s*include\\s*<time\\.h>","hdr:time-h"],["#\\s*include\\s*<fenv\\.h>","hdr:fenv-h"],["\\bunsigned\\s+short\\b","type:unsigned-short"],["\\bfeclearexcept\\s*\\(","fn:fenv-functions"],["\\baligned_alloc\\s*\\(","fn:aligned-alloc"],["\\bat_quick_exit\\s*\\(","fn:quick-exit"],["\\bmtx_timedlock\\s*\\(","fn:mutex-functions"],["\\bcnd_timedwait\\s*\\(","fn:condition-variables"],["\\bcnd_broadcast\\s*\\(","fn:condition-variables"],["\\bunsigned\\s+char\\b","type:unsigned-char"],["\\bunsigned\\s+long\\b","type:unsigned-long"],["\\bfetestexcept\\s*\\(","fn:fenv-functions"],["\\btimespec_get\\s*\\(","fn:timespec-get"],["\\bthrd_current\\s*\\(","fn:thread-functions"],["\\batomic_store\\s*\\(","fn:atomic-operations"],["\\bunsigned\\s+int\\b","type:unsigned-int"],["\\bthrd_create\\s*\\(","fn:thread-functions"],["\\bthrd_detach\\s*\\(","fn:thread-functions"],["\\bmtx_trylock\\s*\\(","fn:mutex-functions"],["\\bmtx_destroy\\s*\\(","fn:mutex-functions"],["\\bcnd_destroy\\s*\\(","fn:condition-variables"],["\\batomic_load\\s*\\(","fn:atomic-operations"],["\\batomic_flag\\s*\\(","fn:atomic-operations"],["\\b_Static_assert\\b","kw:static-assert"],["\\bsigned\\s+char\\b","type:signed-char"],["\\blong\\s+double\\b","type:long-double"],["\\bfegetround\\s*\\(","fn:fenv-functions"],["\\bfesetround\\s*\\(","fn:fenv-functions"],["\\bquick_exit\\s*\\(","fn:quick-exit"],["\\blocaleconv\\s*\\(","fn:setlocale-localeconv"],["\\bthrd_sleep\\s*\\(","fn:thread-functions"],["\\bthrd_yield\\s*\\(","fn:thread-functions"],["\\bmtx_unlock\\s*\\(","fn:mutex-functions"],["\\bcnd_signal\\s*\\(","fn:condition-variables"],["\\b_Thread_local\\b","kw:thread-local"],["\\bvsnprintf\\s*\\(","fn:vprintf-family"],["\\blocaltime\\s*\\(","fn:localtime-ctime"],["\\bsetlocale\\s*\\(","fn:setlocale-localeconv"],["\\bthrd_join\\s*\\(","fn:thread-functions"],["\\bthrd_exit\\s*\\(","fn:thread-functions"],["\\bcall_once\\s*\\(","fn:thread-functions"],["\\blong\\s+long\\b","type:long-long"],["\\bsnprintf\\s*\\(","fn:snprintf"],["\\bvfprintf\\s*\\(","fn:vprintf-family"],["\\bvsprintf\\s*\\(","fn:vprintf-family"],["\\bclearerr\\s*\\(","fn:feof-ferror-clearerr"],["\\bstrtoull\\s*\\(","fn:strtoul-strtoll-strtoull"],["\\bstrerror\\s*\\(","fn:perror-strerror"],["\\bstrftime\\s*\\(","fn:time-functions"],["\\bdifftime\\s*\\(","fn:clock-difftime"],["\\bmbstowcs\\s*\\(","fn:multibyte-conversions"],["\\bwcstombs\\s*\\(","fn:multibyte-conversions"],["\\biswalpha\\s*\\(","fn:wide-classification"],["\\biswdigit\\s*\\(","fn:wide-classification"],["\\biswspace\\s*\\(","fn:wide-classification"],["\\btowupper\\s*\\(","fn:wide-classification"],["\\btowlower\\s*\\(","fn:wide-classification"],["\\biswctype\\s*\\(","fn:wide-classification"],["\\bmbrtoc16\\s*\\(","fn:uchar-conversions"],["\\bc16rtomb\\s*\\(","fn:uchar-conversions"],["\\bmbrtoc32\\s*\\(","fn:uchar-conversions"],["\\bc32rtomb\\s*\\(","fn:uchar-conversions"],["\\bmtx_init\\s*\\(","fn:mutex-functions"],["\\bmtx_lock\\s*\\(","fn:mutex-functions"],["\\bcnd_init\\s*\\(","fn:condition-variables"],["\\bcnd_wait\\s*\\(","fn:condition-variables"],["\\bgetchar\\s*\\(","fn:getchar"],["\\bputchar\\s*\\(","fn:putchar"],["\\bsprintf\\s*\\(","fn:snprintf"],["\\bfprintf\\s*\\(","fn:fprintf"],["\\bvprintf\\s*\\(","fn:vprintf-family"],["\\bvfscanf\\s*\\(","fn:vscanf-family"],["\\bvsscanf\\s*\\(","fn:vscanf-family"],["\\btmpfile\\s*\\(","fn:tmpfile"],["\\bsetvbuf\\s*\\(","fn:setbuf-setvbuf"],["\\bfreopen\\s*\\(","fn:freopen"],["\\bfgetpos\\s*\\(","fn:fgetpos-fsetpos"],["\\bfsetpos\\s*\\(","fn:fgetpos-fsetpos"],["\\bstrncpy\\s*\\(","fn:strcpy-strncpy"],["\\bstrcspn\\s*\\(","fn:strcspn"],["\\bmemmove\\s*\\(","fn:memcpy-memmove"],["\\bstrncat\\s*\\(","fn:strcat-strncat"],["\\bstrncmp\\s*\\(","fn:strncmp"],["\\bstrrchr\\s*\\(","fn:strrchr"],["\\bstrpbrk\\s*\\(","fn:strspn-strpbrk"],["\\bstrcoll\\s*\\(","fn:strcoll-strxfrm"],["\\bstrxfrm\\s*\\(","fn:strcoll-strxfrm"],["\\bisdigit\\s*\\(","fn:ctype-tests"],["\\bisalpha\\s*\\(","fn:ctype-tests"],["\\bisupper\\s*\\(","fn:ctype-tests"],["\\bislower\\s*\\(","fn:ctype-tests"],["\\bisspace\\s*\\(","fn:ctype-tests"],["\\bispunct\\s*\\(","fn:ctype-tests"],["\\biscntrl\\s*\\(","fn:ctype-tests"],["\\btoupper\\s*\\(","fn:toupper-tolower"],["\\btolower\\s*\\(","fn:toupper-tolower"],["\\bstrtoul\\s*\\(","fn:strtoul-strtoll-strtoull"],["\\bstrtoll\\s*\\(","fn:strtoul-strtoll-strtoull"],["\\bstrtold\\s*\\(","fn:strtold"],["\\brealloc\\s*\\(","fn:realloc"],["\\bbsearch\\s*\\(","fn:bsearch"],["\\blongjmp\\s*\\(","fn:setjmp-longjmp"],["\\basctime\\s*\\(","fn:localtime-ctime"],["\\bwprintf\\s*\\(","fn:wide-strings"],["\\bwmemcpy\\s*\\(","fn:wide-strings"],["\\bprintf\\s*\\(","fn:printf"],["\\bsscanf\\s*\\(","fn:sscanf"],["\\bfflush\\s*\\(","fn:fflush"],["\\bvscanf\\s*\\(","fn:vscanf-family"],["\\bfclose\\s*\\(","fn:fopen-fclose"],["\\bungetc\\s*\\(","fn:ungetc"],["\\bfwrite\\s*\\(","fn:fread-fwrite"],["\\brewind\\s*\\(","fn:fseek-ftell-rewind"],["\\bferror\\s*\\(","fn:feof-ferror-clearerr"],["\\bremove\\s*\\(","fn:remove-rename"],["\\brename\\s*\\(","fn:remove-rename"],["\\bsetbuf\\s*\\(","fn:setbuf-setvbuf"],["\\bstrlen\\s*\\(","fn:strlen"],["\\bstrcmp\\s*\\(","fn:strcmp"],["\\bstrcpy\\s*\\(","fn:strcpy-strncpy"],["\\bstrchr\\s*\\(","fn:strchr"],["\\bmemcpy\\s*\\(","fn:memcpy-memmove"],["\\bstrcat\\s*\\(","fn:strcat-strncat"],["\\bstrstr\\s*\\(","fn:strstr"],["\\bstrtok\\s*\\(","fn:strtok"],["\\bstrspn\\s*\\(","fn:strspn-strpbrk"],["\\bstrtol\\s*\\(","fn:strtol-strtod"],["\\bstrtod\\s*\\(","fn:strtol-strtod"],["\\bstrtof\\s*\\(","fn:strtof"],["\\blround\\s*\\(","fn:floor-ceil-round-trunc"],["\\batexit\\s*\\(","fn:exit-atexit"],["\\bassert\\s*\\(","fn:assert"],["\\bmalloc\\s*\\(","fn:malloc-free"],["\\bcalloc\\s*\\(","fn:calloc"],["\\bmemset\\s*\\(","fn:memset"],["\\bmemcmp\\s*\\(","fn:memcmp"],["\\bmemchr\\s*\\(","fn:memchr"],["\\bperror\\s*\\(","fn:perror-strerror"],["\\bgetenv\\s*\\(","fn:getenv"],["\\bsystem\\s*\\(","fn:system"],["\\bsignal\\s*\\(","fn:signal-raise"],["\\bsetjmp\\s*\\(","fn:setjmp-longjmp"],["\\bmktime\\s*\\(","fn:time-functions"],["\\bgmtime\\s*\\(","fn:time-functions"],["\\bmbtowc\\s*\\(","fn:multibyte-conversions"],["\\bwctomb\\s*\\(","fn:multibyte-conversions"],["\\bfgetws\\s*\\(","fn:wide-strings"],["\\bwcslen\\s*\\(","fn:wide-strings"],["\\bwcscpy\\s*\\(","fn:wide-strings"],["\\bwcscmp\\s*\\(","fn:wide-strings"],["\\bwcschr\\s*\\(","fn:wide-strings"],["\\bwcsstr\\s*\\(","fn:wide-strings"],["\\bwcstol\\s*\\(","fn:wide-strings"],["\\bwctype\\s*\\(","fn:wide-classification"],["\\b_Noreturn\\b","kw:noreturn"],["\\buint16_t\\b","type:int16-t-uint16-t"],["\\buint32_t\\b","type:int32-t-uint32-t"],["\\buint64_t\\b","type:int64-t-uint64-t"],["\\bscanf\\s*\\(","fn:scanf"],["\\bfgets\\s*\\(","fn:fgets"],["\\bfopen\\s*\\(","fn:fopen-fclose"],["\\bfgetc\\s*\\(","fn:fgetc-fputc"],["\\bfputc\\s*\\(","fn:fgetc-fputc"],["\\bfputs\\s*\\(","fn:fputs"],["\\bfread\\s*\\(","fn:fread-fwrite"],["\\bfseek\\s*\\(","fn:fseek-ftell-rewind"],["\\bftell\\s*\\(","fn:fseek-ftell-rewind"],["\\batoll\\s*\\(","fn:atol-atoll"],["\\bllabs\\s*\\(","fn:abs-llabs"],["\\bfloor\\s*\\(","fn:floor-ceil-round-trunc"],["\\bround\\s*\\(","fn:floor-ceil-round-trunc"],["\\btrunc\\s*\\(","fn:floor-ceil-round-trunc"],["\\bisnan\\s*\\(","fn:isnan"],["\\bhypot\\s*\\(","fn:math-misc"],["\\bcreal\\s*\\(","fn:complex-functions"],["\\bcimag\\s*\\(","fn:complex-functions"],["\\bcsqrt\\s*\\(","fn:complex-functions"],["\\blldiv\\s*\\(","fn:div-ldiv-lldiv"],["\\bsrand\\s*\\(","fn:rand-srand"],["\\bqsort\\s*\\(","fn:qsort"],["\\babort\\s*\\(","fn:abort"],["\\b_Exit\\s*\\(","fn:underscore-exit"],["\\braise\\s*\\(","fn:signal-raise"],["\\bclock\\s*\\(","fn:clock-difftime"],["\\bctime\\s*\\(","fn:localtime-ctime"],["\\bmblen\\s*\\(","fn:multibyte-conversions"],["\\bfwide\\s*\\(","fn:wide-strings"],["\\bvolatile\\b","kw:volatile"],["\\brestrict\\b","kw:restrict"],["\\bregister\\b","kw:register"],["\\bcontinue\\b","kw:continue"],["\\b_Alignas\\b","kw:alignas"],["\\b_Alignof\\b","kw:alignof"],["\\b_Generic\\b","kw:generic"],["\\buint8_t\\b","type:int8-t-uint8-t"],["\\bint16_t\\b","type:int16-t-uint16-t"],["\\bint32_t\\b","type:int32-t-uint32-t"],["\\bint64_t\\b","type:int64-t-uint64-t"],["\\bputs\\s*\\(","fn:puts"],["\\bgetc\\s*\\(","fn:getc-putc"],["\\bputc\\s*\\(","fn:getc-putc"],["\\bfeof\\s*\\(","fn:feof-ferror-clearerr"],["\\batoi\\s*\\(","fn:atoi-atof"],["\\batof\\s*\\(","fn:atoi-atof"],["\\batol\\s*\\(","fn:atol-atoll"],["\\bfabs\\s*\\(","fn:fabs"],["\\bsqrt\\s*\\(","fn:sqrt"],["\\bceil\\s*\\(","fn:floor-ceil-round-trunc"],["\\bfmod\\s*\\(","fn:fmod"],["\\bfmax\\s*\\(","fn:math-misc"],["\\bcabs\\s*\\(","fn:complex-functions"],["\\bldiv\\s*\\(","fn:div-ldiv-lldiv"],["\\blabs\\s*\\(","fn:div-ldiv-lldiv"],["\\brand\\s*\\(","fn:rand-srand"],["\\bexit\\s*\\(","fn:exit-atexit"],["\\bfree\\s*\\(","fn:malloc-free"],["\\btss_\\s*\\(","fn:thread-functions"],["\\b_Atomic\\b","kw:atomic"],["\\btypedef\\b","kw:typedef"],["\\bint8_t\\b","type:int8-t-uint8-t"],["\\bdouble\\b","type:double"],["\\babs\\s*\\(","fn:abs-llabs"],["\\bpow\\s*\\(","fn:pow"],["\\bsin\\s*\\(","fn:math-misc"],["\\bcos\\s*\\(","fn:math-misc"],["\\blog\\s*\\(","fn:math-misc"],["\\bdiv\\s*\\(","fn:div-ldiv-lldiv"],["\\bstatic\\b","kw:static"],["\\bextern\\b","kw:extern"],["\\bswitch\\b","kw:switch"],["\\bstruct\\b","kw:struct"],["\\bsizeof\\b","kw:sizeof"],["\\binline\\b","kw:inline"],["\\bshort\\b","type:short"],["\\bfloat\\b","type:float"],["\\b_Bool\\b","type:_bool"],["\\bconst\\b","kw:const"],["\\bbreak\\b","kw:break"],["\\bunion\\b","kw:union"],["\\bchar\\b","type:char"],["\\blong\\b","type:long"],["\\bbool\\b","type:bool"],["\\bauto\\b","kw:auto"],["\\bgoto\\b","kw:goto"],["\\benum\\b","kw:enum"],["\\bint\\b","type:int"],["\\bdo\\b","kw:do"]];

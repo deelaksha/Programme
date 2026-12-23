@@ -406,6 +406,7 @@ int main(void)
       '**Keep functions short.** If a function needs a comment for each block of it, each block probably wants to be a function.',
       '**`const` parameters** that are pointers tell the caller the function will not modify the data (covered with pointers).',
     ] },
+    { t: 'p', text: 'Two later lessons extend what a function can be: a function can be passed to another function and called back through a pointer ([[callbacks]]), and a function can accept a variable number of arguments, like `printf` ([[stdarg-basics]]).' },
     { t: 'example', id: 'functions-design-1', title: 'Small functions, composed', stdin: '72 88 95 61 79\n',
       explain: 'Reading, computing and printing are separate. Each function can be tested and reused on its own.',
       code: `#include <stdio.h>

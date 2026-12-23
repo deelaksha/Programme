@@ -1,3 +1,4 @@
+import { ADVANCED_HEADER_ITEMS, PROGRAM_SUPPORT_HEADER_ITEMS } from './headers-advanced';
 import type { Catalog } from './types';
 
 export const CATALOG: Catalog = {
@@ -5,7 +6,7 @@ export const CATALOG: Catalog = {
   title: 'Header files',
   icon: 'FileCode2',
   color: '#7048e8',
-  blurb: 'The 15 standard C headers you will meet most often: what each one gives you and how to use it.',
+  blurb: 'The standard C headers: the ones you will meet most often first, then the optional and specialised ones. What each gives you and how to use it.',
   families: [
     // ───── INPUT AND OUTPUT ─────
     {
@@ -1566,7 +1567,14 @@ int main(void)
 `, tryThis: ['Change the second index to 1.', 'Remove the `fflush` line: the first line may be lost in the crash.'] },
           ],
         },
+        ...PROGRAM_SUPPORT_HEADER_ITEMS,
       ],
+    },
+    // ───── OPTIONAL AND ADVANCED ─────
+    {
+      title: 'Optional and advanced headers',
+      blurb: 'Specialised headers most programs never need: alignment, operator spellings, type-generic maths, non-local jumps, signals, locales, wide and Unicode characters, the floating-point environment, atomics and threads. Some are optional features an implementation may leave out.',
+      items: ADVANCED_HEADER_ITEMS,
     },
   ],
 };

@@ -421,6 +421,7 @@ int main(int argc, char **argv)
       ['`int *f(void)`', 'f is a function returning a pointer to int', 'not an object: `sizeof` is invalid', 'not allowed', 'a function that hands back an address'],
       ['`int (*f)(void)`', 'f is a pointer to a function returning int', '8', 'not allowed in standard C', 'callbacks, such as the comparison function of `qsort`'],
     ] },
+    { t: 'p', text: 'Pointers to functions get a lesson of their own, with calculators, menus, `qsort` and `bsearch` comparators and dispatch tables: [[function-pointer-basics]] and [[callbacks]].' },
     { t: 'p', text: 'The sizes and steps above were measured with gcc on x86-64 Linux. Every object pointer is 8 bytes there; what differs is the **pointed-to type**, and that decides how far `p + 1` moves ([[pointer-arithmetic]]). The example below prints the step in bytes by converting both pointers to `char *` and subtracting them.' },
     { t: 'example', id: 'pointers-decl-sizes', title: 'Sizes and step sizes of four declarations',
       explain: 'All the pointers are 8 bytes, but the array of 5 pointers is 40. The step of `p + 1` is the size of what `p` points to: an `int` (4), an `int *` (8), an `int *` again for the decayed array (8), and a whole `int[5]` (20) for the pointer to an array.',

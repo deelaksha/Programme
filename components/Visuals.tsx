@@ -20,6 +20,14 @@ const LoopLab = dynamic(() => import('./LoopLab').then(m => m.LoopLab), { loadin
 const FlowLab = dynamic(() => import('./FlowLab').then(m => m.FlowLab), { loading });
 const ArrayLab = dynamic(() => import('./ArrayLab').then(m => m.ArrayLab), { loading });
 const StringLab = dynamic(() => import('./StringLab').then(m => m.StringLab), { loading });
+const StorageLab = dynamic(() => import('./StorageLab').then(m => m.StorageLab), { loading });
+const DeclLab = dynamic(() => import('./DeclLab').then(m => m.DeclLab), { loading });
+const InitLab = dynamic(() => import('./InitLab').then(m => m.InitLab), { loading });
+const LvalueLab = dynamic(() => import('./LvalueLab').then(m => m.LvalueLab), { loading });
+const FnPtrLab = dynamic(() => import('./FnPtrLab').then(m => m.FnPtrLab), { loading });
+const VarargLab = dynamic(() => import('./VarargLab').then(m => m.VarargLab), { loading });
+const FamLab = dynamic(() => import('./FamLab').then(m => m.FamLab), { loading });
+const ImplLab = dynamic(() => import('./ImplLab').then(m => m.ImplLab), { loading });
 
 const VIZ_TITLE: Record<string, string> = {
   pipeline: 'From source code to running program', mainAnatomy: 'Anatomy of main()', sizes: 'Size of each type in memory',
@@ -29,6 +37,14 @@ const VIZ_TITLE: Record<string, string> = {
   intMachine: 'Inside the CPU, step by step', conversionLab: 'Conversion lab', bitwiseLab: 'Bitwise lab: AND, OR, XOR, NOT and shifts', includeTrace: 'From #include to a running program', floatEncode: 'Encoding a floating-point number, step by step', exprLab: 'Expression lab: types, grouping and every evaluation step', inputLab: 'Input buffer lab: what each read consumes and leaves behind',
   layoutLab: 'Struct and union layout builder', heapLab: 'Dynamic memory simulator', loopLab: 'Loop lab: every iteration, step by step', flowLab: 'Control-flow lab: the path through the program',
   arrayLab: 'Array memory lab: 1D, 2D and 3D in row-major order', stringLab: 'String buffer lab: every byte, including the \\0',
+  storageLab: 'Storage class lab: what survives between calls',
+  declLab: 'Declaration visualiser: reading a declarator step by step',
+  initLab: 'Initializer visualiser: explicit, zero and indeterminate values',
+  lvalueLab: 'Lvalue lab: which object changes and what value is produced',
+  fnPtrLab: 'Function pointer lab: choosing the function at run time',
+  varargLab: 'Variable argument lab: walking the extra arguments',
+  famLab: 'Flexible array member lab: size and layout of the allocation',
+  implLab: 'Build-it-yourself lab: pointers and bytes, step by step',
 };
 
 export function Visual({ name, preset }: { name: string; preset?: string }) {
@@ -61,6 +77,14 @@ export function Visual({ name, preset }: { name: string; preset?: string }) {
       case 'flowLab': return <FlowLab preset={preset} />;
       case 'arrayLab': return <ArrayLab preset={preset} />;
       case 'stringLab': return <StringLab preset={preset} />;
+      case 'storageLab': return <StorageLab preset={preset} />;
+      case 'declLab': return <DeclLab preset={preset} />;
+      case 'initLab': return <InitLab preset={preset} />;
+      case 'lvalueLab': return <LvalueLab preset={preset} />;
+      case 'fnPtrLab': return <FnPtrLab preset={preset} />;
+      case 'varargLab': return <VarargLab preset={preset} />;
+      case 'famLab': return <FamLab preset={preset} />;
+      case 'implLab': return <ImplLab preset={preset} />;
       default: return null;
     }
   })();

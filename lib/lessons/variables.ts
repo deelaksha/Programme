@@ -181,6 +181,7 @@ _Noreturn _Static_assert      _Thread_local` },
       { t: 'h', slug: 'scope-where-a-variable-exists', text: 'Scope: where a variable exists', id: 'scope' },
       { t: 'p', text: 'A variable declared inside `{ }` exists only inside those braces (**block scope**). One declared outside every function exists for the whole file (**file scope**, often called a global). An inner variable with the same name hides the outer one.' },
       { t: 'p', text: 'Scope is a compile-time rule about where a *name* can be used. For locals it matches what happens in memory: the bytes of a block\'s variables belong to the stack frame only while the block runs, and may be reused afterwards.' },
+      { t: 'p', text: 'Scope is one of three separate properties of a declaration. The lesson [[lesson:scope-linkage]] covers all four kinds of scope, the four storage durations and linkage, with a lab where you change storage classes and watch which values survive between calls.' },
       { t: 'example', id: 'variables-39', title: 'Block scope and shadowing', explain: 'The inner `x` is a brand-new variable. When its block ends, the outer `x` is visible again.',
         code: `#include <stdio.h>
 

@@ -31,6 +31,7 @@ export const lesson: Lesson = {
       ['logical error', 'only you, through testing', '`<=` instead of `<`, a wrong formula', 'the program runs and exits normally, but the output is wrong'],
       ['undefined behaviour', 'sometimes a sanitizer', 'reading past an array, signed overflow', 'anything: correct output today, wrong tomorrow ([[signed-overflow]] is one case)'],
     ] },
+    { t: 'p', text: 'These kinds describe *when* a mistake shows up. The C standard classifies the same mistakes differently, by what it promises: defined, implementation-defined, unspecified or undefined behavior, and constraint violations ([[behavior-categories]]).' },
     { t: 'p', text: 'Logical errors are the hardest because nothing complains. The defence is to know the expected output before running the program, and to test edge cases: zero, one element, negative numbers, the largest value, empty input.' },
 
     /* ───────────────────────── compiler messages ───────────────────────── */

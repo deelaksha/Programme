@@ -1,7 +1,30 @@
 import { MORE_FAMILIES } from './functions-more';
 import { EXTRA_CONVERSION_ITEMS, EXTRA_ERROR_ITEMS, EXTRA_MEMORY_ITEMS, EXTRA_STRING_ITEMS } from './functions-extra';
 import { FILE_FAMILY } from './functions-files';
-import type { Catalog } from './types';
+import { ADV_CONTROL_ITEMS, ADV_CONVERSION_ITEMS, ADV_FILE_ITEMS, ADV_IO_ITEMS, ADV_MATH_ITEMS, ADV_STRING_ITEMS, ADV_TIME_ITEMS, LOCALE_FAMILY, THREADS_FAMILY } from './functions-advanced';
+import type { Catalog, CatalogFamily, CatalogItem } from './types';
+
+/** Cards from lib/catalog/functions-advanced*.ts, by the family they join. */
+const ADVANCED: Record<string, CatalogItem[]> = {
+  'Input and output': ADV_IO_ITEMS, Files: ADV_FILE_ITEMS, Strings: ADV_STRING_ITEMS, 'Text to numbers': ADV_CONVERSION_ITEMS,
+  Maths: ADV_MATH_ITEMS, 'Program control': ADV_CONTROL_ITEMS, Time: ADV_TIME_ITEMS,
+};
+
+/** A closing "see also" sentence on existing cards, pointing to the related cards added later. */
+const SEE_ALSO: Record<string, string> = {
+  printf: 'To write your own printf-like function, pass its arguments on with [[fn:vprintf-family|vprintf and vfprintf]].',
+  qsort: 'Once the array is sorted, [[fn:bsearch|bsearch]] finds an element in about log₂ n comparisons, using a comparator of the same kind.',
+  'exit-atexit': 'Two faster ways to end a program skip some of this work: [[fn:quick-exit|quick_exit]] and [[fn:underscore-exit|_Exit]]; the _Exit card compares all of them.',
+  'fseek-ftell-rewind': '[[fn:fgetpos-fsetpos|fgetpos and fsetpos]] save and restore a position as an opaque `fpos_t`, without the `long` limit of `ftell`.',
+  'abs-llabs': '`labs` is the `long` version; [[fn:div-ldiv-lldiv|div, ldiv, lldiv]] return quotient and remainder together.',
+};
+
+const withAdvanced = (f: CatalogFamily): CatalogFamily => ({
+  ...f,
+  items: [...f.items, ...(ADVANCED[f.title] ?? [])].map(it => (SEE_ALSO[it.slug]
+    ? { ...it, body: [...it.body, { t: 'sub', text: 'See also' }, { t: 'p', text: SEE_ALSO[it.slug] }] }
+    : it)),
+});
 
 export const CATALOG: Catalog = {
   id: 'functions',
@@ -9,7 +32,7 @@ export const CATALOG: Catalog = {
   icon: 'SquareFunction',
   color: '#2f9e44',
   blurb: 'Every standard library function the course uses, and what it does inside.',
-  families: [
+  families: ([
     // ───── INPUT AND OUTPUT ─────
     {
       title: 'Input and output',
@@ -958,5 +981,5 @@ int main(void)
       ...f,
       items: [...f.items, ...({ Strings: EXTRA_STRING_ITEMS, 'Text to numbers': EXTRA_CONVERSION_ITEMS, 'Program control': [...EXTRA_MEMORY_ITEMS, ...EXTRA_ERROR_ITEMS] } as Record<string, typeof f.items>)[f.title] ?? []],
     })).flatMap((f, i) => (i === 0 ? [FILE_FAMILY, f] : [f])),
-  ],
+  ] as CatalogFamily[]).map(withAdvanced).concat([LOCALE_FAMILY, THREADS_FAMILY]),
 };

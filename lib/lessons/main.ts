@@ -71,6 +71,7 @@ int main(void)
       ] },
       { t: 'p', text: 'Both forms work with the same start-up code: `__libc_start_main` always passes `argc` and `argv`, and with `(void)` `main` simply ignores them.' },
       { t: 'note', tone: 'warn', title: 'Avoid void main()', text: 'Some old books write `void main()`. It is not standard C. `main` must return an `int`, because the start-up code passes that number to the operating system.' },
+      { t: 'p', text: 'These two forms are required of a **hosted** implementation, one that runs on an operating system. Firmware and kernels run **freestanding**, where the start-up function is implementation-defined ([[hosted-freestanding]]).' },
 
       // ───── exit-status ─────
       { t: 'h', slug: 'the-return-value-exit-status', text: 'The return value: exit status', id: 'exit-status' },

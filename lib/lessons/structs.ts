@@ -401,6 +401,8 @@ int main(void)
     return 0;
 }` },
 
+    { t: 'p', text: 'Going further: self-referential and opaque structures, anonymous members, shallow and deep copies, `offsetof` and flexible array members are covered in [[lesson:advanced-structs]].' },
+
     /* ───────────────────────── practice ───────────────────────── */
     { t: 'h', slug: 'structs-practice-and-assessment', text: 'Practice and assessment' },
     { t: 'exercise', id: 'structs-ex-sort', kind: 'write', title: 'Sort records by a member',

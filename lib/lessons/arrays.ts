@@ -50,6 +50,8 @@ int main(void)
     return 0;
 }` },
 
+    { t: 'p', text: 'Designated initializers (`int b[10] = {[2] = 100};`), nested braces for 2-D arrays and what happens to the elements you do not mention are covered in [[aggregate-initialization]] and [[designated-initializers]].' },
+
     /* ───────────────────────── indexing ───────────────────────── */
     { t: 'h', slug: 'indexing-and-bounds', text: 'Indexing and bounds', id: 'array-indexing' },
     { t: 'p', text: '`a[i]` designates element `i`: an lvalue you can read and assign. The index can be any integer expression. Indexes start at **0**, because the index is the distance from the start: the first element is 0 elements away from the beginning.' },

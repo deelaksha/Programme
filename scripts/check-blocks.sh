@@ -4,7 +4,8 @@
 #   bash scripts/check-blocks.sh lib/projects/student-records.ts
 # For every exercise: the solution compiles without warnings (-std=c17 -Wall -Wextra), runs every test
 # without crashing, and (fix/modify) the starter fails at least one test. Every example compiles and runs.
-# Every [[link]] must exist in lib/conceptIndex.ts (concepts added by the file itself are accepted).
+# Every [[link]] must exist in lib/conceptIndex.ts (concepts added by the file itself are accepted, and so are
+# the ids listed in the file named by PLANNED, for work in progress across several files).
 # Prints each solution's output per test so that it can be read and checked against the task text.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -23,7 +24,9 @@ let blocks = [];
 const collect = (v) => Array.isArray(v) ? v.flatMap(x => x && x.items ? x.items.flatMap(i => i.body || []) : x && x.body ? x.body : [x]) : (v && v.blocks) || (v && v.families ? collect(v.families) : v && v.items ? collect([v]) : []);
 for (const v of Object.values(m)) blocks = blocks.concat(collect(v));
 const known = new Set([...fs.readFileSync('lib/conceptIndex.ts', 'utf8').matchAll(/^ "([^"]+)": \{/gm)].map(x => x[1]));
-for (const b of blocks) if (b.t === 'h' && b.id) known.add(b.id);
+for (const b of blocks) if ((b.t === 'h' || b.t === 'sub') && b.id) known.add(b.id);
+// PLANNED=<file>: ids (one per line or space-separated) that another file in progress will define
+if (process.env.PLANNED) for (const id of fs.readFileSync(process.env.PLANNED, 'utf8').split(/\s+/).filter(Boolean)) known.add(id);
 const errors = [];
 const scan = (v) => {
   if (typeof v === 'string') { for (const x of v.replace(/`[^`]*`/g, '').matchAll(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g)) if (!known.has(x[1])) errors.push(`unknown concept [[${x[1]}]]`); }

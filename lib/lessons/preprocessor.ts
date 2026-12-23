@@ -240,6 +240,7 @@ double distance(struct point a, struct point b)
       ['`static double helper(double);`', 'internal', 'a private helper'],
     ] },
     { t: 'p', text: 'Make everything `static` that does not need to be visible outside its file. It prevents name clashes between modules, documents the module\'s interface, and lets the compiler optimise more aggressively.' },
+    { t: 'p', text: 'The exact linkage rules, every meaning of `static`, and how linkage differs from scope and storage duration are in [[linkage-kinds]] and [[static-contexts]]. Tentative definitions, which explain why `int count;` in two files fails to link, are in [[tentative-definitions]].' },
     { t: 'table', head: ['Linker error', 'Usual cause'], rows: [
       ['`undefined reference to \'distance\'`', 'the `.c` file defining it was not compiled into the program, or the name or parameters differ'],
       ['`undefined reference to \'sqrt\'`', 'a library was not linked: add `-lm`'],

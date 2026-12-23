@@ -11,6 +11,14 @@ export const VISUAL_TITLE: Record<string, string> = {
   floatEncode: 'Floating-point encoder', bitwiseLab: 'Bitwise operator lab', exprLab: 'Expression evaluator', inputLab: 'Input buffer lab',
   layoutLab: 'Struct and union layout builder', heapLab: 'Dynamic memory simulator', loopLab: 'Loop lab', flowLab: 'Control-flow lab',
   arrayLab: 'Array memory lab (1D, 2D, 3D)', stringLab: 'String buffer lab',
+  storageLab: 'Storage class lab',
+  declLab: 'Declaration visualiser',
+  initLab: 'Initializer visualiser',
+  lvalueLab: 'Lvalue and expression lab',
+  fnPtrLab: 'Function pointer lab',
+  varargLab: 'Variadic argument lab',
+  famLab: 'Flexible array member lab',
+  implLab: 'Build-it-yourself lab',
 };
 
 export type LabKind = 'Interactive lab' | 'Step-through trace' | 'Preprocessor output' | 'Multi-file build' | 'Recorded tool session';

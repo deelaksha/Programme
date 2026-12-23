@@ -324,6 +324,7 @@ int main(void)
 
     /* ───────────────────────── practice ───────────────────────── */
     { t: 'visual', name: 'heapLab', preset: 'leak' },
+    { t: 'p', text: 'Going further: alignment and `aligned_alloc`, effective types and strict aliasing, overflow-safe size calculations, every outcome of `realloc`, and growing arrays, matrices and deep copies are covered in [[lesson:advanced-memory]].' },
     { t: 'h', slug: 'dynamic-memory-practice-and-assessment', text: 'Practice and assessment' },
     { t: 'exercise', id: 'dynmem-ex-matrix', kind: 'write', title: 'A matrix sized at run time',
       task: 'Read `rows cols`, then allocate one block of `rows * cols` ints with `calloc`, read the values row by row, and print the sum of each column on one line separated by spaces. Access element (r, c) as `m[r * cols + c]`. Free the block.',

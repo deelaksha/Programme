@@ -32,6 +32,17 @@ import { lesson as practiceStringsLesson } from './lessons/practice-strings';
 import { lesson as practiceBitwiseLesson } from './lessons/practice-bitwise';
 import { lesson as practiceNetworkingLesson } from './lessons/practice-networking';
 import { lesson as projectsLesson } from './lessons/projects';
+import { lesson as scopeLinkageLesson } from './lessons/scope-linkage';
+import { lesson as declarationsLesson } from './lessons/declarations';
+import { lesson as initializationLesson } from './lessons/initialization';
+import { lesson as lvaluesLesson } from './lessons/lvalues';
+import { lesson as functionPointersLesson } from './lessons/function-pointers';
+import { lesson as variadicLesson } from './lessons/variadic';
+import { lesson as advancedStructsLesson } from './lessons/advanced-structs';
+import { lesson as advancedMemoryLesson } from './lessons/advanced-memory';
+import { lesson as behaviorLesson } from './lessons/behavior';
+import { lesson as languageExtrasLesson } from './lessons/language-extras';
+import { lesson as buildYourOwnLesson } from './lessons/build-your-own';
 
 export type Block =
   | { t: 'p'; text: string }
@@ -90,7 +101,8 @@ export type VisualName =
   | 'pipeline' | 'mainAnatomy' | 'sizes' | 'bits' | 'float' | 'ascii' | 'family'
   | 'printfTrace' | 'scanfTrace' | 'fgetsTrace'
   | 'numberBases' | 'memoryBytes' | 'twosComplement' | 'rangeBuilder' | 'intMachine' | 'conversionLab' | 'includeTrace' | 'floatEncode' | 'bitwiseLab' | 'exprLab' | 'inputLab'
-  | 'layoutLab' | 'heapLab' | 'loopLab' | 'flowLab' | 'arrayLab' | 'stringLab';
+  | 'layoutLab' | 'heapLab' | 'loopLab' | 'flowLab' | 'arrayLab' | 'stringLab'
+  | 'storageLab' | 'declLab' | 'initLab' | 'lvalueLab' | 'fnPtrLab' | 'varargLab' | 'famLab' | 'implLab';
 
 export type Lesson = {
   id: string;
@@ -121,8 +133,9 @@ export const GROUPS: Record<string, string> = {
   'Building programs': 'The preprocessor, multiple source files, and how they are built.',
   'Files': 'Keeping data after the program ends: reading and writing files.',
   'Debugging': 'Finding and fixing bugs with the compiler, gdb and sanitizers.',
+  'C in depth': 'The exact rules behind names, declarations, objects and expressions, and the advanced features real C programs rely on.',
   'Practice': 'Programs to write yourself, by topic and difficulty, each checked with the real compiler.',
 };
 
 /** Lessons in course order. Each lesson lives in lib/lessons/<id>.ts. */
-export const LESSONS: Lesson[] = [headersLesson, mainLesson, memoryLesson, typesOverviewLesson, variablesLesson, charLesson, intLesson, unsignedLesson, stdintLesson, floatLesson, boolLesson, voidLesson, conversionsLesson, operatorsLesson, ioLesson, decisionsLesson, loopsLesson, functionsLesson, arraysLesson, stringsLesson, pointersLesson, structsLesson, dynamicMemoryLesson, preprocessorLesson, filesLesson, debuggingLesson, practiceNumbersLesson, practicePatternsLesson, practiceArraysLesson, practiceStringsLesson, practiceMatricesLesson, practiceBitwiseLesson, practiceNetworkingLesson, projectsLesson];
+export const LESSONS: Lesson[] = [headersLesson, mainLesson, memoryLesson, typesOverviewLesson, variablesLesson, charLesson, intLesson, unsignedLesson, stdintLesson, floatLesson, boolLesson, voidLesson, conversionsLesson, operatorsLesson, ioLesson, decisionsLesson, loopsLesson, functionsLesson, arraysLesson, stringsLesson, pointersLesson, structsLesson, dynamicMemoryLesson, preprocessorLesson, filesLesson, debuggingLesson, scopeLinkageLesson, declarationsLesson, initializationLesson, lvaluesLesson, functionPointersLesson, variadicLesson, advancedStructsLesson, advancedMemoryLesson, behaviorLesson, languageExtrasLesson, practiceNumbersLesson, practicePatternsLesson, practiceArraysLesson, practiceStringsLesson, practiceMatricesLesson, practiceBitwiseLesson, practiceNetworkingLesson, buildYourOwnLesson, projectsLesson];

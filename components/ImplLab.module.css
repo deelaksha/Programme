@@ -1,0 +1,5 @@
+.buf { margin-bottom: 8px; }
+.ptr { display: block; min-height: 1.2em; font-size: 10px; font-weight: 700; color: var(--lc, var(--accent)); white-space: nowrap; }
+.out { opacity: 0.35; }
+.num { width: 7em; font-family: var(--mono); }
+.ch { width: 3em; }

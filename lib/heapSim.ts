@@ -420,4 +420,30 @@ export const HEAP_PRESETS: Record<string, { label: string; about: string; ops: O
     ops: [{ k: 'malloc', p: 'p', n: 12 }, { k: 'write', p: 'p', i: 2, v: 3 }, { k: 'write', p: 'p', i: 3, v: 4 }, { k: 'write', p: 'p', i: 8, v: 9 },
       { k: 'write', p: 'p', i: -1, v: 0 }, { k: 'free', p: 'p' }],
   },
+  'grow-in-place': {
+    label: 'realloc grows in place', about: 'The block after p is free, so realloc extends p where it is: same address, nothing copied.',
+    ops: [{ k: 'malloc', p: 'p', n: 16 }, { k: 'write', p: 'p', i: 0, v: 1 }, { k: 'write', p: 'p', i: 3, v: 4 },
+      { k: 'realloc', p: 'tmp', src: 'p', n: 48 }, { k: 'assign', p: 'p', src: 'tmp' }, { k: 'write', p: 'p', i: 8, v: 9 }, { k: 'read', p: 'p', i: 3 }, { k: 'free', p: 'p' }],
+  },
+  'grow-moves': {
+    label: 'realloc moves the block', about: 'q sits right after p, so realloc must copy p to a new block and free the old one. Only the returned pointer is valid.',
+    ops: [{ k: 'malloc', p: 'p', n: 16 }, { k: 'write', p: 'p', i: 0, v: 7 }, { k: 'write', p: 'p', i: 1, v: 8 }, { k: 'malloc', p: 'q', n: 16 },
+      { k: 'realloc', p: 'tmp', src: 'p', n: 64 }, { k: 'assign', p: 'p', src: 'tmp' }, { k: 'read', p: 'p', i: 1 }, { k: 'free', p: 'p' }, { k: 'free', p: 'q' }],
+  },
+  'realloc-fails': {
+    label: 'realloc fails: the tmp pattern', about: 'The result goes to tmp. When realloc returns NULL the old block is untouched and p still owns it.',
+    ops: [{ k: 'malloc', p: 'p', n: 16 }, { k: 'write', p: 'p', i: 0, v: 5 }, { k: 'realloc', p: 'tmp', src: 'p', n: 64, fail: true },
+      { k: 'read', p: 'p', i: 0 }, { k: 'free', p: 'p' }],
+  },
+  aliases: {
+    label: 'two pointers, one block', about: 'q = p copies the address, not the block: both see the same ints, and the block must be freed exactly once.',
+    ops: [{ k: 'malloc', p: 'p', n: 16 }, { k: 'assign', p: 'q', src: 'p' }, { k: 'write', p: 'q', i: 0, v: 42 }, { k: 'read', p: 'p', i: 0 },
+      { k: 'assign', p: 'r', src: 'p', off: 2 }, { k: 'write', p: 'r', i: 0, v: 3 }, { k: 'read', p: 'p', i: 2 }, { k: 'free', p: 'p' }, { k: 'null', p: 'p' }, { k: 'null', p: 'q' }, { k: 'null', p: 'r' }],
+  },
+  doubling: {
+    label: 'growing array: double the capacity', about: 'Capacity 2, 4, 8 ints: each full array is grown with realloc into tmp, then p = tmp. Another block q is allocated meanwhile, so the last growth has to move.',
+    ops: [{ k: 'malloc', p: 'p', n: 8 }, { k: 'write', p: 'p', i: 0, v: 10 }, { k: 'write', p: 'p', i: 1, v: 20 }, { k: 'malloc', p: 'q', n: 16 },
+      { k: 'realloc', p: 'tmp', src: 'p', n: 16 }, { k: 'assign', p: 'p', src: 'tmp' }, { k: 'write', p: 'p', i: 2, v: 30 }, { k: 'write', p: 'p', i: 3, v: 40 },
+      { k: 'realloc', p: 'tmp', src: 'p', n: 32 }, { k: 'assign', p: 'p', src: 'tmp' }, { k: 'write', p: 'p', i: 4, v: 50 }, { k: 'read', p: 'p', i: 4 }, { k: 'free', p: 'p' }, { k: 'free', p: 'q' }],
+  },
 };

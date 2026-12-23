@@ -33,6 +33,7 @@ export const lesson: Lesson = {
       { t: 'p', text: 'The CPU cannot read C. It only runs **machine code**: numbered instructions stored as bytes, such as `e8` for "call a function". Something has to translate your text into those bytes. gcc does it in four separate stages, each run by its own program. The command `gcc hello.c -o hello` simply runs all four in a row and deletes the files in between.' },
       { t: 'p', text: 'Click each stage below (or use **Next stage**) to see what goes in and what comes out.' },
       { t: 'visual', name: 'pipeline' },
+      { t: 'p', text: 'These four stages are how gcc works. The C standard describes the same job more precisely as eight *translation phases* (when comments disappear, when string literals are joined); see [[translation-phases]].' },
       { t: 'table', head: ['Stage', 'Program gcc runs', 'Produces', 'Stop here with', 'For an 8-line hello.c'], rows: [
         ['1. Preprocess', '`cpp` (built into `cc1`)', '`hello.i`: plain C text with every `#include` pasted in and every macro replaced', '`gcc -E hello.c -o hello.i`', 'about 820 lines'],
         ['2. Compile', '`cc1`', '`hello.s`: assembly language, one line per CPU instruction', '`gcc -S hello.c`', 'about 50 lines'],
