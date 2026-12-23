@@ -2,8 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { Check, ChevronRight, Cpu, LayoutGrid, Menu } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, ChevronRight, Cpu, LayoutGrid, Menu, RotateCcw } from 'lucide-react';
+import { courseStats, lessonStats } from '@/lib/parts';
+import { progress, useProgress } from '@/lib/progress';
 import { LESSONS } from '@/lib/lessons';
 import { CATALOGS, catalogHref } from '@/lib/catalog';
 import { LessonIcon } from './icons';
@@ -19,21 +21,27 @@ const NESTED = Object.values(LESSON_REF).flat().map(r => r.href);
 export function Sidebar() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  const [visited, setVisited] = useState<Set<string>>(new Set());
-  const [done, setDone] = useState<Set<string>>(new Set());
+  const prog = useProgress();
+  const course = courseStats(prog, LESSONS);
+  const stats = new Map(LESSONS.map(l => [l.id, lessonStats(prog, l)]));
+  const asideRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    const load = () => {
-      setVisited(new Set(JSON.parse(localStorage.getItem('clearn:visited') ?? '[]')));
-      // only lessons count towards course progress (reference pages record 'ref:...' ids)
-      setDone(new Set((JSON.parse(localStorage.getItem('clearn:done') ?? '[]') as string[]).filter(id => LESSONS.some(l => l.id === id))));
-    };
-    load();
-    window.addEventListener('clearn:visited', load);
-    window.addEventListener('clearn:progress', load);
-    return () => { window.removeEventListener('clearn:visited', load); window.removeEventListener('clearn:progress', load); };
-  }, []);
   useEffect(() => setOpen(false), [path]);
+  // Keep the active lesson visible in a long sidebar.
+  useEffect(() => {
+    asideRef.current?.querySelector<HTMLElement>('.side-link.on, .side-sub.on')?.scrollIntoView({ block: 'nearest' });
+  }, [path]);
+  // Escape closes the mobile menu.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  function resetProgress() {
+    if (window.confirm('Reset all learning progress? Completed pages, successful example runs and your last position will be cleared. Your edited code is kept.')) progress.reset();
+  }
 
   const groups = [...new Set(LESSONS.map(l => l.group))];
   const current = LESSONS.find(l => path === `/learn/${l.id}` || path.startsWith(`/learn/${l.id}/`));
@@ -47,19 +55,19 @@ export function Sidebar() {
         <Link href="/" className="brand"><span className="logo">C</span>Learn C</Link>
         <button className="menu-btn" onClick={() => setOpen(o => !o)} aria-expanded={open}><Menu size={16} /> {current ? current.title : 'Lessons'}</button>
       </div>
-      <aside className={`sidebar ${open ? 'open' : ''}`}>
+      <aside ref={asideRef} className={`sidebar ${open ? 'open' : ''}`} aria-label="Course navigation">
         <Link href="/" className="brand desk"><span className="logo">C</span>Learn C</Link>
         <div className="side-progress">
-          <span><b>{done.size}</b> of {LESSONS.length} lessons done</span>
-          <div className="progress"><span style={{ width: `${(done.size / LESSONS.length) * 100}%` }} /></div>
-          <small>A lesson counts as done once you run one of its examples.</small>
+          <span><b>{course.lessonsDone}</b> of {course.lessons} lessons complete</span>
+          <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={course.pages} aria-valuenow={course.pagesDone} aria-label="Pages complete"><span style={{ width: `${(course.pagesDone / course.pages) * 100}%` }} /></div>
+          <small>{course.pagesDone} of {course.pages} pages complete · {course.examplesRun} of {course.examples} examples run</small>
         </div>
         <div className="side-title tree-label">Lessons</div>
         <nav className="tree">
           {groups.map((g, gi) => {
             const kids = LESSONS.map((l, i) => ({ l, i })).filter(x => x.l.group === g);
             const isOpen = current?.group === g || !closed.has(g);
-            const nDone = kids.filter(x => done.has(x.l.id)).length;
+            const nDone = kids.filter(x => stats.get(x.l.id)!.complete).length;
             return (
               <div key={g} className={`tree-group ${isOpen ? 'open' : ''}`}>
                 <button className="tree-parent" onClick={() => toggle(g)} aria-expanded={isOpen}>
@@ -72,13 +80,15 @@ export function Sidebar() {
                   <div className="tree-children">
                     {kids.map(({ l, i }) => {
                       const on = current?.id === l.id;
+                      const st = stats.get(l.id)!;
+                      const started = st.done > 0 || prog.visited.some(k => k.startsWith(`${l.id}/`));
                       return (
                         <div key={l.id} className="tree-child">
-                          <Link href={`/learn/${l.id}`} className={`side-link ${on ? 'on' : ''}`}>
+                          <Link href={`/learn/${l.id}`} className={`side-link ${on ? 'on' : ''}`} aria-current={on ? 'page' : undefined}>
                             <span className="side-icon" style={{ ['--lc' as string]: l.color }}><LessonIcon name={l.icon} size={15} strokeWidth={2.2} /></span>
                             <span className="side-label"><small>Lesson {i + 1}</small>{l.title}</span>
-                            {done.has(l.id) ? <Check size={15} strokeWidth={3} className="side-check" aria-label="done" />
-                              : visited.has(l.id) ? <span className="side-dot" title="Opened, not run yet" /> : null}
+                            {st.complete ? <Check size={15} strokeWidth={3} className="side-check" aria-label="lesson complete" />
+                              : started ? <span className="side-count" title={`${st.done} of ${st.pages} pages complete`}>{st.done}/{st.pages}</span> : null}
                           </Link>
                           {LESSON_REF[l.id]?.map(r => (
                             <Link key={r.href} href={r.href} className={`side-sub ${path.startsWith(r.href) ? 'on' : ''}`}>
@@ -102,7 +112,10 @@ export function Sidebar() {
             </Link>
           ))}
         </div>
-        <div className="side-foot"><Cpu size={15} /><span>Code is compiled with <b>gcc -std=c17</b></span></div>
+        <div className="side-foot">
+          <span><Cpu size={15} /> Code is compiled with <b>gcc -std=c17</b></span>
+          <button className="side-reset" onClick={resetProgress} disabled={!prog.visited.length && !prog.completed.length && !prog.examples.length}><RotateCcw size={13} /> Reset progress</button>
+        </div>
       </aside>
     </>
   );

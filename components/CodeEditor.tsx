@@ -1,13 +1,27 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { Check, ChevronDown, SquareChevronRight, CircleCheck, Eye, EyeOff, Lightbulb, CircleX, Clock, Copy, FileCode2, Keyboard, Play, RotateCcw, SquareTerminal, TriangleAlert } from 'lucide-react';
+import { Check, ChevronDown, SquareChevronRight, CircleCheck, Eye, EyeOff, Lightbulb, CircleX, Clock, Copy, Download, Eraser, FileCode2, Info, Keyboard, Maximize2, Minimize2, Play, RefreshCw, RotateCcw, Square, SquareTerminal, TriangleAlert } from 'lucide-react';
 import { highlightC } from '@/lib/highlight';
+import { progress } from '@/lib/progress';
+import type { RunnerInfo, RunResult as ApiResult } from '@/lib/runner/types';
 
-type RunResult =
-  | { stage: 'compile'; ok: false; diagnostics: string; ms: number }
-  | { stage: 'run'; ok: true; warnings: string; stdout: string; stderr: string; exitCode: number | null; signal: string | null; timedOut: boolean; truncated: boolean; ms: number }
-  | { stage: 'error'; message: string };
+type RunResult = Exclude<ApiResult, { stage: 'error' }> | { stage: 'error'; message: string; cancelled?: boolean; retry?: boolean };
+
+/** Client-side limit; the server stops programs much earlier (10 s locally, 20 s on Compiler Explorer). */
+const CLIENT_TIMEOUT_MS = 70_000;
+
+/** Who runs the code: fetched once per page load and shared by every editor. */
+let runnerInfo: Promise<RunnerInfo | null> | null = null;
+function getRunnerInfo() {
+  runnerInfo ??= fetch('/api/run', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  return runnerInfo;
+}
+function useRunnerInfo() {
+  const [info, setInfo] = useState<RunnerInfo | null>(null);
+  useEffect(() => { let live = true; getRunnerInfo().then(i => live && setInfo(i)); return () => { live = false; }; }, []);
+  return info;
+}
 
 type Diag = { line: number; col: number; kind: 'error' | 'warning' | 'note'; msg: string };
 
@@ -43,15 +57,6 @@ function hash(text: string) {
 const COLLAPSE_AT = 18; // editors longer than this start collapsed
 const COLLAPSED_LINES = 12;
 
-/** Records that the learner successfully ran code in a lesson (used for progress). */
-function markDone(lessonId: string) {
-  const done = new Set(JSON.parse(localStorage.getItem('clearn:done') ?? '[]') as string[]);
-  if (done.has(lessonId)) return;
-  done.add(lessonId);
-  localStorage.setItem('clearn:done', JSON.stringify([...done]));
-  window.dispatchEvent(new Event('clearn:progress'));
-}
-
 export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArgs, expected, showHint }: {
   id: string; lessonId: string; initialCode: string; initialStdin?: string; initialArgs?: string; expected?: string; showHint?: boolean;
 }) {
@@ -67,7 +72,21 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
   const [copied, setCopied] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [showExpected, setShowExpected] = useState(false);
+  const [full, setFull] = useState(false);
+  // The inputs of the run that produced `result`, to flag output as out of date after an edit.
+  const [ranWith, setRanWith] = useState<{ code: string; stdin: string; args: string } | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
+  const info = useRunnerInfo();
+
+  useEffect(() => () => abortRef.current?.abort('unmount'), []);
+  useEffect(() => {
+    if (!full) return;
+    const onKey = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') setFull(false); };
+    document.addEventListener('keydown', onKey);
+    document.body.classList.add('editor-open');
+    return () => { document.removeEventListener('keydown', onKey); document.body.classList.remove('editor-open'); };
+  }, [full]);
 
   useEffect(() => {
     const saved = localStorage.getItem(storeKey);
@@ -95,17 +114,57 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
 
   async function run() {
     if (running) return;
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+    const snapshot = { code, stdin, args };
     setRunning(true);
+    const timer = setTimeout(() => ctrl.abort('timeout'), CLIENT_TIMEOUT_MS);
+    let next: RunResult;
     try {
-      const res = await fetch('/api/run', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code, stdin, args }) });
-      const data = await res.json();
-      setResult(res.ok ? data : { stage: 'error', message: data.error ?? `Server error ${res.status}` });
-      if (res.ok && data.stage === 'run') markDone(lessonId);
+      const res = await fetch('/api/run', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ code, stdin, args }), signal: ctrl.signal,
+      });
+      let data: RunResult | null = null;
+      try { data = await res.json(); } catch { /* not JSON */ }
+      next = data && (data.stage === 'run' || data.stage === 'compile' || data.stage === 'error')
+        ? (data.stage === 'error' ? { ...data, retry: true } : data)
+        : { stage: 'error', message: `The code runner answered with HTTP ${res.status}. Please try again.`, retry: true };
     } catch {
-      setResult({ stage: 'error', message: 'Could not reach the runner. Is the dev server running?' });
+      const why = ctrl.signal.reason;
+      next = why === 'cancel' ? { stage: 'error', message: 'Run cancelled.', cancelled: true }
+        : why === 'timeout' ? { stage: 'error', message: `No answer from the code runner after ${CLIENT_TIMEOUT_MS / 1000} seconds.`, retry: true }
+        : { stage: 'error', message: 'Could not reach the code runner. Check your internet connection and try again.', retry: true };
     } finally {
-      setRunning(false);
+      clearTimeout(timer);
     }
+    if (abortRef.current !== ctrl || ctrl.signal.reason === 'unmount') return; // superseded or the editor is gone
+    abortRef.current = null;
+    setResult(next);
+    setRanWith(snapshot);
+    setRunning(false);
+    // Only a clean run counts as practice: compile errors, crashes, timeouts and non-zero exits do not.
+    if (next.stage === 'run' && next.exitCode === 0 && !next.signal && !next.timedOut) progress.exampleSucceeded(id);
+  }
+
+  function cancel() {
+    abortRef.current?.abort('cancel');
+  }
+
+  function download() {
+    const url = URL.createObjectURL(new Blob([code], { type: 'text/x-c' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'main.c' });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function goToLine(line: number) {
+    const ta = taRef.current;
+    if (!ta) return;
+    setExpanded(true);
+    const at = code.split('\n').slice(0, line - 1).reduce((n, l) => n + l.length + 1, 0);
+    ta.focus();
+    ta.setSelectionRange(at, at + (code.split('\n')[line - 1]?.length ?? 0));
   }
 
   function insert(text: string) {
@@ -122,14 +181,35 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
   function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); return; }
     if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); insert('    '); return; }
+    const ta = e.currentTarget;
+    const nextChar = code[ta.selectionEnd] ?? '';
+    // Brackets: typing an opener inserts its closer; typing a closer that is already there steps over it.
+    const PAIRS: Record<string, string> = { '(': ')', '[': ']', '{': '}' };
+    if (PAIRS[e.key] && ta.selectionStart === ta.selectionEnd && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      insert(e.key + PAIRS[e.key]);
+      const at = ta.selectionStart - 1;
+      requestAnimationFrame(() => ta.setSelectionRange(at, at));
+      return;
+    }
+    if ((e.key === ')' || e.key === ']' || e.key === '}') && nextChar === e.key && ta.selectionStart === ta.selectionEnd) {
+      e.preventDefault();
+      ta.setSelectionRange(ta.selectionStart + 1, ta.selectionStart + 1);
+      return;
+    }
     if (e.key === 'Enter' && !e.shiftKey) {
       const ta = e.currentTarget;
       const before = code.slice(0, ta.selectionStart);
       const lineStart = before.lastIndexOf('\n') + 1;
       const indent = /^[ \t]*/.exec(before.slice(lineStart))![0];
-      const extra = before.trimEnd().endsWith('{') ? '    ' : '';
+      const opens = before.trimEnd().endsWith('{');
       e.preventDefault();
-      insert('\n' + indent + extra);
+      if (opens && nextChar === '}') {
+        // Enter between {} puts the cursor on its own indented line.
+        insert('\n' + indent + '    \n' + indent);
+        const at = ta.selectionStart - indent.length - 1;
+        requestAnimationFrame(() => ta.setSelectionRange(at, at));
+      } else insert('\n' + indent + (opens ? '    ' : ''));
     }
   }
 
@@ -140,7 +220,7 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
   }
 
   return (
-    <div className="editor">
+    <div className={`editor ${full ? 'full' : ''}`} role={full ? 'dialog' : undefined} aria-modal={full || undefined} aria-label={full ? 'Code editor, full screen' : undefined}>
       <div className="editor-bar">
         <span className="dots" aria-hidden><i /><i /><i /></span>
         <span className="filename"><FileCode2 size={14} /> main.c{edited && <span className="edited" title="You changed this code"> • edited</span>}</span>
@@ -148,11 +228,12 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
         <button className="ghost" onClick={() => setShowStdin(v => !v)} aria-pressed={showStdin} title="Provide keyboard input for scanf"><Keyboard size={14} /> <span className="lbl">Input</span></button>
         <button className="ghost" onClick={() => setShowArgs(v => !v)} aria-pressed={showArgs} title="Command-line arguments passed to main(argc, argv)"><SquareChevronRight size={14} /> <span className="lbl">Args</span></button>
         <button className="ghost" onClick={copy} title="Copy code">{copied ? <Check size={14} /> : <Copy size={14} />} <span className="lbl">{copied ? 'Copied' : 'Copy'}</span></button>
-        <button className="ghost" onClick={() => { setCode(initialCode); setResult(null); }} disabled={!edited} title="Restore the original example"><RotateCcw size={14} /> <span className="lbl">Reset</span></button>
-        <button className="run" onClick={run} disabled={running} title="Run (Ctrl+Enter)">
-          {running ? <span className="spinner" /> : <Play size={14} fill="currentColor" />}
-          {running ? 'Running' : 'Run'}
-        </button>
+        <button className="ghost" onClick={download} title="Download as main.c" aria-label="Download as main.c"><Download size={14} /></button>
+        <button className="ghost" onClick={() => { setCode(initialCode); setResult(null); setRanWith(null); }} disabled={!edited} title="Restore the original example"><RotateCcw size={14} /> <span className="lbl">Reset</span></button>
+        <button className="ghost" onClick={() => setFull(f => !f)} aria-pressed={full} title={full ? 'Exit full screen (Esc)' : 'Full screen'} aria-label={full ? 'Exit full screen' : 'Full screen'}>{full ? <Minimize2 size={14} /> : <Maximize2 size={14} />}</button>
+        {running
+          ? <button className="run stop" onClick={cancel} title="Stop waiting for this run"><Square size={12} fill="currentColor" /> Stop</button>
+          : <button className="run" onClick={run} title="Run (Ctrl+Enter)"><Play size={14} fill="currentColor" /> Run</button>}
       </div>
 
       <div className="editor-body">
@@ -161,7 +242,7 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
             <div key={i} className={lineMarks.get(i + 1) ?? ''}>{i + 1}</div>
           ))}
         </div>
-        <div className={`code-scroll ${collapsed ? 'collapsed' : ''}`} style={collapsed ? { maxHeight: COLLAPSED_LINES * 22 + 14 } : undefined}>
+        <div className={`code-scroll ${collapsed ? 'collapsed' : ''}`} style={collapsed ? { maxHeight: `calc(${COLLAPSED_LINES} * 1.5715em + 14px)` } : undefined}>
           <div className="code-layer">
             <pre aria-hidden><Highlighted code={code} />{'\n'}</pre>
             <textarea
@@ -208,30 +289,58 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
           </button>
         </div>
       )}
-      {showExpected && expected !== undefined && <pre className="terminal expected">{expected || '(no output)'}</pre>}
+      {showExpected && expected !== undefined && (
+        <div className="expected-wrap">
+          <div className="expected-title">Expected output <small>— recorded from gcc 13 on x86-64 Linux with the default input</small></div>
+          <pre className="terminal expected">{expected || '(no output)'}</pre>
+        </div>
+      )}
 
-      <Output result={result} running={running} diags={diags} showHint={!!showHint}
+      <Output result={result} running={running} diags={diags} showHint={!!showHint} info={info}
+        stale={!!ranWith && (ranWith.code !== code || ranWith.stdin !== stdin || ranWith.args !== args)}
+        onRetry={run} onClear={() => { setResult(null); setRanWith(null); }} onDiag={goToLine}
         match={result?.stage === 'run' && expected !== undefined && !edited && stdin === (initialStdin ?? '') && args === (initialArgs ?? '') ? result.stdout === expected : undefined} />
     </div>
   );
 }
 
-function Output({ result, running, diags, showHint, match }: { result: RunResult | null; running: boolean; diags: Diag[]; showHint: boolean; match?: boolean }) {
-  if (running && !result) return <div className="output"><div className="out-status muted"><span className="spinner dark" /> Compiling with gcc…</div></div>;
+type OutputProps = {
+  result: RunResult | null; running: boolean; diags: Diag[]; showHint: boolean; match?: boolean; stale: boolean;
+  info: RunnerInfo | null; onRetry: () => void; onClear: () => void; onDiag: (line: number) => void;
+};
+
+function Output(props: OutputProps) {
+  return <div className="output-region" aria-live="polite" aria-busy={props.running}><OutputBody {...props} /></div>;
+}
+
+function OutputBody({ result, running, diags, showHint, match, stale, info, onRetry, onClear, onDiag }: OutputProps) {
+  const where = info?.thirdParty ? <> on <a href={info.url} target="_blank" rel="noreferrer">{info.label}</a></> : null;
+  if (running && (!result || result.stage === 'error')) return <div className="output"><div className="out-status muted"><span className="spinner dark" /> Compiling and running with gcc{where}…</div></div>;
   if (!result) return (
     <div className="output"><div className="out-status muted"><SquareTerminal size={16} />
       {showHint ? <span>Press <kbd>Run</kbd> or <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to compile and see the output.</span> : <span>Output appears here.</span>}
+    </div>
+    {info?.thirdParty && <div className="out-note"><Info size={13} /> Code runs with gcc 13 on <a href={info.url} target="_blank" rel="noreferrer">{info.label}</a>, a free third-party service: when you press Run, your code, input and arguments are sent there.</div>}
+    </div>
+  );
+
+  if (result.stage === 'error') return (
+    <div className="output"><div className={`out-status ${result.cancelled ? 'muted' : 'bad'}`} role={result.cancelled ? undefined : 'alert'}>
+      {result.cancelled ? <Square size={14} /> : <CircleX size={16} />} <span>{result.message}</span>
+      {(result.retry || result.cancelled) && <button className="ghost-dark retry" onClick={onRetry}><RefreshCw size={13} /> {result.cancelled ? 'Run again' : 'Retry'}</button>}
     </div></div>
   );
 
-  if (result.stage === 'error') return <div className="output"><div className="out-status bad">{result.message}</div></div>;
+  const staleNote = stale && <div className="out-stale"><RefreshCw size={13} /> You changed the code or its input since this run. Press <kbd>Run</kbd> to update the output.</div>;
+  const clear = <button className="ghost-dark clear" onClick={onClear} title="Clear output" aria-label="Clear output"><Eraser size={13} /></button>;
 
   if (result.stage === 'compile') {
     const errs = diags.filter(d => d.kind === 'error');
     return (
-      <div className={`output ${running ? 'stale' : ''}`}>
-        <div className="out-status bad"><CircleX size={16} /> <b>Compile error</b> — {errs.length || 'some'} problem{errs.length === 1 ? '' : 's'} found. The program did not run.</div>
-        <DiagList diags={diags} />
+      <div className={`output ${running || stale ? 'stale' : ''}`}>
+        <div className="out-status bad" role="alert"><CircleX size={16} /> <span><b>Compile error</b> — {errs.length || 'some'} problem{errs.length === 1 ? '' : 's'} found. The program did not run.</span><span className="spacer" />{clear}</div>
+        {staleNote}
+        <DiagList diags={diags} onDiag={onDiag} />
         <details className="raw"><summary>Full gcc message</summary><pre>{result.diagnostics}</pre></details>
       </div>
     );
@@ -240,20 +349,24 @@ function Output({ result, running, diags, showHint, match }: { result: RunResult
   const warns = diags.filter(d => d.kind === 'warning');
   const exitOk = result.exitCode === 0;
   return (
-    <div className={`output ${running ? 'stale' : ''}`}>
+    <div className={`output ${running || stale ? 'stale' : ''}`}>
       <div className="out-head">
-        <SquareTerminal size={14} /><span>Output</span>
+        <SquareTerminal size={14} /><span>Your program&apos;s output</span>
         <span className="spacer" />
-        {result.timedOut ? <span className="badge bad"><CircleX size={12} /> Stopped: took over 5 s</span>
+        {result.timedOut ? <span className="badge bad"><CircleX size={12} /> stopped: time limit reached</span>
           : result.signal ? <span className="badge bad" title={SIGNALS[result.signal] ?? 'The program was killed by the operating system'}><CircleX size={12} /> crashed: {result.signal}</span>
-          : <span className={`badge ${exitOk ? 'good' : 'warn'}`} title="The value main() returned">{exitOk ? <CircleCheck size={12} /> : <TriangleAlert size={12} />} exit code {result.exitCode ?? 'signal'}</span>}
-        {match === true && <span className="badge good"><Check size={12} /> matches expected</span>}
+          : <span className={`badge ${exitOk ? 'good' : 'warn'}`} title="The value main() returned">{exitOk ? <CircleCheck size={12} /> : <TriangleAlert size={12} />} exit code {result.exitCode}</span>}
+        {match === true && !stale && <span className="badge good"><Check size={12} /> matches expected</span>}
+        {match === false && !stale && exitOk && <span className="badge warn" title="Some programs print different values on every run (addresses, times)"><TriangleAlert size={12} /> differs from expected</span>}
         <span className="badge plain"><Clock size={12} /> {result.ms} ms</span>
+        {clear}
       </div>
+      {staleNote}
       <pre className="terminal">{result.stdout || <span className="muted">(no output)</span>}{result.truncated && <span className="muted">{'\n'}… output cut off</span>}</pre>
-      {result.stderr && <pre className="terminal err">{result.stderr}</pre>}
+      {result.stderr && <pre className="terminal err" aria-label="standard error">{result.stderr}</pre>}
+      {result.timedOut && <div className="crash"><TriangleAlert size={14} /> The program ran too long and was stopped. Look for a loop that never ends, or a <code>scanf</code> waiting for input you did not give.</div>}
       {result.signal && <div className="crash"><TriangleAlert size={14} /> The program crashed with <b>{result.signal}</b>: {SIGNALS[result.signal] ?? 'it was killed by the operating system'}.</div>}
-      {warns.length > 0 && <DiagList diags={warns} title="Compiler warnings (the program still ran)" />}
+      {warns.length > 0 && <DiagList diags={warns} title="Compiler warnings (the program still ran)" onDiag={onDiag} />}
     </div>
   );
 }
@@ -265,16 +378,16 @@ const SIGNALS: Record<string, string> = {
   SIGBUS: 'a misaligned or invalid memory access',
 };
 
-function DiagList({ diags, title }: { diags: Diag[]; title?: string }) {
+function DiagList({ diags, title, onDiag }: { diags: Diag[]; title?: string; onDiag: (line: number) => void }) {
   if (!diags.length) return null;
   return (
     <div className="diags">
       {title && <div className="diags-title"><TriangleAlert size={13} /> {title}</div>}
       {diags.filter(d => d.kind !== 'note').map((d, i) => (
-        <div key={i} className={`diag ${d.kind}`}>
-          <span className="diag-loc">line {d.line}</span>
+        <button key={i} className={`diag ${d.kind}`} onClick={() => onDiag(d.line)} title={`Go to line ${d.line}`}>
+          <span className="diag-loc">line {d.line}:{d.col}</span>
           <span>{d.msg}</span>
-        </div>
+        </button>
       ))}
     </div>
   );

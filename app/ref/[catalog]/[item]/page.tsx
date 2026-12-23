@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, ChevronRight, LayoutGrid } from 'lucide-react';
 import { Inline } from '@/components/Inline';
 import { LessonIcon } from '@/components/icons';
 import { RefItemBody } from '@/components/RefItemBody';
+import { TrackVisit } from '@/components/TrackVisit';
 import { CATALOGS, catalogHref, findCatalog, flatItems, itemHref } from '@/lib/catalog';
 
 type Params = { params: Promise<{ catalog: string; item: string }> };
@@ -33,6 +34,7 @@ export default async function ItemPage({ params }: Params) {
   return (
     <div className="lesson-wrap" style={{ '--lc': c.color } as CSSProperties}>
       <article className="lesson">
+        <TrackVisit href={itemHref(c.id, it.slug)} title={`${it.name} · ${c.title}`} />
         <header className="part-head">
           <div className="crumb">
             <span className="part-icon"><LessonIcon name={c.icon} size={14} /></span>

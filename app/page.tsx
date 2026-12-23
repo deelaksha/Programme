@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
-import { ArrowRight, Clock, Code2, FlaskConical, MousePointerClick, Sparkles, SquareTerminal } from 'lucide-react';
-import { Highlighted } from '@/components/CodeEditor';
+import { ArrowRight, Clock, Code2, MousePointerClick, Sparkles } from 'lucide-react';
+import { CodeEditor } from '@/components/CodeEditor';
+import { ContinueCard } from '@/components/ContinueCard';
 import { LessonIcon } from '@/components/icons';
 import { ViewControls } from '@/components/ViewControls';
 import { GROUPS, LESSONS } from '@/lib/lessons';
@@ -24,8 +25,12 @@ int main(void)
 
 export default function Home() {
   const groups = [...new Set(LESSONS.map(l => l.group))];
-  const nEx = LESSONS.reduce((n, l) => n + l.blocks.filter(b => b.t === 'example').length, 0);
-  const nViz = LESSONS.reduce((n, l) => n + l.blocks.filter(b => b.t === 'visual').length, 0);
+  // Counted from the content itself: lessons plus every reference page.
+  const refBlocks = CATALOGS.flatMap(c => flatItems(c).flatMap(it => it.body));
+  const allBlocks = [...LESSONS.flatMap(l => l.blocks), ...refBlocks];
+  const nEx = allBlocks.filter(b => b.t === 'example').length;
+  const nViz = allBlocks.filter(b => b.t === 'visual').length;
+  const nRef = CATALOGS.reduce((n, c) => n + flatItems(c).length, 0) + typeFamilies().reduce((n, f) => n + f.types.length, 0);
   return (
     <div className="home">
       <header className="home-top">
@@ -40,22 +45,23 @@ export default function Home() {
           <p>Start with how a C program is put together, then meet every basic data type. Each lesson explains the idea in plain words, shows it visually, and gives you real code you can edit and run right in the page.</p>
           <div className="hero-cta">
             <Link href={`/learn/${LESSONS[0].id}`} className="btn-primary">Start lesson 1 <ArrowRight size={17} /></Link>
-            <Link href="/types" className="btn-secondary">Browse all data types</Link>
+            <Link href="#reference" className="btn-secondary">Browse the reference</Link>
           </div>
           <div className="stats">
             <div><b>{LESSONS.length}</b><span>lessons</span></div>
             <div><b>{nEx}</b><span>runnable examples</span></div>
             <div><b>{nViz}</b><span>interactive visuals</span></div>
+            <div><b>{nRef}</b><span>reference cards</span></div>
           </div>
         </div>
-        <div className="hero-code">
-          <div className="editor-bar"><span className="dots" aria-hidden><i /><i /><i /></span><span className="filename">main.c</span><span className="spacer" /><span className="fake-run"><FlaskConical size={13} /> Run</span></div>
-          <pre><Highlighted code={HERO} /></pre>
-          <div className="hero-out"><span className="muted"><SquareTerminal size={13} /> output</span>{'\n'}21 3.8 A</div>
+        <div className="hero-code live">
+          <CodeEditor id="home-hello" lessonId="home" initialCode={HERO} expected={'21 3.8 A\n'} showHint />
         </div>
       </section>
 
-      <section className="home-section">
+      <ContinueCard />
+
+      <section className="home-section" id="lessons">
         <div className="group-head">
           <h2>Lessons</h2>
           <p>{LESSONS.length} lessons in {groups.length} parts. Take them in order: each one builds on the one before.</p>
@@ -90,7 +96,7 @@ export default function Home() {
       </section>
 
       <section className="home-section">
-        <div className="group-head">
+        <div className="group-head" id="reference">
           <h2>Reference</h2>
           <p>Look something up quickly: every type, function, header, format code, keyword and escape has its own page, and the lessons link to them.</p>
         </div>

@@ -55,3 +55,31 @@ export function readingMinutes(lesson: Lesson) {
   const examples = lesson.blocks.filter(b => b.t === 'example').length;
   return Math.max(5, Math.round(words / 200 + examples));
 }
+
+/* ───────── progress rules (pure, shared by every progress display) ───────── */
+
+type ProgressLike = { completed: string[]; examples: string[] };
+
+/** Editor ids of the runnable examples on one page (the same ids CodeEditor records). */
+export const pageExamples = (lesson: Lesson, part: Part) =>
+  part.blocks.filter(x => x.b.t === 'example').map(x => `${lesson.id}-${x.idx}`);
+
+/** A page is complete when the learner marked it, or when every example on it ran successfully. */
+export function isPageDone(p: ProgressLike, lesson: Lesson, part: Part) {
+  if (p.completed.includes(partKey(lesson.id, part.slug))) return true;
+  const ex = pageExamples(lesson, part);
+  return ex.length > 0 && ex.every(id => p.examples.includes(id));
+}
+
+export function lessonStats(p: ProgressLike, lesson: Lesson) {
+  const parts = lessonParts(lesson);
+  const done = parts.filter(part => isPageDone(p, lesson, part)).length;
+  const examples = parts.flatMap(part => pageExamples(lesson, part));
+  return { pages: parts.length, done, complete: done === parts.length, examples: examples.length, examplesRun: examples.filter(id => p.examples.includes(id)).length };
+}
+
+export function courseStats(p: ProgressLike, lessons: Lesson[]) {
+  const per = lessons.map(l => lessonStats(p, l));
+  const sum = (k: 'pages' | 'done' | 'examples' | 'examplesRun') => per.reduce((n, s) => n + s[k], 0);
+  return { lessons: lessons.length, lessonsDone: per.filter(s => s.complete).length, pages: sum('pages'), pagesDone: sum('done'), examples: sum('examples'), examplesRun: sum('examplesRun'), complete: per.every(s => s.complete) };
+}

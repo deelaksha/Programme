@@ -5,7 +5,8 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, Clock, Code2, FlaskConical, Info, Layers, Lightbulb, ListChecks, MousePointerClick, Play, Target, TriangleAlert, Trophy, Zap } from 'lucide-react';
 import { EXPECTED } from '@/lib/expected';
 import { LESSONS, type Block, type Lesson } from '@/lib/lessons';
-import { lessonParts, partHref, partKey, readingMinutes } from '@/lib/parts';
+import { courseStats, isPageDone, lessonParts, lessonStats, pageExamples, partHref, partKey, readingMinutes } from '@/lib/parts';
+import { progress, useProgress } from '@/lib/progress';
 import { plainText, slug } from '@/lib/slug';
 import { CodeBlock, CodeEditor } from './CodeEditor';
 import { ConceptChips } from './ConceptChips';
@@ -15,36 +16,6 @@ import { TypeCard } from './TypeCard';
 import { UseCards } from './UseCards';
 import { Visual } from './Visuals';
 
-/* ───────────── shared state helpers ───────────── */
-
-function readSet(key: string) {
-  return new Set(JSON.parse(localStorage.getItem(key) ?? '[]') as string[]);
-}
-
-/** Pages (lessonId/partSlug) the learner has opened; updates live when another page records a visit. */
-function useVisitedParts() {
-  const [seen, setSeen] = useState<Set<string>>(new Set());
-  useEffect(() => {
-    const load = () => setSeen(readSet('clearn:parts'));
-    load();
-    window.addEventListener('clearn:visited', load);
-    return () => window.removeEventListener('clearn:visited', load);
-  }, []);
-  return seen;
-}
-
-function recordVisit(lessonId: string, partSlug?: string) {
-  const lessons = readSet('clearn:visited');
-  lessons.add(lessonId);
-  localStorage.setItem('clearn:visited', JSON.stringify([...lessons]));
-  if (partSlug) {
-    const parts = readSet('clearn:parts');
-    parts.add(partKey(lessonId, partSlug));
-    localStorage.setItem('clearn:parts', JSON.stringify([...parts]));
-  }
-  window.dispatchEvent(new Event('clearn:visited'));
-}
-
 const countOf = (blocks: { b: Block }[], t: Block['t']) => blocks.filter(x => x.b.t === t).length;
 
 /* ───────────── lesson overview page: /learn/[id] ───────────── */
@@ -52,13 +23,14 @@ const countOf = (blocks: { b: Block }[], t: Block['t']) => blocks.filter(x => x.
 export function LessonHub({ lesson }: { lesson: Lesson }) {
   const idx = LESSONS.findIndex(l => l.id === lesson.id);
   const parts = lessonParts(lesson);
-  const seen = useVisitedParts();
+  const prog = useProgress();
+  const stats = lessonStats(prog, lesson);
   const nExamples = lesson.blocks.filter(b => b.t === 'example').length;
   const nVisuals = lesson.blocks.filter(b => b.t === 'visual').length;
-  const firstUnseen = parts.find(p => !seen.has(partKey(lesson.id, p.slug))) ?? parts[0];
-  const started = parts.some(p => seen.has(partKey(lesson.id, p.slug)));
+  const firstUnseen = parts.find(p => !isPageDone(prog, lesson, p)) ?? parts[0];
+  const started = parts.some(p => prog.visited.includes(partKey(lesson.id, p.slug)));
 
-  useEffect(() => recordVisit(lesson.id), [lesson.id]);
+  useEffect(() => progress.visitOther(`/learn/${lesson.id}`, lesson.title), [lesson.id, lesson.title]);
 
   return (
     <div className="lesson-wrap single" style={{ '--lc': lesson.color } as CSSProperties}>
@@ -76,8 +48,12 @@ export function LessonHub({ lesson }: { lesson: Lesson }) {
               {nVisuals > 0 && <span><MousePointerClick size={15} /> {nVisuals} interactive</span>}
             </div>
             <Link href={partHref(lesson.id, firstUnseen.slug)} className="hub-start">
-              <Play size={15} fill="currentColor" /> {started ? `Continue: ${firstUnseen.title}` : 'Start the lesson'}
+              <Play size={15} fill="currentColor" /> {stats.complete ? 'Review the lesson' : started ? `Continue: ${firstUnseen.title}` : 'Start the lesson'}
             </Link>
+            <div className="hub-progress" aria-label={`${stats.done} of ${stats.pages} pages complete`}>
+              <div className="progress"><span style={{ width: `${(stats.done / stats.pages) * 100}%` }} /></div>
+              <small>{stats.done} of {stats.pages} pages complete · {stats.examplesRun} of {stats.examples} examples run successfully</small>
+            </div>
           </div>
         </header>
 
@@ -90,7 +66,7 @@ export function LessonHub({ lesson }: { lesson: Lesson }) {
             </div>
             <div className="type-grid">
               {g.items.map(({ p, n }) => {
-                const done = seen.has(partKey(lesson.id, p.slug));
+                const done = isPageDone(prog, lesson, p);
                 const ex = countOf(p.blocks, 'example'), viz = countOf(p.blocks, 'visual');
                 return (
                   <Link key={p.slug} href={partHref(lesson.id, p.slug)} className={`type-tile hub-tile ${done ? 'seen' : ''}`}>
@@ -104,7 +80,7 @@ export function LessonHub({ lesson }: { lesson: Lesson }) {
                     </span>
                     <b className="hub-tile-name">{p.title}</b>
                     {preview(p, lesson) && <span className="cat-summary">{preview(p, lesson)}</span>}
-                    <span className="tt-go">{done ? 'Read again' : 'Open'} <ArrowRight size={14} /></span>
+                    <span className="tt-go">{done ? 'Completed · read again' : prog.visited.includes(partKey(lesson.id, p.slug)) ? 'In progress' : 'Open'} <ArrowRight size={14} /></span>
                   </Link>
                 );
               })}
@@ -142,6 +118,7 @@ function preview(p: Part, lesson: Lesson) {
 }
 
 function LessonPager({ lesson }: { lesson: Lesson }) {
+  const prog = useProgress();
   const idx = LESSONS.findIndex(l => l.id === lesson.id);
   const prev = LESSONS[idx - 1], next = LESSONS[idx + 1];
   return (
@@ -160,12 +137,26 @@ function LessonPager({ lesson }: { lesson: Lesson }) {
           <ArrowRight size={18} className="pager-arrow" />
         </Link>
       ) : (
-        <div className="pager-card done">
-          <span className="pager-text"><small>Course complete</small><b>You covered every basic data type</b></span>
-          <Trophy size={26} />
-        </div>
+        <CourseEnd prog={prog} />
       )}
     </nav>
+  );
+}
+
+/** The card after the last page of the last lesson: completion only when every page is complete. */
+function CourseEnd({ prog }: { prog: ReturnType<typeof useProgress> }) {
+  const c = courseStats(prog, LESSONS);
+  if (c.complete) return (
+    <div className="pager-card done">
+      <span className="pager-text"><small>Course complete</small><b>You completed all {c.pages} pages of all {c.lessons} lessons</b></span>
+      <Trophy size={26} />
+    </div>
+  );
+  return (
+    <Link href="/#lessons" className="pager-card next end">
+      <span className="pager-text"><small>End of the last lesson · {c.pagesDone} of {c.pages} pages complete</small><b>See what is left to finish</b></span>
+      <ArrowRight size={18} className="pager-arrow" />
+    </Link>
   );
 }
 
@@ -175,11 +166,14 @@ export function PartView({ lesson, partSlug }: { lesson: Lesson; partSlug: strin
   const parts = lessonParts(lesson);
   const pi = parts.findIndex(p => p.slug === partSlug);
   const part = parts[pi];
-  const seen = useVisitedParts();
+  const prog = useProgress();
   const li = LESSONS.findIndex(l => l.id === lesson.id);
   const nextLesson = LESSONS[li + 1], prevLesson = LESSONS[li - 1];
+  const pageTitle = part.kind === 'intro' ? lesson.title : part.title;
 
-  useEffect(() => recordVisit(lesson.id, partSlug), [lesson.id, partSlug]);
+  useEffect(() => {
+    progress.visitPage(partKey(lesson.id, partSlug), partHref(lesson.id, partSlug), `${lesson.title} · ${pageTitle}`);
+  }, [lesson.id, lesson.title, partSlug, pageTitle]);
 
   const [readPct, setReadPct] = useState(0);
   useEffect(() => {
@@ -215,7 +209,7 @@ export function PartView({ lesson, partSlug }: { lesson: Lesson; partSlug: strin
           <div className="part-steps" aria-label="pages in this lesson">
             {parts.map((p, i) => (
               <Link key={p.slug} href={partHref(lesson.id, p.slug)} title={p.title}
-                className={`${i === pi ? 'on' : ''} ${seen.has(partKey(lesson.id, p.slug)) ? 'seen' : ''}`} />
+                className={`${i === pi ? 'on' : ''} ${isPageDone(prog, lesson, p) ? 'seen' : ''}`} aria-label={`Page ${i + 1}: ${p.title}${isPageDone(prog, lesson, p) ? ' (complete)' : ''}`} aria-current={i === pi ? 'page' : undefined} />
             ))}
           </div>
         </header>
@@ -229,6 +223,8 @@ export function PartView({ lesson, partSlug }: { lesson: Lesson; partSlug: strin
           <BlockView key={`${lesson.id}-${idx}`} b={b} id={`${lesson.id}-${idx}`} lessonId={lesson.id}
             n={exampleNo.get(idx) ?? 0} showHint={idx === firstExampleOnPage} />
         ))}
+
+        <PageComplete lessonId={lesson.id} slug={part.slug} examples={pageExamples(lesson, part)} prog={prog} done={isPageDone(prog, lesson, part)} />
 
         <nav className="pager">
           {prev ? (
@@ -255,10 +251,7 @@ export function PartView({ lesson, partSlug }: { lesson: Lesson; partSlug: strin
               <ArrowRight size={18} className="pager-arrow" />
             </Link>
           ) : (
-            <div className="pager-card done">
-              <span className="pager-text"><small>Course complete</small><b>You covered every basic data type</b></span>
-              <Trophy size={26} />
-            </div>
+            <CourseEnd prog={prog} />
           )}
         </nav>
       </article>
@@ -266,11 +259,37 @@ export function PartView({ lesson, partSlug }: { lesson: Lesson; partSlug: strin
       <aside className="toc">
         <div className="toc-title">In this lesson</div>
         {parts.map((p, i) => (
-          <Link key={p.slug} href={partHref(lesson.id, p.slug)} className={i === pi ? 'on' : ''}>
-            <span className="toc-n">{seen.has(partKey(lesson.id, p.slug)) ? <Check size={11} strokeWidth={3} /> : i + 1}</span>{p.title}
+          <Link key={p.slug} href={partHref(lesson.id, p.slug)} className={i === pi ? 'on' : ''} aria-current={i === pi ? 'page' : undefined}>
+            <span className="toc-n">{isPageDone(prog, lesson, p) ? <Check size={11} strokeWidth={3} aria-label="complete" /> : i + 1}</span>{p.title}
           </Link>
         ))}
       </aside>
+    </div>
+  );
+}
+
+/** Completion control at the end of every page. Opening a page never completes it. */
+function PageComplete({ lessonId, slug: partSlug, examples, prog, done }: { lessonId: string; slug: string; examples: string[]; prog: ReturnType<typeof useProgress>; done: boolean }) {
+  const key = partKey(lessonId, partSlug);
+  const marked = prog.completed.includes(key);
+  const ran = examples.filter(id => prog.examples.includes(id)).length;
+  const byExamples = done && !marked;
+  return (
+    <div className={`page-complete ${done ? 'done' : ''}`}>
+      <span className="pc-icon">{done ? <Check size={18} strokeWidth={3} /> : <ListChecks size={18} />}</span>
+      <div className="pc-text">
+        <b>{done ? 'Page complete' : 'Finished this page?'}</b>
+        <small>
+          {byExamples ? (examples.length === 1 ? 'You ran the example on this page successfully.' : `You ran all ${examples.length} examples on this page successfully.`)
+            : examples.length ? `${ran} of ${examples.length} example${examples.length === 1 ? '' : 's'} on this page run successfully. Running them all completes the page, or mark it yourself.`
+            : 'This page has no examples to run: mark it complete when you have read it.'}
+        </small>
+      </div>
+      {!byExamples && (
+        <button className={marked ? 'pc-btn undo' : 'pc-btn'} onClick={() => progress.setComplete(key, !marked)} aria-pressed={marked}>
+          {marked ? 'Mark as not complete' : 'Mark as complete'}
+        </button>
+      )}
     </div>
   );
 }
