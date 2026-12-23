@@ -30,6 +30,10 @@ int main(void)
 }
 `,
     tests: [{}],
+    requires: [
+      { pattern: 'printf\\s*\\([^;]*%d[^;]*\\bletter\\b', message: 'Print the code of `letter` itself with `%d`.' },
+      { pattern: '\\bletter\\s*\\+\\s*1\\b', message: 'Compute the next letter as `letter + 1`.' },
+    ],
     hints: ['The same variable prints as a character with `%c` and as a number with `%d`.', '`letter + 1` is the int 72; `%c` shows it as `H`.'],
     explain: 'A `char` is a small number ([[char-is-a-number]]): `\'G\'` is stored as 71. `%c` and `%d` are two views of the same value, and `letter + 1` is computed as an `int` and shown as the next character.' },
 

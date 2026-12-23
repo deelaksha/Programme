@@ -325,7 +325,9 @@ int main(void)
     fclose(f);
     return 0;
 }`,
-      tests: [{ stdin: 'error\nboot ok\nerror: disk\nlink up\nanother error here\n' }, { stdin: 'zzz\nnothing\nhere\n' }],
+      tests: [{ stdin: 'error\nboot ok\nerror: disk\nlink up\nanother error here\n' }, { stdin: 'zzz\nnothing\nhere\n' },
+        { stdin: 'ab\nab ab ab\nb a\nab\n', label: 'a line with the word several times is printed once' }, { stdin: 'only\n', label: 'nothing to search' },
+        { stdin: 'x\nx\nx\ny\n\nx\n', label: 'consecutive matches and a blank line' }],
       hints: ['`strstr(line, word)` returns non-NULL when the word occurs in the line.', 'Keep a line counter that increases for every line read from `f`.'] },
     { t: 'exercise', id: 'files-ex-numbered', kind: 'modify', level: 'medium', title: 'Number the lines of a saved file and report its size',
       task: 'The program saves standard input into `notes.txt`, then opens it again, prints it unchanged and deletes it. Change the reading part: first find the file size with `fseek(f, 0, SEEK_END)` and `ftell` and print `size B bytes`, then go back to the start and print every line prefixed by its number as `N| text`, and finish with `N lines`. If the last line has no newline, add one when printing it. Lines are shorter than 255 characters.',
@@ -390,7 +392,8 @@ int main(void)
     remove("notes.txt");
     return 0;
 }`,
-      tests: [{ stdin: 'abc\ndefgh\n', label: 'two lines' }, { stdin: '', label: 'empty input' }, { stdin: 'no newline at the end', label: 'last line without newline' }, { stdin: 'first\n\nthird\n', label: 'a blank line' }],
+      tests: [{ stdin: 'abc\ndefgh\n', label: 'two lines' }, { stdin: '', label: 'empty input' }, { stdin: 'no newline at the end', label: 'last line without newline' }, { stdin: 'first\n\nthird\n', label: 'a blank line' },
+        { stdin: '\n\n\n', label: 'only blank lines' }, { stdin: 'tail\nno newline', label: 'two lines, the last without newline' }],
       hints: ['After `fseek(f, 0, SEEK_END)`, `ftell(f)` is the size in bytes; `rewind(f)` goes back to the start.', '`strchr(line, \'\\n\')` tells you whether `fgets` read a newline.'],
       explain: 'Seeking to the end and asking for the position gives the size without reading the file; `rewind` resets the position (and the EOF flag) so the line loop starts at byte 0.' },
     { t: 'exercise', id: 'files-ex-save-load', kind: 'complete', level: 'medium', title: 'Save and load an int array as a binary file',
@@ -492,7 +495,31 @@ int main(void)
     remove("numbers.bin");
     return 0;
 }`,
-      tests: [{ stdin: '4 8 15\n', label: 'three numbers' }, { stdin: '', label: 'no numbers: an empty file' }, { stdin: '1 2 3 4 5 6 7 8 9 10 11 12\n', label: 'only the first 10 are kept' }, { stdin: '-1 2147483647 -2147483648\n', label: 'extreme values' }],
+      tests: [{ stdin: '4 8 15\n', label: 'three numbers' }, { stdin: '', label: 'no numbers: an empty file' }, { stdin: '1 2 3 4 5 6 7 8 9 10 11 12\n', label: 'only the first 10 are kept' }, { stdin: '-1 2147483647 -2147483648\n', label: 'extreme values' },
+        { stdin: '2\n5 6 7 8\n', fn: true, label: 'load_numbers with max 2 from a file of 4 numbers; a missing file; a missing directory' },
+        { stdin: '10\n', fn: true, label: 'save_numbers with no numbers, then load_numbers' },
+        { stdin: '10\n0 -7 1000000\n', fn: true, label: 'save_numbers and load_numbers called directly' }],
+      harness: `#include <stdio.h>
+int main(void)
+{
+    int a[10], b[10] = {0};
+    size_t n = 0, max;
+    if (scanf("%zu", &max) != 1 || max > 10)
+        return 2;
+    while (n < 10 && scanf("%d", &a[n]) == 1)
+        n++;
+    printf("save_numbers(%zu numbers) returned %d\\n", n, save_numbers("check.bin", a, n));
+    size_t k = load_numbers("check.bin", b, max);
+    printf("load_numbers(max %zu) returned %zu; the whole array:", max, k);
+    for (size_t i = 0; i < 10; i++)
+        printf(" %d", b[i]);
+    printf("\\n");
+    remove("check.bin");
+    printf("load_numbers of a missing file returned %zu\\n", load_numbers("missing.bin", b, 10));
+    printf("save_numbers into a missing directory returned %d\\n", save_numbers("no/such/dir/x.bin", a, n));
+    return 0;
+}
+`,
       hints: ['`fwrite(a, sizeof a[0], n, f)` returns how many elements it wrote; compare it with `n`.', '`fclose` flushes the buffer, so a write error can show up there: check its return value too.', '`fread` returns the number of complete elements read, which may be fewer than `max`.'],
       explain: 'The file holds the raw bytes of the ints, 4 per number, with no separators or text conversion. `fread` copies them straight back into memory, so the values round-trip exactly, including the extremes.' },
     { t: 'exercise', id: 'files-ex-wc', kind: 'write', level: 'hard', title: 'Count lines, words and bytes of a file like wc',

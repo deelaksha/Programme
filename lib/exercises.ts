@@ -4,17 +4,69 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "cube(2) = 8\ncube(-3) = -27\ncube(10) = 1000\n",
       "status": 0
+    },
+    {
+      "stdout": "cube(0) = 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "cube(-1) = -1\n",
+      "status": 0
+    },
+    {
+      "stdout": "cube(7) = 343\n",
+      "status": 0
+    },
+    {
+      "stdout": "cube(-12) = -1728\n",
+      "status": 0
+    },
+    {
+      "stdout": "cube(1290) = 2146689000\n",
+      "status": 0
     }
   ],
   "asm-headers-ex-missing-prototype": [
     {
       "stdout": "average = 3.5\n",
       "status": 0
+    },
+    {
+      "stdout": "average(3, 4) = 3.5000\n",
+      "status": 0
+    },
+    {
+      "stdout": "average(-1, 1) = 0.0000\n",
+      "status": 0
+    },
+    {
+      "stdout": "average(0.5, 0.25) = 0.3750\n",
+      "status": 0
+    },
+    {
+      "stdout": "average(1e+10, 3e+10) = 20000000000.0000\n",
+      "status": 0
     }
   ],
   "asm-headers-ex-circumference": [
     {
       "stdout": "r = 1.0  area = 3.14  circumference = 6.28\nr = 2.5  area = 19.63  circumference = 15.71\nr = 10.0  area = 314.16  circumference = 62.83\n",
+      "status": 0
+    },
+    {
+      "stdout": "r = 0  area = 0.0000  circumference = 0.0000\n",
+      "status": 0
+    },
+    {
+      "stdout": "r = 1  area = 3.1416  circumference = 6.2832\n",
+      "status": 0
+    },
+    {
+      "stdout": "r = 0.5  area = 0.7854  circumference = 3.1416\n",
+      "status": 0
+    },
+    {
+      "stdout": "r = 42  area = 5541.7694  circumference = 263.8938\n",
       "status": 0
     }
   ],
@@ -1109,6 +1161,18 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
   "asm-void-banner": [
     {
       "stdout": "==========\nWelcome!\n==========\n",
+      "status": 0
+    },
+    {
+      "stdout": "==========\n[1]\n",
+      "status": 0
+    },
+    {
+      "stdout": "==========\n==========\n==========\n[3]\n",
+      "status": 0
+    },
+    {
+      "stdout": "[0]\n",
       "status": 0
     }
   ],
@@ -2493,6 +2557,26 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
   "pp-ex-inline": [
     {
       "stdout": "clamped: 4 0 7 0 3 0\nnext_value called 6 times\n",
+      "status": 0
+    },
+    {
+      "stdout": "max_int(3, 0) = 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "max_int(-5, 0) = 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "max_int(-2, -7) = -2\n",
+      "status": 0
+    },
+    {
+      "stdout": "max_int(4, 4) = 4\n",
+      "status": 0
+    },
+    {
+      "stdout": "max_int(-2147483648, 2147483647) = 2147483647\n",
       "status": 0
     }
   ],

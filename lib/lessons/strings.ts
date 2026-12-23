@@ -172,7 +172,25 @@ int main(void)
     printf("%s\\n", line);
     return 0;
 }`,
-      tests: [{ stdin: 'hello, world\n' }, { stdin: 'MiXeD 123\n' }, { stdin: '\n' }],
+      tests: [{ stdin: 'hello, world\n' }, { stdin: 'MiXeD 123\n' }, { stdin: '\n' }, { stdin: 'tab\there  x', label: 'a tab, two spaces, no final newline' },
+        { stdin: 'abcxyz\n@[`{ AZ az 09\n\n', fn: true, label: 'to_upper on the letters at both ends of the alphabet, neighbouring symbols, and an empty string' },
+        { stdin: 'ALREADY UPPER!\nq\n', fn: true, label: 'to_upper on uppercase text and a one-letter string' }],
+      harness: `#include <stdio.h>
+#include <string.h>
+int main(void)
+{
+    char line[100], buf[110];
+    while (fgets(line, sizeof line, stdin) != NULL) {
+        line[strcspn(line, "\\n")] = '\\0';
+        size_t n = strlen(line);
+        memcpy(buf, line, n + 1);
+        buf[n + 1] = 'z';
+        to_upper(buf);
+        printf("to_upper(\\"%s\\") -> \\"%s\\", byte after the terminator: %c\\n", line, buf, buf[n + 1]);
+    }
+    return 0;
+}
+`,
       hints: ['`for (int i = 0; s[i] != \'\\0\'; i++)` visits every character.', 'Pass `(unsigned char)s[i]` to `toupper`: its argument must be EOF or an unsigned char value ([[fn:toupper-tolower]]).'] },
 
     /* ───────────────────────── copy / concat ───────────────────────── */
@@ -236,7 +254,9 @@ int main(void)
         printf("(shortened from %d characters)\\n", n);
     return 0;
 }`,
-      tests: [{ stdin: 'Ada\n' }, { stdin: 'Bartholomew\n' }, { stdin: 'Max\n' }, { stdin: 'Maximilian\n' }],
+      tests: [{ stdin: 'Ada\n' }, { stdin: 'Bartholomew\n' }, { stdin: 'Max\n' }, { stdin: 'Maximilian\n' },
+        { stdin: 'Charles\n', label: 'the message is exactly 15 characters' }, { stdin: 'Kimberly\n', label: 'the message is 16 characters: one too many' },
+        { stdin: 'Wolfeschlegelsteinhausenbergerdorff\n', label: 'a very long name' }],
       hints: ['`snprintf(msg, sizeof msg, "Hello, %s!", name)` writes at most 15 characters and the terminator.', 'It returns the length of the full message; if that is at least `sizeof msg`, the message was cut.'],
       explain: 'Using the return value is also what tells gcc the truncation is handled: without it, `-Wformat-truncation` warns that the output may be cut.' },
 
@@ -367,7 +387,8 @@ int main(void)
     printf(ok ? "palindrome\\n" : "not a palindrome\\n");
     return 0;
 }`,
-      tests: [{ stdin: 'Never odd or even\n' }, { stdin: 'C language\n' }, { stdin: 'A man, a plan, a canal: Panama!\n' }, { stdin: 'x\n' }],
+      tests: [{ stdin: 'Never odd or even\n' }, { stdin: 'C language\n' }, { stdin: 'A man, a plan, a canal: Panama!\n' }, { stdin: 'x\n' },
+        { stdin: 'Abba\n' }, { stdin: 'abca\n' }, { stdin: '123 Aa 456', label: 'digits around the letters, no final newline' }],
       hints: ['Use two indexes, one from each end, and skip characters that are not letters.'] },
 
     /* ───────────────────────── mistakes ───────────────────────── */
@@ -413,7 +434,8 @@ int main(void)
         printf("access denied\\n");
     return 0;
 }`,
-      tests: [{ stdin: 'open sesame\n' }, { stdin: 'open sesame!\n' }, { stdin: 'Open sesame\n' }, { stdin: 'open sesame' }],
+      tests: [{ stdin: 'open sesame\n' }, { stdin: 'open sesame!\n' }, { stdin: 'Open sesame\n' }, { stdin: 'open sesame' },
+        { stdin: 'open sesam\n', label: 'a prefix of the password' }, { stdin: '\n', label: 'an empty line' }, { stdin: ' open sesame\n' }],
       hints: ['How should strings be compared?', 'What does `fgets` keep at the end of the line?'] },
 
     /* ───────────────────────── practice ───────────────────────── */
@@ -457,7 +479,8 @@ int main(void)
     printf("longest: %.*s (%d)\\n", best_len, line + best_start, best_len);
     return 0;
 }`,
-      tests: [{ stdin: 'the quick brown fox\n' }, { stdin: 'a bb cc\n' }, { stdin: '  spaced   out  \n' }, { stdin: '\n' }],
+      tests: [{ stdin: 'the quick brown fox\n' }, { stdin: 'a bb cc\n' }, { stdin: '  spaced   out  \n' }, { stdin: '\n' },
+        { stdin: 'a bc defg', label: 'longest word last, no final newline' }, { stdin: 'supercalifragilistic\n' }, { stdin: 'one two six\n', label: 'all words equally long' }],
       hints: ['Skip spaces, remember where a word starts, walk to its end, compare its length.', '`%.*s` prints a given number of characters: `printf("%.*s", len, start)` ([[fmt:star]]).'] },
     { t: 'quiz', id: 'strings-assessment', title: 'Strings: end-of-module assessment', questions: [
       { q: 'What does this print?', output: true, code: `#include <stdio.h>

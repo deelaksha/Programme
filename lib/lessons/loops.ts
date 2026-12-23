@@ -116,7 +116,7 @@ int main(void)
     printf("%d digits\\n", digits);
     return 0;
 }`,
-      tests: [{ stdin: '0\n' }, { stdin: '7\n' }, { stdin: '12345\n' }, { stdin: '100\n' }],
+      tests: [{ stdin: '0\n' }, { stdin: '7\n' }, { stdin: '12345\n' }, { stdin: '100\n' }, { stdin: '9\n' }, { stdin: '10\n' }, { stdin: '2147483647\n', label: 'INT_MAX' }],
       hints: ['Which loop always runs its body at least once?'] },
 
     /* ───────────────────────── for ───────────────────────── */
@@ -291,7 +291,7 @@ int main(void)
     }
     return 0;
 }`,
-      tests: [{ stdin: '5 3\n' }, { stdin: '2 2\n' }, { stdin: '4 5\n' }],
+      tests: [{ stdin: '5 3\n' }, { stdin: '2 2\n' }, { stdin: '4 5\n' }, { stdin: '2 4\n', label: 'width 2: no inside' }, { stdin: '6 2\n', label: 'height 2: no inside' }, { stdin: '3 3\n', label: 'one-space inside' }],
       hints: ['A cell is on the border if it is in the first or last row, or the first or last column.'] },
 
     /* ───────────────────────── patterns ───────────────────────── */
@@ -377,7 +377,7 @@ int main(void)
     putchar('\\n');
     return 0;
 }`,
-      tests: [{ stdin: '4\n' }, { stdin: '1\n' }, { stdin: '0\n' }],
+      tests: [{ stdin: '4\n' }, { stdin: '1\n' }, { stdin: '0\n' }, { stdin: '2\n' }, { stdin: '12\n' }],
       hints: ['List the values `i` takes for n = 1. How many are there?'] },
 
     /* ───────────────────────── practice ───────────────────────── */
@@ -416,7 +416,7 @@ int main(void)
     printf("steps: %d\\n", steps);
     return 0;
 }`,
-      tests: [{ stdin: '6\n' }, { stdin: '1\n' }, { stdin: '7\n' }, { stdin: '27\n' }],
+      tests: [{ stdin: '6\n' }, { stdin: '1\n' }, { stdin: '7\n' }, { stdin: '27\n' }, { stdin: '2\n' }, { stdin: '3\n' }, { stdin: '16\n', label: 'power of two: only halving' }],
       hints: ['Print the first value before the loop, then print each new value inside it.', 'The loop condition is `n != 1`.'] },
     { t: 'exercise', id: 'loops-ex-largest', kind: 'complete', level: 'easy', title: 'Count the numbers and find the largest',
       task: 'The program reads whole numbers until the input ends (or until something that is not a number). Complete the loop body so it counts the numbers and keeps the largest. It then prints `count = N, largest = L`, or `no numbers` if there were none. For `3 9 4` it prints `count = 3, largest = 9`; for `-5 -2 -9` it prints `count = 3, largest = -2`.',

@@ -113,7 +113,7 @@ int main(void)
         printf("fail\\n");
     return 0;
 }`,
-      tests: [{ stdin: '50\n' }, { stdin: '49\n' }, { stdin: '100\n' }, { stdin: '0\n' }],
+      tests: [{ stdin: '50\n' }, { stdin: '49\n' }, { stdin: '100\n' }, { stdin: '0\n' }, { stdin: '51\n' }, { stdin: '1\n' }],
       hints: ['50 itself is a pass: which operator includes it?'] },
 
     /* ───────────────────────── else-if ───────────────────────── */
@@ -379,7 +379,7 @@ int main(void)
     }
     return 0;
 }`,
-      tests: [{ stdin: '1\n' }, { stdin: '2\n' }, { stdin: '3\n' }, { stdin: '9\n' }],
+      tests: [{ stdin: '1\n' }, { stdin: '2\n' }, { stdin: '3\n' }, { stdin: '9\n' }, { stdin: '0\n' }, { stdin: '4\n' }, { stdin: '-1\n' }],
       hints: ['What stops execution from running into the next case?'] },
 
     /* ───────────────────────── mistakes ───────────────────────── */

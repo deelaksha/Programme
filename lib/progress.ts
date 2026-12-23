@@ -13,6 +13,7 @@ const KEY = 'clearn:progress:v3';
 const OLD_KEYS = ['clearn:progress:v2'];
 /** Pre-v2 keys: they marked a whole lesson "done" after one run and cannot be converted honestly. */
 const LEGACY = ['clearn:done', 'clearn:visited', 'clearn:parts'];
+const MS_PREFIX = 'clearn:milestones:';
 
 let cache: Progress | null = null;
 const listeners = new Set<() => void>();
@@ -29,6 +30,15 @@ function read(): Progress {
       OLD_KEYS.forEach(k => localStorage.removeItem(k));
     }
     LEGACY.forEach(k => localStorage.removeItem(k));
+    // Milestones used to live in their own keys: fold them into the progress record once.
+    const msKeys = Object.keys(localStorage).filter(k => k.startsWith(MS_PREFIX));
+    if (msKeys.length) {
+      const legacy: Record<string, unknown> = {};
+      for (const k of msKeys) { try { legacy[k.slice(MS_PREFIX.length)] = JSON.parse(localStorage.getItem(k) ?? '[]'); } catch { /* unreadable: drop */ } }
+      cache = M.absorbMilestones(cache, legacy);
+      localStorage.setItem(KEY, JSON.stringify(cache));
+      msKeys.forEach(k => localStorage.removeItem(k));
+    }
   } catch {
     cache = { ...M.EMPTY };
   }
@@ -52,6 +62,20 @@ export const progress = {
   exerciseAttempted: (id: string) => write(M.exerciseAttempted(read(), id)),
   exerciseSolved: (id: string) => write(M.exerciseSolved(read(), id)),
   quizPassed: (id: string) => write(M.quizPassed(read(), id)),
+  solutionLoaded: (id: string) => write(M.solutionLoaded(read(), id)),
+  solutionUnloaded: (id: string) => { const p = read(); const n = M.solutionUnloaded(p, id); if (n !== p) write(n); },
+  exerciseAssisted: (id: string) => write(M.exerciseAssisted(read(), id)),
+  quizAnswered: (quizId: string, q: number, rightFirstTime: boolean) => { const p = read(); const n = M.quizAnswered(p, quizId, q, rightFirstTime); if (n !== p) write(n); },
+  toggleBookmark: (href: string, title: string) => write(M.toggleBookmark(read(), href, title, Date.now())),
+  /** Deletes the code saved in the editors (exercise drafts and backups, example edits) of the given ids, or all. */
+  forgetCode: (ids?: string[]) => {
+    // clearn:exercise:<id>, clearn:exercise-backup:<id>, clearn:code:<example id>:<hash of the original code>
+    for (const k of Object.keys(localStorage)) {
+      const m = /^clearn:(?:exercise|exercise-backup):(.+)$/.exec(k) ?? /^clearn:code:(.+):[^:]+$/.exec(k);
+      if (m && (!ids || ids.includes(m[1]))) localStorage.removeItem(k);
+    }
+  },
+  milestonesReached: (id: string, now: number[]) => { const p = read(); const n = M.milestonesReached(p, id, now); if (n !== p) write(n); },
   reset: () => write({ ...M.EMPTY }),
   resetLesson: (lessonId: string, ids: { examples: string[]; exercises: string[]; quizzes: string[] }) => write(M.forgetLesson(read(), lessonId, ids)),
 };

@@ -62,7 +62,11 @@ export type Block =
   /** A real tool session recorded by `npm run gen`: a gdb transcript, a sanitizer report or compiler warnings. */
   | { t: 'tool'; id: string; title: string; tool: 'gdb' | 'asan' | 'ubsan' | 'warnings'; code: string; stdin?: string; gdb?: string[]; flags?: string; explain?: string }
   | { t: 'exercise'; id: string; kind: 'complete' | 'fix' | 'modify' | 'write'; title: string; task: string; starter: string; solution: string;
-      tests: { stdin?: string; args?: string; label?: string }[]; hints?: string[]; explain?: string; level?: 'easy' | 'medium' | 'hard';
+      /** fn: run this test against `harness` instead of the learner's own main (lib/exerciseCheck.ts) */
+      tests: { stdin?: string; args?: string; label?: string; fn?: boolean }[]; hints?: string[]; explain?: string; level?: 'easy' | 'medium' | 'hard';
+      /** a main() that reads a test's stdin and calls the learner's functions with it: proves computation, not printing */ harness?: string;
+      /** the learner's program must compile without warnings (-Wall -Wextra) */ noWarnings?: boolean;
+      /** what the code must use, for exercises whose output cannot depend on input (lib/exerciseCheck.ts) */ requires?: { pattern: string; flags?: string; min?: number; message: string }[];
       /** input used when the reference solution is run in its own editor */ solutionStdin?: string;
       /** project milestones: each is reached when all of its tests (indices into tests) pass */ milestones?: { title: string; tests: number[] }[] }
   /**

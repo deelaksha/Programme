@@ -11,7 +11,7 @@ type Level = 'easy' | 'medium' | 'hard';
  */
 export function practice(o: {
   id: string; title: string; level: Level; task: string; solution: string;
-  tests: { stdin?: string; args?: string; label?: string }[];
+  tests: { stdin?: string; args?: string; label?: string; fn?: boolean }[]; harness?: string;
   uses?: string[]; hints?: string[]; starter?: string; kind?: 'complete' | 'fix' | 'modify' | 'write'; explain?: string;
 }): Block {
   const includes = o.solution.split('\n').filter(l => l.startsWith('#include')).join('\n');
@@ -20,5 +20,6 @@ export function practice(o: {
   return {
     t: 'exercise', id: o.id, kind: o.kind ?? 'write', level: o.level, title: o.title,
     task: o.task + uses, starter, solution: o.solution, tests: o.tests, hints: o.hints, explain: o.explain,
+    ...(o.harness ? { harness: o.harness } : {}),
   };
 }

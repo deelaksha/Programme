@@ -42,7 +42,17 @@ int cube(int x)                 /* definition */
     return x * x * x;
 }
 `,
-    tests: [{}],
+    tests: [{}, { stdin: '0', fn: true, label: 'cube(0)' }, { stdin: '-1', fn: true, label: 'cube(-1)' }, { stdin: '7', fn: true, label: 'cube(7)' }, { stdin: '-12', fn: true, label: 'cube(-12)' }, { stdin: '1290', fn: true, label: 'cube(1290), near the int limit' }],
+    harness: `#include <stdio.h>
+int cube(int x);
+int main(void)
+{
+    int x;
+    if (scanf("%d", &x) != 1) return 2;
+    printf("cube(%d) = %d\\n", x, cube(x));
+    return 0;
+}
+`,
     hints: ['The declaration only promises that `cube` exists; the definition holds the actual code.', 'Replace `return 0;` with `return x * x * x;` (and delete the `(void)x;` line, which only silenced the unused-parameter warning).'],
     explain: 'The prototype lets `main` call `cube` before the compiler reaches its definition. The definition supplies the machine code: `x * x * x`, so `cube(-3)` is -27.' },
 
@@ -76,7 +86,18 @@ double average(double a, double b)
     return (a + b) / 2;
 }
 `,
-    tests: [{}],
+    tests: [{}, { stdin: '3 4', fn: true, label: 'average(3, 4)' }, { stdin: '-1 1', fn: true, label: 'average(-1, 1)' }, { stdin: '0.5 0.25', fn: true, label: 'average(0.5, 0.25)' }, { stdin: '1e10 3e10', fn: true, label: 'average(1e10, 3e10)' }],
+    noWarnings: true,
+    harness: `#include <stdio.h>
+double average(double a, double b);
+int main(void)
+{
+    double a, b;
+    if (scanf("%lf %lf", &a, &b) != 2) return 2;
+    printf("average(%g, %g) = %.4f\\n", a, b, average(a, b));
+    return 0;
+}
+`,
     hints: ['The compiler reads the file top to bottom. When it reaches the call in `main`, what does it know about `average`?', 'Add the prototype `double average(double a, double b);` above `main`.'],
     explain: 'Without a declaration gcc 13 guesses that `average` returns `int`, then meets a definition that returns `double` and stops with "conflicting types". The prototype tells it the real types first, so it also converts the `int` arguments 3 and 4 to `double`.' },
 
@@ -126,7 +147,18 @@ double circumference(double r)
     return 2 * PI * r;
 }
 `,
-    tests: [{}],
+    tests: [{}, { stdin: '0', fn: true, label: 'r = 0' }, { stdin: '1', fn: true, label: 'r = 1' }, { stdin: '0.5', fn: true, label: 'r = 0.5' }, { stdin: '42', fn: true, label: 'r = 42' }],
+    harness: `#include <stdio.h>
+double area(double r);
+double circumference(double r);
+int main(void)
+{
+    double r;
+    if (scanf("%lf", &r) != 1) return 2;
+    printf("r = %g  area = %.4f  circumference = %.4f\\n", r, area(r), circumference(r));
+    return 0;
+}
+`,
     hints: ['Follow the pattern of `area`: one prototype line above `main`, one definition below it.', 'Add `  circumference = %.2f` to each format string and pass `circumference(r)` as the extra argument.'],
     explain: 'The new prototype lets `main` call `circumference` before its definition. The preprocessor replaces `PI` with `3.14159265` in both functions before the compiler runs.' },
 

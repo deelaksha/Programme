@@ -43,6 +43,12 @@ int main(void)
 }
 `,
     tests: [{}],
+    requires: [
+      { pattern: 'PRIu32\\b', message: 'Print `hits` with `PRIu32`.' },
+      { pattern: 'PRId64\\b', message: 'Print `bytes` with `PRId64`.' },
+      { pattern: 'printf\\s*\\([^;]*\\bhits\\b', message: 'Print the variable `hits`.' },
+      { pattern: 'printf\\s*\\([^;]*\\bbytes\\b', message: 'Print the variable `bytes`.' },
+    ],
     hints: ['The macro name is `PRI`, then `d` (signed) or `u` (unsigned), then the number of bits.', 'Close the string before the macro and open a new one after it: `"hits  = %" PRIu32 "\\n"`.'],
     explain: '`PRIu32` and `PRId64` are string literals (`"u"` and `"ld"` on 64-bit Linux) that the compiler joins with the text around them, so each `printf` gets the specifier that matches the real type behind the typedef ([[printf-exact-width]]).' },
 
@@ -126,6 +132,10 @@ int main(void)
 }
 `,
     tests: [{}],
+    requires: [
+      { pattern: 'pixels\\s*\\[', message: 'Compute each output from the `pixels` array.' },
+      { pattern: '50', message: 'Darken by 50 in the code.' },
+    ],
     hints: ['Decide before you subtract: is the pixel smaller than 50?', 'Use `?:` to choose 0 for small pixels and `pixels[i] - 50` for the others, then convert to `uint8_t`.'],
     explain: 'Storing 10 − 50 straight into a `uint8_t` would wrap to 216. Testing `pixels[i] < 50` first means the subtraction is only done when the result fits, which is how image code clamps (saturates) at 0.' },
 

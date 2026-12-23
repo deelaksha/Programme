@@ -407,7 +407,16 @@ int main(void)
     printf("\\nnext_value called %d times\\n", calls);
     return 0;
 }`,
-      tests: [{}],
+      tests: [{}, { stdin: '3 0', fn: true, label: 'max_int(3, 0)' }, { stdin: '-5 0', fn: true, label: 'max_int(-5, 0)' }, { stdin: '-2 -7', fn: true, label: 'max_int(-2, -7)' }, { stdin: '4 4', fn: true, label: 'max_int(4, 4)' }, { stdin: '-2147483648 2147483647', fn: true, label: 'max_int(INT_MIN, INT_MAX)' }],
+      harness: `#include <stdio.h>
+int main(void)
+{
+    int a, b;
+    if (scanf("%d %d", &a, &b) != 2) return 2;
+    printf("max_int(%d, %d) = %d\\n", a, b, max_int(a, b));
+    return 0;
+}
+`,
       hints: ['Expand `MAX(next_value(), 0)` by hand: how many times does `next_value()` appear?', 'A function evaluates each argument exactly once before the call; `static inline` lets the compiler substitute the body just as cheaply.'],
       explain: 'Function arguments are evaluated once, so each call of `next_value()` produces one value. The macro pasted the call text twice, which doubled the side effect when the value was positive.' },
     { t: 'exercise', id: 'pp-ex-xmacro', kind: 'write', level: 'medium', title: 'Generate an enum and its name table from one X-macro list',
@@ -459,7 +468,12 @@ int main(void)
     }
     return 0;
 }`,
-      tests: [{ stdin: '404\n200\n', label: 'known codes' }, { stdin: '418\n', label: 'unknown code' }, { stdin: '', label: 'no input' }, { stdin: '500 403 x 200\n', label: 'stops at a non-number' }],
+      tests: [{ stdin: '404\n200\n', label: 'known codes' }, { stdin: '418\n', label: 'unknown code' }, { stdin: '', label: 'no input' }, { stdin: '500 403 x 200\n', label: 'stops at a non-number' },
+        { stdin: '0 -404 201 404 404', label: 'zero, negative, near miss, a repeated code, no final newline' }],
+      requires: [
+        { pattern: 'STATUS_LIST\\s*\\(\\s*\\w+\\s*\\)', min: 3, message: 'Expand `STATUS_LIST` with your own X macros to generate the enum and the tables, instead of repeating the names.' },
+        { pattern: '[^#]#\\s*[A-Za-z_]\\w*\\s*[,}]', message: 'Build the name table with the `#` operator (`#name`), not by typing the strings.' },
+      ],
       hints: ['Define a small macro such as `#define AS_NAME(name, code) #name,` and write `STATUS_LIST(AS_NAME)` inside the braces of an array.', '`ST_##name` pastes `ST_` and the name into one identifier; putting `ST_COUNT` last gives the number of statuses.'],
       explain: 'Each table is the same list expanded with a different `X`, so adding a status to `STATUS_LIST` updates the enum, the names and the codes together and they can never get out of step.' },
     { t: 'exercise', id: 'pp-ex-config', kind: 'write', level: 'hard', title: 'Compile-time configuration with #if and #ifdef',

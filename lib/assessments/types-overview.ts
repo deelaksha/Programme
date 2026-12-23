@@ -29,6 +29,12 @@ int main(void)
 }
 `,
     tests: [{}],
+    requires: [
+      { pattern: 'sizeof\\s*\\(\\s*int\\s*\\)', message: 'Print the size of `int` with `sizeof(int)`, not a typed number.' },
+      { pattern: 'sizeof\\s*\\(\\s*long\\s*\\)', message: 'Print the size of `long` with `sizeof(long)`.' },
+      { pattern: 'sizeof\\s*\\(\\s*long\\s+long\\s*\\)', message: 'Print the size of `long long` with `sizeof(long long)`.' },
+      { pattern: '%zu', message: 'Print `sizeof` results with `%zu` (they have type `size_t`).', min: 5 },
+    ],
     hints: ['Copy the `short` line and change the type name inside `sizeof( )`.', 'A type name needs parentheses: `sizeof(long long)`. Keep the labels padded exactly as shown.'],
     explain: '`sizeof(type)` is replaced by the compiler with the size in bytes, a `size_t`, which `%zu` prints. On LP64 Linux `long` and `long long` are both 8 bytes.' },
 
@@ -55,6 +61,12 @@ int main(void)
 }
 `,
     tests: [{}],
+    requires: [
+      { pattern: '\\bINT_MAX\\b', message: 'Keep printing `INT_MAX` itself.' },
+      { pattern: '\\bLONG_MAX\\b', message: 'Keep printing `LONG_MAX` itself.' },
+      { pattern: 'sizeof\\s*\\(\\s*long\\s*\\)', message: 'Keep `sizeof(long)`.' },
+    ],
+    noWarnings: true,
     hints: ['Read gcc\'s warnings: each one names the specifier and the type of the argument it got.', '`sizeof` gives a `size_t` (`%zu`), and `LONG_MAX` is a `long` (`%ld`). `INT_MAX` is an `int`, so its `%d` is already right.'],
     explain: '`printf` reads each argument according to its specifier. `%d` reads only an `int`, so the 8-byte `LONG_MAX` was printed from the wrong bits; `%ld` and `%zu` match the real types, and the warnings go away.' },
 
@@ -84,6 +96,10 @@ int main(void)
 }
 `,
     tests: [{}],
+    requires: [
+      { pattern: '\\bCHAR_BIT\\b', message: 'Multiply by `CHAR_BIT`, not the number 8.', min: 4 },
+      { pattern: '\\bsizeof\\b', message: 'Keep using `sizeof` for each type.', min: 4 },
+    ],
     hints: ['Include `<limits.h>` to get `CHAR_BIT`.', 'Multiply each `sizeof` by `CHAR_BIT`. A `size_t` times an `int` is still a `size_t` here, so `%zu` stays correct.'],
     explain: 'Bits = bytes × bits per byte. `CHAR_BIT` is 8 on every system you are likely to use, but writing the macro says what the number means and stays correct everywhere.' },
 
@@ -109,6 +125,15 @@ int main(void)
 }
 `,
     tests: [{}],
+    requires: [
+      { pattern: '\\bSHRT_MIN\\b', message: 'Print `SHRT_MIN` from `<limits.h>` instead of typing the number.' },
+      { pattern: '\\bSHRT_MAX\\b', message: 'Print `SHRT_MAX` from `<limits.h>` instead of typing the number.' },
+      { pattern: '\\bINT_MIN\\b', message: 'Print `INT_MIN` from `<limits.h>` instead of typing the number.' },
+      { pattern: '\\bINT_MAX\\b', message: 'Print `INT_MAX` from `<limits.h>` instead of typing the number.' },
+      { pattern: '\\bLLONG_MIN\\b', message: 'Print `LLONG_MIN` from `<limits.h>` instead of typing the number.' },
+      { pattern: '\\bLLONG_MAX\\b', message: 'Print `LLONG_MAX` from `<limits.h>` instead of typing the number.' },
+      { pattern: '\\bUINT_MAX\\b', message: 'Print `UINT_MAX` from `<limits.h>` instead of typing the number.' },
+    ],
     hints: ['`SHRT_MIN` and `SHRT_MAX` are `int` constants, so `%d` prints them.', 'Use `%lld` for the `long long` limits and `%u` for `UINT_MAX`. gcc warns if a specifier does not match.'],
     explain: 'The macros are constants with the right type already, so each is printed with its own specifier. Using the macros instead of typed-in numbers keeps the program correct on any platform.' },
 

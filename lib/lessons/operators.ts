@@ -131,7 +131,7 @@ int main(void)
     printf("%d:%02d\\n", minutes, seconds);
     return 0;
 }`,
-      tests: [{ stdin: '125\n' }, { stdin: '59\n' }, { stdin: '60\n' }, { stdin: '3600\n' }],
+      tests: [{ stdin: '125\n' }, { stdin: '59\n' }, { stdin: '60\n' }, { stdin: '3600\n' }, { stdin: '0\n', label: 'zero seconds' }, { stdin: '3599\n', label: 'one second below an hour' }],
       hints: ['A minute has 60 seconds. How many whole 60s fit into `total`?', 'The seconds are what is left over after taking out the whole minutes: that is exactly what `%` gives.'] },
 
     { t: 'h', slug: 'mixed-types-and-characters', text: 'Mixed types and characters in arithmetic', id: 'arith-mixed' },
@@ -204,7 +204,7 @@ int main(void)
     printf("average = %.2f\\n", average);
     return 0;
 }`,
-      tests: [{ stdin: '1 2 4\n' }, { stdin: '10 20 30\n' }, { stdin: '-1 0 0\n' }],
+      tests: [{ stdin: '1 2 4\n' }, { stdin: '10 20 30\n' }, { stdin: '-1 0 0\n' }, { stdin: '0 0 0\n' }, { stdin: '1 1 2\n' }, { stdin: '-1 -2 -2\n', label: 'negative fraction' }],
       hints: ['Storing into a `double` happens **after** the division. What types does `/` see?', 'Make one operand of `/` a `double`: `3.0`, or a cast `(double)(a + b + c)`.'],
       explain: 'Assigning to a `double` converts the result, but the division `(a + b + c) / 3` has two `int` operands, so it already threw the fraction away. One floating operand makes the division itself floating.' },
 
@@ -347,7 +347,7 @@ int main(void)
     printf("%d %d\\n", before, i);
     return 0;
 }`,
-      tests: [{ stdin: '5\n' }, { stdin: '-1\n' }, { stdin: '0\n' }],
+      tests: [{ stdin: '5\n' }, { stdin: '-1\n' }, { stdin: '0\n' }, { stdin: '2147483646\n', label: 'largest value whose successor fits in an int' }, { stdin: '-2147483648\n', label: 'INT_MIN' }],
       hints: ['Save the value before changing it, in a second variable.', 'Do the increment in its own statement, then print both variables.'],
       explain: 'With gcc 13 on x86-64 the original happens to print `6 6`, because gcc evaluates the arguments right to left: the increment runs before `i` is read. Another compiler, or another optimisation level, may print `5 6`. Separate statements remove the question.' },
 
@@ -458,7 +458,7 @@ int main(void)
         printf("%d is not a leap year\\n", year);
     return 0;
 }`,
-      tests: [{ stdin: '2024\n' }, { stdin: '1900\n' }, { stdin: '2000\n' }, { stdin: '2023\n' }],
+      tests: [{ stdin: '2024\n' }, { stdin: '1900\n' }, { stdin: '2000\n' }, { stdin: '2023\n' }, { stdin: '2100\n', label: 'divisible by 100, not by 400' }, { stdin: '2400\n', label: 'divisible by 400' }],
       hints: ['`&&` binds tighter than `||`. Write out how the compiler groups the original condition.', 'The rule is "(divisible by 4 and not by 100) or (divisible by 400)": put parentheses exactly there.'] },
 
     /* ───────────────────────── ?: ───────────────────────── */

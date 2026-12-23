@@ -40,7 +40,7 @@ int main(void)
         printf("%d is odd\\n", n);
     return 0;
 }`,
-      tests: [{ stdin: '4\n' }, { stdin: '-7\n', label: 'negative' }, { stdin: '0\n', label: 'zero' }, { stdin: 'abc\n', label: 'not a number' }],
+      tests: [{ stdin: '4\n' }, { stdin: '-7\n', label: 'negative' }, { stdin: '0\n', label: 'zero' }, { stdin: 'abc\n', label: 'not a number' }, { stdin: '15\n', label: 'positive odd' }, { stdin: '-2147483648\n', label: 'INT_MIN (negative even)' }],
       hints: ['`-7 % 2` is `-1` in C, so compare the remainder with 0 rather than with 1.'] }),
     practice({ id: 'pn-sign', level: 'easy', title: 'Positive, negative or zero', uses: ['else-if', 'input-validation'],
       task: 'Read an integer and print `positive`, `negative` or `zero`.',
@@ -61,7 +61,7 @@ int main(void)
         printf("zero\\n");
     return 0;
 }`,
-      tests: [{ stdin: '15\n' }, { stdin: '-3\n' }, { stdin: '0\n', label: 'zero' }, { stdin: 'x\n', label: 'not a number' }],
+      tests: [{ stdin: '15\n' }, { stdin: '-3\n' }, { stdin: '0\n', label: 'zero' }, { stdin: 'x\n', label: 'not a number' }, { stdin: '2147483647\n', label: 'INT_MAX' }, { stdin: '-2147483648\n', label: 'INT_MIN' }],
       hints: ['Three outcomes need an `if`, an `else if` and a final `else`.'] }),
     practice({ id: 'pn-largest', level: 'easy', title: 'Largest of three numbers', uses: ['if-else', 'logical-operators', 'input-validation'],
       task: 'Read three integers and print `largest N`, where N is the largest of them. If any of the three is not a number, print `invalid input`.',
@@ -82,7 +82,7 @@ int main(void)
     printf("largest %d\\n", max);
     return 0;
 }`,
-      tests: [{ stdin: '3 9 2\n' }, { stdin: '-5 -1 -9\n', label: 'all negative' }, { stdin: '7 7 7\n', label: 'all equal' }, { stdin: '1 two 3\n', label: 'not a number' }],
+      tests: [{ stdin: '3 9 2\n' }, { stdin: '-5 -1 -9\n', label: 'all negative' }, { stdin: '7 7 7\n', label: 'all equal' }, { stdin: '1 two 3\n', label: 'not a number' }, { stdin: '1 2 9\n', label: 'largest last' }, { stdin: '5 3\n', label: 'only two numbers' }],
       hints: ['`scanf` returns how many values it stored: compare it with 3.', 'Start with `max = a`, then let `b` and `c` replace it if they are larger.'] }),
     practice({ id: 'pn-leap-year', level: 'easy', title: 'Leap year', uses: ['logical-operators', 'if-else', 'input-validation'],
       task: 'Read a year (1 or later; otherwise print `out of range`) and print `YEAR is a leap year` or `YEAR is not a leap year`. In the Gregorian calendar a year is a leap year if it is divisible by 4, except that years divisible by 100 are not, unless they are also divisible by 400.',
@@ -105,7 +105,7 @@ int main(void)
         printf("%d is not a leap year\\n", y);
     return 0;
 }`,
-      tests: [{ stdin: '2024\n' }, { stdin: '1900\n', label: 'divisible by 100' }, { stdin: '2000\n', label: 'divisible by 400' }, { stdin: '-5\n', label: 'out of range' }],
+      tests: [{ stdin: '2024\n' }, { stdin: '1900\n', label: 'divisible by 100' }, { stdin: '2000\n', label: 'divisible by 400' }, { stdin: '-5\n', label: 'out of range' }, { stdin: '2023\n', label: 'not divisible by 4' }, { stdin: '1\n', label: 'smallest year' }, { stdin: '0\n', label: 'year 0 is out of range' }],
       hints: ['The whole rule fits in one condition: `(y % 4 == 0 && y % 100 != 0) || y % 400 == 0`.'] }),
     practice({ id: 'pn-table', level: 'easy', title: 'Multiplication table', uses: ['for-loop', 'fn:printf', 'input-validation'],
       task: 'Read an integer `n` between -1000 and 1000 (otherwise print `out of range`) and print its multiplication table from 1 to 10, one line each in the form `n x i = product`, for example `7 x 3 = 21`.',
@@ -126,7 +126,7 @@ int main(void)
         printf("%d x %d = %d\\n", n, i, n * i);
     return 0;
 }`,
-      tests: [{ stdin: '7\n' }, { stdin: '-3\n', label: 'negative' }, { stdin: '0\n', label: 'zero' }, { stdin: '5000\n', label: 'out of range' }],
+      tests: [{ stdin: '7\n' }, { stdin: '-3\n', label: 'negative' }, { stdin: '0\n', label: 'zero' }, { stdin: '5000\n', label: 'out of range' }, { stdin: '1000\n', label: 'upper limit' }, { stdin: '-1000\n', label: 'lower limit' }, { stdin: '-1001\n', label: 'just below the range' }],
       hints: ['The range check keeps `n * 10` far away from `INT_MAX`, so the multiplication cannot overflow.'] }),
     practice({ id: 'pn-sum-digits', level: 'easy', title: 'Sum of digits', uses: ['while-loop', 'integer-division', 'input-validation'],
       task: 'Read an integer and print `sum N`, the sum of its decimal digits. The sign is ignored: the digit sum of `-907` is 16.',
@@ -148,7 +148,7 @@ int main(void)
     printf("sum %d\\n", sum);
     return 0;
 }`,
-      tests: [{ stdin: '12345\n' }, { stdin: '-907\n', label: 'negative' }, { stdin: '0\n', label: 'zero' }, { stdin: '2147483647\n', label: 'INT_MAX' }],
+      tests: [{ stdin: '12345\n' }, { stdin: '-907\n', label: 'negative' }, { stdin: '0\n', label: 'zero' }, { stdin: '2147483647\n', label: 'INT_MAX' }, { stdin: '-2147483648\n', label: 'INT_MIN' }, { stdin: 'x\n', label: 'not a number' }],
       hints: ['`n % 10` is the last digit and `n /= 10` removes it.', 'Do not write `n = -n` for a negative number: `-INT_MIN` overflows. Make each digit positive instead.'] }),
     practice({ id: 'pn-reverse', level: 'easy', title: 'Reverse a number', uses: ['while-loop', 'integer-division', 'input-validation'],
       task: 'Read an integer and print its digits in reverse order as a number, keeping the sign: `1234` gives `4321`, `-560` gives `-65` (leading zeros disappear). The reverse of a large `int` may not fit in an `int` (2147483647 reversed is 7463847412), so build it in a `long long`.',
@@ -169,7 +169,7 @@ int main(void)
     printf("%lld\\n", rev);
     return 0;
 }`,
-      tests: [{ stdin: '1234\n' }, { stdin: '-560\n', label: 'negative, trailing zero' }, { stdin: '0\n', label: 'zero' }, { stdin: '2147483647\n', label: 'reverse exceeds int' }],
+      tests: [{ stdin: '1234\n' }, { stdin: '-560\n', label: 'negative, trailing zero' }, { stdin: '0\n', label: 'zero' }, { stdin: '2147483647\n', label: 'reverse exceeds int' }, { stdin: '-2147483648\n', label: 'INT_MIN' }, { stdin: '1000\n', label: 'trailing zeros' }],
       hints: ['Each step: `rev = rev * 10 + last digit`, then drop the last digit.', 'For a negative `n`, `n % 10` is negative too, so the sign comes out right without any special case.'] }),
 
     { t: 'h', slug: 'medium', text: 'Medium' },
@@ -198,7 +198,7 @@ int main(void)
     printf("%d! = %llu\\n", n, f);
     return 0;
 }`,
-      tests: [{ stdin: '0\n', label: '0! = 1' }, { stdin: '20\n', label: 'largest that fits' }, { stdin: '21\n', label: 'too large' }, { stdin: '-3\n', label: 'negative' }],
+      tests: [{ stdin: '0\n', label: '0! = 1' }, { stdin: '20\n', label: 'largest that fits' }, { stdin: '21\n', label: 'too large' }, { stdin: '-3\n', label: 'negative' }, { stdin: '5\n' }, { stdin: '1\n', label: '1! = 1' }],
       hints: ['Check the limit before the loop: once the product has wrapped around, the wrong answer cannot be detected.', 'Print an `unsigned long long` with `%llu`.'] }),
     practice({ id: 'pn-fibonacci', level: 'medium', title: 'Fibonacci series', uses: ['for-loop', 'loop-patterns', 'input-validation'],
       task: 'Read `n` and print the first `n` Fibonacci numbers on one line, separated by single spaces, starting `0 1 1 2 3 5`. Use `unsigned long long`: the 94th number (12200160415121876738) is the last one that fits, so `n` must be between 1 and 94, otherwise print `out of range`.',
@@ -225,7 +225,7 @@ int main(void)
     printf("\\n");
     return 0;
 }`,
-      tests: [{ stdin: '10\n' }, { stdin: '1\n', label: 'one term' }, { stdin: '94\n', label: 'largest n' }, { stdin: '0\n', label: 'out of range' }],
+      tests: [{ stdin: '10\n' }, { stdin: '1\n', label: 'one term' }, { stdin: '94\n', label: 'largest n' }, { stdin: '0\n', label: 'out of range' }, { stdin: '2\n', label: 'two terms' }, { stdin: '95\n', label: 'n = 95 is out of range' }],
       hints: ['Keep two variables, the current number and the next one, and shift them along each step.'] }),
     practice({ id: 'pn-prime', level: 'medium', title: 'Prime number', uses: ['for-loop', 'function-definition', 'return-values', 'input-validation'],
       task: 'Read an integer and print `N is prime` or `N is not prime`. Numbers below 2 (including 0, 1 and all negatives) are not prime.',
@@ -251,7 +251,7 @@ int main(void)
     printf(is_prime(n) ? "%d is prime\\n" : "%d is not prime\\n", n);
     return 0;
 }`,
-      tests: [{ stdin: '2\n', label: 'smallest prime' }, { stdin: '91\n', label: '7 x 13' }, { stdin: '1\n', label: 'one' }, { stdin: '2147483647\n', label: 'INT_MAX is prime' }],
+      tests: [{ stdin: '2\n', label: 'smallest prime' }, { stdin: '91\n', label: '7 x 13' }, { stdin: '1\n', label: 'one' }, { stdin: '2147483647\n', label: 'INT_MAX is prime' }, { stdin: '49\n', label: 'square of a prime' }, { stdin: '-7\n', label: 'negative' }],
       hints: ['A divisor larger than the square root comes paired with one smaller than it, so testing up to the square root is enough.', 'Write the loop condition as `i <= n / i`: `i * i <= n` overflows when n is close to `INT_MAX`.'] }),
     practice({ id: 'pn-palindrome', level: 'medium', title: 'Palindrome number', uses: ['while-loop', 'integer-division', 'input-validation'],
       task: 'Read an integer and print `N is a palindrome` if its digits read the same backwards, otherwise `N is not a palindrome`. A negative number is not a palindrome (the minus sign has no partner).',
@@ -273,7 +273,7 @@ int main(void)
         printf("%d is not a palindrome\\n", n);
     return 0;
 }`,
-      tests: [{ stdin: '12321\n' }, { stdin: '10\n', label: 'trailing zero' }, { stdin: '-121\n', label: 'negative' }, { stdin: '0\n', label: 'zero' }],
+      tests: [{ stdin: '12321\n' }, { stdin: '10\n', label: 'trailing zero' }, { stdin: '-121\n', label: 'negative' }, { stdin: '0\n', label: 'zero' }, { stdin: '1231\n', label: 'same first and last digit' }, { stdin: '7\n', label: 'one digit' }],
       hints: ['Reverse a copy of the number and compare the reverse with the original.'] }),
     practice({ id: 'pn-gcd', level: 'medium', title: 'GCD (greatest common divisor)', uses: ['while-loop', 'arith-operators', 'input-validation'],
       task: 'Read two integers and print `gcd G`, their greatest common divisor, which is never negative. Use Euclid\'s algorithm: replace `(a, b)` with `(b, a % b)` until `b` is 0; then `a` is the answer. By convention gcd(0, 0) is 0. Work in `long long`: the gcd of -2147483648 and 0 is 2147483648, which does not fit in an `int`.',
@@ -296,7 +296,7 @@ int main(void)
     printf("gcd %lld\\n", a);
     return 0;
 }`,
-      tests: [{ stdin: '48 18\n' }, { stdin: '-12 18\n', label: 'negative' }, { stdin: '0 0\n', label: 'both zero' }, { stdin: '-2147483648 0\n', label: 'INT_MIN' }],
+      tests: [{ stdin: '48 18\n' }, { stdin: '-12 18\n', label: 'negative' }, { stdin: '0 0\n', label: 'both zero' }, { stdin: '-2147483648 0\n', label: 'INT_MIN' }, { stdin: '0 7\n', label: 'one zero' }, { stdin: '17 5\n', label: 'coprime' }, { stdin: '12\n', label: 'second number missing' }],
       hints: ['Take absolute values first, but convert to `long long` before negating.', 'If `a < b`, the first step simply swaps them, so no special case is needed.'] }),
     practice({ id: 'pn-lcm', level: 'medium', title: 'LCM (least common multiple)', uses: ['while-loop', 'function-definition', 'input-validation'],
       task: 'Read two integers and print `lcm L`, their least common multiple, which is never negative; if either number is 0, the LCM is 0. Use `lcm = |a| / gcd(a, b) * |b|` in `long long`. Dividing first keeps the intermediate value small; even for the largest inputs the result is below 2^62 and fits.',
@@ -325,7 +325,7 @@ int main(void)
     printf("lcm %lld\\n", l);
     return 0;
 }`,
-      tests: [{ stdin: '4 6\n' }, { stdin: '-4 6\n', label: 'negative' }, { stdin: '0 5\n', label: 'zero' }, { stdin: '2147483647 2147483646\n', label: 'large' }],
+      tests: [{ stdin: '4 6\n' }, { stdin: '-4 6\n', label: 'negative' }, { stdin: '0 5\n', label: 'zero' }, { stdin: '2147483647 2147483646\n', label: 'large' }, { stdin: '0 0\n', label: 'both zero' }, { stdin: '3 5\n', label: 'coprime' }, { stdin: '-4 -6\n', label: 'both negative' }],
       hints: ['Handle 0 separately: gcd(0, 0) is 0 and you must not divide by it.', 'Divide before multiplying: `a / g * b`, not `a * b / g`.'] }),
     practice({ id: 'pn-dec-to-bin', level: 'medium', title: 'Decimal to binary', uses: ['while-loop', 'integer-division', 'input-validation'],
       task: 'Read a non-negative integer (a negative one prints `out of range`) and print it in binary, without leading zeros: `10` gives `1010`, `0` gives `0`.',
@@ -353,7 +353,7 @@ int main(void)
     printf("\\n");
     return 0;
 }`,
-      tests: [{ stdin: '10\n' }, { stdin: '0\n', label: 'zero' }, { stdin: '1\n', label: 'one' }, { stdin: '2147483647\n', label: 'INT_MAX' }],
+      tests: [{ stdin: '10\n' }, { stdin: '0\n', label: 'zero' }, { stdin: '1\n', label: 'one' }, { stdin: '2147483647\n', label: 'INT_MAX' }, { stdin: '256\n', label: 'power of two' }, { stdin: '-1\n', label: 'negative' }],
       hints: ['`n % 2` gives the bits from the lowest up; store them and print them backwards.', 'A `do`/`while` loop runs at least once, so 0 prints as `0`.'] }),
 
     { t: 'h', slug: 'hard', text: 'Hard' },
@@ -387,7 +387,7 @@ int main(void)
     printf(found ? "\\n" : "none\\n");
     return 0;
 }`,
-      tests: [{ stdin: '10 30\n' }, { stdin: '-10 1\n', label: 'no primes' }, { stdin: '20 10\n', label: 'a > b' }, { stdin: '2147483600 2147483647\n', label: 'up to INT_MAX' }],
+      tests: [{ stdin: '10 30\n' }, { stdin: '-10 1\n', label: 'no primes' }, { stdin: '20 10\n', label: 'a > b' }, { stdin: '2147483600 2147483647\n', label: 'up to INT_MAX' }, { stdin: '2 2\n', label: 'a = b = 2' }, { stdin: '24 28\n', label: 'gap without primes (25 = 5 x 5)' }],
       hints: ['Reuse an `is_prime` function and call it for every number in the range.', 'If `b` is `INT_MAX`, an `int` counter can never become larger than `b`: `p++` would overflow. Use a wider counter.'] }),
     practice({ id: 'pn-armstrong', level: 'hard', title: 'Armstrong number', uses: ['nested-loops', 'integer-division', 'input-validation'],
       task: 'A number with k digits is an Armstrong number if the sum of its digits, each raised to the power k, equals the number: 153 = 1³ + 5³ + 3³. Read a non-negative integer (a negative one prints `out of range`) and print `N is an Armstrong number` or `N is not an Armstrong number`. Compute the powers with integer multiplication, not `pow`, and the sum in `long long` (for 10-digit numbers it can exceed `INT_MAX`).',
@@ -423,7 +423,7 @@ int main(void)
         printf("%d is not an Armstrong number\\n", n);
     return 0;
 }`,
-      tests: [{ stdin: '153\n' }, { stdin: '9474\n', label: 'four digits' }, { stdin: '100\n' }, { stdin: '0\n', label: 'zero' }],
+      tests: [{ stdin: '153\n' }, { stdin: '9474\n', label: 'four digits' }, { stdin: '100\n' }, { stdin: '0\n', label: 'zero' }, { stdin: '9\n', label: 'one digit' }, { stdin: '-153\n', label: 'negative' }, { stdin: '2147483647\n', label: 'INT_MAX: sum exceeds int' }],
       hints: ['Two passes: first count the digits, then add up the powers.', 'A power is a small inner loop: start at 1 and multiply by the digit k times.'] }),
     practice({ id: 'pn-perfect', level: 'hard', title: 'Perfect number', uses: ['for-loop', 'integer-division', 'input-validation'],
       task: 'A perfect number equals the sum of its proper divisors (all divisors except itself): 28 = 1 + 2 + 4 + 7 + 14. Read an integer of at least 1 (otherwise print `out of range`) and print `N is perfect` or `N is not perfect`. 1 is not perfect: it has no proper divisors.',
@@ -450,7 +450,7 @@ int main(void)
     printf(sum == n ? "%d is perfect\\n" : "%d is not perfect\\n", n);
     return 0;
 }`,
-      tests: [{ stdin: '6\n' }, { stdin: '8128\n', label: 'fourth perfect number' }, { stdin: '12\n', label: 'divisor sum too large' }, { stdin: '1\n', label: 'one' }],
+      tests: [{ stdin: '6\n' }, { stdin: '8128\n', label: 'fourth perfect number' }, { stdin: '12\n', label: 'divisor sum too large' }, { stdin: '1\n', label: 'one' }, { stdin: '33550336\n', label: 'fifth perfect number' }, { stdin: '0\n', label: 'zero is out of range' }],
       hints: ['Looping only up to the square root and adding both `i` and `n / i` is much faster than testing every number below n.', 'For a square such as 36, do not add the root 6 twice.'] }),
     practice({ id: 'pn-strong', level: 'hard', title: 'Strong number', uses: ['while-loop', 'for-loop', 'input-validation'],
       task: 'A strong number equals the sum of the factorials of its digits: 145 = 1! + 4! + 5!. Read a non-negative integer (a negative one prints `out of range`) and print `N is a strong number` or `N is not a strong number`. Note that 0 is not strong: its digit 0 gives 0! = 1.',
@@ -483,7 +483,7 @@ int main(void)
         printf("%d is not a strong number\\n", n);
     return 0;
 }`,
-      tests: [{ stdin: '145\n' }, { stdin: '40585\n', label: 'largest strong number' }, { stdin: '123\n' }, { stdin: '0\n', label: 'zero' }],
+      tests: [{ stdin: '145\n' }, { stdin: '40585\n', label: 'largest strong number' }, { stdin: '123\n' }, { stdin: '0\n', label: 'zero' }, { stdin: '1\n', label: 'one' }, { stdin: '2\n', label: 'two' }, { stdin: '-1\n', label: 'negative' }],
       hints: ['Compute the ten factorials 0! to 9! once, into an array, instead of recomputing them for every digit.', 'Use a `do`/`while` loop so that the digit of 0 is counted.'] }),
     practice({ id: 'pn-bin-to-dec', level: 'hard', title: 'Binary to decimal', uses: ['for-loop', 'input-validation', 'scanf-input'],
       task: 'Read a binary number as a string of `0` and `1` characters (at most 64 digits) and print its value in decimal, using `unsigned long long`. If the string contains any other character, print `invalid input`; if it is longer than 64 digits, print `out of range`.',
@@ -513,7 +513,7 @@ int main(void)
     printf("%llu\\n", v);
     return 0;
 }`,
-      tests: [{ stdin: '1010\n' }, { stdin: '0\n', label: 'zero' }, { stdin: '1111111111111111111111111111111111111111111111111111111111111111\n', label: '64 ones' }, { stdin: '102\n', label: 'not binary' }],
+      tests: [{ stdin: '1010\n' }, { stdin: '0\n', label: 'zero' }, { stdin: '1111111111111111111111111111111111111111111111111111111111111111\n', label: '64 ones' }, { stdin: '102\n', label: 'not binary' }, { stdin: '0011\n', label: 'leading zeros' }, { stdin: '10000000000000000000000000000000000000000000000000000000000000000\n', label: '65 digits' }],
       hints: ['Read the digits as text with `%100s` (a width stops `scanf` from overflowing the array).', 'Go left to right: `v = v * 2 + bit`.'] }),
     practice({ id: 'pn-dec-to-hex', level: 'hard', title: 'Decimal to hexadecimal', uses: ['hexadecimal', 'while-loop', 'input-validation'],
       task: 'Read a non-negative integer (a negative one prints `out of range`) and print it in hexadecimal with upper-case digits and no `0x` prefix: `255` gives `FF`. Do the conversion yourself with `% 16` and `/ 16`, not with `printf("%X")`.',
@@ -542,7 +542,7 @@ int main(void)
     printf("\\n");
     return 0;
 }`,
-      tests: [{ stdin: '255\n' }, { stdin: '0\n', label: 'zero' }, { stdin: '2147483647\n', label: 'INT_MAX' }, { stdin: '-1\n', label: 'negative' }],
+      tests: [{ stdin: '255\n' }, { stdin: '0\n', label: 'zero' }, { stdin: '2147483647\n', label: 'INT_MAX' }, { stdin: '-1\n', label: 'negative' }, { stdin: '10\n', label: 'first letter digit' }, { stdin: '16\n', label: 'two digits' }],
       hints: ['The string `"0123456789ABCDEF"` turns a remainder 0–15 into its digit: `digits[n % 16]`.', 'Same method as decimal to binary, with 16 instead of 2.'] }),
   ],
 };

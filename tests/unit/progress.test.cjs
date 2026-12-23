@@ -124,3 +124,61 @@ test('resetting one lesson forgets only that lesson', () => {
   assert.deepEqual([p.visited, p.completed, p.examples, p.visuals, p.solved, p.quizzes], [['arrays/introduction'], ['arrays/introduction'], ['arrays-1'], ['arrays:y'], ['arrays-ex-b'], ['arrays-q']]);
   assert.equal(p.lastLesson, undefined);
 });
+
+test('solution loading: tracked separately, cleared by reset or restore, and reset with the lesson', () => {
+  let p = M.solutionLoaded(M.EMPTY, 'ex1');
+  assert.deepEqual(p.loaded, ['ex1']);
+  p = M.exerciseAssisted(p, 'ex1');
+  assert.deepEqual(p.assisted, ['ex1']);
+  assert.deepEqual(p.solved, []);                       // a pass with the solution loaded is not solved
+  p = M.solutionUnloaded(p, 'ex1');
+  assert.deepEqual(p.loaded, []);
+  p = M.exerciseSolved(p, 'ex1');
+  assert.deepEqual(p.solved, ['ex1']);
+  assert.equal(M.solutionUnloaded(p, 'nope'), p);
+});
+
+test('milestones live in the progress record: kept at their best, migrated from the old keys, reset with the lesson', () => {
+  let p = M.milestonesReached(M.EMPTY, 'proj', [0, 2]);
+  p = M.milestonesReached(p, 'proj', [1]);
+  assert.deepEqual(p.milestones.proj, [0, 1, 2]);
+  assert.equal(M.milestonesReached(p, 'proj', [0]), p);
+  // old builds kept clearn:milestones:<id> = "[0,3]" outside the record
+  const q = M.absorbMilestones(p, { proj: [3, 0], other: [1, 'x', -1], junk: 'nope' });
+  assert.deepEqual(q.milestones, { proj: [0, 1, 2, 3], other: [1] });
+  const saved = M.migrate(JSON.parse(JSON.stringify(q)));
+  assert.deepEqual(saved.milestones, q.milestones);
+  const r = M.forgetLesson(q, 'projects', { examples: [], exercises: ['proj'], quizzes: [] });
+  assert.deepEqual(r.milestones, { other: [1] });
+});
+
+test('quiz review list: a wrong first pick is kept until answered right at the first pick', () => {
+  let p = M.quizAnswered(M.EMPTY, 'q', 2, false);
+  p = M.quizAnswered(p, 'q', 0, true);
+  assert.deepEqual(p.missed, { q: [2] });
+  assert.equal(M.quizAnswered(p, 'q', 2, false), p);
+  p = M.quizAnswered(p, 'q', 2, true);
+  assert.deepEqual(p.missed, {});
+  p = M.quizAnswered(p, 'q', 1, false);
+  assert.deepEqual(M.forgetLesson(p, 'x', { examples: [], exercises: [], quizzes: ['q'] }).missed, {});
+});
+
+test('bookmarks toggle; recent pages are newest first, unique and capped', () => {
+  let p = M.toggleBookmark(M.EMPTY, '/learn/a/b', 'B', 1);
+  assert.equal(p.bookmarks.length, 1);
+  assert.equal(M.toggleBookmark(p, '/learn/a/b', 'B', 2).bookmarks.length, 0);
+  for (let i = 0; i < 12; i++) p = M.visitLesson(p, `l/p${i}`, `/learn/l/p${i}`, `P${i}`, i);
+  p = M.visitLesson(p, 'l/p3', '/learn/l/p3', 'P3', 99);
+  assert.equal(p.recent.length, M.RECENT_MAX);
+  assert.equal(p.recent[0].href, '/learn/l/p3');
+  assert.equal(new Set(p.recent.map(r => r.href)).size, p.recent.length);
+  assert.equal(M.forgetLesson(p, 'l', { examples: [], exercises: [], quizzes: [] }).recent.length, 0);
+});
+
+test('saves from before these fields migrate with empty defaults and keep everything else', () => {
+  const old = { v: 3, visited: ['headers/introduction'], completed: [], examples: ['headers-16'], visuals: [], attempted: ['e'], solved: [], quizzes: ['q'] };
+  const p = M.migrate(old);
+  assert.deepEqual([p.loaded, p.assisted, p.milestones, p.missed, p.bookmarks, p.recent], [[], [], {}, {}, [], []]);
+  assert.deepEqual([p.visited, p.examples, p.attempted, p.quizzes], [old.visited, old.examples, old.attempted, old.quizzes]);
+  assert.deepEqual(M.migrate({ ...old, missed: { q: [1, 1, 'x'] }, bookmarks: [{ href: '/a', title: 'A', at: 1 }, { href: '/a', title: 'A', at: 2 }, 7] }).missed, { q: [1] });
+});

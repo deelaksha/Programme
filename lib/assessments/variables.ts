@@ -42,6 +42,12 @@ int main(void)
 }
 `,
     tests: [{}],
+    requires: [
+      { pattern: 'total\\s*\\+=', message: 'Add each of the three prices to `total` with `+=`.', min: 3 },
+      { pattern: 'items\\s*\\+\\+|\\+\\+\\s*items', message: 'Count each item with `++`.', min: 3 },
+      { pattern: 'printf\\s*\\([^;]*\\bitems\\b', message: 'Print the variable `items`, not a typed number.' },
+      { pattern: 'printf\\s*\\([^;]*\\btotal\\b', message: 'Print the variable `total`.' },
+    ],
     hints: ['Copy the two lines after the `int` declarations for each new item.', '`total += 120;` means `total = total + 120;`: load, add, store.'],
     explain: 'Each `+=` and `++` is a read-modify-write: the current value is loaded, changed and stored back ([[read-modify-write]]). Both variables were initialised to 0, so the totals start from a known value.' },
 
@@ -72,6 +78,10 @@ int main(void)
 }
 `,
     tests: [{}],
+    requires: [
+      { pattern: 'printf\\s*\\([^;]*room_a[^;]*room_b[^;]*room_c', message: 'Keep printing the three variables `room_a`, `room_b` and `room_c`.' },
+      { pattern: 'room_b\\s*=\\s*42\\b', message: 'Store 42 in `room_b` (a literal starting with 0 is octal).' },
+    ],
     hints: ['Literals have their own rules: see the table of literals and [[esc:octal-literal]].', 'A leading `0` makes a literal **octal**: `042` is 4 × 8 + 2 = 34. Write `42`.'],
     explain: 'In C an integer literal that starts with `0` is octal, so `042` is 34. Leading zeros are for display only; use `%03d` in `printf` if you want them printed.' },
 

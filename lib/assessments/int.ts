@@ -67,6 +67,10 @@ int main(void)
 }
 `,
     tests: [{}],
+    requires: [
+      { pattern: '1024', message: 'Keep computing the size from `1024` (do not type the result).' },
+    ],
+    noWarnings: true,
     hints: ['The right-hand side is computed first, entirely in `int`, and only then stored in the `long long`.', 'Make the first operand a `long long` with the `LL` suffix: `5LL * 1024 * 1024 * 1024`.'],
     explain: 'All four literals are `int`, so the product is computed in 32 bits and overflows (signed overflow is undefined behaviour, [[signed-overflow]]). With `5LL` every multiplication is done in `long long`, which holds 5,368,709,120 easily.' },
 

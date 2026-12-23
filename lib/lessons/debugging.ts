@@ -514,7 +514,8 @@ int main(void)
     remove("present.txt");
     return 0;
 }`,
-      tests: [{ stdin: 'present.txt\n', label: 'the file exists' }, { stdin: 'missing.txt\n', label: 'no such file' }, { stdin: 'present.txt/inside\n', label: 'a file used as a directory' }, { stdin: '\n', label: 'empty name' }],
+      tests: [{ stdin: 'present.txt\n', label: 'the file exists' }, { stdin: 'missing.txt\n', label: 'no such file' }, { stdin: 'present.txt/inside\n', label: 'a file used as a directory' }, { stdin: '\n', label: 'empty name' },
+        { stdin: '', label: 'no input at all' }, { stdin: 'present.txt', label: 'the file exists, no final newline' }, { stdin: 'no/such/dir/file.txt\n', label: 'a missing directory' }],
       hints: ['Copy `errno` into a variable straight after the failing call: any later library call may change it.', '`strerror(err)` returns the text for an error number, the same text `perror` prints.'],
       explain: 'Saving `errno` immediately keeps the reason for the `fopen` failure; `strerror` turns the number into a message. On Linux `ENOENT` is 2 and `ENOTDIR` (a path that goes through a regular file) is 20.' },
     { t: 'exercise', id: 'debug-ex-average', kind: 'modify', level: 'easy', title: 'Print an exact average instead of a truncated one',

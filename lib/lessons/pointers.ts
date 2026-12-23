@@ -203,7 +203,26 @@ int main(void)
     printf("min %d max %d\\n", lo, hi);
     return 0;
 }`,
-      tests: [{ stdin: '5 2 9 4\n' }, { stdin: '7\n' }, { stdin: '-3 -8 -1\n' }],
+      tests: [{ stdin: '5 2 9 4\n' }, { stdin: '7\n' }, { stdin: '-3 -8 -1\n' }, { stdin: '-2147483648 0 2147483647\n' }, { stdin: '4 4 4\n', label: 'all equal' },
+        { stdin: '1 5\n2 9 1\n3 1 2 3\n', fn: true, label: 'min_max on 1, 2 and 3 elements (each line: n, then the elements)' },
+        { stdin: '3 -5 -5 -5\n4 8 -2 7 -9\n', fn: true, label: 'min_max on repeated and mixed-sign elements' }],
+      harness: `#include <stdio.h>
+int main(void)
+{
+    int a[22], n;
+    while (scanf("%d", &n) == 1 && n >= 1 && n <= 20) {
+        for (int i = 0; i < n; i++)
+            if (scanf("%d", &a[i]) != 1)
+                return 2;
+        a[n] = 1000;      /* outside the n elements: must be ignored */
+        a[n + 1] = -1000;
+        int lo = 0, hi = 0;
+        min_max(a, n, &lo, &hi);
+        printf("min_max of %d element(s): lo %d hi %d\\n", n, lo, hi);
+    }
+    return 0;
+}
+`,
       hints: ['Start with `*lo = *hi = a[0];`', 'Compare each element with `*lo` and `*hi`, and store through the pointers.'] },
 
     /* ───────────────────────── arithmetic ───────────────────────── */
@@ -320,7 +339,25 @@ int main(void)
     printf("%s\\n", line);
     return 0;
 }`,
-      tests: [{ stdin: 'pointer\n' }, { stdin: 'ab\n' }, { stdin: 'x\n' }, { stdin: '\n' }],
+      tests: [{ stdin: 'pointer\n' }, { stdin: 'ab\n' }, { stdin: 'x\n' }, { stdin: '\n' }, { stdin: 'abc', label: 'odd length, no final newline' },
+        { stdin: 'hello world 123\n' },
+        { stdin: 'abcd\nabcde\n\n', fn: true, label: 'reverse on an even-length, an odd-length and an empty string' }],
+      harness: `#include <stdio.h>
+#include <string.h>
+int main(void)
+{
+    char line[100], buf[110];
+    while (fgets(line, sizeof line, stdin) != NULL) {
+        line[strcspn(line, "\\n")] = '\\0';
+        size_t n = strlen(line);
+        memcpy(buf, line, n + 1);
+        buf[n + 1] = '#';
+        reverse(buf);
+        printf("reverse(\\"%s\\") -> \\"%s\\", byte after the terminator: %c\\n", line, buf, buf[n + 1]);
+    }
+    return 0;
+}
+`,
       hints: ['`r` starts at `s + strlen(s) - 1`: careful with the empty string, where that would point before the array.', 'Loop while `l < r`.'] },
 
     /* ───────────────────────── double ───────────────────────── */
@@ -726,7 +763,23 @@ int main(void)
     printf("%s\\n", g);
     return 0;
 }`,
-      tests: [{ stdin: 'Ada\n' }, { stdin: 'Linus\n' }],
+      tests: [{ stdin: 'Ada\n' }, { stdin: 'Linus\n' }, { stdin: 'X\n' }, { stdin: 'Maximilianusxyz\n', label: 'the longest name main accepts (15 characters)' },
+        { stdin: '32 Ada\n9 Ada\n8 Ada\n1 Ada\n', fn: true, label: 'make_greeting with a buffer of 32, 9, 8 and 1 bytes: it must respect size' }],
+      harness: `#include <stdio.h>
+#include <string.h>
+int main(void)
+{
+    char name[16], out[64];
+    int size;
+    while (scanf("%d %15s", &size, name) == 2 && size >= 1 && size < 64) {
+        memset(out, '#', sizeof out);
+        out[63] = '\\0';
+        make_greeting(out, (size_t)size, name);
+        printf("size %d: \\"%s\\", byte after the buffer: %c\\n", size, out, out[size]);
+    }
+    return 0;
+}
+`,
       hints: ['Declare the buffer in `main`, where it lives long enough, and pass it with its size.'],
       explain: 'gcc 13 actually compiles `return buf;` to return a null pointer when it detects this bug, which is why the original prints `(null)`. Other compilers may return the dead address and print garbage. Either way the behaviour is undefined.' },
 
@@ -775,7 +828,22 @@ int main(void)
     printf("[%s]\\n", trim(line));
     return 0;
 }`,
-      tests: [{ stdin: '   two words  \n' }, { stdin: 'none\n' }, { stdin: '     \n' }, { stdin: '\n' }],
+      tests: [{ stdin: '   two words  \n' }, { stdin: 'none\n' }, { stdin: '     \n' }, { stdin: '\n' }, { stdin: 'trail   ', label: 'trailing spaces, no final newline' },
+        { stdin: 'a   b\n', label: 'spaces inside are kept' },
+        { stdin: '  ab  \n x\n\n', fn: true, label: 'trim must return a pointer into the same buffer' }],
+      harness: `#include <stdio.h>
+#include <string.h>
+int main(void)
+{
+    char line[100];
+    while (fgets(line, sizeof line, stdin) != NULL) {
+        line[strcspn(line, "\\n")] = '\\0';
+        char *r = trim(line);
+        printf("[%s] starts at offset %d of the buffer\\n", r, (int)(r - line));
+    }
+    return 0;
+}
+`,
       hints: ['Advance `s` past leading spaces first.', 'Then move an `end` pointer back from the terminator while the previous character is a space.'] },
     { t: 'exercise', id: 'pointers-ex-sort3', kind: 'modify', level: 'medium', title: 'Extend two-value ordering to three',
       task: '`order2` swaps two `int`s through pointers so that the first is not larger than the second; `main` reads two numbers and prints them in order. Change the program to read **three** numbers and print them in ascending order separated by spaces. Write `void sort3(int *a, int *b, int *c)` that only calls `order2`. For `3 1 2` it prints `1 2 3`.',

@@ -388,7 +388,7 @@ int main(void)
     }
     return 0;
 }`,
-      tests: [{ stdin: 'T 3\n', label: 'triangle, n = 3' }, { stdin: 'P 4\n', label: 'pyramid, n = 4' }, { stdin: 'D 1\n', label: 'diamond, n = 1' }, { stdin: 'S 20\n', label: 'square, maximum n = 20' }, { stdin: 'X 3\n', label: 'unknown letter' }, { stdin: 'P 0\n', label: 'n = 0 is out of range' }],
+      tests: [{ stdin: 'T 3\n', label: 'triangle, n = 3' }, { stdin: 'P 4\n', label: 'pyramid, n = 4' }, { stdin: 'D 1\n', label: 'diamond, n = 1' }, { stdin: 'S 20\n', label: 'square, maximum n = 20' }, { stdin: 'X 3\n', label: 'unknown letter' }, { stdin: 'P 0\n', label: 'n = 0 is out of range' }, { stdin: 'p 3\n', label: 'lower-case letter' }],
       hints: ['Read both values with `scanf(" %c %d", &letter, &n)` and check that it returns 2; the space before `%c` skips leading whitespace.', 'A `switch` on the letter selects the pattern; `default` handles unknown letters.', 'Small functions (print a character k times, print one pyramid row) keep each case short and let `P` and `D` share code.'],
       explain: 'After validating the input, a `switch` runs the loops of the chosen pattern. Helper functions print a run of repeated characters and one pyramid row, so the pyramid and the diamond reuse the same row code.' }),
   ],

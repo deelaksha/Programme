@@ -17,6 +17,10 @@ export type Entry = {
 
 export const GROUP_ORDER: Kind[] = ['Library function', 'Format specifier', 'Operator', 'Keyword', 'Header', 'Escape or literal', 'Tool', 'Data type', 'Project', 'Exercise', 'Lab', 'Quiz', 'Lesson', 'Lesson page', 'Section', 'Example'];
 
+/** A light English stem for words (not symbols): validation → validat, pointers → pointer, sorting → sort. */
+const stem = (q: string) => (/^[a-z]{6,}$/.test(q) ? q.replace(/(ation|ions|ing|es|s)$/, '') : q);
+const unArticle = (s: string) => s.replace(/\b(a|an|the)\s+/g, '').replace(/[^\w%<>&|'+-]+/g, ' ').trim();
+
 const count = (hay: string, needle: string) => {
   let n = 0;
   for (let i = hay.indexOf(needle); i !== -1 && n < 20; i = hay.indexOf(needle, i + needle.length)) n++;
@@ -32,6 +36,9 @@ export function search(index: Entry[], query: string, limit = 60) {
   const raw = query.trim().split(/\s+/).filter(Boolean).map(t => t.replace(/^([A-Za-z_]\w*)\(\)$/, '$1'));
   const terms = raw.map(t => t.toLowerCase());
   if (!terms.length) return [];
+  // A several-word query that appears as a phrase in a title ranks above titles that only contain the words.
+  // Articles are ignored, so "pointer to array" matches "A pointer to an array".
+  const phrase = terms.length > 1 ? unArticle(terms.join(' ')) : '';
   const out: { e: Entry; score: number }[] = [];
   for (const e of index) {
     const title = e.t.toLowerCase(), rawNames = (e.n ?? '').split(' ').filter(Boolean), names = rawNames.map(n => n.toLowerCase()), sub = e.s.toLowerCase();
@@ -45,12 +52,15 @@ export function search(index: Entry[], query: string, limit = 60) {
       if (title === q) s += e.t === raw[i] ? 100 : 40;
       else if (title.startsWith(q)) s += 45;
       else if (title.includes(q)) s += 30;
+      else if (stem(q) !== q && title.includes(stem(q))) s += 25; // validation finds Validate
       if (sub.includes(q)) s += 8;
       const hits = count(e.x, q);
       if (hits) s += 4 + Math.min(hits, 10);
+      if (!s && stem(q) !== q && e.x.includes(stem(q))) s += 3;
       if (!s) { all = false; break; }
       score += s;
     }
+    if (all && phrase && unArticle(e.t.toLowerCase()).includes(phrase)) score += 120;
     if (all) out.push({ e, score: score + (e.k === 'Example' ? -5 : 0) });
   }
   return out.sort((a, b) => b.score - a.score).slice(0, limit);

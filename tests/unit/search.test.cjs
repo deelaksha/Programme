@@ -95,3 +95,26 @@ test('every library function the course names has a reference card', () => {
   const missing = want.filter(f => !search(index, f).slice(0, 3).some(r => r.e.k === 'Library function' && r.e.n.split(' ').includes(f)));
   assert.deepEqual(missing, []);
 });
+
+// The exact queries from the production review, with where the first result must lead.
+test('review queries: the first result is the intended destination', () => {
+  const { buildSearchIndex } = require(`${process.env.LIB}/searchIndex.js`);
+  const { search: find } = require(`${process.env.LIB}/search.js`);
+  const idx = buildSearchIndex();
+  const first = q => find(idx, q, 1)[0]?.e.h ?? '';
+  const want = {
+    'printf': '/ref/functions/printf', 'printf()': '/ref/functions/printf', 'scanf': '/ref/functions/scanf', 'fgets': '/ref/functions/fgets',
+    'uint8_t': '/learn/stdint/int8-t-and-uint8-t', 'uint16_t': '/learn/stdint/int16-t-and-uint16-t', 'size_t': '/learn/stdint/size-t-the-type-of-sizes',
+    '%zu': '/ref/format-specifiers/zu', '%Lf': '/ref/format-specifiers/lf-long-double', '<<': '/ref/operators/shift', '>>': '/ref/operators/shift',
+    '&&': '/ref/operators/logical', '||': '/ref/operators/logical', '->': '/ref/operators/member', 'sizeof': '/ref/keywords/sizeof',
+    'malloc': '/ref/functions/malloc-free', 'realloc': '/ref/functions/realloc',
+    'signed overflow': '/learn/int/signed-overflow', 'leading zero': '/practice/practice-networking/pnet-leading-zero',
+  };
+  for (const [q, h] of Object.entries(want)) assert.equal(first(q), h, q);
+  assert.match(first('VLAN manager'), /^\/(learn\/projects\/vlan-manager|practice\/projects\/project-vlan-manager)/);
+  assert.match(first('pointer to array'), /#a-pointer-to-an-array/);
+  assert.match(first('array of pointers'), /#an-array-of-pointers/);
+  assert.match(first("two's complement"), /two-s-complement/);
+  assert.match(find(idx, 'IPv4 validation', 1)[0].e.t, /Validate IPv4/);
+  assert.ok(['/ref/format-specifiers/scanf-only', '/ref/format-specifiers/f'].includes(first('%lf')), '%lf');
+});

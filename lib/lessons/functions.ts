@@ -110,7 +110,19 @@ int main(void)
     printf("max = %d\\n", max3(x, y, z));
     return 0;
 }`,
-      tests: [{ stdin: '1 2 3\n' }, { stdin: '3 2 1\n' }, { stdin: '2 3 1\n' }, { stdin: '-5 -9 -7\n' }],
+      tests: [{ stdin: '1 2 3\n' }, { stdin: '3 2 1\n' }, { stdin: '2 3 1\n' }, { stdin: '-5 -9 -7\n' }, { stdin: '3 1 2\n' }, { stdin: '5 5 1\n', label: 'tie for the largest' },
+        { stdin: '1 3 2\n2 1 3\n7 7 7\n', fn: true, label: 'max3 on other orders and equal values' },
+        { stdin: '-2147483648 2147483647 0\n2147483647 -2147483648 2147483647\n', fn: true, label: 'max3 with INT_MIN and INT_MAX' }],
+      harness: `#include <stdio.h>
+int max3(int a, int b, int c);
+int main(void)
+{
+    int a, b, c;
+    while (scanf("%d %d %d", &a, &b, &c) == 3)
+        printf("max3(%d, %d, %d) = %d\\n", a, b, c, max3(a, b, c));
+    return 0;
+}
+`,
       hints: ['Keep the largest so far in a local variable and `return` it at the end.'] },
 
     /* ───────────────────────── return ───────────────────────── */
@@ -194,7 +206,7 @@ int main(void)
     printf("%c\\n", g == 'A' || g == 'B' || g == 'C' || g == 'F' ? g : '?');
     return 0;
 }`,
-      tests: [{ stdin: '85\n' }, { stdin: '40\n' }, { stdin: '95\n' }, { stdin: '70\n' }],
+      tests: [{ stdin: '85\n' }, { stdin: '40\n' }, { stdin: '95\n' }, { stdin: '70\n' }, { stdin: '90\n', label: 'lowest A' }, { stdin: '80\n', label: 'lowest B' }, { stdin: '60\n', label: 'lowest C' }, { stdin: '59\n', label: 'highest F' }],
       hints: ['What does `grade` return for 40?', 'Add a final `return` for the remaining case.'],
       explain: 'Without the last `return`, the value for 40 is whatever happens to be in the return register: undefined behaviour. The `?` in `main` makes that visible instead of printing a random character.' },
 
@@ -368,7 +380,20 @@ int main(void)
     printf("%ld^%d = %ld\\n", b, e, power(b, e));
     return 0;
 }`,
-      tests: [{ stdin: '2 10\n' }, { stdin: '7 0\n' }, { stdin: '-3 3\n' }, { stdin: '10 5\n' }],
+      tests: [{ stdin: '2 10\n' }, { stdin: '7 0\n' }, { stdin: '-3 3\n' }, { stdin: '10 5\n' }, { stdin: '0 0\n', label: '0^0 is 1 by the rule' }, { stdin: '0 5\n' }, { stdin: '-1 7\n' }, { stdin: '2 62\n', label: 'result needs a long' },
+        { stdin: '3 4\n5 1\n-2 2\n', fn: true, label: 'power called directly' },
+        { stdin: '-2 63\n1 1000\n', fn: true, label: 'LONG_MIN and a deep recursion' }],
+      harness: `#include <stdio.h>
+long power(long base, int exp);
+int main(void)
+{
+    long b;
+    int e;
+    while (scanf("%ld %d", &b, &e) == 2)
+        printf("power(%ld, %d) = %ld\\n", b, e, power(b, e));
+    return 0;
+}
+`,
       hints: ['The base case is `exp == 0`.'] },
 
     /* ───────────────────────── design ───────────────────────── */
@@ -464,7 +489,20 @@ int main(void)
     printf("gcd = %d, lcm = %d\\n", gcd(a, b), lcm(a, b));
     return 0;
 }`,
-      tests: [{ stdin: '12 18\n' }, { stdin: '7 13\n' }, { stdin: '100 10\n' }, { stdin: '1 1\n' }],
+      tests: [{ stdin: '12 18\n' }, { stdin: '7 13\n' }, { stdin: '100 10\n' }, { stdin: '1 1\n' }, { stdin: '18 12\n', label: 'larger number first' }, { stdin: '17 17\n', label: 'equal numbers' }, { stdin: '100000 200000\n', label: 'a * b would overflow an int' },
+        { stdin: '9 0\n21 6\n', fn: true, label: 'gcd(a, 0) is a' },
+        { stdin: '35 64\n48 180\n', fn: true, label: 'gcd and lcm called directly' }],
+      harness: `#include <stdio.h>
+int gcd(int a, int b);
+int lcm(int a, int b);
+int main(void)
+{
+    int a, b;
+    while (scanf("%d %d", &a, &b) == 2)
+        printf("gcd(%d, %d) = %d, lcm(%d, %d) = %d\\n", a, b, gcd(a, b), a, b, lcm(a, b));
+    return 0;
+}
+`,
       hints: ['Both functions must be defined (or declared) before `main` calls them.', 'Dividing before multiplying in `lcm` keeps the intermediate value small.'] },
     { t: 'exercise', id: 'functions-ex-line', kind: 'modify', level: 'medium', title: 'Give the line-drawing function parameters',
       task: '`print_line` always prints 10 dashes. Change it to `void print_line(int n, char c)`, which prints `n` copies of `c` and a newline. `main` reads a width `w`: print `w` `=` signs, then `Report`, then `w` `-` signs. If `w` is less than 6 (or not a number), print `width too small` and return 1. For `8`: `========`, `Report`, `--------`.',

@@ -169,7 +169,20 @@ int main(void)
     printf("area %d, contains %d\\n", area(&r), contains(&r, p));
     return 0;
 }`,
-      tests: [{ stdin: '0 0 4 3 2 1\n' }, { stdin: '0 0 4 3 5 1\n' }, { stdin: '1 1 2 2 3 3\n' }, { stdin: '-2 -2 1 1 0 0\n' }],
+      tests: [{ stdin: '0 0 4 3 2 1\n' }, { stdin: '0 0 4 3 5 1\n' }, { stdin: '1 1 2 2 3 3\n' }, { stdin: '-2 -2 1 1 0 0\n' },
+        { stdin: '0 0 4 3 4 3\n', label: 'the top-right corner is on the edge' }, { stdin: '0 0 4 3 -1 1\n', label: 'left of the rectangle' },
+        { stdin: '0 0 4 3 2 4\n', label: 'just above the rectangle' }, { stdin: '5 5 0 0 5 5\n', label: 'a rectangle of size zero' },
+        { stdin: '0 0 4 3 0 0\n0 0 4 3 4 0\n0 0 4 3 0 -1\n0 0 4 3 5 3\n10 20 7 6 13 26\n', fn: true, label: 'area and contains on several rectangles and points (one per line)' }],
+      harness: `#include <stdio.h>
+int main(void)
+{
+    struct rect r;
+    struct point p;
+    while (scanf("%d %d %d %d %d %d", &r.x, &r.y, &r.w, &r.h, &p.x, &p.y) == 6)
+        printf("rect (%d,%d) %dx%d, point (%d,%d): area %d, contains %d\\n", r.x, r.y, r.w, r.h, p.x, p.y, area(&r), contains(&r, p));
+    return 0;
+}
+`,
       hints: ['`r` is a pointer, so use `r->w`; `p` is a structure, so use `p.x`.'] },
 
     /* ───────────────────────── arrays & nesting ───────────────────────── */
@@ -248,7 +261,9 @@ int main(void)
     printf("best: %s (%.1f)\\n", s[best].name, average(&s[best]));
     return 0;
 }`,
-      tests: [{ stdin: 'Ada 90 85 99\nLinus 70 95 80\nGrace 99 99 98\n' }, { stdin: 'Solo 50 60 70\n' }, { stdin: 'A 80 80 80\nB 90 70 80\n' }],
+      tests: [{ stdin: 'Ada 90 85 99\nLinus 70 95 80\nGrace 99 99 98\n' }, { stdin: 'Solo 50 60 70\n' }, { stdin: 'A 80 80 80\nB 90 70 80\n' },
+        { stdin: 'Low 10 20 30\nMid 50 50 51\nTop 100 100 99\n', label: 'best last, average not a whole number' }, { stdin: 'Zed 0 0 0\nOne 0 0 1\n', label: 'marks of zero' },
+        { stdin: 'S1 50 50 50\nS2 51 51 51\nS3 52 52 52\nS4 53 53 53\nS5 54 54 54\nS6 55 55 55\nS7 56 56 56\nS8 57 57 57\nS9 58 58 58\nS10 59 59 59\nS11 99 99 99\n', label: 'an 11th student is not read' }],
       hints: ['`scanf("%19s %d %d %d", s[n].name, &s[n].marks[0], …)`: `name` is an array, so no `&`.', 'A helper `double average(const struct student *st)` keeps the loop readable.'] },
 
     /* ───────────────────────── layout ───────────────────────── */
@@ -430,7 +445,9 @@ int main(void)
         printf("%d %s\\n", p[i].age, p[i].name);
     return 0;
 }`,
-      tests: [{ stdin: 'Ada 36\nLinus 21\nGrace 85\nKen 21\n' }, { stdin: 'One 5\n' }, { stdin: '' }],
+      tests: [{ stdin: 'Ada 36\nLinus 21\nGrace 85\nKen 21\n' }, { stdin: 'One 5\n' }, { stdin: '' },
+        { stdin: 'E 50\nD 40\nC 30\nB 20\nA 10\n', label: 'reverse order' }, { stdin: 'Ann 7\nBob 7\nCid 7\nDee 3\n', label: 'equal ages keep their input order' },
+        { stdin: 'P1 10\nP2 9\nP3 8\nP4 7\nP5 6\nP6 5\nP7 4\nP8 3\nP9 2\nP10 1\nP11 0\n', label: 'an 11th line is not read' }],
       hints: ['Structures can be assigned with `=`, which copies all members: that makes moving records easy.', 'Use `>` (not `>=`) in the inner loop so equal ages keep their order.'] },
     { t: 'exercise', id: 'structs-ex-birthday', kind: 'fix', level: 'easy', title: 'A birthday that only changes a copy',
       task: 'The program reads `name age` into a `struct person`, calls `birthday` to add one year, and prints `NAME is now AGE`. For `Ada 36` it must print `Ada is now 37`, but it prints `Ada is now 36`: `birthday` receives a copy of the structure. Fix `birthday` and its call so the caller\'s structure changes. Invalid input prints `invalid input`.',
@@ -480,7 +497,8 @@ int main(void)
     printf("%s is now %d\\n", p.name, p.age);
     return 0;
 }`,
-      tests: [{ stdin: 'Ada 36\n', label: 'typical' }, { stdin: 'Baby 0\n', label: 'age zero' }, { stdin: 'Grace -1\n', label: 'negative age' }, { stdin: 'Ken\n', label: 'age missing' }],
+      tests: [{ stdin: 'Ada 36\n', label: 'typical' }, { stdin: 'Baby 0\n', label: 'age zero' }, { stdin: 'Grace -1\n', label: 'negative age' }, { stdin: 'Ken\n', label: 'age missing' },
+        { stdin: '', label: 'empty input' }, { stdin: 'Ada x\n', label: 'age not a number' }, { stdin: '  Linus\n\n 54', label: 'extra whitespace, no final newline' }],
       hints: ['A structure passed by value is copied, exactly like an `int`.', 'Take a `struct person *` and use `p->age`; call it with `&p`.'],
       explain: '`birthday` now receives the address of the caller\'s structure, so `p->age++` changes the original instead of a local copy.' },
     { t: 'exercise', id: 'structs-ex-lights', kind: 'modify', level: 'easy', title: 'Add a state to an enum-driven traffic light',

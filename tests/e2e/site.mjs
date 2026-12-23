@@ -490,36 +490,118 @@ await check('recorded views: preprocessor before/after, multi-file tabs and a gd
   await p.close();
 });
 
-await check('exercise: a practice program fails as started, passes with the reference solution, and is marked solved', async () => {
+const typeInto = (p, sel, v) => p.$eval(`${sel} textarea`, (e, v) => { const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(e, v); e.dispatchEvent(new Event('input', { bubbles: true })); }, v);
+const checkAndWait = async (p, sel) => {
+  await p.click(`${sel} button.run`);
+  await p.waitForFunction(s => !document.querySelector(`${s} button.run.stop`) && document.querySelector(`${s} .ex-results`), { timeout: 90000 }, sel);
+  return text(p, `${sel} .output-region`);
+};
+const clickText = (p, sel, re) => p.evaluate((s, src) => { const b = [...document.querySelectorAll(`${s} button`)].find(x => new RegExp(src).test(x.innerText)); b?.click(); return !!b; }, sel, re.source);
+
+await check('exercise: the production bug — the correct declaration, typed by hand, is solved even though it matches the reference', async () => {
   const p = await page();
-  await go(p, '/learn/practice-matrices/easy');
-  const sel = '#ex-pm-transpose';
-  await p.click(`${sel} button.run`);
-  await p.waitForSelector(`${sel} .ex-fail`, { timeout: 60000 });
-  const sol = await p.evaluate(s => { const b = [...document.querySelectorAll(`${s} button`)].find(x => /solution/i.test(x.innerText)); b?.click(); return !!b; }, sel);
-  assert(sol, 'no Show solution button');
-  await sleep(300);
-  const code = await p.$eval(`${sel} pre.codeblock-pre, ${sel} .ex-solution pre`, e => e.innerText).catch(() => null);
-  assert(code && /m\[i\]\[j\]/.test(code), 'solution not shown');
-  const type = v => p.$eval(`${sel} textarea`, (e, v) => { const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(e, v); e.dispatchEvent(new Event('input', { bubbles: true })); }, v);
-  // the reference solution unchanged passes the tests but is not counted as solved
-  await type(code);
-  await p.click(`${sel} button.run`);
-  await p.waitForFunction(s => /3 of 3 tests passed/.test(document.querySelector(`${s} .ex-pass`)?.innerText ?? ''), { timeout: 60000 }, sel);
-  assert(!(await progressOf(p))?.solved?.includes('pm-transpose'), 'the unchanged reference solution was counted as solved');
-  // the learner's own program (here: the same algorithm, written differently) is
-  await type(code.replace('for (int j = 0; j < c; j++) {', 'for (int col = 0; col < c; col++) {\n        int j = col;'));
-  await p.click(`${sel} button.run`);
-  await p.waitForFunction(s => /3 of 3 tests passed/.test(document.querySelector(`${s} .ex-pass`)?.innerText ?? ''), { timeout: 60000 }, sel);
-  const prog = await progressOf(p);
-  assert(prog.solved.includes('pm-transpose'), 'not recorded as solved');
-  await go(p, '/practice');
-  await p.waitForFunction(() => /1 of \d+ solved/.test(document.body.innerText));
-  await p.evaluate(() => [...document.querySelectorAll('.px-filter button')].find(b => /^Hard/.test(b.innerText)).click());
-  const shown = await p.$$eval('.px-item .ex-level', es => [...new Set(es.map(e => e.innerText))]);
-  assert(shown.length === 1 && shown[0] === 'Hard', `filter shows ${shown}`);
+  await go(p, '/practice/headers/asm-headers-ex-missing-prototype');
+  const sel = '#ex-asm-headers-ex-missing-prototype';
+  const starter = await p.$eval(`${sel} textarea`, e => e.value);
+  let out = await checkAndWait(p, sel);
+  assert(/does not compile|0 of/.test(out), `the starter passed: ${out.slice(0, 200)}`);
+  await typeInto(p, sel, starter.replace('#include <stdio.h>\n', '#include <stdio.h>\n\ndouble average(double a, double b);\n'));
+  out = await checkAndWait(p, sel);
+  assert(/5 of 5 tests passed/.test(out) && /Solved/.test(out), out.slice(0, 300));
+  assert((await progressOf(p)).solved.includes('asm-headers-ex-missing-prototype'), 'not recorded as solved');
+  await go(p, '/practice/headers/asm-headers-ex-missing-prototype');
+  assert(/Solved/.test(await text(p, `${sel} .exercise-head`)), 'the Solved badge is gone after a reload');
   assert(!p.errors.length, p.errors.join('\n'));
   await p.close();
+});
+
+await check('exercise: hints never count; "Load it into my editor" is tracked and keeps your code; a pass with it is not solved; your own code is', async () => {
+  const p = await page();
+  p.on('dialog', d => d.accept());
+  await go(p, '/learn/practice-matrices/easy');
+  const sel = '#ex-pm-transpose';
+  const n = (await text(p, `${sel} .ex-rule`)).match(/all (\d+) test/)[1];
+  await clickText(p, sel, /^Hint/);
+  let out = await checkAndWait(p, sel);
+  assert(!/Solved/.test(out), 'the starter was solved');
+  const mine = '/* my own attempt */\n' + await p.$eval(`${sel} textarea`, e => e.value);
+  await typeInto(p, sel, mine);
+  await clickText(p, sel, /Show a solution/);
+  await clickText(p, sel, /Load it into my editor/);
+  assert((await progressOf(p)).loaded.includes('pm-transpose'), 'loading was not recorded');
+  out = await checkAndWait(p, sel);
+  assert(new RegExp(`${n} of ${n} tests passed`).test(out) && /checked with the solution/.test(out), out.slice(0, 300));
+  let prog = await progressOf(p);
+  assert(!prog.solved.includes('pm-transpose') && prog.assisted.includes('pm-transpose'), 'a pass with the loaded solution counted as solved');
+  await clickText(p, sel, /Restore my code/);
+  assert((await p.$eval(`${sel} textarea`, e => e.value)) === mine, 'Restore my code did not bring the learner\'s code back');
+  assert(!(await progressOf(p)).loaded.includes('pm-transpose'), 'the loaded flag survived Restore');
+  const sol = await p.$eval(`${sel} .exercise-solution pre`, e => e.innerText);
+  await typeInto(p, sel, sol);
+  out = await checkAndWait(p, sel);
+  assert(/Solved/.test(out), out.slice(0, 300));
+  assert((await progressOf(p)).solved.includes('pm-transpose'), 'own code not recorded as solved');
+  await go(p, '/practice');
+  await p.waitForFunction(() => /1 of \d+ solved/.test(document.body.innerText));
+  assert(!p.errors.length, p.errors.join('\n'));
+  await p.close();
+});
+
+await check('project: milestones live in the progress record (old keys migrate), survive a reload, and a lesson reset clears them', async () => {
+  const p = await page({ storage: { 'clearn:milestones:project-vlan-manager-ex': [0] } });
+  p.on('dialog', d => d.accept());
+  await go(p, '/practice/projects/project-vlan-manager-ex');
+  let prog = await progressOf(p);
+  assert(prog?.milestones?.['project-vlan-manager-ex']?.includes(0), `old milestone key not migrated: ${JSON.stringify(prog?.milestones)}`);
+  assert(await p.evaluate(() => localStorage.getItem('clearn:milestones:project-vlan-manager-ex') === null), 'old key not removed');
+  const sel = '#ex-project-vlan-manager-ex';
+  await clickText(p, sel, /Show a solution/);
+  const sol = await p.$eval(`${sel} .exercise-solution pre`, e => e.innerText);
+  await typeInto(p, sel, sol);
+  await checkAndWait(p, sel);
+  prog = await progressOf(p);
+  const total = await p.$$eval(`${sel} .ex-milestones li`, l => l.length);
+  assert(prog.milestones['project-vlan-manager-ex'].length === total, `${prog.milestones['project-vlan-manager-ex'].length} of ${total} milestones`);
+  await go(p, '/progress');
+  assert(/Completed projects \(1\)/.test(await text(p, '.pd-review')), 'project not listed as completed');
+  await p.click('button[aria-label="Reset progress in Guided projects"]');
+  await sleep(300);
+  prog = await progressOf(p);
+  assert(!prog.milestones['project-vlan-manager-ex'] && !prog.solved.includes('project-vlan-manager-ex'), 'reset left milestones or completion behind');
+  await p.close();
+});
+
+await check('quiz: a wrong first pick is listed for review on /progress', async () => {
+  const p = await page();
+  await go(p, '/learn/headers/headers-practice-and-assessment');
+  const id = await p.$eval('.quiz', e => e.id);
+  await p.evaluate(s => { const opts = document.querySelectorAll(`#${s} .quiz-q`)[0].querySelectorAll('.quiz-opt'); for (const o of opts) { o.click(); if (o.classList.contains('wrong') || o.classList.contains('right')) break; } }, id);
+  const missed = Object.values((await progressOf(p)).missed ?? {}).flat().length;
+  await go(p, '/progress');
+  assert(new RegExp(`Quiz questions you answered wrongly \\(${missed}\\)`).test(await text(p, '.pd-review')), 'review list does not match');
+  await p.close();
+});
+
+const WIDTHS = [320, 360, 375, 390, 414, 768, 1024, 1280, 1440, 1920];
+const LAYOUT_VIEWS = ['/', '/learn/pointers/reading-pointer-declarations', '/practice/headers/asm-headers-ex-missing-prototype', '/playground', '/progress', '/ref/functions/printf', '/learn/structs/memory-layout-and-padding', '/projects'];
+await check(`responsive: ${LAYOUT_VIEWS.length} key views at ${WIDTHS.length} widths, light and dark, no page-level horizontal overflow`, async () => {
+  const bad = [];
+  for (const theme of ['light', 'dark']) for (const w of WIDTHS) {
+    const p = await page({ width: w, theme });
+    for (const v of LAYOUT_VIEWS) {
+      await go(p, v);
+      const over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      if (over > 1) bad.push(`${theme} ${w}px ${v}: ${over}px ` + await p.evaluate(() => {
+        const clipped = e => { for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).overflowX !== 'visible') return true; return false; };
+        const e = [...document.querySelectorAll('body *')].find(e => e.getBoundingClientRect().right > innerWidth + 1 && !clipped(e));
+        return e ? `${e.tagName}.${String(e.className).split(' ')[0]}` : '?';
+      }));
+    }
+    if (p.errors.length) bad.push(`${theme} ${w}px: ${p.errors.slice(0, 2).join(' / ')}`);
+    await p.close();
+  }
+  assert(!bad.length, bad.join('\n'));
+  return `${2 * WIDTHS.length * LAYOUT_VIEWS.length} page views`;
 });
 
 fs.mkdirSync(path.dirname(new URL(import.meta.url).pathname), { recursive: true });

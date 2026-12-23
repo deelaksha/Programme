@@ -1,0 +1,20 @@
+# The C runner on any Docker host (a small VPS is enough). From the project root:
+#   RUNNER_TOKEN=$(openssl rand -hex 32) docker compose -f runner/docker-compose.yml up -d --build
+# Put it behind HTTPS (Caddy, nginx or the host's load balancer), then set RUNNER_URL and RUNNER_TOKEN on the site.
+services:
+  runner:
+    build: { context: .., dockerfile: runner/Dockerfile }
+    image: c-runner
+    restart: unless-stopped
+    ports: ["127.0.0.1:8080:8080"]   # expose through your HTTPS proxy, not directly
+    environment:
+      RUNNER_TOKEN: ${RUNNER_TOKEN:?set RUNNER_TOKEN}
+      RUNNER_PARALLEL: "4"
+    read_only: true
+    tmpfs: ["/tmp:rw,exec,nosuid,nodev,size=256m"]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID, KILL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    mem_limit: 1g
+    cpus: 2

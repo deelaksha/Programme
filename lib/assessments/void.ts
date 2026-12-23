@@ -36,7 +36,19 @@ int main(void)
     return 0;
 }
 `,
-    tests: [{}],
+    tests: [{}, { stdin: '1', fn: true, label: 'rule() once' }, { stdin: '3', fn: true, label: 'rule() three times' }, { stdin: '0', fn: true, label: 'rule() not called' }],
+    harness: `#include <stdio.h>
+void rule(void);
+int main(void)
+{
+    int n;
+    if (scanf("%d", &n) != 1) return 2;
+    for (int i = 0; i < n; i++)
+        rule();
+    printf("[%d]\\n", n);
+    return 0;
+}
+`,
     hints: ['The body of a `void` function just does its job; it needs no `return` statement.', 'One `printf` with ten `=` and `\\n` is enough.'],
     explain: '`rule` does its work (printing) and hands nothing back, so `main` calls it as a statement. Writing the body once and calling it twice avoids repeating the line.' },
 
@@ -88,7 +100,20 @@ int main(void)
       { stdin: '5 5\n', label: 'square' },
       { stdin: '0 7\n', label: 'zero width' },
       { stdin: '3\n', label: 'missing height' },
+      { stdin: '1 1\n', label: 'smallest non-zero' },
+      { stdin: 'x 4\n', label: 'not a number' },
+      { stdin: '6 2\n7 9\n', fn: true, label: 'area() return values' },
     ],
+    harness: `#include <stdio.h>
+int area(int w, int h);
+int main(void)
+{
+    int w, h;
+    while (scanf("%d %d", &w, &h) == 2)
+        printf("returned %d\\n", area(w, h));
+    return 0;
+}
+`,
     hints: ['Read the compiler error: a `void` function has no value to store in `int a`.', 'Change the return type to `int` and add `return w * h;` at the end of the function.'],
     explain: 'A `void` function returns no value, so `int a = area(w, h);` cannot compile. Declaring it `int` and returning `w * h` gives the caller a value to use.' },
 

@@ -182,7 +182,7 @@ int main(void)
     printf("sum = %d\\n", a + b);
     return 0;
 }`,
-      tests: [{ stdin: '3 4\n' }, { stdin: '-10\n25\n' }, { stdin: '3 x\n' }, { stdin: '' }],
+      tests: [{ stdin: '3 4\n' }, { stdin: '-10\n25\n' }, { stdin: '3 x\n' }, { stdin: '' }, { stdin: 'x 3\n', label: 'starts with a non-number' }, { stdin: '5\n', label: 'only one number' }, { stdin: '0 0\n' }],
       hints: ['Call `scanf` inside the condition.', 'scanf returns how many values it stored; you need exactly 2.'] },
     { t: 'exercise', id: 'io-ex-lf', kind: 'fix', title: 'A double read with the wrong specifier',
       task: 'For the input `2.5` this program should print `area = 19.63`, the area of a circle with radius 2.5. It prints 0.00. Fix the scanf call.',
@@ -204,7 +204,7 @@ int main(void)
     printf("area = %.2f\\n", 3.14159265 * r * r);
     return 0;
 }`,
-      tests: [{ stdin: '2.5\n' }, { stdin: '1\n' }, { stdin: '10\n' }],
+      tests: [{ stdin: '2.5\n' }, { stdin: '1\n' }, { stdin: '10\n' }, { stdin: '0\n' }, { stdin: '0.5\n' }],
       hints: ['Read the compiler warning: what type does `%f` expect in scanf?', 'In scanf, `%f` stores a `float` (4 bytes); a `double` needs `%lf`.'],
       explain: 'With `%f`, scanf writes a 4-byte `float` into the first 4 bytes of the 8-byte `double`. On x86-64 those are the low bits of the mantissa, so the double stays almost exactly 0. Strictly, the mismatch is undefined behaviour.' },
 
@@ -288,7 +288,7 @@ int main(void)
     printf("vowels = %d\\n", vowels);
     return 0;
 }`,
-      tests: [{ stdin: 'Programming in C\n' }, { stdin: 'AEIOU aeiou\n' }, { stdin: 'rhythm\n' }, { stdin: '' }],
+      tests: [{ stdin: 'Programming in C\n' }, { stdin: 'AEIOU aeiou\n' }, { stdin: 'rhythm\n' }, { stdin: '' }, { stdin: 'one\ntwo\nthree\n', label: 'several lines' }, { stdin: 'Queue', label: 'no newline at the end' }],
       hints: ['Use the `while ((c = getchar()) != EOF)` pattern.', '`tolower(c)` lets you compare against lowercase letters only.'] },
 
     /* ───────────────────────── fgets ───────────────────────── */
@@ -353,7 +353,7 @@ int main(void)
     printf("[%s] %zu\\n", line, strlen(line));
     return 0;
 }`,
-      tests: [{ stdin: 'hello\n' }, { stdin: 'two words\n' }, { stdin: 'no newline' }, { stdin: '\n' }],
+      tests: [{ stdin: 'hello\n' }, { stdin: 'two words\n' }, { stdin: 'no newline' }, { stdin: '\n' }, { stdin: '  spaced out  \n', label: 'leading and trailing spaces are kept' }, { stdin: 'first\nsecond\n', label: 'only the first line is read' }],
       hints: ['`strcspn(line, "\\n")` is the position of the newline, or the length if there is none.', 'Overwrite that position with `\'\\0\'` before printing.'] },
 
     /* ───────────────────────── mixing ───────────────────────── */
@@ -419,7 +419,7 @@ int main(void)
     printf("%d: %s\\n", year, city);
     return 0;
 }`,
-      tests: [{ stdin: '2024\nPorto Alegre\n' }, { stdin: '1999\nOslo\n' }, { stdin: '2000   \n  New York\n' }],
+      tests: [{ stdin: '2024\nPorto Alegre\n' }, { stdin: '1999\nOslo\n' }, { stdin: '2000   \n  New York\n' }, { stdin: '1535\nLima', label: 'no newline after the city' }, { stdin: '-44\nRome\n', label: 'negative year' }],
       hints: ['After `%d`, what is the next character in the input?', 'Read and discard characters up to and including the `\\n` before calling fgets.'],
       explain: 'Discarding the rest of the line also removes the trailing spaces in the third test, while leading spaces of the city are kept, exactly as typed.' },
 
@@ -511,7 +511,7 @@ int main(void)
     printf("skipped: %d\\n", skipped);
     return 0;
 }`,
-      tests: [{ stdin: '3 1.25\n2 10\n' }, { stdin: '1 2.5\nbanana\n4 0.5 extra\n10 0.1\n' }, { stdin: '' }],
+      tests: [{ stdin: '3 1.25\n2 10\n' }, { stdin: '1 2.5\nbanana\n4 0.5 extra\n10 0.1\n' }, { stdin: '' }, { stdin: '0 9.99\n', label: 'zero quantity' }, { stdin: '2 3.5\n\n   \n', label: 'blank lines are skipped' }, { stdin: '7\n7 x\n', label: 'missing or non-numeric price' }, { stdin: '1 1\n2 2', label: 'no newline after the last line' }],
       hints: ['`while (fgets(line, sizeof line, stdin) != NULL)` reads until the input ends.', '`sscanf(line, "%d %lf %c", …)` returns 2 exactly when the line has the two numbers and nothing else.'] },
     { t: 'quiz', id: 'io-assessment', title: 'Input and output: end-of-module assessment', questions: [
       { q: 'The input is `12 abc`. What does this print?', output: true, stdin: '12 abc\n', code: `#include <stdio.h>

@@ -331,7 +331,7 @@ body.editor-open { overflow: hidden; }
 .lesson-hero::after { content: '{ }'; position: absolute; right: 26px; bottom: -22px; font-family: var(--mono); font-size: 120px; font-weight: 800; color: color-mix(in oklab, var(--lc) 60%, var(--ink)); opacity: .06; pointer-events: none; }
 .lesson-hero-icon { flex: none; width: 68px; height: 68px; border-radius: 18px; display: grid; place-items: center; color: #fff; background: color-mix(in oklab, var(--lc) 70%, #000); box-shadow: 0 12px 24px -10px var(--lc); }
 .lesson-hero-text { min-width: 0; }
-.crumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); font-weight: 600; }
+.crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); font-weight: 600; }
 .lesson h1 { margin: 6px 0 6px; }
 .tagline { margin-bottom: 16px !important; }
 .meta-chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1081,7 +1081,7 @@ html[data-theme='dark'] .et-tag.t-skip { background: #232c3b; color: #c5cee0; }
 .et-vars tr.changed td { background: var(--accent-soft); }
 .exprlab-verify { margin-top: 12px; }
 .exprlab-verify > .ghost { border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; background: var(--surface); color: var(--ink); font-weight: 600; }
-@media (max-width: 760px) { .exprlab-in, .exprlab-row { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .exprlab-in, .exprlab-row { grid-template-columns: minmax(0, 1fr); } }
 
 /* ───── exercises and quizzes ───── */
 .exercise, .quiz { margin: 28px 0; padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); scroll-margin-top: 80px; }
@@ -1484,3 +1484,29 @@ button.danger { color: var(--bad, #c92a2a); border-color: currentColor; }
 .roadmap a { display: grid; gap: 4px; height: 100%; padding: 12px 14px 12px 46px; position: relative; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: inherit; }
 .roadmap a::before { content: counter(step); position: absolute; left: 12px; top: 12px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; background: var(--accent, #364fc7); color: #fff; }
 .roadmap small { color: var(--muted); }
+/* exercise workspace: the page's h1 already names the exercise */
+.ex-workspace .exercise-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* exercise checks: progress, first differing line, completion rule */
+.out-status progress { width: 120px; height: 6px; margin-left: 10px; vertical-align: middle; }
+.ex-diff .diff-line { background: rgba(255, 212, 59, .22); outline: 1px dashed #ffd43b; }
+.ex-diff-at { grid-column: 1 / -1; margin: 0; color: #ffd43b; }
+.ex-test.pending { margin: 4px 0; }
+.ex-rule { margin: 4px 0 10px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.quiz-review { margin: 0 0 4px; color: var(--warn-ink, #8a5a00); font-weight: 600; }
+html[data-theme='dark'] .quiz-review { color: #ffd43b; }
+.bookmark-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: 8px; padding: 2px 8px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
+.bookmark-btn.on { color: var(--accent, #364fc7); border-color: currentColor; }
+@media (max-width: 420px) { .bookmark-btn .lbl { display: none; } }
+.pd-continue { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 8px 0 16px; }
+.pd-overall { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pd-overall .progress { width: 160px; }
+/* playground: multi-file build steps */
+.pg-pipeline { margin: 8px 0 12px; border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px; background: var(--surface); }
+.pg-pipeline ol { margin: 8px 0; padding-left: 22px; display: grid; gap: 4px; }
+.pg-experiments { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+.pg-expect { margin: 4px 0 8px; }
+.pg-steps { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 6px; }
+.pg-steps li > span { font-weight: 600; margin-right: 6px; }
+.pg-steps li.ok > span { color: #69db7c; } .pg-steps li.fail > span { color: #ff8787; } .pg-steps li.warn > span { color: #ffd43b; }
+.pg-steps code { overflow-wrap: anywhere; }

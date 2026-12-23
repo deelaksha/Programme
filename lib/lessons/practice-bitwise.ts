@@ -45,7 +45,7 @@ int main(void)
     printf("0x%08" PRIX32 "\\n", value);
     return 0;
 }`,
-      tests: [{ stdin: '0x0F 4\n' }, { stdin: '0 31\n', label: 'highest bit' }, { stdin: '0xFF 3\n', label: 'bit already set' }, { stdin: '0x1 32\n', label: 'invalid position' }],
+      tests: [{ stdin: '0x0F 4\n' }, { stdin: '0 31\n', label: 'highest bit' }, { stdin: '0xFF 3\n', label: 'bit already set' }, { stdin: '0x1 32\n', label: 'invalid position' }, { stdin: '0 0\n', label: 'bit 0' }, { stdin: '0x0F -1\n', label: 'negative position' }, { stdin: 'g 1\n', label: 'not a hex value' }],
       hints: ['Build a mask with a single 1: `(uint32_t)1 << pos`, then OR it in.', 'Use an unsigned 1: `1 << 31` on a plain `int` shifts into the sign bit, which is undefined.'] }),
     practice({ id: 'pb-clear', level: 'easy', title: 'Clear a bit', uses: ['bit-operators', 'op:bitwise'],
       task: 'Read a value (hexadecimal) and a bit position (decimal). Clear that bit to 0 and print the result as `0x` followed by eight upper-case hex digits. If the position is outside 0–31, print `position out of range`; if the input cannot be read, print `invalid input`.',
@@ -69,7 +69,7 @@ int main(void)
     printf("0x%08" PRIX32 "\\n", value);
     return 0;
 }`,
-      tests: [{ stdin: '0xFF 0\n' }, { stdin: '0xFFFFFFFF 31\n', label: 'highest bit' }, { stdin: '0x10 3\n', label: 'bit already clear' }, { stdin: '0xFF -1\n', label: 'invalid position' }],
+      tests: [{ stdin: '0xFF 0\n' }, { stdin: '0xFFFFFFFF 31\n', label: 'highest bit' }, { stdin: '0x10 3\n', label: 'bit already clear' }, { stdin: '0xFF -1\n', label: 'invalid position' }, { stdin: '0x80000001 0\n', label: 'bit 0, top bit kept' }, { stdin: '0xFFFFFFFF 32\n', label: 'position 32' }, { stdin: 'xyz 0\n', label: 'not a hex value' }],
       hints: ['`~(1 << p)` has every bit set except bit p; AND keeps all the other bits unchanged.'] }),
     practice({ id: 'pb-toggle', level: 'easy', title: 'Toggle a bit', uses: ['bit-operators', 'op:bitwise'],
       task: 'Read a value (hexadecimal) and a bit position (decimal). Flip that bit (0 becomes 1, 1 becomes 0) and print the result as `0x` followed by eight upper-case hex digits. If the position is outside 0–31, print `position out of range`; if the input cannot be read, print `invalid input`.',
@@ -93,7 +93,7 @@ int main(void)
     printf("0x%08" PRIX32 "\\n", value);
     return 0;
 }`,
-      tests: [{ stdin: '0xA 1\n', label: '1 becomes 0' }, { stdin: '0xA 0\n', label: '0 becomes 1' }, { stdin: '0x80000000 31\n' }, { stdin: 'zz 1\n', label: 'not a hex value' }],
+      tests: [{ stdin: '0xA 1\n', label: '1 becomes 0' }, { stdin: '0xA 0\n', label: '0 becomes 1' }, { stdin: '0x80000000 31\n' }, { stdin: 'zz 1\n', label: 'not a hex value' }, { stdin: '0 31\n', label: 'highest bit, 0 becomes 1' }, { stdin: '0xA 32\n', label: 'position 32' }, { stdin: '0xA -5\n', label: 'negative position' }],
       hints: ['XOR with 1 flips a bit; XOR with 0 leaves it alone.'] }),
     practice({ id: 'pb-check', level: 'easy', title: 'Check a bit', uses: ['bit-operators', 'op:shift'],
       task: 'Read a value (hexadecimal) and a bit position (decimal) and print `bit P is 1` or `bit P is 0`. If the position is outside 0–31, print `position out of range`; if the input cannot be read, print `invalid input`.',
@@ -116,7 +116,7 @@ int main(void)
     printf("bit %d is %" PRIu32 "\\n", pos, (value >> pos) & 1u);
     return 0;
 }`,
-      tests: [{ stdin: '0x8 3\n' }, { stdin: '0x8 2\n' }, { stdin: '0x80000000 31\n', label: 'highest bit' }, { stdin: '0x8 40\n', label: 'invalid position' }],
+      tests: [{ stdin: '0x8 3\n' }, { stdin: '0x8 2\n' }, { stdin: '0x80000000 31\n', label: 'highest bit' }, { stdin: '0x8 40\n', label: 'invalid position' }, { stdin: '0x1 0\n', label: 'bit 0' }, { stdin: '0x7FFFFFFF 31\n', label: 'highest bit is 0, all others 1' }, { stdin: '0x8 -1\n', label: 'negative position' }, { stdin: 'zz 3\n', label: 'not a hex value' }],
       hints: ['Shift the bit you want down to position 0, then mask with `& 1`.'] }),
 
     { t: 'h', slug: 'medium', text: 'Medium' },
@@ -141,7 +141,7 @@ int main(void)
     printf("set bits: %d\\n", count);
     return 0;
 }`,
-      tests: [{ stdin: '0xA5\n' }, { stdin: '0\n', label: 'no bits' }, { stdin: '0xFFFFFFFF\n', label: 'all 32 bits' }, { stdin: 'hello\n', label: 'not a hex value' }],
+      tests: [{ stdin: '0xA5\n' }, { stdin: '0\n', label: 'no bits' }, { stdin: '0xFFFFFFFF\n', label: 'all 32 bits' }, { stdin: 'hello\n', label: 'not a hex value' }, { stdin: '0x80000001\n', label: 'lowest and highest bit' }, { stdin: '0x7FFFFFFF\n', label: 'all but the highest bit' }],
       hints: ['Either test each of the 32 bits in turn, or use `v &= v - 1`, which clears the lowest 1 bit each time.'] }),
     practice({ id: 'pb-extract', level: 'medium', title: 'Extract a bit field', uses: ['bit-operators', 'bit-fields', 'hexadecimal'],
       task: 'Read a value (hexadecimal), a position p and a width w (both decimal), for example `0xABCD1234 8 8`. Print the w-bit field whose lowest bit is bit p as `field = N (0xH)`, in decimal and in upper-case hex without leading zeros. The field must fit: p from 0 to 31, w from 1 to 32 and p + w at most 32; otherwise print `field out of range`. If the input cannot be read, print `invalid input`.',
@@ -167,7 +167,7 @@ int main(void)
     printf("field = %" PRIu32 " (0x%" PRIX32 ")\\n", field, field);
     return 0;
 }`,
-      tests: [{ stdin: '0xABCD1234 8 8\n' }, { stdin: '0x12345678 28 4\n', label: 'top four bits' }, { stdin: '0xDEADBEEF 0 32\n', label: 'whole value, w = 32' }, { stdin: '0xFF 30 4\n', label: 'does not fit' }],
+      tests: [{ stdin: '0xABCD1234 8 8\n' }, { stdin: '0x12345678 28 4\n', label: 'top four bits' }, { stdin: '0xDEADBEEF 0 32\n', label: 'whole value, w = 32' }, { stdin: '0xFF 30 4\n', label: 'does not fit' }, { stdin: '0x80000000 31 1\n', label: 'highest bit alone' }, { stdin: '0xFFFFFFFF 1 32\n', label: 'p + w = 33' }, { stdin: '0xFF 4 0\n', label: 'width 0' }, { stdin: '0xFF -1 4\n', label: 'negative position' }, { stdin: 'xyz 1 1\n', label: 'not a hex value' }],
       hints: ['Shift the field down to bit 0 first, then keep its w low bits with a mask of w ones.', 'A mask of w ones is `(1 << w) - 1`, but only for w < 32.'] }),
     practice({ id: 'pb-mask', level: 'medium', title: 'Create a bit mask', uses: ['bit-operators', 'op:shift', 'hexadecimal'],
       task: 'Read a position p and a width w (both decimal) and build a 32-bit mask with w consecutive ones whose lowest one is bit p. Print it on two lines: `hex 0xHHHHHHHH` (eight upper-case digits) and `bin` followed by the 32 bits from bit 31 down to bit 0 in four groups of eight, for example `bin 00000000 00000000 11111111 00000000`. The mask must fit: p from 0 to 31, w from 1 to 32 and p + w at most 32; otherwise print `mask does not fit in 32 bits`. If the input cannot be read, print `invalid input`.',
@@ -198,7 +198,7 @@ int main(void)
     printf("\\n");
     return 0;
 }`,
-      tests: [{ stdin: '8 8\n' }, { stdin: '0 32\n', label: 'w = 32' }, { stdin: '31 1\n', label: 'only the top bit' }, { stdin: '4 30\n', label: 'does not fit' }],
+      tests: [{ stdin: '8 8\n' }, { stdin: '0 32\n', label: 'w = 32' }, { stdin: '31 1\n', label: 'only the top bit' }, { stdin: '4 30\n', label: 'does not fit' }, { stdin: '0 1\n', label: 'only bit 0' }, { stdin: '1 31\n', label: 'p + w = 32' }, { stdin: '3 0\n', label: 'width 0' }, { stdin: '-1 4\n', label: 'negative position' }, { stdin: 'a b\n', label: 'not numbers' }],
       hints: ['Make w ones at the bottom first, then shift them left by p.', 'When w is 32, `1 << 32` is undefined: use `UINT32_MAX` instead.'] }),
     practice({ id: 'pb-pow2', level: 'medium', title: 'Is it a power of two?', uses: ['bit-operators', 'type:int32-t-uint32-t'],
       task: 'Read one unsigned 32-bit number in **decimal** (read with `SCNu32`) and print `N is a power of two (2^K)` or `N is not a power of two`. Zero is not a power of two. If the input cannot be read, print `invalid input`.',
@@ -224,7 +224,7 @@ int main(void)
     }
     return 0;
 }`,
-      tests: [{ stdin: '96\n' }, { stdin: '0\n', label: 'zero' }, { stdin: '2147483648\n', label: '2^31' }, { stdin: 'abc\n', label: 'not a number' }],
+      tests: [{ stdin: '96\n' }, { stdin: '0\n', label: 'zero' }, { stdin: '2147483648\n', label: '2^31' }, { stdin: 'abc\n', label: 'not a number' }, { stdin: '1\n', label: '2^0' }, { stdin: '4294967295\n', label: 'all 32 bits set' }, { stdin: '2147483647\n', label: 'all bits below the top' }],
       hints: ['A power of two has exactly one bit set; `n & (n - 1)` clears the lowest set bit, so it is 0 exactly then.', 'Check `n != 0` first: `0 & (0 - 1)` is also 0.'] }),
     practice({ id: 'pb-endian', level: 'medium', title: 'Detect endianness', uses: ['endianness', 'bits-bytes', 'hdr:string-h'],
       task: 'Read one value (hexadecimal), copy its four bytes into an `unsigned char` array with `memcpy`, and print two lines: `value 0xHHHHHHHH` and `memory: B0 B1 B2 B3`, the bytes in order of increasing address as two upper-case hex digits each. Then decide the byte order of the machine from the fixed value `0x01020304` (not from the input, which could be symmetrical such as `0x11111111`) and print `little-endian` if its first byte in memory is `04`, `big-endian` if it is `01`. The answer depends on the machine: x86-64 is little-endian, so the least significant byte comes first, and the expected outputs here were recorded on x86-64. If the input cannot be read, print `invalid input`.',
@@ -256,7 +256,7 @@ int main(void)
         printf("unusual byte order\\n");
     return 0;
 }`,
-      tests: [{ stdin: '0x12345678\n' }, { stdin: '0x000000FF\n' }, { stdin: 'xyz\n', label: 'not a hex value' }],
+      tests: [{ stdin: '0x12345678\n' }, { stdin: '0x000000FF\n' }, { stdin: 'xyz\n', label: 'not a hex value' }, { stdin: '0x11111111\n', label: 'symmetrical value' }, { stdin: '0\n', label: 'zero' }, { stdin: 'DEADBEEF\n', label: 'no 0x prefix' }],
       hints: ['Copying the bytes with `memcpy` (or reading them through an `unsigned char *`) is well defined; the order you see is the order in memory.'] }),
 
     { t: 'h', slug: 'hard', text: 'Hard' },
@@ -300,7 +300,7 @@ int main(void)
     }
     return 0;
 }`,
-      tests: [{ stdin: '16 0x1234\n' }, { stdin: '32 0x12345678\n' }, { stdin: '16 0x12345\n', label: 'too big for 16 bits' }, { stdin: '8 0x12\n', label: 'invalid width' }],
+      tests: [{ stdin: '16 0x1234\n' }, { stdin: '32 0x12345678\n' }, { stdin: '16 0x12345\n', label: 'too big for 16 bits' }, { stdin: '8 0x12\n', label: 'invalid width' }, { stdin: '16 0xFFFF\n', label: 'largest 16-bit value' }, { stdin: '16 0x10000\n', label: 'just too big for 16 bits' }, { stdin: '32 0xFF000000\n', label: 'top byte set' }, { stdin: 'x 0x12\n', label: 'width not a number' }],
       hints: ['Move each byte with a shift, keep only its new position with a mask, and combine the pieces with `|`.', 'Do the shifts on an unsigned 32-bit value so that nothing is promoted to a signed `int`.'] }),
     practice({ id: 'pb-pack', level: 'hard', title: 'Pack and unpack RGB colours', uses: ['bit-operators', 'op:shift', 'input-validation'],
       task: 'Read a command. `pack R G B` (three decimal numbers 0–255) prints the colour packed as `0xRRGGBB` (six upper-case hex digits), with red in bits 23–16, green in bits 15–8 and blue in bits 7–0. `unpack V` (V in hexadecimal) prints `r R g G b B` in decimal. Print `component out of range` if R, G or B is outside 0–255, `value out of range` if V is larger than `0xFFFFFF`, `unknown command` for any other command, and `invalid input` if the numbers cannot be read.',
@@ -344,7 +344,7 @@ int main(void)
     }
     return 0;
 }`,
-      tests: [{ stdin: 'pack 30 144 255\n' }, { stdin: 'unpack 0xFF8000\n' }, { stdin: 'pack 256 0 0\n', label: 'component too big' }, { stdin: 'unpack 0x1000000\n', label: 'more than 24 bits' }],
+      tests: [{ stdin: 'pack 30 144 255\n' }, { stdin: 'unpack 0xFF8000\n' }, { stdin: 'pack 256 0 0\n', label: 'component too big' }, { stdin: 'unpack 0x1000000\n', label: 'more than 24 bits' }, { stdin: 'pack 0 0 0\n', label: 'black: six digits' }, { stdin: 'pack 0 -1 0\n', label: 'negative component' }, { stdin: 'unpack 0xFFFFFF\n', label: 'largest 24-bit value' }, { stdin: 'repack 1 2 3\n', label: 'unknown command' }, { stdin: 'pack 1 2 x\n', label: 'missing component' }],
       hints: ['Packing: convert each component to `uint32_t`, shift it to its place and OR the three together.', 'Unpacking: shift the field down, then mask with `0xFF`.'] }),
   ],
 };

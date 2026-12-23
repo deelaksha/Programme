@@ -92,7 +92,9 @@ int main(void)
     printf("\\n");
     return 0;
 }`,
-      tests: [{ stdin: '1 2 3\n' }, { stdin: '5\n' }, { stdin: '1 2 3 4 5 6 7 8 9 10 11 12\n' }, { stdin: '' }],
+      tests: [{ stdin: '1 2 3\n' }, { stdin: '5\n' }, { stdin: '1 2 3 4 5 6 7 8 9 10 11 12\n' }, { stdin: '' },
+        { stdin: '10 20 30 40 50 60 70 80 90 100\n', label: 'exactly 10 numbers' }, { stdin: '-4 0 -2147483648 2147483647\n' },
+        { stdin: '  7\n\n8   9', label: 'extra spaces and newlines, no final newline' }],
       hints: ['`scanf("%d", &a[n])` stores into element n.', 'Check `n < 10` **before** reading, so the 11th number is never stored.'] },
 
     /* ───────────────────────── memory ───────────────────────── */
@@ -355,7 +357,8 @@ int main(void)
         printf("%d %d\\n", m[0][c], m[1][c]);
     return 0;
 }`,
-      tests: [{ stdin: '1 2 3 4 5 6\n' }, { stdin: '0 0 1\n1 0 0\n' }],
+      tests: [{ stdin: '1 2 3 4 5 6\n' }, { stdin: '0 0 1\n1 0 0\n' }, { stdin: '-1 -2 -3 -4 -5 -6\n' },
+        { stdin: '2147483647 -2147483648 0 9 8 7\n' }, { stdin: '6\n5\n4\n3\n2\n1\n', label: 'one number per line' }],
       hints: ['Row `c` of the transpose is column `c` of the original.'] },
 
     /* ───────────────────────── practice ───────────────────────── */
@@ -390,7 +393,8 @@ int main(void)
     }
     return 0;
 }`,
-      tests: [{ stdin: '3 1 6 3 5 6 6 2\n' }, { stdin: '7 0 -1 4\n' }, { stdin: '' }],
+      tests: [{ stdin: '3 1 6 3 5 6 6 2\n' }, { stdin: '7 0 -1 4\n' }, { stdin: '' }, { stdin: '1 2 3 4 5 6\n', label: 'every face once' },
+        { stdin: '6 6 6 6 6 6 6 6 6 6\n1\n', label: 'repeated sixes' }, { stdin: '100 -6 8\n', label: 'only invalid numbers' }],
       hints: ['`count[x]++` uses the face itself as the index; element 0 is simply unused.', 'Check the range before indexing, or a 7 writes outside the array.'] },
     { t: 'exercise', id: 'arrays-ex-average-fix', kind: 'fix', level: 'medium', title: 'An average that only sees two elements',
       task: 'The program reads up to 10 whole numbers and should print their average as `average = A` with two decimals, or `no numbers` if none were read. For `2 4 6 8` it prints `average = 3.00` instead of `average = 5.00`. Find the error and fix it (the compiler warning is a clue): pass the number of elements to `average`.',

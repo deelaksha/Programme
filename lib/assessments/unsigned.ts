@@ -31,6 +31,10 @@ int main(void)
 }
 `,
     tests: [{}],
+    requires: [
+      { pattern: '\\bUINT_MAX\\b', message: 'Print `UINT_MAX` from `<limits.h>`.' },
+      { pattern: '\\bULLONG_MAX\\b', message: 'Print `ULLONG_MAX` from `<limits.h>`.' },
+    ],
     hints: ['The maxima are in `<limits.h>`: `UINT_MAX` and `ULLONG_MAX`.', '`unsigned int` is printed with `%u`, `unsigned long long` with `%llu`. With `%d` the value would be read as signed and print as -1.'],
     explain: 'Each maximum is 2^N − 1 for an N-bit type: all bits set. `%u` and `%llu` read those bits as unsigned values, so they print the full positive number.' },
 

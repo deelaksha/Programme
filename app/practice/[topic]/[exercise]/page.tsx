@@ -30,17 +30,17 @@ export default async function ExercisePage({ params }: Params) {
   const e = inTopic[i], prev = inTopic[i - 1], next = inTopic[i + 1];
   const { t: _t, ...ex } = e.ex;
   return (
-    <div className="lesson-wrap" style={{ '--lc': e.color } as CSSProperties}>
+    <div className="lesson-wrap single" style={{ '--lc': e.color } as CSSProperties}>
       <article className="lesson ex-workspace">
         <header className="part-head">
           <div className="crumb">
             <Link href="/practice">Practice</Link> <ChevronRight size={13} /> <Link href={`/learn/${e.lessonId}`}>{e.lessonTitle}</Link>
             <ChevronRight size={13} /> Exercise {i + 1} of {inTopic.length}
           </div>
+          <h1>{e.ex.title}</h1>
           <p className="muted small"><Link href={e.lessonHref}><BookOpen size={13} /> See it in the lesson: {e.partTitle}</Link></p>
         </header>
         <ExerciseBlock {...ex} />
-      </article>
       <nav className="pager" aria-label="Exercises">
         {prev ? (
           <Link href={prev.href} className="pager-card">
@@ -53,6 +53,7 @@ export default async function ExercisePage({ params }: Params) {
           <ArrowRight size={18} className="pager-arrow" />
         </Link>
       </nav>
+      </article>
     </div>
   );
 }

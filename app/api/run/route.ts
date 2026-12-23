@@ -7,8 +7,8 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
 /** Which runner executes code, so the editor can tell learners where their code goes. */
-export function GET() {
-  return Response.json(runnerInfo(), { headers: { 'cache-control': 'no-store' } });
+export async function GET() {
+  return Response.json(await runnerInfo(), { headers: { 'cache-control': 'no-store' } });
 }
 
 export async function POST(req: Request) {

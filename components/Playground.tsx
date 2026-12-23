@@ -6,6 +6,7 @@ import { ArrowLeft, Bug, Calculator, Cpu, Files, FolderOpen, Footprints, History
 import { CodeEditor, Highlighted } from './CodeEditor';
 import { TraceView, type TraceData } from './CodeTrace';
 import { ExprLab } from './ExprLab';
+import { Inline } from './Inline';
 import { MULTI_FILE, TEMPLATES } from '@/lib/playgroundTemplates';
 import type { GdbResult, OutFile, RunResult, RunnerInfo, TraceResult } from '@/lib/runner/types';
 
@@ -89,7 +90,7 @@ export function Playground() {
       <header className="pg-head">
         <h1><SquareTerminal size={22} /> Playground</h1>
         {incoming && <Link className="pg-back" href={incoming.back}><ArrowLeft size={14} /> Back to {incoming.title}</Link>}
-        <span className="muted small">{info ? <>Code runs on {info.label}.</> : 'Checking the code runner…'}</span>
+        <span className="muted small">{info ? <>Code runs on {info.label}{info.reachable ? '' : ' (not answering right now)'}.</> : 'Checking the code runner…'}</span>
       </header>
       <div className="pg-modes" role="tablist" aria-label="Playground mode">
         {MODES.map(x => (
@@ -104,7 +105,10 @@ export function Playground() {
       <div className={`pg-body ${showSide && mode !== 'expr' && mode !== 'files' ? 'with-side' : ''}`}>
         <div className="pg-main">
           {unavailable ? (
-            <p className="bit-warn">This mode needs the site&apos;s own runner (gcc and gdb on the server). This deployment compiles with {info?.label}, which runs single files without a debugger. Everything else here works; the step-by-step traces inside the lessons were recorded with gdb and still play.</p>
+            <div className="bit-warn">
+              <p><b>{m.label} is not available on this deployment.</b> {info?.note ?? `It needs the site’s own runner; this deployment uses ${info?.label}.`}</p>
+              <p>Write and run and Expressions work here. The step-by-step traces, memory views and gdb sessions inside the lessons are real recordings made with gcc and gdb when the site was built, and still play.</p>
+            </div>
           ) : mode === 'expr' ? (
             <ExprLab preset="playground" />
           ) : mode === 'files' ? (
@@ -175,7 +179,21 @@ function LiveTrace({ snap, addrs }: { snap: Snapshot; addrs: boolean }) {
   );
 }
 
-/** Several source files compiled and linked together. */
+/** Experiments: each changes the three original files in one way and says what to expect. */
+const BUILD_EXPERIMENTS: { id: string; label: string; expect: string; change: (fs: { name: string; code: string }[]) => { name: string; code: string }[] }[] = [
+  { id: 'no-include', label: 'Forget the #include', expect: 'main.c no longer sees the declarations: the compile step of main.c reports an implicit declaration (a warning in C17 with gcc 13, an error from gcc 14). The other file still compiles.',
+    change: fs => fs.map(f => (f.name === 'main.c' ? { ...f, code: f.code.replace(/#include "calculator\.h"\n/, '') } : f)) },
+  { id: 'no-definition', label: 'Remove a definition', expect: 'Every file compiles (the declaration is still in the header), but the link step fails: undefined reference to `subtract`. Declaring a function is not defining it.',
+    change: fs => fs.map(f => (f.name === 'calculator.c' ? { ...f, code: f.code.replace(/int subtract\(int a, int b\)\n\{[\s\S]*?\n\}\n/, '') } : f)) },
+  { id: 'duplicate', label: 'Define a function twice', expect: 'Both files compile on their own; the linker finds `add` in main.o and in calculator.o: multiple definition of `add`.',
+    change: fs => fs.map(f => (f.name === 'main.c' ? { ...f, code: f.code.replace('int main(void)', 'int add(int a, int b)\n{\n    return a + b;\n}\n\nint main(void)') } : f)) },
+  { id: 'no-header', label: 'Delete the header file', expect: 'The preprocessor cannot find "calculator.h": a fatal error while compiling main.c and calculator.c, before any linking.',
+    change: fs => fs.filter(f => f.name !== 'calculator.h') },
+  { id: 'no-guard', label: 'Include the header twice without a guard', expect: 'Repeating function declarations is allowed, so this still builds. Headers need include guards for definitions such as structure types, which may appear only once per file.',
+    change: fs => fs.map(f => (f.name === 'calculator.h' ? { ...f, code: f.code.replace(/#ifndef CALCULATOR_H\n#define CALCULATOR_H\n\n/, '').replace(/\n#endif\n?$/, '\n') } : f.name === 'main.c' ? { ...f, code: f.code.replace('#include "calculator.h"', '#include "calculator.h"\n#include "calculator.h"') } : f)) },
+];
+
+/** Several source files: each compiled on its own to an object file, then linked, then run. */
 function MultiFile() {
   const [files, setFiles] = useState(MULTI_FILE);
   const [tab, setTab] = useState(0);
@@ -183,18 +201,31 @@ function MultiFile() {
   const [busy, setBusy] = useState(false);
   const [r, setR] = useState<RunResult | null>(null);
   const [ranWith, setRanWith] = useState('');
+  const [experiment, setExperiment] = useState<string | null>(null);
   const sig = useMemo(() => JSON.stringify([files, stdin]), [files, stdin]);
   const f = files[Math.min(tab, files.length - 1)];
   const setCode = (code: string) => setFiles(fs => fs.map((x, i) => (i === tab ? { ...x, code } : x)));
+  const validName = (name: string, except?: number) => /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,40}\.[ch]$/.test(name) && !files.some((x, i) => x.name === name && i !== except);
   function addFile() {
     const name = window.prompt('File name (ending in .c or .h):', 'util.c');
     if (!name) return;
-    if (!/^[A-Za-z0-9_][A-Za-z0-9_.-]{0,40}\.[ch]$/.test(name) || files.some(x => x.name === name)) { window.alert('Use a new name of letters, digits, _ . - ending in .c or .h'); return; }
+    if (!validName(name) || files.length >= 8) { window.alert('Use a new name of letters, digits, _ . - ending in .c or .h (at most 8 files).'); return; }
     setFiles(fs => [...fs, { name, code: name.endsWith('.h') ? '' : '#include <stdio.h>\n' }]); setTab(files.length);
+  }
+  function renameFile(i: number) {
+    const name = window.prompt(`New name for ${files[i].name}:`, files[i].name);
+    if (!name || name === files[i].name) return;
+    if (!validName(name, i)) { window.alert('Use a new name of letters, digits, _ . - ending in .c or .h.'); return; }
+    setFiles(fs => fs.map((x, j) => (j === i ? { ...x, name } : x)));
   }
   function removeFile(i: number) {
     if (files.length === 1 || !window.confirm(`Remove ${files[i].name}?`)) return;
     setFiles(fs => fs.filter((_, j) => j !== i)); setTab(0);
+  }
+  function tryExperiment(id: string) {
+    const x = BUILD_EXPERIMENTS.find(e => e.id === id)!;
+    if (JSON.stringify(files) !== JSON.stringify(MULTI_FILE) && !window.confirm('Start the experiment from the original three files? Your changes here are replaced.')) return;
+    setFiles(x.change(MULTI_FILE)); setTab(0); setR(null); setExperiment(id);
   }
   async function build() {
     setBusy(true);
@@ -204,19 +235,36 @@ function MultiFile() {
     } catch { setR({ stage: 'error', message: 'Could not reach the code runner.' }); }
     setRanWith(sig); setBusy(false);
   }
-  const cmd = `gcc -std=c17 -Wall -Wextra ${files.filter(x => x.name.endsWith('.c')).map(x => x.name).join(' ')} -o prog`;
+  const steps = r && (r.stage === 'compile' || r.stage === 'run') ? r.steps : undefined;
+  const exp = BUILD_EXPERIMENTS.find(e => e.id === experiment);
   return (
     <div className="pg-files">
+      <details className="pg-pipeline">
+        <summary><b>What happens when you press Build and run</b></summary>
+        <ol>
+          <li><b>Preprocessing</b> (per .c file): <code>#include</code> pastes in the header text, macros are replaced, comments removed. A header is never compiled on its own.</li>
+          <li><b>Compilation and assembly</b> (per .c file, <code>gcc -c</code>): the expanded file is checked against the declarations it can see and turned into machine code in an <b>object file</b> (<code>.o</code>). Calls to functions defined elsewhere are left as unresolved references.</li>
+          <li><b>Linking</b> (once): the linker joins the object files and the C library into one executable, matching every reference to exactly one definition. Missing → <i>undefined reference</i>; two → <i>multiple definition</i>.</li>
+          <li><b>Execution</b>: the program runs with your keyboard input.</li>
+        </ol>
+        <p className="small muted">Each step below is the real gcc command for your files and its real output.</p>
+      </details>
       <div className="bv-tabs" role="tablist" aria-label="Files">
         {files.map((x, i) => (
           <span key={x.name} className="pg-tab">
-            <button role="tab" aria-selected={i === tab} className={`chip ${i === tab ? 'on' : ''}`} onClick={() => setTab(i)}>{x.name}</button>
+            <button role="tab" aria-selected={i === tab} className={`chip ${i === tab ? 'on' : ''}`} onClick={() => setTab(i)} onDoubleClick={() => renameFile(i)} title="Double-click to rename">{x.name}</button>
             {files.length > 1 && <button className="ghost pg-tab-x" aria-label={`Remove ${x.name}`} title={`Remove ${x.name}`} onClick={() => removeFile(i)}><X size={12} /></button>}
           </span>
         ))}
         <button className="ghost small" onClick={addFile}><Plus size={13} /> File</button>
-        <button className="ghost small" onClick={() => { if (window.confirm('Restore the original three files?')) { setFiles(MULTI_FILE); setTab(0); setR(null); } }}>Reset</button>
+        <button className="ghost small" onClick={() => renameFile(Math.min(tab, files.length - 1))}>Rename</button>
+        <button className="ghost small" onClick={() => { if (window.confirm('Restore the original three files?')) { setFiles(MULTI_FILE); setTab(0); setR(null); setExperiment(null); } }}>Reset</button>
       </div>
+      <div className="pg-experiments">
+        <span className="small muted">Break the build on purpose:</span>
+        {BUILD_EXPERIMENTS.map(x => <button key={x.id} className={`chip ${experiment === x.id ? 'on' : ''}`} onClick={() => tryExperiment(x.id)}>{x.label}</button>)}
+      </div>
+      {exp && <p className="small pg-expect"><b>What to expect:</b> <Inline text={exp.expect} /></p>}
       <div className="editor pg-file-editor">
         <div className="editor-body">
           <div className="code-scroll"><div className="code-layer">
@@ -226,13 +274,22 @@ function MultiFile() {
         </div>
         <label className="stdin"><span>Keyboard input</span> <small>(stdin)</small><textarea rows={2} value={stdin} onChange={e => setStdin(e.target.value)} /></label>
       </div>
-      <p><button className="run" onClick={build} disabled={busy}><Play size={14} /> {busy ? 'Building…' : 'Build and run'}</button> <code className="small">{cmd}</code></p>
+      <p><button className="run" onClick={build} disabled={busy}><Play size={14} /> {busy ? 'Building…' : 'Build and run'}</button></p>
       {r && <div className="output-region">
         {ranWith !== sig && <p className="ex-stale">The files changed since this build. Build again.</p>}
-        {r.stage === 'compile' && <pre className="terminal">{r.diagnostics}</pre>}
+        {steps && <ol className="pg-steps">
+          {steps.map((st, i) => (
+            <li key={i} className={st.ok ? (st.output ? 'warn' : 'ok') : 'fail'}>
+              <span>{st.ok ? (st.output ? '⚠' : '✓') : '✗'} {st.stage === 'link' ? 'Link' : <>Compile <b>{st.file}</b></>}</span> <code className="small">$ {st.cmd}</code>
+              {st.output && <pre className="terminal">{st.output}</pre>}
+            </li>
+          ))}
+          {r.stage === 'compile' && steps.every(x => x.ok || x.stage === 'compile') && !steps.some(x => x.stage === 'link') && <li className="muted small">Linking was skipped: a file did not compile.</li>}
+          {r.stage === 'run' && <li className="ok">✓ Run <code className="small">$ ./prog</code></li>}
+        </ol>}
+        {r.stage === 'compile' && !steps && <pre className="terminal">{r.diagnostics}</pre>}
         {r.stage === 'error' && <p className="bit-warn">{r.message}</p>}
         {r.stage === 'run' && <>
-          {r.warnings && <pre className="terminal">{r.warnings}</pre>}
           <pre className="terminal">{r.stdout || '(no output)'}{r.stderr && `\n${r.stderr}`}</pre>
           <p className="small muted">exit code {r.exitCode}{r.signal ? `, ${r.signal}` : ''}</p>
         </>}

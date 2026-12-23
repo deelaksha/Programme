@@ -177,7 +177,9 @@ int main(void)
     free(v);
     return 0;
 }`,
-      tests: [{ stdin: '1 2 3\n' }, { stdin: '10 20 30 40 50 60 70 80 90 100 110\n' }, { stdin: '' }],
+      tests: [{ stdin: '1 2 3\n' }, { stdin: '10 20 30 40 50 60 70 80 90 100 110\n' }, { stdin: '' }, { stdin: '7\n' },
+        { stdin: '-5 0 9223372036854775807 -9223372036854775808\n', label: 'negative and extreme long values' },
+        { stdin: '1\n2\n\n3   4\n5', label: 'five numbers over several lines, no final newline' }],
       hints: ['Use the grow-by-doubling pattern from the trace above.', 'Count down with an unsigned index carefully: `for (size_t i = n; i > 0; i--)` and use `v[i - 1]`.'] },
 
     /* ───────────────────────── ownership ───────────────────────── */
@@ -316,7 +318,8 @@ int main(void)
     free(text);
     return 0;
 }`,
-      tests: [{ stdin: 'a bb ccc\n' }, { stdin: 'one\n' }, { stdin: 'x y\n' }],
+      tests: [{ stdin: 'a bb ccc\n' }, { stdin: 'one\n' }, { stdin: 'x y\n' }, { stdin: 'hello world again and again\n' },
+        { stdin: ' lead\n\n  trail  ', label: 'extra whitespace, no final newline' }, { stdin: 'abcdefghijklmnopqrstuvwxyz01234 z\n', label: 'a 31-character word' }],
       hints: ['Allocate room for the terminator: `len + add + 1`.', 'Copy the word with its terminator (`strlen(word) + 1` bytes) and remove the extra fix-ups at the end.', 'Use a temporary for `realloc`, and `free(text)` before returning.'] },
 
     /* ───────────────────────── practice ───────────────────────── */
@@ -362,7 +365,9 @@ int main(void)
     free(m);
     return 0;
 }`,
-      tests: [{ stdin: '2 3\n1 2 3\n4 5 6\n' }, { stdin: '1 1\n42\n' }, { stdin: '3 2\n1 1\n2 2\n3 3\n' }],
+      tests: [{ stdin: '2 3\n1 2 3\n4 5 6\n' }, { stdin: '1 1\n42\n' }, { stdin: '3 2\n1 1\n2 2\n3 3\n' }, { stdin: '2 2\n-1 -2\n-3 4\n' },
+        { stdin: '1 4\n1 2 3 4\n', label: 'one row' }, { stdin: '4 1\n1\n2\n3\n4\n', label: 'one column' },
+        { stdin: '2 1\n2147483647\n2147483647\n', label: 'a column sum larger than INT_MAX' }],
       hints: ['`calloc((size_t)rows * cols, sizeof *m)` gives a zeroed block.', 'Element (r, c) of a row-major matrix is at index `r * cols + c`, exactly how a 2-D array is laid out ([[arrays-2d]]).'] },
     { t: 'exercise', id: 'dynmem-ex-strdup', kind: 'complete', level: 'easy', title: 'Write your own string duplicate function',
       task: 'Complete `dup_string`: allocate exactly enough memory for a copy of `s` (its characters plus the terminating `\\0`), copy the string into it and return it, or return `NULL` if `malloc` fails. `main` reads one word, upper-cases the copy and prints `original WORD, copy COPY`, so for `hello` it prints `original hello, copy HELLO`. With no word it prints `invalid input`.',
@@ -428,7 +433,32 @@ int main(void)
     free(copy);
     return 0;
 }`,
-      tests: [{ stdin: 'hello\n', label: 'typical' }, { stdin: 'a\n', label: 'one character' }, { stdin: 'MiXed_42\n', label: 'mixed case and digits' }, { stdin: '', label: 'no word' }],
+      tests: [{ stdin: 'hello\n', label: 'typical' }, { stdin: 'a\n', label: 'one character' }, { stdin: 'MiXed_42\n', label: 'mixed case and digits' }, { stdin: '', label: 'no word' },
+        { stdin: '  two words', label: 'leading spaces, only the first word is read' },
+        { stdin: 'hello\n\nA1 b2\n', fn: true, label: 'dup_string on a word, an empty string and a string with a space' }],
+      harness: `#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+int main(void)
+{
+    char line[100];
+    while (fgets(line, sizeof line, stdin) != NULL) {
+        line[strcspn(line, "\\n")] = '\\0';
+        char *copy = dup_string(line);
+        if (copy == NULL) {
+            printf("dup_string(\\"%s\\") returned NULL\\n", line);
+            continue;
+        }
+        int separate = copy != line;
+        if (separate && copy[0] != '\\0')
+            copy[0] = '*';
+        printf("dup_string(\\"%s\\") -> \\"%s\\" (length %zu), separate block: %s\\n", line, copy, strlen(copy), separate ? "yes" : "no");
+        if (separate)
+            free(copy);
+    }
+    return 0;
+}
+`,
       hints: ['`strlen` does not count the terminator: allocate `strlen(s) + 1` bytes.', '`memcpy(copy, s, len + 1)` (or `strcpy`) copies the characters and the `\\0`.'],
       explain: 'The copy lives on the heap, independent of `word`, so changing it leaves the original alone. Ownership passes to the caller, which frees it.' },
     { t: 'exercise', id: 'dynmem-ex-grow', kind: 'modify', level: 'medium', title: 'Replace a fixed array with one that grows',

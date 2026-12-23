@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, Clock, Code2, FlaskConical, Info, Layers, Lightbulb, ListChecks, MousePointerClick, Play, Table2, Target, TriangleAlert, Trophy, Zap } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bookmark, BookOpen, Check, ChevronRight, Clock, Code2, FlaskConical, Info, Layers, Lightbulb, ListChecks, MousePointerClick, Play, Table2, Target, TriangleAlert, Trophy, Zap } from 'lucide-react';
 import { EXPECTED, EXPECTED_META } from '@/lib/expected';
 import { LESSONS, type Block, type Lesson } from '@/lib/lessons';
 import { courseStats, exampleNumbers, isPageDone, lessonParts, lessonStats, pageStatus, partHref, partKey, readingMinutes, sectionsOf, type Part } from '@/lib/parts';
@@ -213,6 +213,7 @@ export function PartView({ lesson, partSlug }: { lesson: Lesson; partSlug: strin
             <span className="part-icon"><LessonIcon name={lesson.icon} size={14} /></span>
             <Link href={`/learn/${lesson.id}`}>{lesson.title}</Link>
             <ChevronRight size={13} /> {part.section} <ChevronRight size={13} /> Page {pi + 1} of {parts.length}
+            <BookmarkButton href={partHref(lesson.id, part.slug)} title={`${part.kind === 'intro' ? lesson.title : part.title} · ${lesson.title}`} />
           </div>
           <h1>{part.kind === 'intro' ? lesson.title : part.title}</h1>
           {part.kind === 'intro' && <p className="tagline">{lesson.tagline}</p>}
@@ -298,6 +299,17 @@ function AdvancedNote({ lesson, parts, pi }: { lesson: Lesson; parts: Part[]; pi
           {resume && <>The main path continues at <Link href={partHref(lesson.id, resume.slug)}>{resume.title}</Link>.</>}</p>
       </div>
     </aside>
+  );
+}
+
+/** Bookmarks this page; the list is on the progress page. */
+function BookmarkButton({ href, title }: { href: string; title: string }) {
+  const prog = useProgress();
+  const on = prog.bookmarks.some(b => b.href === href);
+  return (
+    <button className={`bookmark-btn ${on ? 'on' : ''}`} onClick={() => progress.toggleBookmark(href, title)} aria-pressed={on} title={on ? 'Remove the bookmark' : 'Bookmark this page'}>
+      <Bookmark size={14} fill={on ? 'currentColor' : 'none'} /> <span className="lbl">{on ? 'Bookmarked' : 'Bookmark'}</span>
+    </button>
   );
 }
 
