@@ -20,6 +20,11 @@ export const CATALOG: Catalog = {
           body: [
             { t: 'p', text: 'You cannot press Enter inside a string literal, so C gives you `\\n`. The two characters you type, a backslash and an `n`, become **one** character in the program: the line feed, code 10.' },
             { t: 'p', text: '`printf` does not add a newline for you. If you leave off the final `\\n`, the next output (or your shell prompt) continues on the same line.' },
+            { t: 'sub', text: 'What the compiler does with an escape', id: 'escape-translation' },
+            { t: 'p', text: 'Escape sequences exist only in your source code. While compiling, gcc reads each character or string literal and replaces every backslash sequence with the single byte it stands for: `"a\\nb"` becomes the 3 bytes 97, 10, 98. For a string it then adds a terminating `\\0` ([[esc:null-char]]) and places the bytes in the program\'s read-only data ([[esc:string-literal]]). When the program runs there is no backslash left anywhere: printf just sees the byte 10.' },
+            { t: 'sub', text: 'What the terminal does with byte 10' },
+            { t: 'p', text: 'printf puts the byte into stdout\'s buffer. When stdout is a terminal it is line-buffered, so the `\\n` also makes the C library hand the finished line to the operating system ([[streams-buffers]]). The kernel\'s terminal driver (the *tty*) then translates on the way out: with its default `onlcr` setting it turns byte 10 into 13, 10 (carriage return, line feed), so the cursor goes back to column 0 **and** down one row. Without that translation each new line would start below the end of the previous one, like a staircase.' },
+            { t: 'p', text: 'Redirect the output to a file and no tty is involved: the file gets exactly one byte, 0x0A, per newline, which is the Linux text-file line ending. On Windows the C library itself writes `\\r\\n` for each `\\n` to a file opened in text mode. Input works the other way round: pressing Enter sends 13, the tty\'s `icrnl` setting turns it into 10, and your program reads `\\n`. [[fn:fgets]] keeps that `\\n` in its buffer, as the edge example below shows.' },
             { t: 'table', head: ['Write', 'Prints', 'Code'], rows: [
               ['`"a\\nb"`', 'a, then b on the next line', '10'],
               ['`"\\n\\n"`', 'two line breaks (one blank line)', '10, 10'],
@@ -42,7 +47,7 @@ int main(void)
 }
 `, tryThis: ['Remove the \\n after Done and see where the next line ends up.', 'Print all three fruit names with a single printf call.'] },
             { t: 'note', tone: 'warn', title: 'Forward slash does not work', text: '`/n` is just a slash and the letter n. The escape always uses a **backslash** `\\`.' },
-            { t: 'example', edge: true, title: 'Why does "Ana" not equal "Ana"?', explain: '`fgets` keeps the Enter key: the buffer holds `Ana` plus a `\\n` (code 10), so `strlen` is 4 and `strcmp` with `"Ana"` is not 0. Cutting the string at the first `\\n` with `strcspn` fixes the comparison.',
+            { t: 'example', edge: true, title: 'Why does "Ana" not equal "Ana"?', explain: '[[fn:fgets]] keeps the Enter key: the buffer holds `Ana` plus a `\\n` (code 10), so `strlen` is 4 and `strcmp` with `"Ana"` is not 0. Cutting the string at the first `\\n` with `strcspn` fixes the comparison.',
               code: `#include <stdio.h>
 #include <string.h>
 
@@ -83,6 +88,7 @@ int main(void)
           facts: [['Meaning', 'horizontal tab'], ['ASCII code', '9'], ['Hex', '0x09']],
           body: [
             { t: 'p', text: '`\\t` inserts one tab character. A terminal shows it by moving the cursor to the next **tab stop**, normally at columns 8, 16, 24 and so on. That makes quick columns easy, as long as every entry is shorter than 8 characters.' },
+            { t: 'p', text: 'Inside: the compiler stores `\\t` as the single byte 9 ([[escape-translation]]). The tty normally passes it to the terminal unchanged. The terminal keeps a list of tab stops (every 8 columns unless changed, for example with the `tabs` command) and moves the cursor right to the next one, without writing anything over the cells it skips. In a file the byte stays a single 9, and each program that displays the file picks its own tab width; many editors use 4.' },
             { t: 'table', head: ['Write', 'Prints', 'Code'], rows: [
               ['`"a\\tb"`', 'a, spaces up to column 8, then b', '9'],
               ['`\'\\t\'`', 'one tab character', '9'],
@@ -145,6 +151,7 @@ int main(void)
           facts: [['Meaning', 'backslash'], ['ASCII code', '92'], ['Hex', '0x5C']],
           body: [
             { t: 'p', text: 'Because the backslash starts every escape, a lone `\\` in a string would swallow the next character. To get one real backslash you write two: `\\\\`. The compiler stores just one.' },
+            { t: 'p', text: 'Inside: when the compiler scans a literal, a backslash means "the next character is special". `\\\\` is the escape for "a real backslash", stored as the single byte 92 ([[escape-translation]]). The terminal draws byte 92 as `\\`; it has no special meaning there. The last edge example below is a different, earlier step: a backslash at the end of a source line joins the two lines before the code is even split into tokens, so it works outside strings too.' },
             { t: 'table', head: ['Write', 'Prints', 'Code'], rows: [
               ['`"C:\\\\temp"`', 'C:\\temp', '92'],
               ['`\'\\\\\'`', 'one backslash', '92'],
@@ -210,6 +217,7 @@ World";
           facts: [['Meaning', 'single quote'], ['ASCII code', '39'], ['Hex', '0x27']],
           body: [
             { t: 'p', text: 'Character literals are wrapped in single quotes, so the quote itself needs an escape: `\'\\\'\'`. Inside a **string** the single quote is harmless and needs no backslash, although `\\\'` is still allowed there.' },
+            { t: 'p', text: 'This escape exists only for the compiler: a character constant runs from one `\'` to the next `\'` that is not escaped, so a quote inside it must be marked. After translation it is the ordinary byte 39 ([[escape-translation]]), and the terminal prints it like any letter.' },
             { t: 'table', head: ['Write', 'Prints', 'Code'], rows: [
               ['`\'\\\'\'`', '\'', '39'],
               ['`"It\'s"`', 'It\'s', '39'],
@@ -273,6 +281,7 @@ int main(void)
           facts: [['Meaning', 'double quote'], ['ASCII code', '34'], ['Hex', '0x22']],
           body: [
             { t: 'p', text: 'A string literal ends at the next `"`, so a quote *inside* the text must be written `\\"`. As a character literal it needs no escape: `\'"\'` works.' },
+            { t: 'p', text: 'Inside: when the compiler splits the source into tokens, a string literal runs from `"` to the next `"` that has no backslash in front. `\\"` tells it "this quote is part of the text"; the compiler stores the byte 34 ([[escape-translation]]) and the terminal draws a plain `"`.' },
             { t: 'table', head: ['Write', 'Prints', 'Code'], rows: [
               ['`"say \\"hi\\""`', 'say "hi"', '34'],
               ['`\'"\'`', '"', '34'],
@@ -335,6 +344,7 @@ int main(void)
           body: [
             { t: 'p', text: '`\\0` is the character with value 0. C strings have no stored length; instead every string literal gets a hidden `\\0` at the end, and functions like `printf` and `strlen` stop when they reach it.' },
             { t: 'p', text: 'That is why `"Hi"` takes **3** bytes: `H`, `i` and `\\0`. If you put a `\\0` in the middle, the string effectively ends there.' },
+            { t: 'p', text: 'Inside: the compiler stores `\\0` as the byte 0, and it adds one more 0 to the end of every string literal by itself ([[escape-translation]]). Neither normally reaches the terminal, because `%s` and `puts` stop at that byte without printing it ([[fmt:s]]). If you do send a 0 byte, for example with `putchar(0)`, terminals ignore it: nothing is drawn and the cursor stays put. In a file it is a real byte: `cat` shows nothing for it, while `od -c` shows `\\0`.' },
             { t: 'table', head: ['Write', 'Bytes stored', 'strlen'], rows: [
               ['`"Hi"`', '72 105 0', '2'],
               ['`""`', '0', '0'],
@@ -398,6 +408,7 @@ int main(void)
           body: [
             { t: 'p', text: '`\\r` returns the cursor to column 1 **without** moving down. Anything printed after it overwrites what was already on that line. The name comes from typewriters, where the carriage slid back to the left edge.' },
             { t: 'p', text: 'On its own it is mostly used for progress bars. Paired with a newline as `\\r\\n` (CR LF), it is the line ending of Windows text files and of internet protocols like HTTP.' },
+            { t: 'p', text: 'Inside: the compiler stores the byte 13 ([[escape-translation]]). The tty passes 13 straight through (its `onlcr` translation only touches byte 10, see [[esc:newline]]), and the terminal moves the cursor to column 0 of the same row. Nothing is erased: the next characters simply overwrite the cells under the cursor. On input the tty turns the 13 sent by the Enter key into 10, so a program reading the keyboard never sees `\\r`. It meets one only in bytes that come from a file or a network connection, such as a text file written on Windows.' },
             { t: 'table', head: ['Write', 'Terminal shows', 'Codes'], rows: [
               ['`"12345\\rAB"`', 'AB345', '13'],
               ['`"line\\r\\n"`', 'line, then a new line', '13, 10'],
@@ -476,6 +487,7 @@ int main(void)
           body: [
             { t: 'p', text: '`\\a` (alert) asks the terminal to beep or flash. It prints nothing visible. `\\b` (backspace) moves the cursor one column left, so the next character overwrites the previous one. Neither erases anything by itself.' },
             { t: 'p', text: 'Both are old teletype controls. Many web consoles and IDEs ignore them, so a terminal is the place to see their effect.' },
+            { t: 'p', text: 'Inside: the compiler stores the bytes 7 and 8 ([[escape-translation]]). Byte 7 makes a terminal emulator play its bell sound or flash the window (a *visual bell*), depending on its settings; the cursor does not move and nothing is drawn. Byte 8 moves the cursor one column left; at column 0 most terminals do nothing. To erase a character on screen a program sends three bytes, `\\b \\b`: left, overwrite with a space, left again. That is exactly what the tty itself echoes when you press Backspace while typing a line of input: it removes the last character from the line it is collecting and sends `\\b \\b` to the screen.' },
             { t: 'table', head: ['Write', 'Terminal shows', 'Code'], rows: [
               ['`"abc\\b\\bX"`', 'aXc', '8'],
               ['`"Ding\\a"`', 'Ding (plus a beep)', '7'],
@@ -543,6 +555,7 @@ int main(void)
           facts: [['Meaning', 'byte by hex value'], ['Example', '\\x41 is A'], ['Digits', '1 or more hex']],
           body: [
             { t: 'p', text: '`\\x` followed by hex digits gives the character with that code. `\\x41` is 65, the letter `A`; `\\x0A` is the same as `\\n`. It lets you write bytes that have no letter escape.' },
+            { t: 'p', text: 'Inside: the compiler reads hex digits after `\\x` for as long as they continue, computes the value (4 bits per digit, [[hexadecimal]]), and stores it as one byte ([[escape-translation]]). The value must fit in an `unsigned char`, 0 to 255; for something like `"\\x141"` gcc reports "hex escape sequence out of range". The terminal then receives any byte you like. Bytes 32 to 126 are printable ASCII. Byte 27 (`\\x1B`, ESC) is special: it tells the terminal that a command follows, so `"\\x1B[31m"` switches the text colour to red instead of printing anything.' },
             { t: 'table', head: ['Write', 'Prints', 'Code'], rows: [
               ['`"\\x48\\x69"`', 'Hi', '72, 105'],
               ['`\'\\x41\'`', 'A', '65'],
@@ -605,6 +618,7 @@ int main(void)
           body: [
             { t: 'p', text: 'A backslash followed by up to three octal digits (0 to 7) gives the character with that code. `\\101` is 1×64 + 0×8 + 1 = 65, the letter `A`. The familiar `\\0` is just the shortest octal escape.' },
             { t: 'p', text: 'Unlike `\\x`, an octal escape stops after three digits, so `"\\1012"` is `A` followed by `2`.' },
+            { t: 'p', text: 'Inside: the compiler takes at most three octal digits after the backslash, each worth 3 bits, and stores the value as one byte ([[escape-translation]]). Three digits can reach `\\777` = 511, more than a byte holds, so anything above `\\377` (255) is out of range. `\\033` is the same ESC byte, 27, as `\\x1B`, and the terminal treats it the same way ([[esc:hex-escape]]).' },
             { t: 'table', head: ['Write', 'Prints', 'Code'], rows: [
               ['`"\\101\\102"`', 'AB', '65, 66'],
               ['`\'\\60\'`', '0 (the digit)', '48'],
@@ -673,6 +687,23 @@ int main(void)
           body: [
             { t: 'p', text: 'Digits with no prefix and no suffix form a **decimal integer literal**. Its type is `int` when the value fits (up to 2147483647 with a 4-byte int). A bigger value automatically gets a larger type such as `long`.' },
             { t: 'p', text: 'A literal is never negative: `-42` is the literal `42` with the minus operator applied.' },
+            { t: 'sub', text: 'How the compiler picks a literal\'s type', id: 'literal-types' },
+            { t: 'p', text: 'The compiler computes the literal\'s value exactly, then walks down a list of types and takes the **first** one that can hold it ([[size-and-range]]). Which list it uses depends on how you spelled the literal. If no type in the list fits, it is an error.' },
+            { t: 'table', head: ['Spelling', 'Candidate types, in order'], rows: [
+              ['decimal, no suffix', 'int, long, long long'],
+              ['hex, octal or binary, no suffix', 'int, unsigned int, long, unsigned long, long long, unsigned long long'],
+              ['`u` (any base)', 'unsigned int, unsigned long, unsigned long long'],
+              ['decimal + `l`', 'long, long long'],
+              ['hex/octal + `l`', 'long, unsigned long, long long, unsigned long long'],
+              ['decimal + `ll`', 'long long'],
+              ['hex/octal + `ll`', 'long long, unsigned long long'],
+              ['`ul` / `ull` (any base)', 'unsigned long, unsigned long long / unsigned long long'],
+            ] },
+            { t: 'p', text: 'On gcc / x86-64 Linux `int` is 4 bytes and `long` is 8, so `2147483647` is an `int` and `2147483648` is a `long`. Note that a decimal literal without `u` never becomes unsigned, while a hex one can ([[esc:hex-literal]]). Floating literals follow simpler rules: no suffix means `double`, `f` means `float`, `L` means `long double` ([[esc:double-literal]]).' },
+            { t: 'sub', text: 'How the value is stored' },
+            { t: 'p', text: 'The value becomes the bits of its type: [[binary]] place values, and [[twos-complement]] when an expression makes it negative. A small constant usually does not even get its own place in memory: gcc puts it inside the machine instruction. `int x = 42;` compiles to an instruction whose bytes end in `2a 00 00 00`, which is 42 as a 4-byte little-endian `int` ([[endianness]]).' },
+            { t: 'sub', text: 'Why the type matters' },
+            { t: 'p', text: 'The types of the operands decide how the arithmetic is done, before the result is stored anywhere. `7 / 2` is integer division, 3 ([[integer-division]]). `2147483647 + 1` overflows an `int` ([[signed-overflow]]) even if you store the result in a `long long`. A suffix ([[esc:long-suffix]], [[esc:unsigned-suffix]]) or a decimal point ([[esc:double-literal]]) is how you pick a different type.' },
             { t: 'table', head: ['Literal', 'Type', 'Value'], rows: [
               ['`42`', 'int', '42'],
               ['`-42`', 'int (minus applied)', '-42'],
@@ -707,7 +738,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Print sizeof -2147483647 and explain why it is 4.'] },
-            { t: 'example', edge: true, title: 'Which way does -7 / 2 round?', explain: 'Integer division throws away the fraction **towards zero**, so `7 / 2` is 3 and `-7 / 2` is -3 (not -4). The remainder takes the sign of the left operand: `-7 % 2` is -1, which is why `n % 2 == 1` misses negative odd numbers.',
+            { t: 'example', edge: true, title: 'Which way does -7 / 2 round?', explain: 'Integer division throws away the fraction **towards zero** ([[integer-division]]), so `7 / 2` is 3 and `-7 / 2` is -3 (not -4). The remainder takes the sign of the left operand: `-7 % 2` is -1, which is why `n % 2 == 1` misses negative odd numbers.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -731,6 +762,7 @@ int main(void)
           facts: [['Type', 'unsigned int'], ['Value', '42'], ['sizeof', '4 bytes'], ['printf', '%u']],
           body: [
             { t: 'p', text: 'Adding `u` or `U` makes the literal `unsigned int`: no negative values, but room up to 4294967295. Arithmetic with it is unsigned too, so going below zero wraps around to a huge number.' },
+            { t: 'p', text: 'Inside: `u` switches the compiler to the list of unsigned types ([[literal-types]]): `unsigned int`, then `unsigned long`, then `unsigned long long`. For a value like 42 the stored bits are the same as without the `u` ([[unsigned-representation]]); what changes is how every operation on it behaves. Comparisons and divisions become unsigned, results wrap modulo 2³² ([[unsigned-wraparound]]), and an `int` mixed with it is converted to unsigned first ([[usual-arithmetic-conversions]], [[signed-unsigned-compare]]).' },
             { t: 'table', head: ['Literal', 'Type', 'Value'], rows: [
               ['`42u`', 'unsigned int', '42'],
               ['`4000000000u`', 'unsigned int', '4000000000'],
@@ -787,6 +819,7 @@ int main(void)
           body: [
             { t: 'p', text: '`42L` is a `long` and `42LL` is a `long long`. On 64-bit Linux both are 8 bytes; on Windows `long` is only 4. Use a capital `L`, because a small `l` looks like the digit 1.' },
             { t: 'p', text: 'The suffix matters in calculations: the whole expression is done in the widest type present, so one `L` operand is enough to avoid int overflow.' },
+            { t: 'p', text: 'Inside: the suffix shortens the compiler\'s list of candidate types ([[literal-types]]): `L` starts at `long`, `LL` at `long long`, so the constant is 64 bits wide. In `1000000L * 1000000` the `int` operand is converted to `long` before multiplying ([[usual-arithmetic-conversions]]), and the CPU does a 64-bit multiply. Without the suffix it does a 32-bit multiply; the overflow ([[signed-overflow]]) has already happened by the time the result is widened for storing.' },
             { t: 'table', head: ['Literal', 'Type', 'Value'], rows: [
               ['`42L`', 'long', '42'],
               ['`42LL`', 'long long', '42'],
@@ -850,7 +883,8 @@ int main(void)
           summary: 'A `0x` prefix writes an integer in base 16.',
           facts: [['Type', 'int'], ['Value', '42'], ['sizeof', '4 bytes'], ['printf', '%x / %X']],
           body: [
-            { t: 'p', text: 'After `0x` (or `0X`) the digits are hexadecimal: 0 to 9 and A to F (any case). `0x2A` is 2×16 + 10 = 42. Each hex digit is exactly 4 bits, which makes hex the natural way to write bytes and bit patterns.' },
+            { t: 'p', text: 'After `0x` (or `0X`) the digits are hexadecimal: 0 to 9 and A to F (any case). `0x2A` is 2×16 + 10 = 42. Each hex digit is exactly 4 bits ([[hexadecimal]]), which makes hex the natural way to write bytes and bit patterns.' },
+            { t: 'p', text: 'Inside: the compiler turns the digits into a value and then picks the type from the hex/octal list ([[literal-types]]), which includes **unsigned** types. `0xFFFFFFFF` does not fit in `int` but fits in `unsigned int`, so that is its type, while the same value written in decimal skips the unsigned types and becomes a `long`. The bits stored are identical; how they behave in arithmetic is not, as the edge example shows.' },
             { t: 'table', head: ['Literal', 'Type', 'Value'], rows: [
               ['`0x2A`', 'int', '42'],
               ['`0xFF`', 'int', '255'],
@@ -910,6 +944,7 @@ int main(void)
           facts: [['Type', 'int'], ['Value', '42'], ['sizeof', '4 bytes'], ['printf', '%o']],
           body: [
             { t: 'p', text: 'An integer that starts with `0` is **octal**: digits 0 to 7, each worth a power of 8. `052` is 5×8 + 2 = 42. Each octal digit is exactly 3 bits.' },
+            { t: 'p', text: 'Inside: the compiler sees the leading `0` and reads the remaining digits in base 8 ([[number-systems]]); a digit 8 or 9 is a compile error. The type comes from the same list as hex ([[literal-types]]), and the stored bits are the ordinary [[binary]] form of the value. Note that `0` on its own is, strictly speaking, an octal literal too; it is still zero.' },
             { t: 'table', head: ['Literal', 'Type', 'Value'], rows: [
               ['`052`', 'int', '42'],
               ['`010`', 'int', '8'],
@@ -973,6 +1008,7 @@ int main(void)
           facts: [['Type', 'int'], ['Value', '42'], ['sizeof', '4 bytes'], ['Standard', 'C23 (extension before)']],
           body: [
             { t: 'p', text: 'After `0b` (or `0B`) only 0 and 1 are allowed. `0b101010` is 32 + 8 + 2 = 42. It became official in **C23**; GCC and Clang have accepted it for years and only complain with `-Wpedantic` in older modes.' },
+            { t: 'p', text: 'Inside: this is the one literal that looks exactly like the stored bits ([[binary]]). The compiler reads one bit per digit, and the type comes from the same list as hex and octal ([[literal-types]]). Leading zeros change nothing: `0b00101010` is the same `int` 42, still 32 bits wide in memory.' },
             { t: 'table', head: ['Literal', 'Type', 'Value'], rows: [
               ['`0b101010`', 'int', '42'],
               ['`0b1`', 'int', '1'],
@@ -1036,6 +1072,9 @@ int main(void)
           facts: [['Type', 'double'], ['Value', '3.14 (approx.)'], ['sizeof', '8 bytes'], ['printf', '%f / %g']],
           body: [
             { t: 'p', text: 'Any literal with a decimal point, and no suffix, has type `double`: 8 bytes, about 15 to 17 significant digits. Most decimal fractions cannot be stored exactly in binary, so `3.14` is really the nearest double to 3.14.' },
+            { t: 'sub', text: 'Inside: rounded once, at compile time' },
+            { t: 'p', text: 'The compiler converts your decimal text to the **nearest** double while compiling ([[ieee754]]). For `3.14` that is exactly 3.140000000000000124344978758017532527446746826171875 ([[float-precision]]). x86-64 has no instruction that loads a floating constant directly, so gcc puts those 8 bytes in the program\'s read-only data and loads them with an instruction such as `movsd`. The running program never sees the text `3.14`.' },
+            { t: 'p', text: 'Why it matters: one `double` operand makes the whole operation a floating one ([[usual-arithmetic-conversions]]), which is how `10.0 / 4` avoids [[integer-division]].' },
             { t: 'table', head: ['Literal', 'Type', 'Value'], rows: [
               ['`3.14`', 'double', '3.14000000000000012...'],
               ['`2.`', 'double', '2.0'],
@@ -1104,6 +1143,7 @@ int main(void)
           facts: [['Type', 'float'], ['Value', '3.14 (approx.)'], ['sizeof', '4 bytes'], ['Precision', '~7 digits']],
           body: [
             { t: 'p', text: '`3.14f` (or `3.14F`) is a `float`: half the size of a double, with about 7 significant digits. Without the `f`, a decimal literal is a double, and `float` code then quietly converts back and forth.' },
+            { t: 'p', text: 'Inside: with `f` the compiler rounds the text to the nearest `float`, which has a 24-bit mantissa, instead of the nearest double with 53 bits ([[ieee754]]). That is a different number: `3.14f` is exactly 3.1400001049041748046875, while `3.14` is 3.140000000000000124.... In `f == 3.14` the float is widened to double without any change, so two different values are compared and the answer is no ([[float-comparison]]).' },
             { t: 'table', head: ['Literal', 'Type', 'Value'], rows: [
               ['`3.14f`', 'float', '3.1400001...'],
               ['`3.14`', 'double', '3.1400000000000001...'],
@@ -1168,7 +1208,8 @@ int main(void)
           facts: [['Type', 'long double'], ['Value', '3.14 (approx.)'], ['sizeof', '16 bytes (x86-64)'], ['printf', '%Lf']],
           body: [
             { t: 'p', text: '`3.14L` has type `long double`, the widest floating type. On x86-64 Linux it uses 80-bit extended precision (about 19 digits) padded to 16 bytes; on some other systems it is the same as a double.' },
-            { t: 'p', text: 'Print it with `%Lf` or `%Lg`; a plain `%f` reads the wrong size.' },
+            { t: 'p', text: 'Print it with `%Lf` or `%Lg`; a plain `%f` reads the wrong size ([[fmt:lf-long-double]]).' },
+            { t: 'p', text: 'Inside: with `L` the compiler rounds the text to the nearest long double (64-bit mantissa) and stores it in 16 bytes. Without `L` it rounds to the nearest double first. Widening that double to long double later is exact, but it cannot bring back the bits that were already rounded away ([[widening]]), which is what the first edge example shows.' },
             { t: 'table', head: ['Literal', 'Type', 'Value'], rows: [
               ['`3.14L`', 'long double', '3.14 (~19 digits)'],
               ['`1e-30L`', 'long double', '0.000...001'],
@@ -1229,6 +1270,7 @@ int main(void)
           facts: [['Type', 'double'], ['Value', '1000000.0'], ['sizeof', '8 bytes'], ['printf', '%e / %g']],
           body: [
             { t: 'p', text: '`e` (or `E`) means "times ten to the power of". `1e6` is one million, `2.5e-3` is 0.0025. Even with no decimal point, an exponent makes the literal a `double`, not an int.' },
+            { t: 'p', text: 'Inside: the compiler computes mantissa × 10^exponent exactly and rounds once to the nearest double ([[ieee754]]). `1e6` happens to be exact; `1e-1` is the same inexact value as `0.1`. Because the result is a double, `1e3 / 7` is a floating division, not [[integer-division]], as the first edge example shows.' },
             { t: 'table', head: ['Literal', 'Type', 'Value'], rows: [
               ['`1e6`', 'double', '1000000'],
               ['`2.5e-3`', 'double', '0.0025'],
@@ -1287,7 +1329,8 @@ int main(void)
           facts: [['Type', 'int (in C)'], ['Value', '65'], ['sizeof', '4 bytes'], ['printf', '%c / %d']],
           body: [
             { t: 'p', text: 'A character in single quotes is a **number**: its code in the character set. `\'A\'` is 65, `\'a\'` is 97, `\'0\'` is 48. In C its type is `int` (in C++ it is `char`), and it usually gets stored in a `char` variable.' },
-            { t: 'p', text: 'Because characters are numbers you can do arithmetic on them: `\'A\' + 1` is `\'B\'`, and `\'7\' - \'0\'` is the value 7.' },
+            { t: 'p', text: 'Because characters are numbers you can do arithmetic on them: `\'A\' + 1` is `\'B\'`, and `\'7\' - \'0\'` is the value 7 ([[char-is-a-number]]).' },
+            { t: 'p', text: 'Inside: the compiler looks up the character\'s code ([[ascii]]) and the literal simply is that `int`: `\'A\'` and `65` produce identical machine code. Escapes are translated the same way as in strings ([[escape-translation]]), so `\'\\n\'` is 10. Stored into a `char` the value takes 1 byte, and whether a byte above 127 reads back as negative depends on [[char-signedness]].' },
             { t: 'table', head: ['Literal', 'Type', 'Value'], rows: [
               ['`\'A\'`', 'int', '65'],
               ['`\'0\'`', 'int', '48'],
@@ -1351,6 +1394,9 @@ int main(void)
           facts: [['Type', 'char[3]'], ['Value', 'h, i, \\0'], ['sizeof', '3 bytes'], ['printf', '%s']],
           body: [
             { t: 'p', text: 'A string literal is an array of `char` that the compiler stores for the whole run of the program. It always has one extra byte, the `\\0` terminator, so `"hi"` has type `char[3]`.' },
+            { t: 'sub', text: 'Inside: built at compile time, kept in read-only memory' },
+            { t: 'p', text: 'The compiler translates the escapes ([[escape-translation]]), appends the `\\0` ([[esc:null-char]]), and places the bytes in the read-only data section of the program (`.rodata` on gcc / Linux). When the program starts, the operating system maps that section into memory **without** write permission. Using the literal in an expression gives the address of its first byte ([[memory-addresses]]); no copy is made.' },
+            { t: 'p', text: 'Read-only really means read-only: writing into a literal makes the CPU fault, and Linux stops the program with a segmentation fault. `char s[] = "hi";` is different: it makes a writable copy of the 3 bytes in the array `s`.' },
             { t: 'p', text: 'You can copy it into your own array (`char s[] = "hi";`) and change that copy, or point at it (`const char *p = "hi";`) and only read it.' },
             { t: 'table', head: ['Literal', 'Type', 'sizeof'], rows: [
               ['`"hi"`', 'char[3]', '3'],
@@ -1423,6 +1469,7 @@ int main(void)
           body: [
             { t: 'p', text: 'If two string literals appear side by side with only spaces or newlines between them, the compiler glues them into a single literal. `"a" "b"` is exactly the same as `"ab"`, with one `\\0` at the end.' },
             { t: 'p', text: 'This only works for literals in the source. To join strings at run time you need `strcat` or `snprintf`.' },
+            { t: 'p', text: 'Inside: joining is one of the compiler\'s early translation steps. It happens after each piece\'s escapes have been translated ([[escape-translation]]) and before the code is compiled, so the result is one literal with a single `\\0` at the end. The last edge example shows why the order matters.' },
             { t: 'table', head: ['Literal', 'Type', 'Value'], rows: [
               ['`"a" "b"`', 'char[3]', '"ab"'],
               ['`"Hello, " "world"`', 'char[13]', '"Hello, world"'],

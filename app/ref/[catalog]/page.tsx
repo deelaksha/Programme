@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import { Inline } from '@/components/Inline';
 import { LessonIcon } from '@/components/icons';
 import { CATALOGS, findCatalog, flatItems, itemHref } from '@/lib/catalog';
+import { plainText } from '@/lib/slug';
 
 type Params = { params: Promise<{ catalog: string }> };
 
@@ -26,7 +27,7 @@ export default async function CatalogPage({ params }: Params) {
         <span className="types-hero-icon"><LessonIcon name={c.icon} size={30} /></span>
         <div>
           <h1>{c.title}</h1>
-          <p>{flatItems(c).length} cards, each opening its own page with an explanation, real-world uses and a runnable example. {c.blurb}</p>
+          <p>{plainText(c.blurb)} Each of the {flatItems(c).length} cards opens its own page with the details and a runnable example.</p>
         </div>
       </header>
 
@@ -35,13 +36,13 @@ export default async function CatalogPage({ params }: Params) {
           <div className="type-family-head">
             <h2>{f.title}</h2>
             <span>{f.items.length}</span>
-            <p>{f.blurb}</p>
+            <p><Inline text={f.blurb} /></p>
           </div>
           <div className="type-grid">
             {f.items.map(it => (
               <Link key={it.slug} href={itemHref(c.id, it.slug)} className="type-tile cat-tile">
                 <code className="tt-name">{it.name}</code>
-                <span className="cat-summary"><Inline text={it.summary} /></span>
+                <span className="cat-summary">{plainText(it.summary)}</span>
                 <dl>
                   {it.facts.slice(0, 3).map(([k, v]) => <Fact key={k} k={k} v={v} />)}
                 </dl>
@@ -56,5 +57,10 @@ export default async function CatalogPage({ params }: Params) {
 }
 
 function Fact({ k, v }: { k: string; v: string }) {
-  return <><dt>{k}</dt><dd><Inline text={v} /></dd></>;
+  return <><dt>{k}</dt><dd>{plainCode(v)}</dd></>;
+}
+
+/** A fact as plain text, keeping `code` spans styled (no links: the whole card is already a link). */
+function plainCode(v: string) {
+  return plainText(v.replace(/`/g, '\u0000')).split('\u0000').map((t, i) => (i % 2 ? <code key={i}>{t}</code> : t));
 }

@@ -3,10 +3,18 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Boxes, Check, ChevronRight, Cpu, Menu } from 'lucide-react';
+import { Check, ChevronRight, Cpu, LayoutGrid, Menu } from 'lucide-react';
 import { LESSONS } from '@/lib/lessons';
 import { CATALOGS, catalogHref } from '@/lib/catalog';
 import { LessonIcon } from './icons';
+
+/** Reference card sets that belong to one lesson: shown under that lesson instead of in the Reference list. */
+const LESSON_REF: Record<string, { href: string; label: string }[]> = {
+  headers: [{ href: catalogHref('headers'), label: 'All header file cards' }],
+  'types-overview': [{ href: '/types', label: 'All data type cards' }, { href: catalogHref('format-specifiers'), label: 'Format specifier cards' }],
+  variables: [{ href: catalogHref('escapes-literals'), label: 'Escape & literal cards' }],
+};
+const NESTED = Object.values(LESSON_REF).flat().map(r => r.href);
 
 export function Sidebar() {
   const path = usePathname();
@@ -46,17 +54,6 @@ export function Sidebar() {
           <div className="progress"><span style={{ width: `${(done.size / LESSONS.length) * 100}%` }} /></div>
           <small>A lesson counts as done once you run one of its examples.</small>
         </div>
-        <div className="side-ref">
-          <div className="side-title">Reference cards</div>
-          <Link href="/types" className={`side-ref-link ${path === '/types' ? 'on' : ''}`} style={{ ['--lc' as string]: '#0ca678' }}>
-            <span className="side-ref-icon"><Boxes size={14} /></span>Data types
-          </Link>
-          {CATALOGS.map(c => (
-            <Link key={c.id} href={catalogHref(c.id)} className={`side-ref-link ${path.startsWith(catalogHref(c.id)) ? 'on' : ''}`} style={{ ['--lc' as string]: c.color }}>
-              <span className="side-ref-icon"><LessonIcon name={c.icon} size={14} /></span>{c.title}
-            </Link>
-          ))}
-        </div>
         <div className="side-title tree-label">Lessons</div>
         <nav className="tree">
           {groups.map((g, gi) => {
@@ -83,6 +80,11 @@ export function Sidebar() {
                             {done.has(l.id) ? <Check size={15} strokeWidth={3} className="side-check" aria-label="done" />
                               : visited.has(l.id) ? <span className="side-dot" title="Opened, not run yet" /> : null}
                           </Link>
+                          {LESSON_REF[l.id]?.map(r => (
+                            <Link key={r.href} href={r.href} className={`side-sub ${path.startsWith(r.href) ? 'on' : ''}`}>
+                              <LayoutGrid size={13} /> {r.label}
+                            </Link>
+                          ))}
                         </div>
                       );
                     })}
@@ -92,6 +94,14 @@ export function Sidebar() {
             );
           })}
         </nav>
+        <div className="side-ref">
+          <div className="side-title">Reference</div>
+          {CATALOGS.filter(c => !NESTED.includes(catalogHref(c.id))).map(c => (
+            <Link key={c.id} href={catalogHref(c.id)} className={`side-ref-link ${path.startsWith(catalogHref(c.id)) ? 'on' : ''}`} style={{ ['--lc' as string]: c.color }}>
+              <span className="side-ref-icon"><LessonIcon name={c.icon} size={14} /></span>{c.title}
+            </Link>
+          ))}
+        </div>
         <div className="side-foot"><Cpu size={15} /><span>Code is compiled with <b>gcc -std=c17</b></span></div>
       </aside>
     </>

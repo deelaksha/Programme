@@ -5,8 +5,10 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, Clock, Code2, FlaskConical, Info, Layers, Lightbulb, ListChecks, MousePointerClick, Play, Target, TriangleAlert, Trophy, Zap } from 'lucide-react';
 import { EXPECTED } from '@/lib/expected';
 import { LESSONS, type Block, type Lesson } from '@/lib/lessons';
-import { lessonParts, partHref, partKey } from '@/lib/parts';
+import { lessonParts, partHref, partKey, readingMinutes } from '@/lib/parts';
+import { plainText, slug } from '@/lib/slug';
 import { CodeBlock, CodeEditor } from './CodeEditor';
+import { ConceptChips } from './ConceptChips';
 import { LessonIcon } from './icons';
 import { Inline } from './Inline';
 import { TypeCard } from './TypeCard';
@@ -69,7 +71,7 @@ export function LessonHub({ lesson }: { lesson: Lesson }) {
             <p className="tagline">{lesson.tagline}</p>
             <div className="meta-chips">
               <span><Layers size={15} /> {parts.length} short pages</span>
-              <span><Clock size={15} /> {lesson.minutes} min</span>
+              <span><Clock size={15} /> {readingMinutes(lesson)} min</span>
               <span><Code2 size={15} /> {nExamples} runnable examples</span>
               {nVisuals > 0 && <span><MousePointerClick size={15} /> {nVisuals} interactive</span>}
             </div>
@@ -79,32 +81,64 @@ export function LessonHub({ lesson }: { lesson: Lesson }) {
           </div>
         </header>
 
-        <h2 className="hub-title">In this lesson</h2>
-        <ol className="hub-parts">
-          {parts.map((p, i) => {
-            const done = seen.has(partKey(lesson.id, p.slug));
-            const ex = countOf(p.blocks, 'example'), viz = countOf(p.blocks, 'visual');
-            return (
-              <li key={p.slug}>
-                <Link href={partHref(lesson.id, p.slug)} className={`hub-part ${done ? 'seen' : ''} ${p.kind}`}>
-                  <span className="hub-n">{done ? <Check size={15} strokeWidth={3} /> : i + 1}</span>
-                  <span className="hub-name">{p.title}</span>
-                  <span className="hub-tags">
-                    {ex > 0 && <span><Code2 size={13} /> example</span>}
-                    {viz > 0 && <span><MousePointerClick size={13} /> interactive</span>}
-                    {p.kind === 'summary' && <span><ListChecks size={13} /> recap</span>}
-                  </span>
-                  <ArrowRight size={16} className="hub-go" />
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
+        {hubGroups(parts).map(g => (
+          <section key={g.title} className="type-family hub-group">
+            <div className="type-family-head">
+              <h2>{g.title}</h2>
+              <span>{g.items.length}</span>
+              <p>{g.blurb}</p>
+            </div>
+            <div className="type-grid">
+              {g.items.map(({ p, n }) => {
+                const done = seen.has(partKey(lesson.id, p.slug));
+                const ex = countOf(p.blocks, 'example'), viz = countOf(p.blocks, 'visual');
+                return (
+                  <Link key={p.slug} href={partHref(lesson.id, p.slug)} className={`type-tile hub-tile ${done ? 'seen' : ''}`}>
+                    <span className="hub-tile-top">
+                      <span className="hub-n">{done ? <Check size={14} strokeWidth={3} /> : n}</span>
+                      <span className="hub-tags">
+                        {ex > 0 && <span><Code2 size={13} /> {ex}</span>}
+                        {viz > 0 && <span><MousePointerClick size={13} /> interactive</span>}
+                        {p.kind === 'summary' && <span><ListChecks size={13} /> recap</span>}
+                      </span>
+                    </span>
+                    <b className="hub-tile-name">{p.title}</b>
+                    {preview(p, lesson) && <span className="cat-summary">{preview(p, lesson)}</span>}
+                    <span className="tt-go">{done ? 'Read again' : 'Open'} <ArrowRight size={14} /></span>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        ))}
 
         <LessonPager lesson={lesson} />
       </article>
     </div>
   );
+}
+
+type Part = ReturnType<typeof lessonParts>[number];
+
+/** The lesson's pages, clubbed by group (lessonParts already puts them in this order). */
+function hubGroups(parts: Part[]) {
+  const items = parts.map((p, i) => ({ p, n: i + 1 }));
+  return [
+    { group: 'idea', title: 'Understand it', blurb: 'The ideas, from the basics to what happens inside the machine.' },
+    { group: 'practice', title: 'Practise it', blurb: 'Each type and technique with runnable examples you can edit.' },
+    { group: 'wrap', title: 'Wrap up', blurb: 'Where this is used in real programs, and a recap.' },
+  ].map(g => ({ ...g, items: items.filter(x => x.p.group === g.group) })).filter(g => g.items.length > 0);
+}
+
+/** First sentence of a page's first paragraph, as plain text. */
+function preview(p: Part, lesson: Lesson) {
+  if (p.kind === 'summary') return `${lesson.keyPoints.length} things to remember from this lesson.`;
+  const first = p.blocks.find(x => x.b.t === 'p')?.b;
+  if (!first || first.t !== 'p') return '';
+  const t = plainText(first.text);
+  const m = /^.{20,}?[.!?](?=\s|$)/.exec(t);
+  const s = m ? m[0] : t;
+  return s.length > 130 ? s.slice(0, 127).replace(/\s+\S*$/, '') + '…' : s;
 }
 
 function LessonPager({ lesson }: { lesson: Lesson }) {
@@ -249,6 +283,7 @@ export function BlockView({ b, id, lessonId, n, showHint }: { b: Block; id: stri
   switch (b.t) {
     case 'p': return <p className="para"><Inline text={b.text} /></p>;
     case 'h': return <h2 className="sec">{b.text}</h2>;
+    case 'sub': return <h3 className="sub" id={slug(b.text)}><a href={`#${slug(b.text)}`}>{b.text}</a></h3>;
     case 'list': return (
       <ul className="points">
         {b.items.map((it, i) => <li key={i}><span className="pt"><ChevronRight size={14} strokeWidth={3} /></span><span><Inline text={it} /></span></li>)}
@@ -275,7 +310,7 @@ export function BlockView({ b, id, lessonId, n, showHint }: { b: Block; id: stri
       </div>
     );
     case 'code': return <CodeBlock code={b.code} caption={b.caption} />;
-    case 'visual': return <Visual name={b.name} />;
+    case 'visual': return <Visual name={b.name} preset={b.preset} />;
     case 'uses': return <UseCards items={b.items} />;
     case 'typecard': { const { t: _t, ...card } = b; return <TypeCard {...card} />; }
     case 'example': return (
@@ -289,6 +324,7 @@ export function BlockView({ b, id, lessonId, n, showHint }: { b: Block; id: stri
           </div>
         </div>
         <CodeEditor id={id} lessonId={lessonId} initialCode={b.code} initialStdin={b.stdin} initialArgs={b.args} expected={EXPECTED[id]} showHint={showHint} />
+        <ConceptChips code={b.code} />
         {b.tryThis && (
           <div className="try">
             <div className="try-title"><Target size={16} /> Try this yourself</div>

@@ -18,8 +18,21 @@ export const CATALOG: Catalog = {
           summary: 'Prints or reads a signed `int` as an ordinary decimal number.',
           facts: [['Matches', 'int'], ['printf', '%d or %i'], ['scanf', '%d (needs &x)'], ['Example output', '-42']],
           body: [
-            { t: 'p', text: '`%d` is the specifier you will use most. It prints an `int` in base 10, with a minus sign if the value is negative. In `printf`, `%i` is exactly the same as `%d`.' },
-            { t: 'p', text: 'In `scanf` they differ: `%d` always reads decimal, while `%i` also accepts `0x1F` (hex) and `017` (octal). Stick with `%d` unless you really want that.' },
+            { t: 'p', text: '`%d` is the specifier you will use most. In memory an `int` is 32 bits in [[twos-complement]]; on screen you want the characters `-`, `4`, `2`. Turning one into the other is the whole job of `%d`. In `printf`, `%i` is exactly the same as `%d`.' },
+            { t: 'p', text: 'This page covers only the conversion. How printf walks the format string and fetches each argument is on [[fn:printf]] ([[format-string]], [[varargs]]); how scanf reads its input is on [[fn:scanf]].' },
+            { t: 'sub', text: 'Inside printf: from bits to digits' },
+            { t: 'list', items: [
+              '**Fetch.** printf takes the next argument as an `int`: 4 bytes. On gcc / x86-64 Linux the first integer arguments travel in 64-bit registers, and `%d` uses only the low 32 bits of its register.',
+              '**Sign.** If the value is negative, printf remembers a `-` and continues with the magnitude. glibc does this in an unsigned type, so `INT_MIN` (-2147483648, whose magnitude does not fit in an `int`) still prints correctly.',
+              '**Digits.** Divide by 10 again and again. The remainder is the last digit, the quotient is what is left: 1234 gives remainder 4 and quotient 123, then 3 and 12, then 2 and 1, then 1 and 0, and 0 means stop. The digits come out backwards, so printf fills a small buffer from its end.',
+              '**Characters.** Each digit 0 to 9 becomes the character `\'0\' + digit`, codes 48 to 57 ([[ascii]]).',
+              '**Layout.** Precision adds leading zeros, then flags and width add a sign and padding ([[fmt:precision]], [[fmt:plus-sign]], [[fmt:width]], [[fmt:zero-pad]]). The finished bytes go into stdout\'s buffer.',
+            ] },
+            { t: 'sub', text: 'Inside scanf: from characters to an int' },
+            { t: 'p', text: '`scanf("%d", &x)` runs the same idea backwards. It skips whitespace (spaces, tabs, newlines), accepts one optional `+` or `-`, then reads digits as long as they keep coming: value = value × 10 + (c − `\'0\'`). The first character that is not a digit is pushed back into the input buffer for the next read. If not a single digit was found, that is a *matching failure*: nothing is stored and scanf returns early. Otherwise the result is written as 4 bytes to the address `&x` ([[memory-addresses]]).' },
+            { t: 'p', text: '`%i` differs only in the base. Like `strtol` with base 0, a leading `0x` means hex and a leading `0` means octal ([[fmt:o]]); `%d` is always decimal. If the typed number does not fit in an `int`, the C standard says the behaviour is undefined and glibc does not report it, so for untrusted input read into a `long long` with `%lld` and check the range yourself.' },
+            { t: 'sub', text: 'Wrong type: printf reads the wrong bytes' },
+            { t: 'p', text: 'printf cannot see the types of its arguments; it trusts the format. Give `%d` a `long long` and on gcc / x86-64 it prints only the low 32 bits of that register. Give it a `double` and it reads an integer register while the double sits in a floating-point register (`xmm0`), so it prints an unrelated number. Both are undefined behaviour, and gcc warns about them with `-Wall`.' },
             { t: 'table', head: ['Format', 'Value', 'Output'], rows: [
               ['`%d`', '`42`', '`42`'],
               ['`%d`', '`-7`', '`-7`'],
@@ -29,7 +42,7 @@ export const CATALOG: Catalog = {
               ['`%05d`', '`42`', '`00042`'],
               ['`%+d`', '`42`', '`+42`'],
             ] },
-            { t: 'note', tone: 'warn', title: 'Forgetting & in scanf', text: '`scanf("%d", x);` passes the *value* of `x`, so scanf writes to a random address and the program may crash. Always write `scanf("%d", &x);`. Also, `%d` must get an `int`: passing a `long` or a `double` is undefined behaviour.' },
+            { t: 'note', tone: 'warn', title: 'Forgetting & in scanf', text: '`scanf("%d", x);` passes the *value* of `x`, so scanf writes to a random address and the program may crash. Always write `scanf("%d", &x);`.' },
             { t: 'uses', items: [
               { icon: 'GraduationCap', title: 'Scores and counts', text: 'Printing marks, totals and loop counters, e.g. `Score: %d/%d`.' },
               { icon: 'Thermometer', title: 'Sensor readings', text: 'Whole-number temperatures that can be negative, like `-12` degrees.' },
@@ -52,6 +65,40 @@ int main(void)
     return 0;
 }
 `, stdin: '17 -5', tryThis: ['Change the input to `abc 3` and see the error message.', 'Replace `%d` with `%i` in scanf and type `0x10 1`.'] },
+            { t: 'example', title: 'Doing %d by hand', explain: 'The loop is the core of `%d`: `% 10` gives the last digit, `/ 10` removes it, and each digit is turned into a character with `\'0\' + digit`. The digits appear last-first, so they are stored from the end of `buf` backwards. The value is copied into a `long long` first so that -2147483648 can be negated safely.',
+              code: `#include <stdio.h>
+
+int main(void)
+{
+    int x;
+
+    if (scanf("%d", &x) != 1) {
+        printf("Please type a whole number.\\n");
+        return 0;
+    }
+
+    long long v = x;                 /* room for -INT_MIN */
+    int negative = v < 0;
+    if (negative)
+        v = -v;
+
+    char buf[16];
+    int pos = 15;
+    buf[pos] = '\\0';
+    do {
+        int digit = (int)(v % 10);
+        printf("%11lld %% 10 = %d   / 10 = %lld\\n", v, digit, v / 10);
+        buf[--pos] = (char)('0' + digit);
+        v /= 10;
+    } while (v != 0);
+    if (negative)
+        buf[--pos] = '-';
+
+    printf("by hand: %s\\n", &buf[pos]);
+    printf("printf:  %d\\n", x);
+    return 0;
+}
+`, stdin: '-1234', tryThis: ['Type `0`: why does the loop still run once?', 'Type `-2147483648` (INT_MIN).', 'Change `% 10` and `/ 10` to `% 8` and `/ 8` and compare with `%o`.'] },
             { t: 'example', edge: true, title: 'What does printf itself return?', explain: '`printf` returns the number of characters it wrote, including the `\\n`. `7\\n` is 2 characters, `-12345\\n` is 7 (the minus sign counts), and `%5d` always writes at least 5 plus the newline, so 6.',
               code: `#include <stdio.h>
 
@@ -89,14 +136,20 @@ int main(void)
           summary: 'Prints or reads an `unsigned int`, which is never negative.',
           facts: [['Matches', 'unsigned int'], ['printf', '%u'], ['scanf', '%u (needs &x)'], ['Example output', '4000000000']],
           body: [
-            { t: 'p', text: '`%u` prints an `unsigned int` in decimal. Unsigned values have no sign bit, so they can hold bigger positive numbers (up to `4294967295` with a 32-bit int) but never go below zero.' },
+            { t: 'p', text: '`%u` prints an `unsigned int` in decimal. An unsigned int has no sign bit: all 32 bits count towards the value, so it runs from 0 to `4294967295` ([[unsigned-representation]]).' },
+            { t: 'sub', text: 'Inside printf' },
+            { t: 'p', text: 'printf fetches 4 bytes as an `unsigned int` and runs the same division by 10 as [[fmt:d-i|%d]], without the sign step: there is never a `-` to write. The bit pattern `ffffffff` therefore prints as `4294967295`, where `%d` would print the same bits as `-1`.' },
+            { t: 'sub', text: 'Inside scanf' },
+            { t: 'p', text: '`scanf("%u", &u)` skips whitespace and reads digits like `%d`, following the rules of `strtoul`. One surprise: a leading `-` is accepted, and the number is negated in unsigned arithmetic, so it wraps around ([[unsigned-wraparound]]). The result is stored as 4 bytes at `&u`. The edge example below shows it.' },
+            { t: 'sub', text: 'Wrong type' },
+            { t: 'p', text: 'Pass a negative `int` to `%u` and printf reads its 32 bits as unsigned: `-1` (all bits 1 in [[twos-complement]]) prints as `4294967295`. The standard only allows this mix for values that fit both types, but on gcc / x86-64 the result is always this reinterpretation. gcc does **not** warn about it with `-Wall`; only `-Wformat-signedness` does.' },
             { t: 'table', head: ['Format', 'Value', 'Output'], rows: [
               ['`%u`', '`42u`', '`42`'],
               ['`%u`', '`4000000000u`', '`4000000000`'],
               ['`%5u`', '`7u`', '`    7`'],
               ['`%u`', '`(unsigned)-1`', '`4294967295`'],
             ] },
-            { t: 'note', tone: 'warn', title: 'Using %u for a negative int', text: 'If you print a negative `int` with `%u`, the same bits are read as unsigned: `-1` shows up as `4294967295`. The compiler warns about the mismatch with `-Wall`. Use `%d` for signed values and `%u` only for `unsigned`.' },
+            { t: 'note', tone: 'warn', title: 'Using %u for a negative int', text: 'A negative `int` printed with `%u` shows up as a huge number, and `-Wall` stays silent. Use `%d` for signed values and `%u` only for `unsigned`.' },
             { t: 'uses', items: [
               { icon: 'ListOrdered', title: 'IDs and counters', text: 'Packet counts, record numbers and other values that can never be negative.' },
               { icon: 'Cpu', title: 'Bit masks', text: 'Printing flag words and checksums in decimal when hex is not wanted.' },
@@ -156,6 +209,12 @@ int main(void)
           body: [
             { t: 'p', text: 'Put `l` before `d` for a `long`, and `ll` for a `long long`. The same prefixes work with `u`, `x` and `o`: `%lu`, `%llx` and so on.' },
             { t: 'p', text: '`long long` is at least 64 bits everywhere, so `%lld` is the safe choice for very large numbers like file sizes or timestamps in milliseconds.' },
+            { t: 'sub', text: 'Inside printf: how many bytes to fetch' },
+            { t: 'p', text: 'The length modifier tells printf how much to fetch. `%d` fetches an `int` (4 bytes). `%ld` fetches a `long`, which is 8 bytes on 64-bit Linux and macOS but only 4 on 64-bit Windows ([[size-and-range]]). `%lld` always fetches at least 8. After that the digits come from the same division by 10 as [[fmt:d-i|%d]], just on a 64-bit number: up to 19 digits plus a sign.' },
+            { t: 'sub', text: 'Inside scanf: how many bytes to store' },
+            { t: 'p', text: 'In scanf the modifier decides how many bytes are **written** through the pointer: `%ld` and `%lld` store 8 bytes at the address, `%d` stores 4. The digit loop is the same as for `%d`. For exactly 64 bits on every system, use `int64_t` with the `PRId64` / `SCNd64` macros from `<inttypes.h>` ([[exact-width-types]]).' },
+            { t: 'sub', text: 'Wrong type' },
+            { t: 'p', text: '`%d` given a `long long` reads half of it. On gcc / x86-64 the argument sits in a 64-bit register and printf keeps the low 32 bits, so 9000000000 would print as 410065408 (9000000000 − 2 × 2³²). On 32-bit x86, where arguments are on the stack, printf takes the first 4 bytes and every later specifier then reads 4 bytes too early. The reverse, `%lld` given an `int`, reads 4 bytes that were never set. gcc catches both with `-Wall`.' },
             { t: 'table', head: ['Format', 'Value', 'Output'], rows: [
               ['`%ld`', '`1234567890L`', '`1234567890`'],
               ['`%lld`', '`9000000000LL`', '`9000000000`'],
@@ -163,7 +222,7 @@ int main(void)
               ['`%lu`', '`4000000000UL`', '`4000000000`'],
               ['`%llu`', '`ULLONG_MAX`', '`18446744073709551615`'],
             ] },
-            { t: 'note', tone: 'warn', title: 'Printing a long long with %d', text: '`printf("%d", 9000000000LL);` is undefined behaviour: printf reads only part of the value and prints garbage. The size prefix must match the variable\'s type exactly.' },
+            { t: 'note', tone: 'warn', title: 'Printing a long long with %d', text: '`printf("%d", 9000000000LL);` is undefined behaviour (see above). The size prefix must match the variable\'s type exactly.' },
             { t: 'uses', items: [
               { icon: 'Clock', title: 'Timestamps', text: 'Milliseconds since 1970 no longer fit in 32 bits, so they are printed with `%lld`.' },
               { icon: 'Database', title: 'File and disk sizes', text: 'Byte counts of large files and disks easily pass 4 GB.' },
@@ -224,14 +283,17 @@ int main(void)
           facts: [['Matches', 'short / char-sized int'], ['printf', '%hd, %hu, %hhd, %hhu'], ['scanf', '%hd, %hhu (needs &x)'], ['Example output', '200']],
           body: [
             { t: 'p', text: '`h` means `short` and `hh` means a char-sized integer. `%hhu` prints an `unsigned char` (0 to 255) as a number, not as a letter.' },
-            { t: 'p', text: 'In `printf` small types are promoted to `int` anyway, so the prefix mostly matters for **scanf**, where it tells scanf how many bytes to write.' },
+            { t: 'sub', text: 'Inside printf: fetch an int, then narrow' },
+            { t: 'p', text: 'A `short` or `char` never reaches printf as itself: the caller promotes it to `int` before the call ([[integer-promotion]], [[varargs]]). So `%hd` fetches an `int` and converts it to `short`, keeping the low 16 bits; `%hhd` keeps the low 8 bits as a `signed char`, and `%hhu` as an `unsigned char` ([[narrowing]]). Then it prints with the usual division by 10. For a value that really came from a `short` the narrowing changes nothing. For an `int` that is out of range it does: 200 through `%hhd` prints -56 (see the edge example).' },
+            { t: 'sub', text: 'Inside scanf: how many bytes to store' },
+            { t: 'p', text: 'Here the prefix matters most. scanf receives only an address ([[memory-addresses]]) and cannot know how big the variable behind it is. `%hhu` converts the digits and stores **1** byte there, `%hd` stores 2, `%d` stores 4. A typed value too big for the type is undefined by the standard; glibc keeps the low bits, so `300` read with `%hhu` gives 300 − 256 = 44.' },
             { t: 'table', head: ['Format', 'Value', 'Output'], rows: [
               ['`%hd`', '`(short)-300`', '`-300`'],
               ['`%hu`', '`(unsigned short)65535`', '`65535`'],
               ['`%hhd`', '`(signed char)-5`', '`-5`'],
               ['`%hhu`', '`(unsigned char)200`', '`200`'],
             ] },
-            { t: 'note', tone: 'warn', title: 'scanf("%d") into a small variable', text: 'If `b` is an `unsigned char`, `scanf("%d", &b)` writes 4 bytes into a 1-byte variable and overwrites whatever sits next to it in memory. Use `%hhu` for `unsigned char` and `%hd` for `short`.' },
+            { t: 'note', tone: 'warn', title: 'Wrong type: scanf("%d") into a small variable', text: 'If `b` is an `unsigned char`, `scanf("%d", &b)` writes 4 bytes into a 1-byte variable and overwrites the 3 bytes that sit next to it in memory, which may belong to another variable. Use `%hhu` for `unsigned char` and `%hd` for `short`. (In printf, `%hd` with an `int` is not a type error: it just narrows.)' },
             { t: 'uses', items: [
               { icon: 'Palette', title: 'RGB colours', text: 'Each colour channel is one byte, read and printed with `%hhu`.' },
               { icon: 'Network', title: 'IPv4 addresses', text: 'Parsing `192.168.1.10` into four bytes with `%hhu.%hhu.%hhu.%hhu`.' },
@@ -290,15 +352,17 @@ int main(void)
           summary: 'Prints a `size_t`, the type returned by `sizeof` and `strlen`.',
           facts: [['Matches', 'size_t'], ['printf', '%zu'], ['scanf', '%zu (needs &n)'], ['Example output', '8']],
           body: [
-            { t: 'p', text: '`size_t` is the unsigned type C uses for sizes and lengths. Its width depends on the machine (64 bits on most PCs today), so it gets its own prefix: `z`.' },
+            { t: 'p', text: '`size_t` is the unsigned type C uses for sizes and lengths ([[size-t]]). Its width follows the machine: 8 bytes on gcc / x86-64 Linux (where it is `unsigned long`), 4 bytes on 32-bit systems. So it gets its own prefix: `z`.' },
             { t: 'p', text: 'Use `%zu` whenever you print the result of `sizeof`, `strlen`, or an array index stored in a `size_t`.' },
+            { t: 'sub', text: 'Inside printf and scanf' },
+            { t: 'p', text: '`z` tells printf to fetch a `size_t`, whatever its size on this system (8 bytes here), and the digits come from the division by 10 used by [[fmt:u|%u]]. `%zd` fetches the signed counterpart. `%lu` happens to work on Linux because `size_t` is `unsigned long` there, but on 64-bit Windows `size_t` is `unsigned long long` and `%lu` fetches only 4 of its 8 bytes. `%zu` is right everywhere. In scanf, `%zu` reads digits like `%u` and stores a full `size_t` at the address.' },
             { t: 'table', head: ['Format', 'Value', 'Output'], rows: [
               ['`%zu`', '`sizeof(int)`', '`4`'],
               ['`%zu`', '`sizeof(double)`', '`8`'],
               ['`%zu`', '`(size_t)1000000`', '`1000000`'],
               ['`%5zu`', '`(size_t)12`', '`   12`'],
             ] },
-            { t: 'note', tone: 'warn', title: 'Printing sizeof with %d', text: '`printf("%d", sizeof(int));` gets a warning: `sizeof` gives a `size_t` (usually 8 bytes) but `%d` expects an `int` (4 bytes). Use `%zu`. Outputs above are from a 64-bit Linux PC.' },
+            { t: 'note', tone: 'warn', title: 'Wrong type: printing sizeof with %d', text: '`printf("%d", sizeof(int));` gets a warning: `sizeof` gives a `size_t` (8 bytes here) but `%d` fetches an `int` (4 bytes). On x86-64 it reads the low half of the register, so small sizes print correctly by luck, and sizes above 2147483647 come out wrong. Use `%zu`. Outputs above are from a 64-bit Linux PC.' },
             { t: 'uses', items: [
               { icon: 'MemoryStick', title: 'Memory reports', text: 'Showing how many bytes a buffer or struct takes.' },
               { icon: 'FileText', title: 'String lengths', text: 'Printing the result of `strlen` when validating user input.' },
@@ -366,6 +430,19 @@ int main(void)
           body: [
             { t: 'p', text: '`%x` prints a number in base 16 with digits `0-9a-f`; `%X` uses `A-F`. Add `#` to get a `0x` prefix, and `02` or `08` to pad with zeros to a fixed number of digits.' },
             { t: 'p', text: 'It expects an `unsigned int`. For bigger types use `%lx` or `%llx`; for bytes, `%02x` with an `unsigned char` works fine.' },
+            { t: 'sub', text: 'Inside printf: 4 bits per digit' },
+            { t: 'p', text: 'Hex needs no division. Each hex digit stands for exactly 4 bits ([[hexadecimal]]), so printf fetches the `unsigned int` and peels off 4 bits at a time: `value & 0xF` (a number 0 to 15) picks a character from the table `"0123456789abcdef"` (`"0123456789ABCDEF"` for `%X`), then `value >> 4` moves the next 4 bits down. A 32-bit value never needs more than 8 digits. Here is 48879:' },
+            { t: 'table', head: ['value', 'value & 0xF', 'digit', 'value >> 4'], rows: [
+              ['48879', '15', '`f`', '3054'],
+              ['3054', '14', '`e`', '190'],
+              ['190', '14', '`e`', '11'],
+              ['11', '11', '`b`', '0 (stop)'],
+            ] },
+            { t: 'p', text: 'Read from the bottom up, that is `beef`. Then the flags shape the text: `#` puts `0x` in front of a non-zero value, and `0` with a width pads to a fixed number of digits ([[fmt:zero-pad]]). `%lx` and `%llx` fetch 8 bytes instead of 4.' },
+            { t: 'sub', text: 'Inside scanf' },
+            { t: 'p', text: '`scanf("%x", &u)` skips whitespace, accepts an optional sign and an optional `0x` or `0X`, then reads hex digits in either case: value = value × 16 + digit. It stops at the first character that is not a hex digit and stores 4 bytes at the address of an `unsigned int`.' },
+            { t: 'sub', text: 'Wrong type' },
+            { t: 'p', text: 'A negative `int` passed to `%x` is read as the same 32 bits taken as unsigned, so -1 prints `ffffffff` and -255 prints `ffffff01`, its [[twos-complement]] bits. That is handy for looking at bits, but write the cast to `unsigned` yourself, as the examples do.' },
             { t: 'table', head: ['Format', 'Value', 'Output'], rows: [
               ['`%x`', '`255`', '`ff`'],
               ['`%X`', '`255`', '`FF`'],
@@ -395,6 +472,35 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Change `%02X` to `%x` in the MAC line and compare.', 'Make the colour lowercase with `%02x`.'] },
+            { t: 'example', title: 'Doing %x by hand', explain: 'Each round keeps the lowest 4 bits with `& 0xF`, looks up its digit in the table, and shifts the value right by 4. The digits come out last-first, exactly like the table above, and the result matches `%x`.',
+              code: `#include <stdio.h>
+
+int main(void)
+{
+    unsigned int v;
+
+    if (scanf("%u", &v) != 1) {
+        printf("Please type a number from 0 to 4294967295.\\n");
+        return 0;
+    }
+
+    const char *table = "0123456789abcdef";
+    char buf[9];
+    int pos = 8;
+    buf[pos] = '\\0';
+    unsigned int w = v;
+    do {
+        unsigned int nibble = w & 0xF;
+        printf("%10u & 0xF = %2u -> '%c'\\n", w, nibble, table[nibble]);
+        buf[--pos] = table[nibble];
+        w >>= 4;
+    } while (w != 0);
+
+    printf("by hand: %s\\n", &buf[pos]);
+    printf("printf:  %x\\n", v);
+    return 0;
+}
+`, stdin: '48879', tryThis: ['Type `255`, then `256`.', 'Type `4294967295` and count the rounds.', 'Make the table uppercase and compare with `%X`.'] },
             { t: 'example', edge: true, title: 'Hex dump of a plain char', explain: 'On gcc / x86-64 Linux `char` is signed, so the byte `0xE9` is stored as -23. Converting -23 to `unsigned int` sign-extends it to `ffffffe9`, and `%02x` is only a minimum width. Casting to `unsigned char` first keeps the value 0..255 and gives the two digits you wanted.',
               code: `#include <stdio.h>
 
@@ -432,6 +538,10 @@ int main(void)
           body: [
             { t: 'p', text: '`%o` prints a number in base 8, using only the digits 0 to 7. Add `#` to get a leading `0`, which is how C writes octal literals.' },
             { t: 'p', text: 'You rarely need it, except for Unix file permissions, which are traditionally written in octal.' },
+            { t: 'sub', text: 'Inside printf: 3 bits per digit' },
+            { t: 'p', text: 'Like hex, octal needs no division: each octal digit is exactly 3 bits ([[binary]]). printf takes `value & 7` as the last digit and shifts right by 3 until nothing is left. 493 is `111 101 101` in binary, which reads `7 5 5`. Because 32 is not a multiple of 3, the largest `unsigned int` needs 11 digits: `37777777777` (the first digit holds only 2 bits). A negative `int` passed to `%o` is read as the same bits, unsigned, just as with [[fmt:x|%x]].' },
+            { t: 'sub', text: 'Inside scanf' },
+            { t: 'p', text: '`scanf("%o", &u)` reads digits 0 to 7 (value = value × 8 + digit) and stops at the first other character, including `8` and `9`. The result is stored in an `unsigned int`.' },
             { t: 'table', head: ['Format', 'Value', 'Output'], rows: [
               ['`%o`', '`8`', '`10`'],
               ['`%#o`', '`8`', '`010`'],
@@ -505,8 +615,13 @@ int main(void)
           summary: 'Prints or reads a single character.',
           facts: [['Matches', 'char (int in printf)'], ['printf', '%c'], ['scanf', ' %c (note the space)'], ['Example output', 'A']],
           body: [
-            { t: 'p', text: '`%c` prints one character. You give it the character\'s code, so `printf("%c", 65)` and `printf("%c", \'A\')` both print `A`.' },
-            { t: 'p', text: 'In `scanf`, `%c` reads exactly one character, **including** spaces and newlines. Most of the time you want `" %c"` with a space in front, which skips whitespace first.' },
+            { t: 'p', text: '`%c` is the simplest conversion: one byte in, one byte out. You give it the character\'s code, so `printf("%c", 65)` and `printf("%c", \'A\')` both write the byte 65, and the terminal draws `A` ([[ascii]], [[char-is-a-number]]).' },
+            { t: 'sub', text: 'Inside printf' },
+            { t: 'p', text: 'A `char` argument is promoted to `int` on the way in ([[integer-promotion]]), so printf fetches an `int`, converts it to `unsigned char` (keeping the low 8 bits) and writes that single byte to the output buffer. No digits are computed. A width adds spaces before the byte (after it with `-`); a precision means nothing for `%c`. What appears is up to the terminal: `%c` of 10 writes a newline ([[esc:newline]]), and `%c` of 7 rings the bell ([[esc:bell-backspace]]).' },
+            { t: 'sub', text: 'Inside scanf' },
+            { t: 'p', text: 'In `scanf`, `%c` is the one common conversion that does **not** skip whitespace. It takes the very next byte from the input buffer, whatever it is (a space, a `\\n`), and stores 1 byte at the address. A space in the format, `" %c"`, is a separate instruction that skips whitespace first, and most of the time that is what you want. `%3c` takes exactly 3 bytes and adds no `\\0`.' },
+            { t: 'sub', text: 'Wrong type' },
+            { t: 'p', text: 'Give `%c` a string such as `"A"` and printf fetches an `int` from the register that holds the string\'s address; it prints the lowest byte of that address, a random-looking character (gcc warns). In scanf, `%c` with the address of an `int` stores 1 byte into a 4-byte variable and leaves the other 3 bytes unchanged.' },
             { t: 'table', head: ['Format', 'Value', 'Output'], rows: [
               ['`%c`', '`\'A\'`', '`A`'],
               ['`%c`', '`65`', '`A`'],
@@ -574,8 +689,13 @@ int main(void)
           summary: 'Prints a string, or reads one word into a `char` array.',
           facts: [['Matches', 'char * (string)'], ['printf', '%s, %10s, %.3s'], ['scanf', '%31s (no &, set a limit)'], ['Example output', 'hello']],
           body: [
-            { t: 'p', text: '`%s` prints characters starting at the given address until it hits the `\\0` that ends every C string. A width pads it; a precision like `%.3s` prints at most that many characters.' },
-            { t: 'p', text: 'In `scanf`, `%s` reads one **word**: it stops at the first space. An array name is already an address, so no `&` is needed.' },
+            { t: 'p', text: '`%s` copies text. Its argument is not the text itself but the **address** of its first byte, a `char *` that is 8 bytes on x86-64 ([[memory-addresses]]). The text ends at the first byte with value 0 ([[esc:null-char]]).' },
+            { t: 'sub', text: 'Inside printf' },
+            { t: 'p', text: 'printf fetches the address, then reads memory one byte at a time and copies each byte to the output until it reaches a 0. That 0 is not printed. With a precision such as `%.3s` it stops after 3 bytes even if no 0 came yet, so a precision lets you print part of an array that is not terminated. A width is applied after counting the bytes to copy: `%8s` adds spaces up to 8 ([[fmt:width]]). Width and precision count **bytes**, not letters.' },
+            { t: 'sub', text: 'Inside scanf' },
+            { t: 'p', text: '`scanf("%31s", name)` skips whitespace, copies bytes into the array until it meets whitespace or has copied 31, and then writes a `\\0` after them. So it reads one **word**. An array name already stands for the address of its first element, so no `&` is needed. To read a whole line with its spaces, use [[fn:fgets]].' },
+            { t: 'sub', text: 'Wrong type' },
+            { t: 'p', text: '`%s` treats whatever it gets as an address. Pass a `char` such as `\'A\'` and printf reads from address 65, which is not mapped, so the program dies with a segmentation fault. Pass a `char` array with no `\\0` and printf keeps reading past its end until it happens to find a zero byte. A null pointer is undefined too; glibc\'s printf prints `(null)`, but do not rely on it.' },
             { t: 'table', head: ['Format', 'Value', 'Output'], rows: [
               ['`%s`', '`"hello"`', '`hello`'],
               ['`%8s`', '`"hi"`', '`      hi`'],
@@ -583,7 +703,7 @@ int main(void)
               ['`%.3s`', '`"hello"`', '`hel`'],
               ['`%8.3s`', '`"hello"`', '`     hel`'],
             ] },
-            { t: 'note', tone: 'warn', title: 'scanf("%s") with no limit', text: 'Plain `%s` keeps writing as long as the user keeps typing, overflowing your array. Always give a width one less than the array size: `char name[32]; scanf("%31s", name);`. To read a whole line with spaces, use `fgets`.' },
+            { t: 'note', tone: 'warn', title: 'scanf("%s") with no limit', text: 'Plain `%s` keeps writing as long as the user keeps typing, overflowing your array. Always give a width one less than the array size, leaving room for the `\\0`: `char name[32]; scanf("%31s", name);`.' },
             { t: 'uses', items: [
               { icon: 'ListOrdered', title: 'Aligned tables', text: '`%-10s` left-aligns names so columns line up in reports.' },
               { icon: 'FileText', title: 'Log messages', text: 'Inserting user names, file names and error text into messages.' },
@@ -654,6 +774,13 @@ int main(void)
           body: [
             { t: 'p', text: '`%f` prints a floating-point number with a decimal point and, unless you say otherwise, exactly 6 digits after it. Use a precision like `%.2f` to choose the number of decimals; the value is rounded.' },
             { t: 'p', text: 'In `printf`, a `float` is automatically converted to `double`, so `%f` works for both. In `scanf` it does **not**: `%f` reads a `float`, `%lf` reads a `double`.' },
+            { t: 'sub', text: 'Inside printf: the exact value, then rounding' },
+            { t: 'p', text: 'A `double` holds a binary number, m × 2^e ([[ieee754]]). Every such number has a **finite** decimal expansion, because 1/2, 1/4, 1/8 and so on all end in decimal (0.5, 0.25, 0.125). The double nearest to 0.1 is exactly 0.1000000000000000055511151231257827021181583404541015625. glibc\'s printf works out those exact digits with big-number arithmetic, then rounds at the requested decimal place: 6 places by default. So `%f` of 0.1 shows `0.100000`, and `%.20f` shows `0.10000000000000000555`.' },
+            { t: 'p', text: 'The rounding uses the stored value, not the digits you typed ([[float-precision]]). When the stored value is exactly halfway, glibc rounds to the even digit: `%.0f` of 2.5 is `2` and of 3.5 is `4`. Infinity and NaN have no digits and print as `inf` and `nan` ([[inf-nan]]).' },
+            { t: 'sub', text: 'Inside scanf: %f vs %lf' },
+            { t: 'p', text: 'A `float` argument is promoted to `double` before printf sees it ([[varargs]]), so one specifier serves both. scanf gets only an address, so it must be told the size: `%f` converts the text to the nearest `float` and stores 4 bytes, `%lf` converts to the nearest `double` and stores 8. Both accept what `strtod` accepts: `3.5`, `-2`, `1e-3`, `inf`, `nan`, even hex floats.' },
+            { t: 'sub', text: 'Wrong type' },
+            { t: 'p', text: 'On gcc / x86-64 a `double` argument travels in a floating-point register (`xmm0`, `xmm1`, ...) and an `int` in an integer register. So `printf("%f", 5)` reads `xmm0`, which holds nothing related to 5, and prints `0.000000` or some leftover value; `printf("%d", 2.5)` prints an unrelated integer. gcc warns about both with `-Wall`.' },
             { t: 'table', head: ['Format', 'Value', 'Output'], rows: [
               ['`%f`', '`3.14159`', '`3.141590`'],
               ['`%.2f`', '`3.14159`', '`3.14`'],
@@ -663,7 +790,7 @@ int main(void)
               ['`%.0f`', '`3.5`', '`4`'],
               ['`%.1f`', '`1e6`', '`1000000.0`'],
             ] },
-            { t: 'note', tone: 'warn', title: '%f vs %lf in scanf', text: '`double d; scanf("%f", &d);` writes a 4-byte `float` into an 8-byte `double`, giving nonsense. Use `%lf` for `double` in scanf. (In printf, `%f` and `%lf` both mean double.) Also note `%.0f` rounds halves to even: `2.5` prints `2`.' },
+            { t: 'note', tone: 'warn', title: '%f vs %lf in scanf', text: '`double d; scanf("%f", &d);` writes the 4 bytes of a `float` into the low half of an 8-byte `double`; the high half, which holds the sign and exponent, keeps whatever was there. The result is nonsense. Use `%lf` for `double` in scanf. (In printf, `%f` and `%lf` both mean double.)' },
             { t: 'uses', items: [
               { icon: 'Banknote', title: 'Prices', text: '`%.2f` prints money with exactly two decimals: `19.99`.' },
               { icon: 'FlaskConical', title: 'Measurements', text: 'Lab readings and averages shown to a fixed precision.' },
@@ -728,13 +855,16 @@ int main(void)
           body: [
             { t: 'p', text: '`long double` is C\'s widest floating type. On x86-64 Linux it has more precision than `double`; on some other systems it is the same. Its prefix is a **capital** `L`: `%Lf`, `%Le`, `%Lg`.' },
             { t: 'p', text: 'Do not confuse it with lowercase `%lf`, which means plain `double`.' },
+            { t: 'sub', text: 'Inside printf and scanf' },
+            { t: 'p', text: 'On gcc / x86-64 Linux a `long double` is the x87 80-bit extended format: 1 sign bit, 15 exponent bits and a 64-bit mantissa, stored in 16 bytes (6 of them padding). It is passed to printf on the stack, not in a register. `%Lf` fetches those 16 bytes and runs the same exact-decimal-then-round algorithm as [[fmt:f|%f]], so it can show about 19 correct significant digits instead of about 16. `scanf("%Lf", &x)` rounds the text to the nearest long double and stores 16 bytes.' },
+            { t: 'p', text: 'With the wrong letter printf looks in the wrong place: `%f` given a `long double` reads `xmm0` while the value sits on the stack, and `%Lf` given a `double` reads 16 bytes of stack that were never written for this call. Either way the number printed is unrelated.' },
             { t: 'table', head: ['Format', 'Value', 'Output'], rows: [
               ['`%Lf`', '`3.14159L`', '`3.141590`'],
               ['`%.3Lf`', '`2.0L / 3`', '`0.667`'],
               ['`%Le`', '`12345.678L`', '`1.234568e+04`'],
               ['`%10.2Lf`', '`3.14159L`', '`      3.14`'],
             ] },
-            { t: 'note', tone: 'warn', title: '%lf is not long double', text: '`printf("%lf", x)` with a `long double x` is a mismatch: lowercase `l` does nothing for `f`, so printf expects a `double`. Only capital `L` matches `long double`. Also remember the `L` suffix on literals: `0.1L`.' },
+            { t: 'note', tone: 'warn', title: '%lf is not long double', text: '`printf("%lf", x)` with a `long double x` is a mismatch: lowercase `l` does nothing for `f`, so printf expects a `double`. Only capital `L` matches `long double`. Also remember the `L` suffix on literals: `0.1L` ([[esc:long-double-literal]]).' },
             { t: 'uses', items: [
               { icon: 'FlaskConical', title: 'Scientific code', text: 'Long sums where extra precision reduces rounding error.' },
               { icon: 'Banknote', title: 'Financial checks', text: 'Comparing a double result against a more precise reference value.' },
@@ -797,13 +927,21 @@ int main(void)
           body: [
             { t: 'p', text: '`%e` writes a number as *one digit, a point, some decimals, then* `e` *and a power of ten*. `1.234568e+04` means 1.234568 × 10⁴. `%E` uses a capital `E`.' },
             { t: 'p', text: 'It is ideal for very large or very small values where `%f` would print a long row of zeros. Precision sets the digits after the point (6 by default).' },
+            { t: 'sub', text: 'Inside printf: normalise, then round' },
+            { t: 'list', items: [
+              'Start from the exact decimal value of the stored double, as [[fmt:f|%f]] does ([[ieee754]]).',
+              'Move the decimal point until exactly one non-zero digit is in front of it, and count the moves as a power of ten: 12345.678 becomes 1.2345678 with exponent 4; 0.000123 becomes 1.23 with exponent -4.',
+              'Round to the precision, 6 digits after the point by default: `1.234568`. If rounding carries all the way up (9.96 with one decimal becomes 10.0), shift once more and add 1 to the exponent: `1.0e+01`.',
+              'Write `e` (or `E`), the sign of the exponent, and the exponent with at least two digits.',
+            ] },
+            { t: 'p', text: 'In scanf, `%e`, `%f` and `%g` are the same: each accepts any floating form, with or without an exponent. `%e` stores a `float`, `%le` a `double`.' },
             { t: 'table', head: ['Format', 'Value', 'Output'], rows: [
               ['`%e`', '`12345.678`', '`1.234568e+04`'],
               ['`%.2e`', '`12345.678`', '`1.23e+04`'],
               ['`%E`', '`0.000123`', '`1.230000E-04`'],
               ['`%e`', '`0.0`', '`0.000000e+00`'],
             ] },
-            { t: 'note', tone: 'warn', title: 'Passing an int', text: '`printf("%e", 5);` is undefined: `5` is an `int`, not a `double`, and printf does not convert it. Write `5.0` or cast with `(double)n`.' },
+            { t: 'note', tone: 'warn', title: 'Passing an int', text: '`printf("%e", 5);` is undefined: `5` is an `int`, not a `double`, and printf does not convert it. On x86-64 the int is in an integer register while `%e` reads a floating-point one, as explained under [[fmt:f|%f]]. Write `5.0` or cast with `(double)n`.' },
             { t: 'uses', items: [
               { icon: 'FlaskConical', title: 'Physics constants', text: 'Values like `6.022e+23` or `1.602e-19` are unreadable in `%f`.' },
               { icon: 'Server', title: 'Benchmark timings', text: 'Showing tiny durations such as `3.20e-07` seconds.' },
@@ -860,6 +998,14 @@ int main(void)
           body: [
             { t: 'p', text: '`%g` prints a number in whichever form is shorter: plain like `%f`, or scientific like `%e` when the exponent is very large or very small. It also removes trailing zeros, so `2.50` prints as `2.5`.' },
             { t: 'p', text: 'Here precision means **significant digits** (default 6), not digits after the point.' },
+            { t: 'sub', text: 'Inside printf: choosing the style' },
+            { t: 'list', items: [
+              'Let P be the precision: 6 if none is given, 1 if it is 0.',
+              'Find the exponent X that [[fmt:e|%e]] would print with P significant digits, after rounding.',
+              'If X is at least -4 and less than P, use the `%f` style with P − 1 − X digits after the point. Otherwise use the `%e` style with P − 1 digits after the point.',
+              'Remove trailing zeros, and the decimal point too if nothing follows it, unless the `#` flag is given.',
+            ] },
+            { t: 'p', text: 'Example: 1234567 with P = 6 rounds to 1.23457 × 10⁶, so X = 6. Since 6 is not less than 6, the `%e` style wins: `1.23457e+06`. 0.0001 has X = -4, still inside the range, so it prints `0.0001`; 0.00001 has X = -5 and becomes `1e-05`. In scanf, `%g` reads any floating form; use `%lg` for a `double`.' },
             { t: 'table', head: ['Format', 'Value', 'Output'], rows: [
               ['`%g`', '`2.50`', '`2.5`'],
               ['`%g`', '`3.14159265`', '`3.14159`'],
@@ -922,6 +1068,9 @@ int main(void)
           facts: [['Matches', 'double'], ['printf', '%a, %A'], ['scanf', '%la for double'], ['Example output', '0x1.4p+3']],
           body: [
             { t: 'p', text: '`%a` shows exactly how a `double` is stored: a hex fraction and a power of **two**. `0x1.4p+3` means 1.25 × 2³ = 10. It never rounds, so it is useful for seeing the true value of numbers like `0.1`.' },
+            { t: 'sub', text: 'Inside printf: bits straight to hex' },
+            { t: 'p', text: 'A double is a sign bit, an 11-bit exponent and a 52-bit fraction ([[ieee754]]). `%a` prints them almost directly: `0x1.` for the hidden leading 1 bit, then the 52 fraction bits as 13 hex digits, 4 bits each ([[hexadecimal]]), with trailing zeros dropped, then `p` and the exponent with its bias removed, in decimal. No decimal expansion and no rounding are needed, which is why it is exact. 10.0 is 1.25 × 2³, and the fraction 0.25 is the bits `0100 0000 ...`, so it prints `0x1.4p+3`. Only an explicit precision such as `%.2a` rounds.' },
+            { t: 'p', text: 'In scanf, `%a` (`%la` for a `double`) accepts hex floats like `0x1.4p+3`, and so do `%f`, `%e` and `%g`.' },
             { t: 'table', head: ['Format', 'Value', 'Output'], rows: [
               ['`%a`', '`1.0`', '`0x1p+0`'],
               ['`%a`', '`0.5`', '`0x1p-1`'],
@@ -999,12 +1148,14 @@ int main(void)
           body: [
             { t: 'p', text: '`%p` prints the address a pointer holds. On Linux it looks like `0x7ffd5e8c1a2c`. The exact format is up to the system, and the value changes **every run** because of address randomisation, so never rely on it in output you compare.' },
             { t: 'p', text: 'The matching type is `void *`, so cast other pointers: `printf("%p", (void *)&x);`.' },
+            { t: 'sub', text: 'Inside printf' },
+            { t: 'p', text: 'An address is just a number: on x86-64 a 64-bit one ([[memory-addresses]]). `%p` fetches a `void *` (8 bytes), and glibc prints it the way `%#lx` would: `0x` and lowercase hex digits, 4 bits per digit ([[hexadecimal]]), with leading zeros dropped. A null pointer prints as `(nil)`. All of this is chosen by the C library, so other systems print differently. `scanf("%p", &ptr)` can read back what printf wrote, within the same run; it is rarely useful.' },
             { t: 'table', head: ['Format', 'Value', 'Output'], rows: [
               ['`%p`', '`(void *)&x`', '`0x7ffd5e8c1a2c` (varies)'],
               ['`%p`', '`(void *)0`', '`(nil)` on glibc'],
               ['`%p`', '`(void *)p` after `p = &x`', 'same as `&x`'],
             ] },
-            { t: 'note', tone: 'warn', title: 'Printing a pointer with %d or %x', text: 'Pointers are 8 bytes on 64-bit systems, `int` is 4. `printf("%x", &x)` cuts the address in half and is undefined. Use `%p` with a `(void *)` cast.' },
+            { t: 'note', tone: 'warn', title: 'Printing a pointer with %d or %x', text: 'Pointers are 8 bytes on 64-bit systems, `int` is 4. `printf("%x", &x)` makes printf keep only the low 32 bits of the address: undefined behaviour, and gcc warns. Use `%p` with a `(void *)` cast.' },
             { t: 'uses', items: [
               { icon: 'MemoryStick', title: 'Debugging memory', text: 'Checking whether two pointers point to the same object.' },
               { icon: 'Boxes', title: 'Tracking allocations', text: 'Logging the address returned by `malloc` and freed later.' },
@@ -1067,6 +1218,7 @@ int main(void)
           facts: [['Matches', 'no argument'], ['printf', '%%'], ['scanf', '%% matches a % in input'], ['Example output', '50%']],
           body: [
             { t: 'p', text: 'Because `%` starts every specifier, you cannot print it by typing it alone. Write `%%` and printf outputs one `%`. It uses no argument.' },
+            { t: 'p', text: 'Inside printf: when the format scanner ([[format-string]]) meets `%`, it reads the characters after it to find the conversion. If the very next one is another `%`, it writes a single `%` byte (code 37) and moves on. No argument is fetched, so the argument list is untouched. In scanf, `%%` matches one `%` in the input; anything else there stops scanf with a matching failure.' },
             { t: 'table', head: ['Format', 'Value', 'Output'], rows: [
               ['`50%%`', '(none)', '`50%`'],
               ['`%d%%`', '`75`', '`75%`'],
@@ -1141,7 +1293,10 @@ int main(void)
           facts: [['Works with', 'every specifier'], ['printf', '%5d, %10s, %8.2f'], ['scanf', 'max chars to read'], ['Example output', '   42']],
           body: [
             { t: 'p', text: 'The **width** is the minimum number of characters printed. Shorter values are padded with spaces on the left (right-aligned). Longer values are never cut; they just take more room.' },
-            { t: 'p', text: 'In `scanf` the number means something else: the *maximum* number of characters to read, as in `%31s`.' },
+            { t: 'sub', text: 'Inside printf' },
+            { t: 'p', text: 'printf first converts the value into its characters: digits, sign, prefix. Then it compares that length with the width. If the text is shorter, it writes width − length padding characters: spaces **before** the text by default, spaces after it with `-` ([[fmt:left-align]]), zeros after the sign with `0` ([[fmt:zero-pad]]). A longer text is written in full. The width counts bytes.' },
+            { t: 'sub', text: 'Inside scanf' },
+            { t: 'p', text: 'In `scanf` the number means something else: the *maximum* number of characters one conversion may consume (after skipping leading whitespace), as in `%31s`. Reading stops there even in the middle of a number or word, and the rest stays in the input buffer for the next conversion.' },
             { t: 'table', head: ['Format', 'Value', 'Output'], rows: [
               ['`%5d`', '`42`', '`   42`'],
               ['`%5d`', '`123456`', '`123456`'],
@@ -1204,6 +1359,7 @@ int main(void)
           facts: [['Works with', 'any width'], ['printf', '%-5d, %-10s'], ['scanf', 'not used'], ['Example output', '42   ']],
           body: [
             { t: 'p', text: 'A `-` right after `%` moves the value to the left of its field and fills the rest with spaces. Text columns usually look best left-aligned, numbers right-aligned.' },
+            { t: 'p', text: 'Inside printf only the position of the padding changes: the converted text is written first, then width − length spaces ([[fmt:width]]). Because the padding comes after the digits, padding with zeros would change the number, so the `0` flag is ignored.' },
             { t: 'table', head: ['Format', 'Value', 'Output'], rows: [
               ['`%-5d|`', '`42`', '`42   |`'],
               ['`%-10s|`', '`"name"`', '`name      |`'],
@@ -1270,6 +1426,7 @@ int main(void)
           facts: [['Works with', 'numbers only'], ['printf', '%05d, %02X, %08.2f'], ['scanf', 'not used'], ['Example output', '00042']],
           body: [
             { t: 'p', text: 'Put `0` before the width to fill with zeros. The sign stays in front: `-42` with `%05d` becomes `-0042`. It works for integers and floating point, not for strings.' },
+            { t: 'p', text: 'Inside printf the field is built in parts: sign (`-`, `+` or a space), prefix (`0x` for `%#x`), padding, digits. With the `0` flag the padding is zeros and goes **between** the prefix and the digits, so `%#06x` of 255 is `0x00ff`. The flag is ignored when `-` is also given, for `inf` and `nan`, and for integer conversions that have a precision.' },
             { t: 'table', head: ['Format', 'Value', 'Output'], rows: [
               ['`%05d`', '`42`', '`00042`'],
               ['`%05d`', '`-42`', '`-0042`'],
@@ -1334,6 +1491,7 @@ int main(void)
           facts: [['Works with', 'signed numbers'], ['printf', '%+d, %+.1f'], ['scanf', 'not used'], ['Example output', '+42']],
           body: [
             { t: 'p', text: 'Normally only negative numbers get a sign. With `+`, positives get a `+` too, and zero prints as `+0`. A space flag (`% d`) is the gentler cousin: it puts a space where the `+` would be.' },
+            { t: 'p', text: 'Inside printf the sign character is chosen before any padding: a negative value gets `-`; otherwise `+` with the `+` flag, a space with the space flag (`+` wins if both are given), and nothing by default. For floating values the decision uses the sign bit of the stored value ([[ieee754]]), so `-0.0` and small negatives that round to zero keep their `-`. The sign counts towards the width.' },
             { t: 'table', head: ['Format', 'Value', 'Output'], rows: [
               ['`%+d`', '`42`', '`+42`'],
               ['`%+d`', '`-42`', '`-42`'],
@@ -1396,7 +1554,13 @@ int main(void)
           facts: [['Works with', 'f, e, g, s, d, x...'], ['printf', '%.2f, %.3s, %.3d'], ['scanf', 'not used'], ['Example output', '3.14']],
           body: [
             { t: 'p', text: 'The **precision** is written as `.` plus a number. Its meaning depends on the letter: digits after the point for `%f` and `%e`, significant digits for `%g`, maximum characters for `%s`, and minimum digits for integers.' },
-            { t: 'p', text: 'Floating values are rounded, and since most decimals cannot be stored exactly, the rounding is done on the stored value: `9.995` is really `9.99499...`.' },
+            { t: 'sub', text: 'Inside printf: one number, four jobs' },
+            { t: 'list', items: [
+              '**`%d`, `%u`, `%x`, `%o`**: after the digits are produced, zeros are added in front until there are at least that many. Precision 0 with the value 0 produces no digits at all.',
+              '**`%f`, `%e`**: the position where the exact decimal value of the stored number is rounded ([[fmt:f|%f]]). Since most decimals cannot be stored exactly, `9.995` is really `9.99499...` and rounds down ([[float-precision]]).',
+              '**`%g`**: the number of significant digits, which also decides between the two styles ([[fmt:g|%g]]).',
+              '**`%s`**: the maximum number of bytes copied. printf stops there even if no `\\0` has come yet.',
+            ] },
             { t: 'table', head: ['Format', 'Value', 'Output'], rows: [
               ['`%.2f`', '`3.14159`', '`3.14`'],
               ['`%.2f`', '`19.999`', '`20.00`'],
@@ -1467,7 +1631,8 @@ int main(void)
           facts: [['Works with', 'width and precision'], ['printf', '%*d, %.*f, %*.*f'], ['scanf', '%*d skips a value'], ['Example output', '    42']],
           body: [
             { t: 'p', text: 'Writing `*` instead of a number means "take it from the argument list". The `int` for the width (or precision) comes **before** the value itself. A negative width acts like the `-` flag.' },
-            { t: 'p', text: 'In `scanf`, `*` means something different: read the value but throw it away, as in `scanf("%*d %d", &b)`.' },
+            { t: 'p', text: 'Inside printf: when the format scanner meets `*`, it fetches the next argument as an `int` right then, before the value it belongs to ([[varargs]]). That is why the order is width, precision, value. A negative width becomes the `-` flag plus the positive width; a negative precision counts as no precision.' },
+            { t: 'p', text: 'In `scanf`, `*` means something different: read the value but throw it away, as in `scanf("%*d %d", &b)`. The input is consumed and converted as usual, but no pointer is taken from the arguments, nothing is stored, and the conversion is not counted in the return value.' },
             { t: 'table', head: ['Format', 'Arguments', 'Output'], rows: [
               ['`%*d`', '`6, 42`', '`    42`'],
               ['`%-*d`', '`6, 42`', '`42    `'],

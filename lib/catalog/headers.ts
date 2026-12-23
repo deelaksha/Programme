@@ -19,17 +19,51 @@ export const CATALOG: Catalog = {
           facts: [['Gives you', 'printf, scanf, fgets, fopen'], ['Since', 'C89'], ['Link with', 'nothing extra'], ['Key type', '`FILE *`']],
           body: [
             { t: 'p', text: '`<stdio.h>` is the **st**an**d**ard **i**nput/**o**utput header. It declares everything you need to talk to the outside world: print text with `printf`, read the keyboard with `scanf` or `fgets`, and open, read and write files with `fopen`, `fprintf` and `fclose`.' },
-            { t: 'p', text: 'Every program starts with three ready-made streams: `stdin` (keyboard input), `stdout` (normal output) and `stderr` (error messages).' },
+            { t: 'p', text: '**What it provides** (C17): about 40 functions, three types, a dozen macros and three ready-made streams. The types are `FILE` (everything the library knows about one open stream: its buffer, its position, its error and end-of-file flags), `fpos_t` (a position inside a file) and `size_t`. The macros include `EOF` (-1 on glibc), `BUFSIZ` (8192 on glibc), `SEEK_SET` / `SEEK_CUR` / `SEEK_END` and the buffering modes `_IOFBF` / `_IOLBF` / `_IONBF`. The streams are `stdin` (keyboard input), `stdout` (normal output) and `stderr` (error messages), each a `FILE *` that the C start-up code opens before `main` runs ([[main-function]]).' },
+            { t: 'p', text: 'The most-used functions each have their own page with a step-by-step player of what happens inside: [[fn:printf]] (how the format string is read and each argument fetched), [[fn:scanf]] (how it takes characters from the input buffer and where it stops) and [[fn:fgets]] (reading one whole line safely).' },
             { t: 'table', head: ['Name', 'What it does', 'Example'], rows: [
-              ['`printf`', 'Prints formatted text to the screen', '`printf("%d\\n", x);`'],
-              ['`scanf`', 'Reads formatted input from the keyboard', '`scanf("%d", &x);`'],
-              ['`puts`', 'Prints a string and a newline', '`puts("Hi");`'],
-              ['`fgets`', 'Reads one whole line safely', '`fgets(buf, sizeof buf, stdin);`'],
-              ['`snprintf`', 'Formats text into a string, never overflowing it', '`snprintf(s, 20, "%d", n);`'],
+              ['[[fn:printf]]', 'Prints formatted text to `stdout`', '`printf("%d\\n", x);`'],
+              ['[[fn:fprintf]]', 'Like `printf`, but to any stream or file', '`fprintf(stderr, "oops\\n");`'],
+              ['[[fn:snprintf]]', 'Formats text into a string, never overflowing it', '`snprintf(s, 20, "%d", n);`'],
+              ['[[fn:puts]] / [[fn:putchar]]', 'Prints a string and a newline / one character', '`puts("Hi");`'],
+              ['[[fn:scanf]] / [[fn:sscanf]]', 'Reads formatted input from `stdin` / from a string', '`scanf("%d", &x);`'],
+              ['[[fn:fgets]]', 'Reads one whole line safely', '`fgets(buf, sizeof buf, stdin);`'],
+              ['[[fn:getchar]]', 'Reads one character, or `EOF`', '`int c = getchar();`'],
+              ['[[fn:fflush]]', 'Writes a stream\'s buffer out now', '`fflush(stdout);`'],
               ['`fopen` / `fclose`', 'Opens and closes a file', '`FILE *f = fopen("a.txt", "r");`'],
-              ['`fprintf`', 'Like `printf`, but to any stream or file', '`fprintf(stderr, "oops\\n");`'],
-              ['`EOF`', 'Value returned when input runs out', '`while (getchar() != EOF)`'],
+              ['`setvbuf`', 'Chooses a stream\'s buffering mode (before its first use)', '`setvbuf(stdout, NULL, _IONBF, 0);`'],
+              ['`EOF`', 'Value returned when input runs out ([[eof]])', '`while (getchar() != EOF)`'],
             ] },
+            { t: 'sub', text: 'How streams are buffered', id: 'streams-buffers' },
+            { t: 'p', text: '**Why buffers exist.** Every time data really reaches the screen, a file or a pipe, the C library must ask the kernel with a **system call** (`write` on Linux). A system call costs as much as hundreds of ordinary instructions. Printing a 10-character line one character at a time would mean 10 system calls. So each `FILE` has a **buffer**, a block of memory (usually 4096 bytes on Linux), and `printf` only copies bytes into it. The bytes go to the kernel in one `write` when the buffer is **flushed**.' },
+            { t: 'p', text: 'Input works the same way in reverse. The first `scanf` or `getchar` asks the kernel for a whole chunk (from a terminal: the whole line, once Enter is pressed) and keeps it in `stdin`\'s buffer with a read position. Later calls take bytes from the buffer without asking the kernel. Whatever a function does not use, such as the `\'\\n\'` after a number, stays there for the next call (see the edge case below).' },
+            { t: 'table', head: ['Mode (setvbuf name)', 'Buffer is written out when…', 'Default for'], rows: [
+              ['Fully buffered (`_IOFBF`)', 'it is full, `fflush` is called, or the program exits normally', '`stdout` when it goes to a file or a pipe (as in the output panel on this site); files from `fopen`'],
+              ['Line buffered (`_IOLBF`)', 'all of the above, **and** at every `\'\\n\'`; glibc also flushes it when the program reads from `stdin`', '`stdout` when it is a terminal'],
+              ['Unbuffered (`_IONBF`)', 'every call writes immediately', '`stderr`, always, so error messages are never stuck'],
+            ] },
+            { t: 'list', items: [
+              '**Output lost in a crash.** If the program is killed (a crash with `SIGSEGV`, `abort`, a failed `assert`), the buffer is just memory of a dead process; the kernel throws it away and the text never appears. Only a normal end (`return` from `main` or `exit`) flushes everything.',
+              '**Prompts without `\\n`.** `printf("Age? ")` has no newline, so in line-buffered mode it waits in the buffer. glibc writes it out when the program then reads `stdin`, but the C standard does not promise that, and in fully buffered mode it does not happen. Add `fflush(stdout);` after a prompt.',
+              '**`stdout` and `stderr` out of order.** `stderr` is unbuffered and `stdout` may be fully buffered, so an error message can appear before normal output that was printed earlier.',
+            ] },
+            { t: 'example', title: 'Output lost in a crash', stdin: '0\n', explain: 'The output here goes to a pipe, so `stdout` is **fully buffered**. With input 0 the program prints a line, which only lands in the buffer, then `abort()` kills it with **SIGABRT** before any flush: the output panel stays **empty**. Change the input to 1: `fflush(stdout)` sends the line to the kernel first, so it survives the crash.',
+              code: `#include <stdio.h>
+#include <stdlib.h>
+
+int main(void)
+{
+    int flush_first;
+    if (scanf("%d", &flush_first) != 1)
+        return 1;
+
+    printf("this line is in the buffer\\n");
+    if (flush_first)
+        fflush(stdout);          /* write the buffer out now */
+
+    abort();                     /* crash: no flush happens */
+}
+`, tryThis: ['Change the input to 1.', 'Replace `abort();` with `return 0;`: a normal end always flushes.', 'Add `setvbuf(stdout, NULL, _IONBF, 0);` as the first line of `main` and use input 0.'] },
             { t: 'uses', items: [
               { icon: 'Terminal', title: 'Command-line tools', text: 'Unix tools like `cat`, `grep` and `sort` read `stdin` and write `stdout`, which is why you can chain them with pipes.' },
               { icon: 'FileText', title: 'Log files', text: 'Servers such as nginx write access and error logs with `fprintf`-style formatted output to files.' },
@@ -56,7 +90,7 @@ int main(void)
     return 0;
 }
 `, stdin: 'Ana 91\nBen 78\nCleo 85\n', tryThis: ['Add another line of input, such as `Dev 100`.', 'Change `%-6s` to `%6s` and see the names move to the right.'] },
-            { t: 'note', tone: 'warn', title: 'Forgetting the & in scanf', text: '`scanf("%d", x)` compiles with a warning and then crashes or writes to a random place. `scanf` needs the **address** of the variable: `scanf("%d", &x)`. Arrays like `name` are the exception, because an array name already acts as an address.' },
+            { t: 'note', tone: 'warn', title: 'Forgetting the & in scanf', text: '`scanf` needs the **address** of each variable (`&x`, see [[memory-addresses]]), because it stores into it. Why, and what goes wrong without it, is on the [[fn:scanf]] page.' },
             { t: 'example', edge: true, title: 'What number does printf give back?', explain: '`printf` returns how many characters it wrote (or a negative number on error). `"Hello\\n"` is 6 characters because the newline counts, `"-12345\\n"` is 7 because the minus sign counts, and printing an empty string writes 0. Most programs ignore this value, but it is handy for lining up columns.',
               code: `#include <stdio.h>
 
@@ -105,14 +139,18 @@ int main(void)
           body: [
             { t: 'p', text: 'In C a string is just an array of `char` that ends with a zero byte, `\'\\0\'`. C has no built-in string operators, so you cannot write `a == b` or `a + b` for text. `<string.h>` gives you functions to do those jobs.' },
             { t: 'p', text: 'The `mem...` functions (`memcpy`, `memset`, `memcmp`) do the same kind of work on any block of bytes, not only text.' },
+            { t: 'p', text: '**What it provides** (C17): 22 functions, the macro `NULL` and the type `size_t`. No string type: the header works on plain bytes in memory.' },
+            { t: 'sub', text: 'How the str functions find the end' },
+            { t: 'p', text: 'A C string does not store its length anywhere. `"cat"` is 4 bytes in memory: 99, 97, 116, 0. Every `str...` function starts at the first byte and walks forward until it meets the 0. So `strlen` on a 1,000,000-character string reads 1,000,001 bytes, and a string with its `\\0` missing makes the function run on into whatever memory follows. The functions also never know how big the *destination* is: `strcpy` keeps copying until the source\'s `\\0`, even past the end of a small buffer. That is why the `mem...` functions take an explicit byte count, and why the `n` versions exist (see [[fn:strcpy-strncpy]]).' },
             { t: 'table', head: ['Name', 'What it does', 'Example'], rows: [
-              ['`strlen`', 'Counts characters before the `\\0`', '`strlen("cat")` is 3'],
-              ['`strcpy`', 'Copies one string into another', '`strcpy(dst, "hi");`'],
+              ['[[fn:strlen]]', 'Counts characters before the `\\0`', '`strlen("cat")` is 3'],
+              ['[[fn:strcpy-strncpy]]', 'Copies one string into another', '`strcpy(dst, "hi");`'],
               ['`strcat`', 'Adds one string onto the end of another', '`strcat(s, "!");`'],
-              ['`strcmp`', 'Compares two strings (0 means equal)', '`if (strcmp(a, b) == 0)`'],
-              ['`strchr`', 'Finds the first copy of a character', '`strchr(s, \'@\')`'],
+              ['[[fn:strcmp]]', 'Compares two strings (0 means equal)', '`if (strcmp(a, b) == 0)`'],
+              ['[[fn:strchr]]', 'Finds the first copy of a character', '`strchr(s, \'@\')`'],
+              ['[[fn:strcspn]]', 'Length of the part with none of the given characters', '`s[strcspn(s, "\\n")] = \'\\0\';`'],
               ['`strstr`', 'Finds one string inside another', '`strstr(s, "error")`'],
-              ['`memcpy`', 'Copies a block of bytes', '`memcpy(dst, src, 16);`'],
+              ['[[fn:memcpy-memmove]]', 'Copies a block of bytes', '`memcpy(dst, src, 16);`'],
               ['`memset`', 'Fills a block of bytes with one value', '`memset(buf, 0, sizeof buf);`'],
             ] },
             { t: 'uses', items: [
@@ -204,14 +242,26 @@ int main(void)
           body: [
             { t: 'p', text: '`<ctype.h>` answers questions about **one character** at a time: is it a letter, a digit, a space, a capital? It also converts letters between upper and lower case.' },
             { t: 'p', text: 'The test functions return non-zero (true) or 0 (false). They are the clean way to check input instead of writing `c >= \'0\' && c <= \'9\'` by hand.' },
+            { t: 'p', text: '**What it provides** (C17): 14 functions and nothing else: 12 tests (`isalnum`, `isalpha`, `isblank`, `iscntrl`, `isdigit`, `isgraph`, `islower`, `isprint`, `ispunct`, `isspace`, `isupper`, `isxdigit`) and 2 converters (`tolower`, `toupper`). Each takes an `int` holding one character code ([[char-is-a-number]]) and returns an `int`. The tests are explained on [[fn:ctype-tests]], the converters on [[fn:toupper-tolower]].' },
             { t: 'table', head: ['Name', 'What it does', 'Example'], rows: [
-              ['`isalpha`', 'Is it a letter?', '`isalpha(\'g\')` is true'],
+              ['`isalpha` ([[fn:ctype-tests]])', 'Is it a letter?', '`isalpha(\'g\')` is true'],
               ['`isdigit`', 'Is it a digit 0-9?', '`isdigit(\'7\')` is true'],
               ['`isalnum`', 'Is it a letter or digit?', '`isalnum(\'_\')` is false'],
               ['`isspace`', 'Is it a space, tab or newline?', '`isspace(\'\\n\')` is true'],
               ['`isupper` / `islower`', 'Is it a capital / small letter?', '`isupper(\'Q\')` is true'],
               ['`ispunct`', 'Is it punctuation?', '`ispunct(\'!\')` is true'],
-              ['`toupper` / `tolower`', 'Converts the case of a letter', '`toupper(\'a\')` is `\'A\'`'],
+              ['[[fn:toupper-tolower]]', 'Converts the case of a letter', '`toupper(\'a\')` is `\'A\'`'],
+            ] },
+            { t: 'sub', text: 'Inside: one table lookup' },
+            { t: 'p', text: 'The tests do not compare ranges. glibc keeps a table of 384 entries, one 16-bit number per possible character value from -128 to 255. Each bit of an entry answers one question: bit "upper", bit "digit", bit "space" and so on. `isdigit(c)` just reads entry `c` and keeps the "digit" bit:' },
+            { t: 'code', caption: 'From /usr/include/ctype.h (glibc 2.39), simplified', code: `extern const unsigned short int **__ctype_b_loc (void);  /* the table */
+#define __isctype(c, type) \\
+  ((*__ctype_b_loc ())[(int) (c)] & (unsigned short int) type)
+/* _ISdigit is bit 3 of the high byte on little-endian x86-64: 2048 */` },
+            { t: 'list', items: [
+              'That is why `isdigit(\'7\')` returns **2048**, not 1: it is the value of that bit (edge case below).',
+              'The table belongs to the current **locale** (language setting). In the default `"C"` locale only the 128 ASCII characters ([[ascii]]) count as letters; with another locale set, codes 128 to 255 may count too.',
+              'The index must be a valid `unsigned char` value (0 to 255) or `EOF`. A plain `char` holding a byte above 127 is negative on x86-64 ([[char-signedness]]); the C standard makes that undefined behaviour, and in other libraries it reads outside the table. Cast first: `isalpha((unsigned char)c)`.',
             ] },
             { t: 'uses', items: [
               { icon: 'Lock', title: 'Password rules', text: 'Sign-up forms check that a password has at least one digit, one capital and one symbol with `isdigit`, `isupper` and `ispunct`.' },
@@ -297,17 +347,20 @@ int main(void)
           facts: [['Gives you', 'sqrt, pow, sin, round'], ['Since', 'C89'], ['Link with', '`-lm` on Linux'], ['Works with', '`double` (and `f`/`l` versions)']],
           body: [
             { t: 'p', text: '`<math.h>` is C\'s calculator. It gives you square roots, powers, rounding, trigonometry (in radians), logarithms and more. Most functions take and return `double`; add `f` for `float` (`sqrtf`) or `l` for `long double` (`sqrtl`).' },
-            { t: 'p', text: 'On Linux the maths functions live in a separate library, so you build with `gcc main.c -lm`.' },
+            { t: 'p', text: '**What it provides** (C17): about 60 different operations, most in three versions (`sqrt`, `sqrtf`, `sqrtl`), so close to 190 function names. Also the types `float_t` and `double_t`, the macros `HUGE_VAL`, `INFINITY` and `NAN` ([[inf-nan]]), and classification macros that work on any floating type: `isnan`, `isinf`, `isfinite`, `signbit`, `fpclassify`. `M_PI` is **not** standard C: it comes from POSIX, and with `gcc -std=c17` it is not defined at all, which is why the examples write pi as `acos(-1.0)`.' },
+            { t: 'sub', text: 'Why Linux needs -lm' },
+            { t: 'p', text: 'The header only **declares** the functions. Their machine code is in a separate library file, `libm.so.6`, not in `libc.so.6` with `printf`. gcc gives the linker libc automatically but libm only when you add `-lm` after your source file: `gcc main.c -o main -lm`. Without it, any call that is still there at run time fails with `undefined reference to \'sqrt\'`. The full story of object files, missing symbols and libraries is on the [[linking]] page. (The editor on this site always adds `-lm`.)' },
+            { t: 'p', text: 'When an input is outside a function\'s domain (`sqrt(-1.0)`) or the result is too big (`exp(1000.0)`), the function returns a special value (NaN or infinity) and on glibc also sets `errno` to `EDOM` or `ERANGE` ([[hdr:errno-h]]).' },
             { t: 'table', head: ['Name', 'What it does', 'Example'], rows: [
-              ['`sqrt`', 'Square root', '`sqrt(16.0)` is 4.0'],
-              ['`pow`', 'Raises to a power', '`pow(2.0, 10.0)` is 1024.0'],
-              ['`fabs`', 'Absolute value of a `double`', '`fabs(-3.5)` is 3.5'],
-              ['`floor` / `ceil`', 'Rounds down / up', '`ceil(2.1)` is 3.0'],
-              ['`round`', 'Rounds to nearest (halves away from 0)', '`round(2.5)` is 3.0'],
-              ['`sin` / `cos` / `tan`', 'Trigonometry, angle in radians', '`sin(0.0)` is 0.0'],
-              ['`log` / `log10`', 'Natural log / base-10 log', '`log10(1000.0)` is 3.0'],
+              ['[[fn:sqrt]]', 'Square root', '`sqrt(16.0)` is 4.0'],
+              ['[[fn:pow]]', 'Raises to a power', '`pow(2.0, 10.0)` is 1024.0'],
+              ['[[fn:fabs]]', 'Absolute value of a `double`', '`fabs(-3.5)` is 3.5'],
+              ['[[fn:floor-ceil-round-trunc]]', 'Rounds down / up / to nearest / toward 0', '`ceil(2.1)` is 3.0, `round(2.5)` is 3.0'],
+              ['`sin` / `cos` / `tan` ([[fn:math-misc]])', 'Trigonometry, angle in radians', '`sin(0.0)` is 0.0'],
+              ['`log` / `log10` / `exp`', 'Natural log / base-10 log / e to a power', '`log10(1000.0)` is 3.0'],
               ['`hypot`', 'Length of a right-angle hypotenuse', '`hypot(3.0, 4.0)` is 5.0'],
-              ['`fmod`', 'Remainder for decimals', '`fmod(7.5, 2.0)` is 1.5'],
+              ['[[fn:fmod]]', 'Remainder for decimals', '`fmod(7.5, 2.0)` is 1.5'],
+              ['[[fn:isnan]]', 'Is it NaN? (a macro)', '`isnan(NAN)` is true'],
             ] },
             { t: 'uses', items: [
               { icon: 'Gamepad2', title: 'Game engines', text: 'Games use `sqrt`, `sin` and `cos` every frame to move characters, rotate cameras and measure distances.' },
@@ -337,7 +390,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Change the rate to 0.10.', 'Print `sin(acos(-1.0) / 2)`: `acos(-1.0)` is pi, so this is sin of 90 degrees.'] },
-            { t: 'note', tone: 'warn', title: 'undefined reference to sqrt', text: 'If the linker says `undefined reference to \'sqrt\'`, you forgot `-lm` at the end of the gcc command. Also remember trig functions use **radians**: 90 degrees is `90 * acos(-1.0) / 180`.' },
+            { t: 'note', tone: 'warn', title: 'Angles are in radians', text: 'Trig functions take **radians**, not degrees: 90 degrees is `90 * acos(-1.0) / 180`, about 1.5708. `sin(90.0)` is about 0.894, not 1.' },
             { t: 'example', edge: true, title: 'Is a number equal to itself?', explain: '`NAN` means "not a number". Every comparison with NaN is false, even `x == x`, and every calculation with it gives NaN again, so one bad value spreads silently. `isnan(x)` is the only reliable test (and `x != x` is true only for NaN).',
               code: `#include <stdio.h>
 #include <math.h>
@@ -381,11 +434,33 @@ int main(void)
           facts: [['Gives you', 'double complex, I, cabs, csqrt'], ['Since', 'C99 (optional from C11)'], ['Link with', '`-lm` on Linux'], ['Imaginary unit', '`I`']],
           body: [
             { t: 'p', text: 'A complex number has a real part and an imaginary part, written like `3 + 4i`. `<complex.h>` lets you write that directly in C as `3.0 + 4.0 * I` and do arithmetic with `+ - * /` as normal.' },
-            { t: 'p', text: 'It also has complex versions of the maths functions, each starting with `c`: `csqrt`, `cexp`, `cpow`. Since C11 the header is optional; a compiler without it defines `__STDC_NO_COMPLEX__`. gcc supports it.' },
+            { t: 'p', text: 'It also has complex versions of the maths functions, each starting with `c`: `csqrt`, `cexp`, `cpow` (see [[fn:complex-functions]]). Since C11 the header is optional; a compiler without it defines `__STDC_NO_COMPLEX__`. gcc supports it.' },
+            { t: 'p', text: '**What it provides** (C17): the macros `complex` (spelled out as the keyword `_Complex`), `I` and `CMPLX`, and about 22 operations in three versions each (`csqrt`, `csqrtf`, `csqrtl`). Like `<math.h>`, the code is in libm, so Linux needs `-lm`.' },
+            { t: 'sub', text: 'The I macro and how a complex number is stored' },
+            { t: 'p', text: 'A `double complex` is simply **two `double`s side by side** in memory, real part first: 16 bytes. Arithmetic on it compiles to arithmetic on both halves (for `*`, the formula (a+bi)(c+di) = (ac-bd) + (ad+bc)i). `I` is a macro for a constant with real part 0 and imaginary part 1. On glibc it is spelled `(__extension__ 1.0iF)`, a gcc literal suffix. So `3.0 + 4.0 * I` is ordinary arithmetic: `4.0 * I` is 0 + 4i, and adding 3.0 gives 3 + 4i.' },
+            { t: 'example', title: 'What I and complex really are', explain: 'The `#x` trick prints what the macros expand to on glibc: `complex` is `_Complex` and `I` is `(__extension__ 1.0iF)`. A `float complex` is 8 bytes (two 4-byte floats) and a `double complex` 16 bytes (two doubles). `I * I` is -1 + 0i.',
+              code: `#include <stdio.h>
+#include <complex.h>
+
+#define STR(x)  #x
+#define XSTR(x) STR(x)
+
+int main(void)
+{
+    printf("complex -> %s\\n", XSTR(complex));
+    printf("I       -> %s\\n", XSTR(I));
+    printf("sizeof(float complex)  = %zu\\n", sizeof(float complex));
+    printf("sizeof(double complex) = %zu\\n", sizeof(double complex));
+
+    double complex sq = I * I;
+    printf("I * I = %.1f %+.1fi\\n", creal(sq), cimag(sq));
+    return 0;
+}
+`, tryThis: ['Print `XSTR(CMPLX(1.0, 2.0))`.', 'Print `sizeof(long double complex)`.'] },
             { t: 'table', head: ['Name', 'What it does', 'Example'], rows: [
               ['`double complex`', 'A complex number made of two `double`s', '`double complex z = 3 + 4*I;`'],
               ['`I`', 'The imaginary unit, i', '`I * I` is -1'],
-              ['`creal` / `cimag`', 'Real part / imaginary part', '`cimag(3 + 4*I)` is 4.0'],
+              ['`creal` / `cimag` ([[fn:complex-functions]])', 'Real part / imaginary part', '`cimag(3 + 4*I)` is 4.0'],
               ['`cabs`', 'Size (modulus) of the number', '`cabs(3 + 4*I)` is 5.0'],
               ['`carg`', 'Angle (argument) in radians', '`carg(I)` is about 1.5708'],
               ['`conj`', 'Flips the sign of the imaginary part', '`conj(3 + 4*I)` is 3 - 4i'],
@@ -473,7 +548,20 @@ int main(void)
           facts: [['Gives you', 'bool, true, false'], ['Since', 'C99'], ['Link with', 'nothing extra'], ['Real type', '`_Bool` (1 byte on gcc)']],
           body: [
             { t: 'p', text: 'C99 added a true/false type called `_Bool`. The name is awkward, so `<stdbool.h>` defines the friendly names `bool`, `true` (1) and `false` (0). Your code then reads like plain English: `bool found = false;`.' },
-            { t: 'p', text: 'A `bool` can only hold 0 or 1. Assigning any non-zero value stores 1. In C23 `bool`, `true` and `false` become keywords, so the header is no longer needed there, but it is still harmless to include.' },
+            { t: 'p', text: 'A `bool` can only hold 0 or 1. Assigning any non-zero value stores 1 (how C decides what counts as true: [[truthiness]]; the type itself: [[type:bool]]). In C23 `bool`, `true` and `false` become keywords, so the header is no longer needed there, but it is still harmless to include.' },
+            { t: 'p', text: '**What it provides**: four macros and nothing else: no functions, no new type. It is one of the smallest headers, and it comes with gcc itself, not with glibc. The whole working part fits in a few lines:' },
+            { t: 'code', caption: 'From gcc 13\'s stdbool.h (comments and C++ part removed)', code: `#ifndef _STDBOOL_H
+#define _STDBOOL_H
+#if defined __STDC_VERSION__ && __STDC_VERSION__ > 201710L
+/* C23: bool, true and false are keywords; nothing to define */
+#else
+#define bool    _Bool
+#define true    1
+#define false   0
+#endif
+#define __bool_true_false_are_defined   1
+#endif` },
+            { t: 'p', text: 'So `bool flag = true;` reaches the compiler as `_Bool flag = 1;`. `true` is the plain `int` 1, which is why `sizeof(true)` is 4 (edge case below).' },
             { t: 'table', head: ['Name', 'What it does', 'Example'], rows: [
               ['`bool`', 'The true/false type (a macro for `_Bool`)', '`bool done = false;`'],
               ['`true`', 'The value 1', '`return true;`'],
@@ -562,7 +650,18 @@ int main(void)
           facts: [['Gives you', 'int8_t … int64_t, uint8_t …'], ['Since', 'C99'], ['Link with', 'nothing extra'], ['Also', 'INT32_MAX, SIZE_MAX']],
           body: [
             { t: 'p', text: 'The size of `int` or `long` can differ between machines. `<stdint.h>` fixes that with types whose size is in the name: `int32_t` is always exactly 32 bits, `uint8_t` is always an unsigned 8-bit byte.' },
-            { t: 'p', text: 'It also gives the limits of each type (`INT32_MAX`, `UINT8_MAX`) and "at least" / "fastest" variants such as `int_least16_t` and `int_fast32_t`.' },
+            { t: 'p', text: 'It also gives the limits of each type (`INT32_MAX`, `UINT8_MAX`) and "at least" / "fastest" variants such as `int_least16_t` and `int_fast32_t`. Why exact sizes matter is explained in [[exact-width-types]].' },
+            { t: 'p', text: '**What it provides**: only typedefs and macros, no functions. About 30 type names (exact-width, least, fast, `intptr_t`, `intmax_t` and their unsigned partners), a `_MIN` / `_MAX` macro for each, `SIZE_MAX` and `PTRDIFF_MAX`, and constant macros such as `INT64_C(5)` that give a literal the right suffix.' },
+            { t: 'sub', text: 'Just new names for existing types' },
+            { t: 'p', text: '`int32_t` is not a new kind of integer. The header picks, for this platform, which built-in type has exactly that size and gives it a second name with `typedef`. The compiler treats both names as the same type.' },
+            { t: 'code', caption: 'From glibc 2.39 on x86-64 (bits/types.h, bits/stdint-intn.h, stdint.h)', code: `typedef signed char       __int8_t;
+typedef signed long int   __int64_t;    /* long is 8 bytes here */
+typedef __int8_t  int8_t;
+typedef __int64_t int64_t;
+# define INT32_MAX   (2147483647)
+# define UINT8_MAX   (255)
+# define INT64_C(c)  c ## L             /* INT64_C(5) -> 5L */` },
+            { t: 'p', text: 'On 64-bit Windows `long` is only 4 bytes, so there `int64_t` is `long long`. Same name, different underlying type: that is exactly why `printf` needs the portable format macros from [[hdr:inttypes-h]].' },
             { t: 'table', head: ['Name', 'What it does', 'Example'], rows: [
               ['`int8_t` / `uint8_t`', 'Exactly 8 bits, signed / unsigned', '`uint8_t red = 255;`'],
               ['`int16_t` / `uint16_t`', 'Exactly 16 bits', '`uint16_t port = 8080;`'],
@@ -647,6 +746,13 @@ int main(void)
           body: [
             { t: 'p', text: 'Which `printf` format prints an `int64_t`? On 64-bit Linux it is `%ld`, but on Windows it is `%lld`. `<inttypes.h>` solves this with macros that expand to the right letters for your platform: `PRId64` for printing, `SCNd64` for reading.' },
             { t: 'p', text: 'The macros are strings, so you glue them into the format: `printf("%" PRId64 "\\n", x)`. The header also includes `<stdint.h>`, so one include gives you both the types and the formats.' },
+            { t: 'p', text: '**What it provides**: about 180 `PRI...` and `SCN...` string macros (one per type, conversion letter and direction), the type `imaxdiv_t`, and 6 functions for `intmax_t`: `imaxabs`, `imaxdiv`, `strtoimax`, `strtoumax`, `wcstoimax`, `wcstoumax`.' },
+            { t: 'sub', text: 'How the format macros work' },
+            { t: 'code', caption: 'From /usr/include/inttypes.h (glibc 2.39, x86-64)', code: `# define __PRI64_PREFIX  "l"             /* int64_t is long here */
+# define PRId32          "d"
+# define PRId64          __PRI64_PREFIX "d"
+# define SCNu8           "hhu"` },
+            { t: 'p', text: 'Two steps happen before the program ever runs. First the preprocessor replaces `PRId64` with `"l" "d"`. Then the compiler joins string literals that stand next to each other, so `"%" "l" "d" "\\n"` becomes the single string `"%ld\\n"`. By the time [[fn:printf]] reads the format ([[format-string]]), it is an ordinary `%ld` ([[fmt:d-i]] with the `l` length).' },
             { t: 'table', head: ['Name', 'What it does', 'Example'], rows: [
               ['`PRId32` / `PRId64`', 'Print a signed `int32_t` / `int64_t`', '`printf("%" PRId64, n);`'],
               ['`PRIu8` … `PRIu64`', 'Print an unsigned fixed-size integer', '`printf("%" PRIu32, n);`'],
@@ -723,7 +829,14 @@ int main(void)
           summary: 'The smallest and largest values that `char`, `int`, `long` and the other integer types can hold.',
           facts: [['Gives you', 'INT_MAX, INT_MIN, CHAR_BIT'], ['Since', 'C89'], ['Link with', 'nothing extra'], ['On x86-64', '`INT_MAX` is 2147483647']],
           body: [
-            { t: 'p', text: 'Every integer type has a fixed range. `<limits.h>` tells you that range as named constants, so you never have to remember that an `int` tops out at 2147483647. Use them to check for overflow **before** it happens.' },
+            { t: 'p', text: 'Every integer type has a fixed range. `<limits.h>` tells you that range as named constants, so you never have to remember that an `int` tops out at 2147483647. Use them to check for overflow **before** it happens. Where the ranges come from is explained in [[size-and-range]] and [[limits-h]].' },
+            { t: 'p', text: '**What it provides**: 19 macros (C17) and nothing else: `CHAR_BIT`, `MB_LEN_MAX`, and a `_MIN` / `_MAX` for each integer type. No functions, no types.' },
+            { t: 'sub', text: 'Fixed when the program is compiled' },
+            { t: 'p', text: 'The values are not looked up while the program runs. The compiler already knows the target machine and predefines names such as `__INT_MAX__`; the header just gives them their standard names. The number is then written straight into your program as a constant, so you can even use it in `#if`.' },
+            { t: 'code', caption: 'From gcc 13\'s own limits.h', code: `#define CHAR_BIT __CHAR_BIT__      /* 8 */
+#define INT_MAX  __INT_MAX__       /* 0x7fffffff */
+#define LONG_MAX __LONG_MAX__      /* 0x7fffffffffffffffL on x86-64 Linux */` },
+            { t: 'p', text: 'So the values belong to the platform you compile for, not the machine you run on. `LONG_MAX` is 9223372036854775807 when compiling for 64-bit Linux, but 2147483647 when compiling for 64-bit Windows, where `long` is 4 bytes.' },
             { t: 'table', head: ['Name', 'What it does', 'Example (gcc, x86-64)'], rows: [
               ['`CHAR_BIT`', 'Bits in one byte', '8'],
               ['`CHAR_MIN` / `CHAR_MAX`', 'Range of plain `char`', '-128 / 127'],
@@ -766,7 +879,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Print `SHRT_MIN` and `SHRT_MAX`.', 'Try `safe_add(-2000000000, -2000000000, &sum)`.'] },
-            { t: 'note', tone: 'warn', title: 'INT_MAX + 1 is not INT_MIN', text: 'Overflowing a **signed** integer is undefined behaviour in C: the program may give a wrong answer or the optimizer may remove your check. Test with the limits first, as `safe_add` does. Unsigned types are different: they wrap around safely.' },
+            { t: 'note', tone: 'warn', title: 'INT_MAX + 1 is not INT_MIN', text: 'Overflowing a **signed** integer is undefined behaviour ([[signed-overflow]]). Test with the limits first, as `safe_add` does. Unsigned types wrap around instead ([[unsigned-wraparound]]).' },
             { t: 'example', edge: true, title: 'How big is the smallest int?', explain: 'C has no negative literals: `-2147483648` is the minus operator applied to `2147483648`, which is too big for `int` and so becomes a `long` (8 bytes on x86-64). That is why `<limits.h>` defines `INT_MIN` as `(-INT_MAX - 1)`, which stays a 4-byte `int`.',
               code: `#include <stdio.h>
 #include <limits.h>
@@ -808,7 +921,10 @@ int main(void)
           facts: [['Gives you', 'DBL_EPSILON, FLT_MAX, DBL_DIG'], ['Since', 'C89'], ['Link with', 'nothing extra'], ['double digits', 'about 15 (`DBL_DIG`)']],
           body: [
             { t: 'p', text: '`<float.h>` is the decimal-number partner of `<limits.h>`. It tells you how big a `float` or `double` can get, how small a positive value it can hold, and how many decimal digits it keeps accurately.' },
-            { t: 'p', text: 'The most useful value is `DBL_EPSILON`: the gap between 1.0 and the next `double`. It shows how fine the "grid" of decimal numbers is, and why `0.1 + 0.2` is not exactly `0.3`.' },
+            { t: 'p', text: 'The most useful value is `DBL_EPSILON`: the gap between 1.0 and the next `double`. It shows how fine the "grid" of decimal numbers is, and why `0.1 + 0.2` is not exactly `0.3` ([[float-precision]]).' },
+            { t: 'p', text: '**What it provides**: about 40 macros and nothing else. For each of `FLT_`, `DBL_` and `LDBL_`: `_MANT_DIG`, `_DIG`, `_MIN_EXP`, `_MAX_EXP`, `_MIN`, `_MAX`, `_EPSILON`, `_TRUE_MIN` and a few more, plus `FLT_RADIX`, `FLT_ROUNDS` and `FLT_EVAL_METHOD`.' },
+            { t: 'sub', text: 'Fixed when the program is compiled' },
+            { t: 'p', text: 'As with `<limits.h>`, the compiler predefines the values (`#define DBL_EPSILON __DBL_EPSILON__`) and they are compiled into your program as constants. On x86-64 they describe the IEEE 754 formats ([[ieee754]]): `float` has a 24-bit mantissa and `double` 53 bits, which is where `FLT_DIG` 6 and `DBL_DIG` 15 come from. `long double` differs by platform: 80-bit x87 format with 64 mantissa bits on x86-64 Linux, but the same as `double` with Microsoft\'s compiler.' },
             { t: 'table', head: ['Name', 'What it does', 'Example (gcc, x86-64)'], rows: [
               ['`FLT_MAX` / `DBL_MAX`', 'Largest finite value', 'about 3.4e38 / 1.8e308'],
               ['`FLT_MIN` / `DBL_MIN`', 'Smallest positive normal value', 'about 1.2e-38 / 2.2e-308'],
@@ -843,7 +959,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Change `%.17f` to `%.2f` and see the error disappear from view.', 'Try the same with `float` and `FLT_EPSILON`.'] },
-            { t: 'note', tone: 'warn', title: 'Never compare decimals with ==', text: 'Most decimal fractions like 0.1 cannot be stored exactly in binary. Compare with a tolerance (`fabs(a - b) < tol`). For large numbers scale the tolerance by their size, because `DBL_EPSILON` only describes the gap near 1.0.' },
+            { t: 'note', tone: 'warn', title: 'Never compare decimals with ==', text: 'Compare with a tolerance instead ([[float-comparison]]). For large numbers scale the tolerance by their size, because `DBL_EPSILON` only describes the gap near 1.0.' },
             { t: 'example', edge: true, title: 'Adding 1 that does nothing', explain: 'A `float` has 24 bits of mantissa (`FLT_MANT_DIG`). At 16777216 (2 to the 24) the gap between neighbouring floats is already 2, so `big + 1` rounds straight back to `big`, and the `int` 16777217 cannot be stored exactly. `FLT_EPSILON` is the gap only near 1.0; the gap grows with the size of the number.',
               code: `#include <stdio.h>
 #include <float.h>
@@ -893,7 +1009,14 @@ int main(void)
           facts: [['Gives you', 'size_t, NULL, offsetof'], ['Since', 'C89'], ['Link with', 'nothing extra'], ['size_t on x86-64', '8 bytes, unsigned']],
           body: [
             { t: 'p', text: '`<stddef.h>` holds a few definitions that the rest of the library is built on. The most common is `size_t`, the unsigned type used for sizes and counts: it is what `sizeof` and `strlen` give back.' },
-            { t: 'p', text: 'Other headers like `<stdio.h>` and `<stdlib.h>` also define `size_t` and `NULL`, which is why you often use them without including `<stddef.h>` yourself. You need it directly for `offsetof` and `ptrdiff_t`.' },
+            { t: 'p', text: 'Other headers like `<stdio.h>` and `<stdlib.h>` also define `size_t` and `NULL`, which is why you often use them without including `<stddef.h>` yourself. You need it directly for `offsetof` and `ptrdiff_t`. What `size_t` is and why it is unsigned: [[size-t]].' },
+            { t: 'p', text: '**What it provides**: 4 types (`size_t`, `ptrdiff_t`, `wchar_t`, `max_align_t`) and 2 macros (`NULL`, `offsetof`). No functions. It is required even on *freestanding* systems without an operating system ([[standard-library]]).' },
+            { t: 'sub', text: 'The compiler fills in the answers' },
+            { t: 'p', text: 'Only the compiler knows how big a pointer is or where a struct member lands, so gcc ships this header itself and fills it with its own built-in names:' },
+            { t: 'code', caption: 'From gcc 13\'s stddef.h (C part)', code: `typedef __SIZE_TYPE__ size_t;          /* unsigned long on x86-64 Linux */
+typedef __PTRDIFF_TYPE__ ptrdiff_t;    /* long on x86-64 Linux */
+#define NULL ((void *)0)
+#define offsetof(TYPE, MEMBER) __builtin_offsetof (TYPE, MEMBER)` },
             { t: 'table', head: ['Name', 'What it does', 'Example'], rows: [
               ['`size_t`', 'Unsigned type for sizes and indexes; print with `%zu`', '`size_t n = sizeof arr;`'],
               ['`NULL`', 'A pointer that points to nothing', '`int *p = NULL;`'],
@@ -996,16 +1119,18 @@ int main(void)
           facts: [['Gives you', 'malloc, free, strtol, qsort'], ['Since', 'C89'], ['Link with', 'nothing extra'], ['Also', 'EXIT_SUCCESS, rand, abs']],
           body: [
             { t: 'p', text: '`<stdlib.h>` is the "standard library" toolbox. It lets you ask for memory while the program runs (`malloc`, `free`), turn text into numbers (`strtol`, `atof`), sort arrays (`qsort`), make random numbers (`rand`) and stop the program (`exit`).' },
+            { t: 'p', text: '**What it provides** (C17): about 50 functions; the macros `EXIT_SUCCESS` (0), `EXIT_FAILURE` (1 on Linux), `RAND_MAX` (2147483647 on glibc), `MB_CUR_MAX` and `NULL`; and the types `div_t`, `ldiv_t`, `lldiv_t`, `size_t` and `wchar_t`. Unlike `<math.h>`, all of it lives in libc, so no extra linker option is needed.' },
+            { t: 'p', text: 'The functions have little in common, so each group\'s inside story is on its own page: memory from the heap on [[fn:malloc-free]], text to numbers on [[fn:strtol-strtod]] and [[fn:atoi-atof]], sorting on [[fn:qsort]], ending the program and what `exit` cleans up on [[fn:exit-atexit]]. One thing worth knowing here: `rand` is not random at all. It computes the next number from the previous one with a fixed formula, starting from a **seed**; the same seed (`srand(1)` is the default) always gives the same sequence.' },
             { t: 'table', head: ['Name', 'What it does', 'Example'], rows: [
-              ['`malloc` / `free`', 'Gets memory from the heap / gives it back', '`int *a = malloc(10 * sizeof *a);`'],
+              ['[[fn:malloc-free]]', 'Gets memory from the heap / gives it back', '`int *a = malloc(10 * sizeof *a);`'],
               ['`calloc`', 'Gets memory already filled with zeros', '`calloc(10, sizeof(int))`'],
               ['`realloc`', 'Grows or shrinks a block of memory', '`a = realloc(a, 20 * sizeof *a);`'],
-              ['`strtol`', 'Text to `long`, with error checking', '`strtol("42", NULL, 10)`'],
-              ['`atoi` / `atof`', 'Quick text to `int` / `double` (no error check)', '`atoi("17")` is 17'],
-              ['`qsort`', 'Sorts any array with your compare function', '`qsort(a, n, sizeof *a, cmp);`'],
+              ['[[fn:strtol-strtod]]', 'Text to `long` / `double`, with error checking', '`strtol("42", NULL, 10)`'],
+              ['[[fn:atoi-atof]]', 'Quick text to `int` / `double` (no error check)', '`atoi("17")` is 17'],
+              ['[[fn:qsort]]', 'Sorts any array with your compare function', '`qsort(a, n, sizeof *a, cmp);`'],
               ['`rand` / `srand`', 'Pseudo-random numbers / set the seed', '`rand() % 6 + 1`'],
-              ['`abs`', 'Absolute value of an `int`', '`abs(-7)` is 7'],
-              ['`exit`', 'Ends the program with a status', '`exit(EXIT_FAILURE);`'],
+              ['[[fn:abs-llabs]]', 'Absolute value of an `int` / `long long`', '`abs(-7)` is 7'],
+              ['[[fn:exit-atexit]]', 'Ends the program with a status / registers clean-up', '`exit(EXIT_FAILURE);`'],
             ] },
             { t: 'uses', items: [
               { icon: 'Database', title: 'Databases and caches', text: 'Redis and SQLite allocate memory for every stored item at run time with `malloc`-family functions.' },
@@ -1049,7 +1174,7 @@ int main(int argc, char *argv[])
     return EXIT_SUCCESS;
 }
 `, args: '42 8 -3 15 4', tryThis: ['Swap `x` and `y` in `compare_ints` to sort largest first.', 'Add more numbers to the arguments.'] },
-            { t: 'note', tone: 'warn', title: 'Every malloc needs a free', text: 'Memory from `malloc` stays taken until you call `free`. Forgetting it causes a **memory leak**; calling `free` twice or using memory after `free` is a serious bug. Always check that `malloc` did not return `NULL`.' },
+            { t: 'note', tone: 'warn', title: 'Every malloc needs a free', text: 'Memory from `malloc` stays taken until you call `free`; check that `malloc` did not return `NULL`. Leaks, double frees and use-after-free are explained on [[fn:malloc-free]].' },
             { t: 'example', edge: true, title: 'atoi("abc") and atoi("0")', explain: '`atoi` returns 0 both for the real number "0" and for text with no number at all, and it ignores junk after the digits. `strtol` with an end pointer tells the cases apart: if `end` did not move there was no number, and if `*end` is not `\\0` there was extra text. Leading spaces are skipped by both.',
               code: `#include <stdio.h>
 #include <stdlib.h>
@@ -1105,8 +1230,37 @@ int main(void)
           body: [
             { t: 'p', text: '`<time.h>` deals with dates and time. `time` gives the current calendar time as a `time_t` (on Linux, seconds since 1 January 1970). `struct tm` breaks a time into year, month, day, hour and so on, and `strftime` turns it into text like `2025-03-01`.' },
             { t: 'p', text: '`clock` measures processor time used by your program, which is handy for timing a piece of code.' },
+            { t: 'p', text: '**What it provides** (C17): about 10 functions, the types `time_t`, `clock_t`, `struct tm` and `struct timespec` (C11), and the macros `CLOCKS_PER_SEC` (1000000 on Linux) and `TIME_UTC`. How each function works: [[fn:time-functions]].' },
+            { t: 'sub', text: 'time_t: one number of seconds since 1970' },
+            { t: 'p', text: 'The C standard only says `time_t` is "a real type able to hold times". Linux and every POSIX system make it concrete: a signed count of **seconds since 1 January 1970, 00:00:00 UTC**, a moment called the **Unix epoch**, ignoring leap seconds. On 64-bit Linux `time_t` is a `long`, 8 bytes. So 0 is the epoch itself, 86400 (24 × 60 × 60) is 2 January 1970, and 1700000000 is 14 November 2023, 22:13:20 UTC.' },
+            { t: 'list', items: [
+              '`time()` reads the kernel\'s clock. glibc answers it without a full system call, through a small piece of kernel code mapped into every process (the vDSO), so it is very cheap.',
+              '`gmtime` turns the count into calendar fields in UTC with pure arithmetic (days, then years with leap-year rules, then months). `localtime` does the same but first applies the time zone, read from the `TZ` variable or `/etc/localtime`.',
+              '`mktime` does the reverse, from fields to seconds, which is why it can repair out-of-range dates (edge case below).',
+              '`clock()` is different: processor time used by *this* program, in units of `CLOCKS_PER_SEC`, not the time on the wall.',
+            ] },
+            { t: 'example', title: 'Seconds since 1970', stdin: '1700000000\n', explain: 'Type any number of seconds. `gmtime` converts it to a UTC date with no time zone involved, so the output is the same on every machine: 1700000000 is Tuesday 14 November 2023, 22:13:20. Dividing by 86400 gives whole days since the epoch.',
+              code: `#include <stdio.h>
+#include <time.h>
+
+int main(void)
+{
+    long long n;
+    if (scanf("%lld", &n) != 1)
+        return 1;
+
+    time_t t = (time_t)n;
+    char text[64];
+    strftime(text, sizeof text, "%A %d %B %Y, %H:%M:%S", gmtime(&t));
+
+    printf("sizeof(time_t) = %zu bytes\\n", sizeof(time_t));
+    printf("%lld seconds after 1970-01-01 UTC is\\n%s UTC\\n", n, text);
+    printf("that is %lld whole days\\n", n / 86400);
+    return 0;
+}
+`, tryThis: ['Try 0, 86400 and -86400.', 'Try 2147483647, the last second a 32-bit `time_t` can hold.', 'Try 4102444800 (the start of 2100).'] },
             { t: 'table', head: ['Name', 'What it does', 'Example'], rows: [
-              ['`time`', 'Current calendar time', '`time_t now = time(NULL);`'],
+              ['`time` ([[fn:time-functions]])', 'Current calendar time', '`time_t now = time(NULL);`'],
               ['`struct tm`', 'A date split into fields (`tm_year` counts from 1900, `tm_mon` from 0)', '`t.tm_year = 2025 - 1900;`'],
               ['`localtime` / `gmtime`', '`time_t` to `struct tm` (local / UTC)', '`struct tm *t = localtime(&now);`'],
               ['`mktime`', '`struct tm` to `time_t`, fixing out-of-range fields', '`mktime(&t);`'],
@@ -1209,6 +1363,16 @@ int main(void)
           body: [
             { t: 'p', text: 'When a library function fails it usually returns a special value like `-1` or `NULL`. To tell you **why**, many functions also store an error code in `errno`, such as `ERANGE` ("result out of range") or `ENOENT` ("no such file").' },
             { t: 'p', text: 'Turn the code into a readable message with `strerror(errno)` from `<string.h>`, or print it straight to `stderr` with `perror("label")` from `<stdio.h>`.' },
+            { t: 'p', text: '**What it provides**: the macro `errno` and error-code macros. C17 itself names only three codes, `EDOM`, `ERANGE` and `EILSEQ`; POSIX adds the rest, about 130 on Linux (`ENOENT`, `EINVAL`, `EAGAIN`, …). Each code is a small positive `int` (`EDOM` is 33, `ERANGE` 34 on Linux).' },
+            { t: 'sub', text: 'What errno really is' },
+            { t: 'p', text: '`errno` looks like a global variable but it is a macro. Each **thread** (an independent line of execution inside one program) gets its own copy, so two threads that fail at the same moment cannot overwrite each other\'s code. The macro calls a function that returns the address of the current thread\'s copy:' },
+            { t: 'code', caption: 'From /usr/include/errno.h (glibc 2.39)', code: `extern int *__errno_location (void);
+# define errno (*__errno_location ())` },
+            { t: 'list', items: [
+              '**Set only on failure.** A library function writes a code into `errno` when it fails. No library function ever sets it back to 0.',
+              '**May change on success too.** A function that succeeds is allowed to change `errno` (it may have called something that failed internally), unless its description says otherwise.',
+              '**So read it only right after a call that reported failure**, or set `errno = 0` yourself just before a call like `strtol` that has no other way to signal failure (edge cases below).',
+            ] },
             { t: 'table', head: ['Name', 'What it does', 'Example'], rows: [
               ['`errno`', 'Holds the last error code (0 means none)', '`errno = 0;`'],
               ['`ERANGE`', 'Result too big or too small', 'set by `strtol`, `pow`'],
@@ -1301,7 +1465,18 @@ int main(void)
           facts: [['Gives you', 'assert, static_assert'], ['Since', 'C89 (static_assert C11)'], ['Link with', 'nothing extra'], ['Turn off with', '`-DNDEBUG`']],
           body: [
             { t: 'p', text: '`assert(condition)` is a self-check. If the condition is true, nothing happens. If it is false, the program prints the file, line and failed condition to `stderr`, then stops with `abort()`. It is for catching **bugs** during development, not for checking user input.' },
-            { t: 'p', text: '`static_assert` (C11) checks a condition while **compiling**, so a wrong assumption stops the build instead of the running program.' },
+            { t: 'p', text: '`static_assert` (C11) checks a condition while **compiling**, so a wrong assumption stops the build instead of the running program. It is a macro for the keyword [[kw:static-assert]].' },
+            { t: 'p', text: '**What it provides**: two macros, `assert` and `static_assert`, and one rule: the header looks at whether `NDEBUG` is defined **each time** it is included. The function behind a failure, `__assert_fail`, is glibc-internal. How `assert` is used, step by step: [[fn:assert]].' },
+            { t: 'sub', text: 'assert is a macro that can disappear' },
+            { t: 'p', text: 'Because `assert` is a macro, the preprocessor pastes its body in place of every use. That is how it knows the text, file and line of the failed check: `#expr` turns the condition into a string, and `__FILE__` / `__LINE__` are filled in where it is used. And when `NDEBUG` is defined, the body is empty, so the condition is **never evaluated**: no code is generated for it at all.' },
+            { t: 'code', caption: 'From /usr/include/assert.h (glibc 2.39), simplified', code: `#ifdef NDEBUG
+# define assert(expr)  ((void) 0)            /* nothing left */
+#else
+# define assert(expr)                                          \\
+    ((expr) ? (void) 0                                         \\
+            : __assert_fail (#expr, __FILE__, __LINE__, __func__))
+#endif` },
+            { t: 'p', text: '`__assert_fail` prints the message to `stderr` and calls `abort()`, which kills the program with the signal `SIGABRT` (the shell shows exit status 134). Output still in the `stdout` buffer is lost ([[streams-buffers]]).' },
             { t: 'table', head: ['Name', 'What it does', 'Example'], rows: [
               ['`assert`', 'Stops the program if the condition is false', '`assert(count >= 0);`'],
               ['`NDEBUG`', 'If defined before the include, `assert` does nothing', '`gcc -DNDEBUG main.c`'],

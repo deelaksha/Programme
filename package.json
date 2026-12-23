@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "gen": "bash scripts/generate.sh"
   },
   "dependencies": {
     "lucide-react": "^1.95.0",

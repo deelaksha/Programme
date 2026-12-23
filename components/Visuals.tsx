@@ -5,13 +5,19 @@ import { useMemo, useState } from 'react';
 import { ArrowRight, CaseSensitive, CircleOff, MousePointerClick, Hash, Pi, Ruler, ToggleRight, type LucideIcon } from 'lucide-react';
 import { Highlighted } from './CodeEditor';
 import { Inline } from './Inline';
+import { BitwiseLab, ConversionLab, FloatEncode, IncludeTrace, MemoryBytes, NumberBases, RangeBuilder, TwosComplement } from './Lab';
+import { IntMachine } from './Machine';
+import { FgetsTrace, PrintfTrace, ScanfTrace } from './Trace';
 
 const VIZ_TITLE: Record<string, string> = {
   pipeline: 'From source code to running program', mainAnatomy: 'Anatomy of main()', sizes: 'Size of each type in memory',
   bits: 'Bit explorer', float: 'Float precision visualiser', ascii: 'ASCII table', family: '',
+  printfTrace: 'Inside printf, step by step', scanfTrace: 'Inside scanf, step by step', fgetsTrace: 'Inside fgets, step by step',
+  numberBases: 'Number systems explorer', memoryBytes: 'Bytes in memory', twosComplement: "Two's complement explorer", rangeBuilder: 'From bits to range',
+  intMachine: 'Inside the CPU, step by step', conversionLab: 'Conversion lab', bitwiseLab: 'Bitwise lab: AND, OR, XOR, NOT and shifts', includeTrace: 'From #include to a running program', floatEncode: 'Encoding a floating-point number, step by step',
 };
 
-export function Visual({ name }: { name: string }) {
+export function Visual({ name, preset }: { name: string; preset?: string }) {
   const body = (() => {
     switch (name) {
       case 'pipeline': return <Pipeline />;
@@ -21,6 +27,18 @@ export function Visual({ name }: { name: string }) {
       case 'float': return <FloatViz />;
       case 'ascii': return <Ascii />;
       case 'family': return <Family />;
+      case 'printfTrace': return <PrintfTrace />;
+      case 'scanfTrace': return <ScanfTrace />;
+      case 'fgetsTrace': return <FgetsTrace />;
+      case 'numberBases': return <NumberBases />;
+      case 'memoryBytes': return <MemoryBytes />;
+      case 'twosComplement': return <TwosComplement />;
+      case 'rangeBuilder': return <RangeBuilder />;
+      case 'intMachine': return <IntMachine preset={preset} />;
+      case 'conversionLab': return <ConversionLab />;
+      case 'bitwiseLab': return <BitwiseLab />;
+      case 'includeTrace': return <IncludeTrace />;
+      case 'floatEncode': return <FloatEncode />;
       default: return null;
     }
   })();
