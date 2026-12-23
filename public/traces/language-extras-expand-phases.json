@@ -1,0 +1,1 @@
+{"expanded":"int x = 1;\nint y = ((x + 1) * (x + 1));\nconst char *s = \"Hello, \" \"world\";\nchar c = '\\x41';\n","cmd":"gcc -std=c17 -E -P file.c","env":"gcc 13.3.0"}

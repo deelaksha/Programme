@@ -1,0 +1,1 @@
+{"transcript":"$ gcc -std=c17 -Wall -Wextra -g prog.c -o prog -lm\nprog.c:6:2: error: #error \"BUFFER_SIZE must be positive\"\n    6 | #error \"BUFFER_SIZE must be positive\"\n      |  ^~~~~\n","env":"gcc 13.3.0"}

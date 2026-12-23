@@ -1,0 +1,1 @@
+{"out":"  counter.c: adding 10\n  counter.c: adding 20\n  counter.c: adding 30\ncounter.c's count = 60\nmain.c's count    = 100\ntotal_calls       = 3\n","status":0,"cmd":"gcc -std=c17 -Wall -Wextra counter.c main.c -o prog -lm","env":"gcc 13.3.0"}

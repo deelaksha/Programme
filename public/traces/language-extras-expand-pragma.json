@@ -1,0 +1,1 @@
+{"expanded":"void clear(int *a, int n)\n{\n   \n#pragma GCC unroll 4\n   \n    for (int i = 0; i < n; i++)\n        a[i] = 0;\n}\n","cmd":"gcc -std=c17 -E -P file.c","env":"gcc 13.3.0"}

@@ -3392,6 +3392,848 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
       "status": 2
     }
   ],
+  "scope-linkage-ex-ticket": [
+    {
+      "stdout": "ticket 1\nticket 2\nticket 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "ticket 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "ticket 1\nticket 2\nticket 3\nticket 4\nticket 5\nticket 6\n",
+      "status": 0
+    },
+    {
+      "stdout": "",
+      "status": 0
+    },
+    {
+      "stdout": "enter a count\n",
+      "status": 1
+    }
+  ],
+  "scope-linkage-ex-running-total": [
+    {
+      "stdout": "+5 -> 5\n+10 -> 15\n+-3 -> 12\n",
+      "status": 0
+    },
+    {
+      "stdout": "+1 -> 1\n+1 -> 2\n+1 -> 3\n+1 -> 4\n",
+      "status": 0
+    },
+    {
+      "stdout": "+100 -> 100\n",
+      "status": 0
+    },
+    {
+      "stdout": "",
+      "status": 0
+    }
+  ],
+  "scope-linkage-ex-shadow": [
+    {
+      "stdout": "negatives: 2, sum: -7\n",
+      "status": 0
+    },
+    {
+      "stdout": "negatives: 3, sum: -3\n",
+      "status": 0
+    },
+    {
+      "stdout": "negatives: 0, sum: 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "negatives: 1, sum: -100\n",
+      "status": 0
+    }
+  ],
+  "scope-linkage-ex-stats": [
+    {
+      "stdout": "value 3: count 1, max 3\nvalue 9: count 2, max 9\nvalue 4: count 3, max 9\n",
+      "status": 0
+    },
+    {
+      "stdout": "value -5: count 1, max -5\nvalue -9: count 2, max -5\nvalue -2: count 3, max -2\n",
+      "status": 0
+    },
+    {
+      "stdout": "value 7: count 1, max 7\n",
+      "status": 0
+    },
+    {
+      "stdout": "value 1: count 1, max 1\nvalue 2: count 2, max 2\nvalue 3: count 3, max 3\nvalue 4: count 4, max 4\nvalue 5: count 5, max 5\n",
+      "status": 0
+    }
+  ],
+  "scope-linkage-ex-memo": [
+    {
+      "stdout": "fib(10) = 55 (computed so far: 9)\nfib(5) = 5 (computed so far: 9)\nfib(12) = 144 (computed so far: 11)\n",
+      "status": 0
+    },
+    {
+      "stdout": "fib(0) = 0 (computed so far: 0)\nfib(1) = 1 (computed so far: 0)\nfib(2) = 1 (computed so far: 1)\n",
+      "status": 0
+    },
+    {
+      "stdout": "fib(90) = 2880067194370816120 (computed so far: 89)\n",
+      "status": 0
+    },
+    {
+      "stdout": "fib(50) = 12586269025 (computed so far: 49)\nout of range\nout of range\nfib(50) = 12586269025 (computed so far: 49)\n",
+      "status": 0
+    },
+    {
+      "stdout": "fib(3) = 2 (computed so far: 2)\nfib(3) = 2 (computed so far: 2)\nfib(3) = 2 (computed so far: 2)\nfib(4) = 3 (computed so far: 3)\n",
+      "status": 0
+    }
+  ],
+  "declarations-ex-row-sums": [
+    {
+      "stdout": "row 0: 10\nrow 1: 100\n",
+      "status": 0
+    },
+    {
+      "stdout": "row 0: -10\n",
+      "status": 0
+    },
+    {
+      "stdout": "row 0: 0\nrow 1: 20\nrow 2: 10\n",
+      "status": 0
+    },
+    {
+      "stdout": "row 0: 4\nrow 1: 8\nrow 2: 12\nrow 3: 16\nrow 4: 20\n",
+      "status": 0
+    }
+  ],
+  "declarations-ex-array-param": [
+    {
+      "stdout": "average: 5.2\n",
+      "status": 0
+    },
+    {
+      "stdout": "average: 7.0\n",
+      "status": 0
+    },
+    {
+      "stdout": "average: 5.5\n",
+      "status": 0
+    },
+    {
+      "stdout": "average: -2.3\n",
+      "status": 0
+    }
+  ],
+  "declarations-ex-pointer-sort": [
+    {
+      "stdout": "input: pear apple fig\nsorted: apple fig pear\n",
+      "status": 0
+    },
+    {
+      "stdout": "input: delta charlie bravo alpha echo foxtrot\nsorted: alpha bravo charlie delta echo foxtrot\n",
+      "status": 0
+    },
+    {
+      "stdout": "input: only\nsorted: only\n",
+      "status": 0
+    },
+    {
+      "stdout": "input: b a b a\nsorted: a a b b\n",
+      "status": 0
+    }
+  ],
+  "declarations-ex-reserved": [
+    {
+      "stdout": "count: ok\n_Count: reserved everywhere\n2fast: invalid\nwhile: keyword\n_tmp: reserved at file scope\n",
+      "status": 0
+    },
+    {
+      "stdout": "__init: reserved everywhere\n_Bool: keyword\nmy-name: invalid\n_: reserved at file scope\nx1: ok\n",
+      "status": 0
+    },
+    {
+      "stdout": "static_assert: ok\n_Static_assert: keyword\nInt: ok\n: invalid\n",
+      "status": 0
+    },
+    {
+      "stdout": "a_b_c: ok\n__: reserved everywhere\n_9lives: reserved at file scope\nsizeof: keyword\n",
+      "status": 0
+    }
+  ],
+  "initialization-ex-segments": [
+    {
+      "stdout": "2024 lights 20 segments\n",
+      "status": 0
+    },
+    {
+      "stdout": "8 lights 7 segments\n",
+      "status": 0
+    },
+    {
+      "stdout": "0123456789 lights 49 segments\n",
+      "status": 0
+    },
+    {
+      "stdout": "11 lights 4 segments\n",
+      "status": 0
+    },
+    {
+      "stdout": "7a9 lights 9 segments\n",
+      "status": 0
+    }
+  ],
+  "initialization-ex-static-reset": [
+    {
+      "stdout": "112: 2 distinct digits\n33: 1 distinct digits\n",
+      "status": 0
+    },
+    {
+      "stdout": "12345: 5 distinct digits\n54321: 5 distinct digits\n0: 1 distinct digits\n",
+      "status": 0
+    },
+    {
+      "stdout": "abc: 0 distinct digits\n9: 1 distinct digits\n99: 1 distinct digits\n",
+      "status": 0
+    },
+    {
+      "stdout": "7: 1 distinct digits\n",
+      "status": 0
+    }
+  ],
+  "initialization-ex-settings": [
+    {
+      "stdout": "width = 80\nheight = 24\ntabs = 4\nmargin = 2\n",
+      "status": 0
+    },
+    {
+      "stdout": "width = 80\nheight = 24\ntabs = 8\nmargin = 2\n",
+      "status": 0
+    },
+    {
+      "stdout": "width = 120\nheight = 24\ntabs = 8\nmargin = 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "unknown setting colour\nwidth = 80\nheight = 50\ntabs = 8\nmargin = 2\n",
+      "status": 0
+    }
+  ],
+  "initialization-ex-designators": [
+    {
+      "stdout": "index 6 is outside 0..4\n0 0 9 0 7\n",
+      "status": 0
+    },
+    {
+      "stdout": "0 0 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "-5\n",
+      "status": 0
+    },
+    {
+      "stdout": "index -1 is outside 0..3\n0 0 0 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "N must be 1 to 20\n",
+      "status": 1
+    }
+  ],
+  "initialization-ex-compound": [
+    {
+      "stdout": "largest = 9\n",
+      "status": 0
+    },
+    {
+      "stdout": "largest = -1\n",
+      "status": 0
+    },
+    {
+      "stdout": "largest = 7\n",
+      "status": 0
+    },
+    {
+      "stdout": "largest = 10\n",
+      "status": 0
+    }
+  ],
+  "lvalues-ex-copy-loop": [
+    {
+      "stdout": "4 8 15 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "0\n",
+      "status": 0
+    },
+    {
+      "stdout": "-1 -2 7 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "1 2 3 4 5 6 7 8 9 10 0\n",
+      "status": 0
+    }
+  ],
+  "lvalues-ex-increment-all": [
+    {
+      "stdout": "2 3 4\n",
+      "status": 0
+    },
+    {
+      "stdout": "0\n",
+      "status": 0
+    },
+    {
+      "stdout": "10 10 10 10\n",
+      "status": 0
+    },
+    {
+      "stdout": "1 101 -49\n",
+      "status": 0
+    }
+  ],
+  "lvalues-ex-unsequenced": [
+    {
+      "stdout": "1 3 6 10\n",
+      "status": 0
+    },
+    {
+      "stdout": "5\n",
+      "status": 0
+    },
+    {
+      "stdout": "10 0 10 0 10\n",
+      "status": 0
+    },
+    {
+      "stdout": "0 0 7\n",
+      "status": 0
+    }
+  ],
+  "lvalues-ex-incdec": [
+    {
+      "stdout": "post: 5, n = 6\npre: 7, n = 7\n",
+      "status": 0
+    },
+    {
+      "stdout": "post: -1, n = 0\npre: 1, n = 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "post: 0, n = 1\npre: 2, n = 2\n",
+      "status": 0
+    },
+    {
+      "stdout": "post: 41, n = 42\npre: 43, n = 43\n",
+      "status": 0
+    }
+  ],
+  "function-pointers-ex-select": [
+    {
+      "stdout": "result = 12\nresult = 2\nresult = 35\nresult = 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "result = 42\n",
+      "status": 0
+    },
+    {
+      "stdout": "result = -3\ncannot divide by zero\n",
+      "status": 0
+    },
+    {
+      "stdout": "no such operation: 4\nno such operation: -1\nresult = 2\n",
+      "status": 0
+    }
+  ],
+  "function-pointers-ex-comparator": [
+    {
+      "stdout": "9 5 -2\n",
+      "status": 0
+    },
+    {
+      "stdout": "2147483647 0 -10 -2147483648\n",
+      "status": 0
+    },
+    {
+      "stdout": "2000000000 1 0 -1 -2000000000\n",
+      "status": 0
+    },
+    {
+      "stdout": "42\n",
+      "status": 0
+    }
+  ],
+  "function-pointers-ex-table-mod": [
+    {
+      "stdout": "17 % 5 = 2\n",
+      "status": 0
+    },
+    {
+      "stdout": "-17 % 5 = -2\n17 % -5 = 2\n",
+      "status": 0
+    },
+    {
+      "stdout": "9 % 0: division by zero\n9 / 0: division by zero\n",
+      "status": 0
+    },
+    {
+      "stdout": "6 * 7 = 42\n8 ^ 2: unknown operator\n",
+      "status": 0
+    }
+  ],
+  "function-pointers-ex-count-if": [
+    {
+      "stdout": "3 of 5 are even\n",
+      "status": 0
+    },
+    {
+      "stdout": "3 of 6 are negative\n",
+      "status": 0
+    },
+    {
+      "stdout": "1 of 4 are positive\n",
+      "status": 0
+    },
+    {
+      "stdout": "2 of 3 are even\n",
+      "status": 0
+    },
+    {
+      "stdout": "unknown test: odd\n",
+      "status": 0
+    },
+    {
+      "stdout": "0 of 0 are positive\n",
+      "status": 0
+    }
+  ],
+  "function-pointers-ex-dispatch": [
+    {
+      "stdout": "counter = 5\ncounter = 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "counter = 0\ncounter = 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "counter = 0\nunknown: jump\ncounter = -7\n",
+      "status": 0
+    },
+    {
+      "stdout": "unknown: PRINT\ncounter = 3\n",
+      "status": 0
+    }
+  ],
+  "variadic-ex-sum-squares": [
+    {
+      "stdout": "sum_squares(3, ...) = 14\n",
+      "status": 0
+    },
+    {
+      "stdout": "sum_squares(5, ...) = 55\nsum_squares(2, ...) = 25\n",
+      "status": 0
+    },
+    {
+      "stdout": "sum_squares(0, ...) = 0\nsum_squares(1, ...) = 100\n",
+      "status": 0
+    }
+  ],
+  "variadic-ex-average-float": [
+    {
+      "stdout": "average_of(2, ...) = 2.000\n",
+      "status": 0
+    },
+    {
+      "stdout": "average_of(4, ...) = 2.500\naverage_of(3, ...) = 1.000\n",
+      "status": 0
+    },
+    {
+      "stdout": "average_of(0, ...) = 0.000\n",
+      "status": 0
+    }
+  ],
+  "variadic-ex-logger": [
+    {
+      "stdout": "[1] word 1: apple (5 letters)\n[2] word 2: fig (3 letters)\n",
+      "status": 0
+    },
+    {
+      "stdout": "[1] word 1: a (1 letters)\n[2] word 2: bb (2 letters)\n[3] word 3: ccc (3 letters)\n[4] word 4: dddd (4 letters)\n",
+      "status": 0
+    },
+    {
+      "stdout": "[1] word 1: supercalifragilistic (20 letters)\n",
+      "status": 0
+    }
+  ],
+  "variadic-ex-min-max": [
+    {
+      "stdout": "count 4: min -2, max 9\n",
+      "status": 0
+    },
+    {
+      "stdout": "count 1: min 5, max 5\n",
+      "status": 0
+    },
+    {
+      "stdout": "count 5: min -3, max -3\ncount 5: min -2147483648, max 2147483647\n",
+      "status": 0
+    }
+  ],
+  "variadic-ex-printf-u-b": [
+    {
+      "stdout": "five: 5 = 5 = 101%\n(returned 19)\nzero: 0 = 0 = 0%\n(returned 17)\n100% %q done\n(returned 13)\n",
+      "status": 0
+    },
+    {
+      "stdout": "minus: -1 = 4294967295 = 11111111111111111111111111111111%\n(returned 59)\nmin: -2147483648 = 2147483648 = 10000000000000000000000000000000%\n(returned 66)\n100% %q done\n(returned 13)\n",
+      "status": 0
+    },
+    {
+      "stdout": "big: 2147483647 = 2147483647 = 1111111111111111111111111111111%\n(returned 64)\nbyte: 255 = 255 = 11111111%\n(returned 28)\n100% %q done\n(returned 13)\n",
+      "status": 0
+    }
+  ],
+  "advanced-structs-ex-append": [
+    {
+      "stdout": "4 -> 8 -> 15 -> NULL\nnodes: 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "42 -> NULL\nnodes: 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "NULL\nnodes: 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "-1 -> 0 -> 1 -> 2 -> 3 -> 5 -> 8 -> NULL\nnodes: 7\n",
+      "status": 0
+    }
+  ],
+  "advanced-structs-ex-deep": [
+    {
+      "stdout": "original: Alexander\ncopy:     Alex\n",
+      "status": 0
+    },
+    {
+      "stdout": "original: Bo\ncopy:     Bobby\n",
+      "status": 0
+    },
+    {
+      "stdout": "original: Ann\ncopy:     Ann\n",
+      "status": 0
+    },
+    {
+      "stdout": "original: Christopher\ncopy:     Chris\n",
+      "status": 0
+    }
+  ],
+  "advanced-structs-ex-checksum": [
+    {
+      "stdout": "length: 2\nbytes: 41 42\nchecksum: 131\n",
+      "status": 0
+    },
+    {
+      "stdout": "length: 5\nbytes: 68 65 6c 6c 6f\nchecksum: 20\n",
+      "status": 0
+    },
+    {
+      "stdout": "length: 4\nbytes: 7a 7a 7a 7a\nchecksum: 232\n",
+      "status": 0
+    },
+    {
+      "stdout": "length: 1\nbytes: 78\nchecksum: 120\n",
+      "status": 0
+    }
+  ],
+  "advanced-structs-ex-lines": [
+    {
+      "stdout": "[1] x\n[11] second line\n[5] first\nlongest: 11\n",
+      "status": 0
+    },
+    {
+      "stdout": "longest: 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "[4] only\nlongest: 4\n",
+      "status": 0
+    },
+    {
+      "stdout": "[3] abc\n[0] \n[1] a\nlongest: 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "[17] no newline at end\nlongest: 17\n",
+      "status": 0
+    }
+  ],
+  "advanced-memory-ex-mulsize": [
+    {
+      "stdout": "ok 8000\n",
+      "status": 0
+    },
+    {
+      "stdout": "overflow\n",
+      "status": 0
+    },
+    {
+      "stdout": "ok 0\nok 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "ok 18446744069414584320\noverflow\n",
+      "status": 0
+    }
+  ],
+  "advanced-memory-ex-flat": [
+    {
+      "stdout": "  0  1  2\n 10 11 12\n",
+      "status": 0
+    },
+    {
+      "stdout": "  0  1  2  3  4\n 10 11 12 13 14\n 20 21 22 23 24\n",
+      "status": 0
+    },
+    {
+      "stdout": "  0  1  2  3\n",
+      "status": 0
+    },
+    {
+      "stdout": "  0  1\n 10 11\n",
+      "status": 0
+    }
+  ],
+  "advanced-memory-ex-unique": [
+    {
+      "stdout": "a\nb\nc\nwords: 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "one\ntwo\nthree\nwords: 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "x\nwords: 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "words: 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "Cat\ncat\nCAT\nwords: 3\n",
+      "status": 0
+    }
+  ],
+  "advanced-memory-ex-deepcopy": [
+    {
+      "stdout": "original: 1 2 3\ncopy: 2 4 6\n",
+      "status": 0
+    },
+    {
+      "stdout": "original:\ncopy:\n",
+      "status": 0
+    },
+    {
+      "stdout": "original: -4 0 7 100 -1\ncopy: -8 0 14 200 -2\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
+    }
+  ],
+  "behavior-ex-checked-add": [
+    {
+      "stdout": "5\n",
+      "status": 0
+    },
+    {
+      "stdout": "overflow\n",
+      "status": 0
+    },
+    {
+      "stdout": "overflow\n",
+      "status": 0
+    },
+    {
+      "stdout": "2\n",
+      "status": 0
+    },
+    {
+      "stdout": "-1\n",
+      "status": 0
+    },
+    {
+      "stdout": "overflow\n",
+      "status": 0
+    }
+  ],
+  "behavior-ex-shift": [
+    {
+      "stdout": "32\n",
+      "status": 0
+    },
+    {
+      "stdout": "1\n",
+      "status": 0
+    },
+    {
+      "stdout": "2147483648\n",
+      "status": 0
+    },
+    {
+      "stdout": "cannot shift by 32\n",
+      "status": 0
+    },
+    {
+      "stdout": "cannot shift by 40\n",
+      "status": 0
+    },
+    {
+      "stdout": "cannot shift by -1\n",
+      "status": 0
+    }
+  ],
+  "behavior-ex-sequence": [
+    {
+      "stdout": "0 squared is 0\n1 squared is 1\n2 squared is 4\n",
+      "status": 0
+    },
+    {
+      "stdout": "0 squared is 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "",
+      "status": 0
+    },
+    {
+      "stdout": "0 squared is 0\n1 squared is 1\n2 squared is 4\n3 squared is 9\n4 squared is 16\n5 squared is 25\n6 squared is 36\n7 squared is 49\n8 squared is 64\n9 squared is 81\n",
+      "status": 0
+    },
+    {
+      "stdout": "enter a count from 0 to 10\n",
+      "status": 1
+    }
+  ],
+  "behavior-ex-reverse": [
+    {
+      "stdout": "3 2 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "42\n",
+      "status": 0
+    },
+    {
+      "stdout": "9 8 7 0 -1\n",
+      "status": 0
+    },
+    {
+      "stdout": "enter a count from 1 to 10\n",
+      "status": 1
+    }
+  ],
+  "behavior-ex-dangling": [
+    {
+      "stdout": "item-4\n",
+      "status": 0
+    },
+    {
+      "stdout": "item-17\n",
+      "status": 0
+    },
+    {
+      "stdout": "item--3\n",
+      "status": 0
+    }
+  ],
+  "language-extras-ex-comment": [
+    {
+      "stdout": "x = 15\n",
+      "status": 0
+    },
+    {
+      "stdout": "x = 7\n",
+      "status": 0
+    },
+    {
+      "stdout": "x = 10\n",
+      "status": 0
+    }
+  ],
+  "language-extras-ex-macro": [
+    {
+      "stdout": "4 9\n",
+      "status": 0
+    },
+    {
+      "stdout": "1 2\n",
+      "status": 0
+    },
+    {
+      "stdout": "-8 -5\n",
+      "status": 0
+    },
+    {
+      "stdout": "7 7\n",
+      "status": 0
+    }
+  ],
+  "language-extras-ex-func": [
+    {
+      "stdout": "-> load\n-> save\nunknown: oops\n-> quit\n",
+      "status": 0
+    },
+    {
+      "stdout": "-> quit\n",
+      "status": 0
+    },
+    {
+      "stdout": "-> save\n-> save\n-> load\n",
+      "status": 0
+    },
+    {
+      "stdout": "",
+      "status": 0
+    }
+  ],
+  "language-extras-ex-utf8": [
+    {
+      "stdout": "5 bytes, 4 characters\n",
+      "status": 0
+    },
+    {
+      "stdout": "5 bytes, 5 characters\n",
+      "status": 0
+    },
+    {
+      "stdout": "9 bytes, 8 characters\n",
+      "status": 0
+    },
+    {
+      "stdout": "12 bytes, 10 characters\n",
+      "status": 0
+    },
+    {
+      "stdout": "0 bytes, 0 characters\n",
+      "status": 0
+    }
+  ],
   "pn-even-odd": [
     {
       "stdout": "4 is even\n",
@@ -5919,6 +6761,332 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "destination 00:11:22:33:44:55\nsource 66:77:88:99:AA:BB\nEtherType 0x0800 (IPv4)\npayload 50 bytes\n",
+      "status": 0
+    }
+  ],
+  "build-ex-strlen": [
+    {
+      "stdout": "\"hello world\" has 11 characters\n",
+      "status": 0
+    },
+    {
+      "stdout": "\"\" has 0 characters\n",
+      "status": 0
+    },
+    {
+      "stdout": "\"a\" has 1 characters\n\"ab\" has 2 characters\n\"abc\" has 3 characters\n",
+      "status": 0
+    },
+    {
+      "stdout": "my_strlen = 8 (strlen = 8)\nmy_strlen(line + 1) = 7\n",
+      "status": 0
+    },
+    {
+      "stdout": "my_strlen = 1 (strlen = 1)\nmy_strlen(line + 1) = 0\nmy_strlen = 0 (strlen = 0)\nmy_strlen(line + 1) = 0\nmy_strlen = 19 (strlen = 19)\nmy_strlen(line + 1) = 18\n",
+      "status": 0
+    }
+  ],
+  "build-ex-strcpy": [
+    {
+      "stdout": "[cat]\n",
+      "status": 0
+    },
+    {
+      "stdout": "[]\n",
+      "status": 0
+    },
+    {
+      "stdout": "[hello world]\n[ab]\n",
+      "status": 0
+    },
+    {
+      "stdout": "returns dst: yes, terminator at 7: yes, byte after it untouched: yes\nreturns dst: yes, terminator at 0: yes, byte after it untouched: yes\nreturns dst: yes, terminator at 1: yes, byte after it untouched: yes\n",
+      "status": 0
+    }
+  ],
+  "build-ex-strcat": [
+    {
+      "stdout": "added \"one\" -> [one] ok\nadded \"two\" -> [onetwo] ok\nadded \"three\" -> [onetwothree] ok\n",
+      "status": 0
+    },
+    {
+      "stdout": "added \"hello\" -> [hello] ok\nadded \"world\" -> [helloworld] ok\n",
+      "status": 0
+    },
+    {
+      "stdout": "added \"abcdefghijklmnop\" -> [abcdefghijk] truncated\n",
+      "status": 0
+    },
+    {
+      "stdout": "added \"a\" -> [a] ok\nadded \"b\" -> [ab] ok\nadded \"c\" -> [abc] ok\nadded \"d\" -> [abcd] ok\nadded \"e\" -> [abcde] ok\nadded \"f\" -> [abcdef] ok\nadded \"g\" -> [abcdefg] ok\nadded \"h\" -> [abcdefgh] ok\nadded \"i\" -> [abcdefghi] ok\nadded \"j\" -> [abcdefghij] ok\nadded \"k\" -> [abcdefghijk] ok\nadded \"l\" -> [abcdefghijk] truncated\n",
+      "status": 0
+    },
+    {
+      "stdout": "size 5: [abab] ok=0, byte at size untouched: yes\nsize 4: [aba] ok=0, byte at size untouched: yes\nsize 1: [] ok=0, byte at size untouched: yes\nsize 8: [ab12345] ok=0, byte at size untouched: yes\n",
+      "status": 0
+    }
+  ],
+  "build-ex-strcmp": [
+    {
+      "stdout": "Apple same apple\n",
+      "status": 0
+    },
+    {
+      "stdout": "zoo after Apple\n",
+      "status": 0
+    },
+    {
+      "stdout": "abc before ABCD\nABCD after abc\n",
+      "status": 0
+    },
+    {
+      "stdout": "Hello same hellO\nb after A\n",
+      "status": 0
+    },
+    {
+      "stdout": "MiXeD mixed: sign 0, reversed sign 0\nx Y: sign -1, reversed sign 1\nabc abd: sign -1, reversed sign 1\nQ q: sign 0, reversed sign 0\n",
+      "status": 0
+    }
+  ],
+  "build-ex-strchr": [
+    {
+      "stdout": "last 'l' in \"hello\": index 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "last '/' in \"/usr/local/bin\": index 10\n",
+      "status": 0
+    },
+    {
+      "stdout": "no 'z' in \"abc\"\n",
+      "status": 0
+    },
+    {
+      "stdout": "last 'a' in \"a\": index 0\nlast 'b' in \"bbb\": index 2\n",
+      "status": 0
+    },
+    {
+      "stdout": "'.': index 11\n'x': index 3\n'q': NULL\n",
+      "status": 0
+    }
+  ],
+  "build-ex-strstr": [
+    {
+      "stdout": "\"ana\" occurs 1 time(s) in \"banana\"\n",
+      "status": 0
+    },
+    {
+      "stdout": "\"the\" occurs 2 time(s) in \"the cat and the hat\"\n",
+      "status": 0
+    },
+    {
+      "stdout": "\"aa\" occurs 2 time(s) in \"aaaaa\"\n",
+      "status": 0
+    },
+    {
+      "stdout": "\"\" occurs 0 time(s) in \"abc\"\n\"zz\" occurs 0 time(s) in \"abc\"\n",
+      "status": 0
+    },
+    {
+      "stdout": "count(ab in ababab) = 3\ncount(x in xxx) = 3\ncount(long needle in short) = 0\n",
+      "status": 0
+    }
+  ],
+  "build-ex-memmove": [
+    {
+      "stdout": "[--abcdef]\n",
+      "status": 0
+    },
+    {
+      "stdout": "[-hello]\n",
+      "status": 0
+    },
+    {
+      "stdout": "[-----xy]\n[longer]\n",
+      "status": 0
+    },
+    {
+      "stdout": "move 5 bytes from 0 to 3: abcabcde...., returns dst: yes\nmove 5 bytes from 3 to 0: defghfgh...., returns dst: yes\nmove 5 bytes from 1 to 1: abcdefgh...., returns dst: yes\n",
+      "status": 0
+    }
+  ],
+  "build-ex-memset": [
+    {
+      "stdout": "************5678\n",
+      "status": 0
+    },
+    {
+      "stdout": "abc\n",
+      "status": 0
+    },
+    {
+      "stdout": "********0042\n*2345\n",
+      "status": 0
+    },
+    {
+      "stdout": "fill 5 with 65: [AAAAA......] returns dst: yes\nfill 0 with 66: [...........] returns dst: yes\nfill 3 with 321: [AAA........] returns dst: yes\n",
+      "status": 0
+    }
+  ],
+  "build-ex-memcmp": [
+    {
+      "stdout": "3 bytes: less\n",
+      "status": 0
+    },
+    {
+      "stdout": "2 bytes: equal\n",
+      "status": 0
+    },
+    {
+      "stdout": "5 bytes: less\n",
+      "status": 0
+    },
+    {
+      "stdout": "4 bytes: greater\n0 bytes: equal\n",
+      "status": 0
+    },
+    {
+      "stdout": "3: sign -1\n3: sign 1\n6: sign -1\n1: sign -1\n5: sign 1\n",
+      "status": 0
+    }
+  ],
+  "build-ex-atoi": [
+    {
+      "stdout": "\"-5\" -> -5\n",
+      "status": 0
+    },
+    {
+      "stdout": "\"  12xyz\" -> 12\n",
+      "status": 0
+    },
+    {
+      "stdout": "\"+8\" -> 8\n\"\t-0\" -> 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "\"2147483647\" -> 2147483647\n\"-2147483648\" -> -2147483648\n",
+      "status": 0
+    },
+    {
+      "stdout": "str_to_int = 2147483647\nstr_to_int = -2147483648\nstr_to_int = 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "str_to_int = -42\nstr_to_int = 0\nstr_to_int = 2147483647\n",
+      "status": 0
+    }
+  ],
+  "build-ex-itoa": [
+    {
+      "stdout": "255 in base 16 = ff\n",
+      "status": 0
+    },
+    {
+      "stdout": "5 in base 2 = 101\n",
+      "status": 0
+    },
+    {
+      "stdout": "0 in base 10 = 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "4294967295 in base 2 = 11111111111111111111111111111111\n4294967295 in base 16 = ffffffff\n",
+      "status": 0
+    },
+    {
+      "stdout": "100 in base 8 = 144\n100 in base 7 = 202\n",
+      "status": 0
+    },
+    {
+      "stdout": "48879 base 16: beef (length 4, returns buf: yes)\n1 base 2: 1 (length 1, returns buf: yes)\n35 base 3: 1022 (length 4, returns buf: yes)\n",
+      "status": 0
+    }
+  ],
+  "build-ex-reverse": [
+    {
+      "stdout": "[world big hello]\n",
+      "status": 0
+    },
+    {
+      "stdout": "[single]\n",
+      "status": 0
+    },
+    {
+      "stdout": "[]\n",
+      "status": 0
+    },
+    {
+      "stdout": "[d c b a]\n[fun is C]\n",
+      "status": 0
+    },
+    {
+      "stdout": "reverse_words: [two one], length kept: yes\nreverse_words: [x], length kept: yes\nreverse_words: [fox brown quick the], length kept: yes\n",
+      "status": 0
+    }
+  ],
+  "build-ex-bsearch": [
+    {
+      "stdout": "91 at 9\n4 not found\n",
+      "status": 0
+    },
+    {
+      "stdout": "7 at 0\n8 not found\n",
+      "status": 0
+    },
+    {
+      "stdout": "5 not found\n",
+      "status": 0
+    },
+    {
+      "stdout": "-9 at 0\n10 at 4\n0 at 2\n1 not found\n",
+      "status": 0
+    },
+    {
+      "stdout": "find_index(11) = 5\nfind_index(1) = 0\nfind_index(6) = -1\nfind_index(12) = -1\nfind_index(0) = -1\n",
+      "status": 0
+    }
+  ],
+  "build-ex-ctype": [
+    {
+      "stdout": "1F = 31\nff = 255\n",
+      "status": 0
+    },
+    {
+      "stdout": "xyz is not hex\n10 = 16\n",
+      "status": 0
+    },
+    {
+      "stdout": "0 = 0\nFFFFFFF = 268435455\n7a = 122\n",
+      "status": 0
+    },
+    {
+      "stdout": "g is not hex\nG is not hex\n9 = 9\n",
+      "status": 0
+    },
+    {
+      "stdout": "hex_value('0') = 0\nhex_value('1') = 1\nhex_value('2') = 2\nhex_value('3') = 3\nhex_value('4') = 4\nhex_value('5') = 5\nhex_value('6') = 6\nhex_value('7') = 7\nhex_value('8') = 8\nhex_value('9') = 9\nhex_value('a') = 10\nhex_value('b') = 11\nhex_value('c') = 12\nhex_value('d') = 13\nhex_value('e') = 14\nhex_value('f') = 15\nhex_value('A') = 10\nhex_value('B') = 11\nhex_value('C') = 12\nhex_value('D') = 13\nhex_value('E') = 14\nhex_value('F') = 15\nhex_value('g') = -1\nhex_value('G') = -1\nhex_value('/') = -1\nhex_value(':') = -1\nhex_value('@') = -1\nhex_value('`') = -1\nhex_value(-1) = -1, hex_value(200) = -1\n",
+      "status": 0
+    }
+  ],
+  "build-ex-printf": [
+    {
+      "stdout": "[407]\n",
+      "status": 0
+    },
+    {
+      "stdout": "[0]\n",
+      "status": 0
+    },
+    {
+      "stdout": "[-58]\n[10]\n[-1]\n",
+      "status": 0
+    },
+    {
+      "stdout": "[2147483647]\n[-2147483648]\n",
+      "status": 0
+    },
+    {
+      "stdout": "printf: 9  put_int: 9\nprintf: -10  put_int: -10\nprintf: 100000  put_int: 100000\nprintf: -2147483648  put_int: -2147483648\n",
       "status": 0
     }
   ],

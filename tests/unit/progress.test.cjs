@@ -67,7 +67,7 @@ test('counters agree and a new learner gets no completion', () => {
   assert.equal(c.complete, false);
   assert.equal(c.pagesDone, 0);
   assert.equal(c.pages + c.optional, LESSONS.reduce((n, l) => n + lessonParts(l).length, 0));
-  assert.equal(c.optional, 3);     // the memory lesson's applied labs
+  assert.equal(c.optional, 4);     // the memory lesson's applied labs and the historical-features reference
   assert.ok(c.examples > 150);     // required pages only
   let p = M.EMPTY;
   for (const part of lessonParts(headers)) p = M.setPageComplete(p, `headers/${part.slug}`, true);

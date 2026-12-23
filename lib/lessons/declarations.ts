@@ -382,7 +382,7 @@ int total_count;            /* fine */`, caption: 'Which names to avoid in your 
     { t: 'h', slug: 'declarations-practice-and-assessment', text: 'Practice and assessment' },
     { t: 'p', text: 'Each exercise is compiled with `gcc -std=c17 -Wall -Wextra`, run on several inputs and compared with the reference solution.' },
 
-    { t: 'exercise', id: 'declarations-ex-row-sums', kind: 'complete', level: 'easy', title: 'Walk rows through a pointer to an array',
+    { t: 'exercise', id: 'declarations-ex-row-sums', kind: 'complete', level: 'easy', title: 'Sum each row of a matrix through a row parameter',
       task: 'The program reads a number of rows `n` (1 to 5) and then `n` rows of 4 integers into `int m[5][4]`. It passes `m` to `row_sums`, whose parameter `int (*rows)[4]` is a pointer to an array of 4 ints. Complete `row_sums` so that it prints one line per row, `row R: S` (R from 0). For\n\n```\n2\n1 2 3 4\n10 20 30 40\n```\n\nit prints `row 0: 10` and `row 1: 100`.',
       starter: `#include <stdio.h>
 
