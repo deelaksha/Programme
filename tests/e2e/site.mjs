@@ -1,0 +1,369 @@
+// Browser tests for the whole site.
+//   npm run build && npx next start -p 3100 &
+//   BASE=http://localhost:3100 npm run e2e                 (Chrome)
+//   BASE=http://localhost:3100 BROWSER=firefox npm run e2e (Firefox)
+// Uses the installed browser (CHROME / FIREFOX env vars override the paths). Writes tests/e2e/results.json.
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import puppeteer from 'puppeteer-core';
+
+const require = createRequire(import.meta.url);
+const BASE = process.env.BASE ?? 'http://localhost:3100';
+const BROWSER = process.env.BROWSER ?? 'chrome';
+const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
+const browser = await puppeteer.launch(BROWSER === 'firefox'
+  ? { browser: 'firefox', executablePath: process.env.FIREFOX ?? '/usr/bin/firefox' }
+  : { executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+
+const results = [];
+let failed = 0;
+async function check(name, fn) {
+  if (ONLY && !ONLY.some(o => name.startsWith(o))) return;
+  const t0 = Date.now();
+  try {
+    const info = await fn();
+    results.push({ name, ok: true, ms: Date.now() - t0, info });
+    console.log(`ok   ${name}${info ? `  ${typeof info === 'string' ? info : JSON.stringify(info)}` : ''}`);
+  } catch (e) {
+    failed++;
+    results.push({ name, ok: false, ms: Date.now() - t0, error: String(e?.stack ?? e) });
+    console.log(`FAIL ${name}\n     ${String(e?.message ?? e).split('\n').join('\n     ')}`);
+  }
+}
+const assert = (cond, msg) => { if (!cond) throw new Error(msg); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function page({ width = 1366, height = 900, theme, storage } = {}) {
+  const p = await browser.newPage();
+  await p.setViewport({ width, height });
+  const init = { theme, storage };
+  await p.evaluateOnNewDocument(({ theme, storage }) => {
+    try {
+      if (sessionStorage.getItem('e2e-init')) return;          // only before the first load of this tab
+      sessionStorage.setItem('e2e-init', '1');
+      localStorage.clear();
+      if (theme) localStorage.setItem('clearn:theme', theme);
+      for (const [k, v] of Object.entries(storage ?? {})) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+    } catch { /* storage blocked */ }
+  }, init);
+  p.errors = [];
+  p.on('pageerror', e => p.errors.push(`pageerror: ${e.message}`));
+  p.on('console', m => { if (m.type() === 'error' && !/favicon/.test(m.text())) p.errors.push(`console: ${m.text().slice(0, 200)}`); });
+  return p;
+}
+const go = async (p, url) => {
+  const r = await p.goto(BASE + url, { waitUntil: 'networkidle0', timeout: 60000 });
+  await p.waitForFunction(() => document.readyState === 'complete');
+  return r;
+};
+const text = (p, sel) => p.$eval(sel, e => e.innerText.replace(/\s+/g, ' ').trim());
+const progressOf = p => p.evaluate(() => JSON.parse(localStorage.getItem('clearn:progress:v3') ?? 'null'));
+
+/* ───────── every route ───────── */
+
+const sitemap = await (await fetch(BASE + '/sitemap.xml')).text();
+const ROUTES = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname);
+const anchors = new Map();   // path -> ids on the page
+const links = new Map();     // href -> first page linking to it
+
+await check(`routes: ${ROUTES.length} pages load at 1366 and 375 px with no errors or overflow`, async () => {
+  assert(ROUTES.length > 300, `sitemap has only ${ROUTES.length} URLs`);
+  const wide = await page(), narrow = await page({ width: 375, height: 800 });
+  const problems = [];
+  for (const r of ROUTES) {
+    for (const p of [wide, narrow]) {
+      p.errors = [];
+      const res = await go(p, r);
+      const w = p === wide ? 1366 : 375;
+      if (res.status() !== 200) problems.push(`${r} @${w}: HTTP ${res.status()}`);
+      const info = await p.evaluate(() => ({
+        h1: document.querySelectorAll('h1').length,
+        overflow: document.documentElement.scrollWidth - innerWidth,
+        ids: [...document.querySelectorAll('[id]')].map(e => e.id),
+        links: [...document.querySelectorAll('a[href^="/"]')].map(a => a.getAttribute('href')),
+        unnamed: [...document.querySelectorAll('button, a[href]')].filter(e => !(e.getAttribute('aria-label') || e.innerText.trim() || e.getAttribute('title'))).length,
+      }));
+      if (info.h1 !== 1) problems.push(`${r} @${w}: ${info.h1} h1 elements`);
+      if (info.overflow > 0) problems.push(`${r} @${w}: page is ${info.overflow}px wider than the screen`);
+      if (info.unnamed) problems.push(`${r} @${w}: ${info.unnamed} buttons/links without an accessible name`);
+      if (p.errors.length) problems.push(`${r} @${w}: ${p.errors.join(' | ')}`);
+      if (p === wide) {
+        anchors.set(r, new Set(info.ids));
+        for (const h of info.links) if (!links.has(h)) links.set(h, r);
+      }
+    }
+  }
+  await wide.close(); await narrow.close();
+  assert(!problems.length, problems.slice(0, 30).join('\n') + (problems.length > 30 ? `\n… and ${problems.length - 30} more` : ''));
+  return `${ROUTES.length * 2} loads`;
+});
+
+await check('links: every internal link and #anchor leads to a real place', async () => {
+  const bad = [];
+  for (const [href, from] of links) {
+    const [p, hash] = href.split('#');
+    const pathOnly = p.split('?')[0] || from;
+    if (pathOnly === '/search-index.json') continue;
+    if (!anchors.has(pathOnly)) { bad.push(`${from} → ${href}: no such page`); continue; }
+    if (hash && !anchors.get(pathOnly).has(decodeURIComponent(hash))) bad.push(`${from} → ${href}: no element #${hash}`);
+  }
+  assert(!bad.length, bad.slice(0, 30).join('\n'));
+  return `${links.size} distinct links`;
+});
+
+await check('404: an unknown page says so and offers a way back', async () => {
+  const p = await page();
+  const r = await go(p, '/learn/no-such-lesson');
+  assert(r.status() === 404, `status ${r.status()}`);
+  assert(/does not exist/.test(await text(p, 'h1')), 'no not-found heading');
+  await p.close();
+});
+
+/* ───────── reading order ───────── */
+
+await check('navigation: Next from the first page visits every page once, in order; Previous walks it back', async () => {
+  const p = await page();
+  const lessonPaths = ROUTES.filter(r => /^\/learn\/[^/]+\/[^/]+$/.test(r));
+  const seen = [];
+  await go(p, lessonPaths[0]);
+  for (let i = 0; i < 400; i++) {
+    seen.push(new URL(p.url()).pathname);
+    const next = await p.$('.pager .pager-card.next');
+    const href = next && await next.evaluate(a => a.getAttribute('href'));
+    if (!href) break;
+    if (/^\/learn\/[^/]+$/.test(href)) { await go(p, href); await p.click('.hub-row'); await p.waitForNavigation({ waitUntil: 'networkidle0' }).catch(() => {}); continue; }
+    await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }), next.click()]);
+  }
+  assert(seen.length === lessonPaths.length, `visited ${seen.length} of ${lessonPaths.length} pages`);
+  assert(new Set(seen).size === seen.length, 'a page was visited twice');
+  assert(JSON.stringify(seen) === JSON.stringify(lessonPaths), 'order differs from the sitemap (manifest) order');
+  const back = [];
+  for (let i = 0; i < 400; i++) {
+    back.push(new URL(p.url()).pathname);
+    const prev = await p.$('.pager .pager-card:not(.next)[href]');
+    const href = prev && await prev.evaluate(a => a.getAttribute('href'));
+    if (!href) break;
+    if (/^\/learn\/[^/]+$/.test(href)) { await go(p, href); const rows = await p.$$('.hub-row'); await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }), rows.at(-1).click()]); continue; }
+    await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }), prev.click()]);
+  }
+  assert(JSON.stringify(back) === JSON.stringify([...lessonPaths].reverse()), `backwards walk differs after ${back.findIndex((x, i) => x !== [...lessonPaths].reverse()[i])} pages`);
+  await p.close();
+  return `${seen.length} pages each way`;
+});
+
+await check('numbering: visible example numbers start at 1 and have no gaps in every lesson', async () => {
+  const p = await page();
+  const bad = [];
+  for (const hub of ROUTES.filter(r => /^\/learn\/[^/]+$/.test(r))) {
+    const pages = ROUTES.filter(r => r.startsWith(hub + '/'));
+    const nums = [];
+    for (const r of pages) { await go(p, r); nums.push(...(await p.$$eval('.example-n', es => es.map(e => e.innerText)))); }
+    const n = nums.filter(t => /^Example \d+/i.test(t)).map(t => +t.match(/\d+/)[0]);
+    if (n.join() !== n.map((_, i) => i + 1).join()) bad.push(`${hub}: ${n.slice(0, 8).join(',')}`);
+  }
+  assert(!bad.length, bad.join('\n'));
+  await p.close();
+});
+
+/* ───────── conversion lab ───────── */
+
+await check('conversion lab: the four production cases and the boundaries', async () => {
+  const p = await page();
+  await go(p, '/learn/conversions/conversion-lab');
+  const run = async (from, val, to) => {
+    const [a, b] = await p.$$('.trace-inputs select');
+    await a.select(from); await b.select(to);
+    const inp = await p.$('.trace-inputs input');
+    await inp.click({ clickCount: 3 }); await p.keyboard.press('Backspace'); await inp.type(val);
+    await sleep(100);
+    return p.$eval('#conv-result', e => e.innerText.replace(/\s+/g, ' '));
+  };
+  const cases = [
+    [['signed char', '-1', 'unsigned int'], /= 4294967295 .*modulo 2\^32.*value changes/, /value is kept/],
+    [['double', '9223372036854775808', 'long long'], /undefined behaviour.*no defined result/, /= 9223372036854775808 [A-Za-z]/],
+    [['double', '1e20', 'double'], /= 100000000000000000000/, /e\+2\b/],
+    [['double', '10000000000000000', 'double'], /= 10000000000000000/, /= 1 /],
+    [['int', '16777216', 'float'], /value kept/, null],
+    [['int', '16777217', 'float'], /= 16777216 .*rounded/, null],
+    [['double', '-0.5', 'unsigned int'], /= 0\b/, null],
+    [['double', 'nan', 'int'], /undefined behaviour/, null],
+    [['double', '12abc', 'int'], /Type a number/, null],
+  ];
+  const bad = [];
+  for (const [args, want, not] of cases) {
+    const out = await run(...args);
+    if (!want.test(out) || (not && not.test(out))) bad.push(`${args.join(' ')}: ${out.slice(0, 300)}`);
+  }
+  assert(!bad.length, bad.join('\n'));
+  await p.close();
+  return `${cases.length} cases`;
+});
+
+/* ───────── progress ───────── */
+
+const V2 = { v: 2, visited: ['headers/introduction', 'headers/your-first-program'], completed: ['headers/introduction'], examples: ['headers-16'], visuals: [],
+  last: { href: '/ref/functions/printf', title: 'printf · Library functions', at: 1 } };
+
+await check('progress: saved v2 data migrates, keeps completions, and a reference detour does not become the resume point', async () => {
+  const p = await page({ storage: { 'clearn:progress:v2': V2 } });
+  await go(p, '/');
+  const s = await progressOf(p);
+  assert(s && s.v === 3, 'not migrated');
+  assert(s.completed.includes('headers/introduction') && s.examples.includes('headers-16'), 'lost data');
+  assert(await p.evaluate(() => localStorage.getItem('clearn:progress:v2')) === null, 'old key left behind');
+  assert(!(await p.$('.continue')), 'a reference card became the course resume point');
+  await go(p, '/learn/headers/watching-the-preprocessor-work');
+  await go(p, '/ref/functions/fgets');
+  assert(/Back to the lesson: .*Watching the preprocessor work/.test(await text(p, '.back-to-lesson')), 'no way back to the lesson');
+  await go(p, '/');
+  const c = await text(p, '.continue');
+  assert(/Watching the preprocessor work/.test(c) && /Last reference card: fgets/.test(c), c);
+  await p.reload({ waitUntil: 'networkidle0' });
+  assert(JSON.stringify((await progressOf(p)).completed) === JSON.stringify(['headers/introduction']), 'second migration changed data');
+  await p.close();
+});
+
+await check('progress: opening is not completing; running every example completes; "not complete" survives a reload; counters agree', async () => {
+  const p = await page();
+  await go(p, '/learn/headers/introduction');
+  assert(!(await p.$eval('.page-complete', e => e.classList.contains('done'))), 'opening a page completed it');
+  await go(p, '/learn/headers/your-first-program');
+  await p.click('.lesson .editor .run');
+  await p.waitForSelector('.lesson .out-head', { timeout: 60000 });
+  await p.waitForFunction(() => document.querySelector('.page-complete')?.classList.contains('done'), { timeout: 5000 });
+  assert(/Completed automatically/.test(await text(p, '.page-complete')), 'no reason given');
+  await p.click('.pc-btn');                                   // mark NOT complete
+  await p.reload({ waitUntil: 'networkidle0' });
+  assert(!(await p.$eval('.page-complete', e => e.classList.contains('done'))), '"not complete" did not survive a reload');
+  assert(/marked this page not complete/.test(await text(p, '.page-complete')), 'state not explained');
+  assert((await progressOf(p)).examples.includes('headers-16'), 'successful run forgotten');
+  await go(p, '/learn/headers');
+  assert(/0 of 11 pages complete/.test(await text(p, '.hub-progress')), await text(p, '.hub-progress'));
+  assert(/0 of \d+ pages complete/.test(await text(p, '.side-progress')), await text(p, '.side-progress'));
+  await p.close();
+});
+
+await check('progress: an intended non-zero exit counts; an edited program that returns 0 instead does not', async () => {
+  const p = await page();
+  await go(p, '/learn/main/the-return-value-exit-status');
+  const editors = await p.$$('.lesson .editor');
+  await editors[0].$eval('.run', b => b.click());
+  await p.waitForSelector('.lesson .out-head', { timeout: 60000 });
+  const badge = await text(p, '.lesson .out-head');
+  assert(/exit code 3 \(as intended\)/.test(badge), badge);
+  assert((await progressOf(p)).examples.includes('main-20'), 'intended exit 3 not counted');
+  await p.evaluate(() => localStorage.removeItem('clearn:progress:v3')); await p.reload({ waitUntil: 'networkidle0' });
+  const ta = await p.$('.lesson .editor textarea');
+  await ta.click(); await p.keyboard.down('Control'); await p.keyboard.press('a'); await p.keyboard.up('Control');
+  await p.keyboard.type('int main(void)\n{\nreturn 0;');
+  await p.click('.lesson .editor .run');
+  await p.waitForSelector('.lesson .out-head', { timeout: 60000 });
+  assert(!((await progressOf(p))?.examples ?? []).includes('main-20'), 'an unrelated program counted as the example');
+  await p.close();
+});
+
+await check('progress: a new learner on the last page of the course gets no completion award', async () => {
+  const p = await page();
+  await go(p, '/learn/conversions/key-points');
+  const end = await text(p, '.pager');
+  assert(!/Course complete/.test(end) && /0 of \d+ pages complete/.test(end), end);
+  await p.close();
+});
+
+/* ───────── editor and runner ───────── */
+
+await check('editor: run, stale output, reset needs confirmation, runner failure → retry, cancel', async () => {
+  const p = await page();
+  await go(p, '/');
+  await p.click('.hero-code .run');
+  await p.waitForSelector('.hero-code .out-head', { timeout: 60000 });
+  assert(/matches expected/.test(await text(p, '.hero-code .output-region')), 'hello did not match');
+  assert(/Did it match what you predicted/.test(await text(p, '.hero-code .predict')), 'no follow-up after a real run');
+  await p.click('.hero-code textarea'); await p.keyboard.type(' ');
+  assert(/changed the code/.test(await text(p, '.hero-code .output-region')), 'stale output not marked');
+  assert(/predict what it will print/.test(await text(p, '.hero-code .predict')), 'follow-up shown for stale output');
+  p.once('dialog', d => d.dismiss());
+  await p.click('.hero-code button[title="Restore the original example"]');
+  assert(await p.$('.hero-code .edited'), 'reset happened although the confirmation was dismissed');
+  await p.setRequestInterception(true);
+  const fail = r => (r.url().endsWith('/api/run') && r.method() === 'POST' ? r.abort('failed') : r.continue());
+  p.on('request', fail);
+  await p.click('.hero-code .run');
+  await p.waitForSelector('.hero-code .retry', { timeout: 20000 });
+  assert(/Could not reach the code runner/.test(await text(p, '.hero-code .output-region')), 'no failure message');
+  assert(/predict what it will print/.test(await text(p, '.hero-code .predict')), 'follow-up shown after a failure');
+  p.off('request', fail); await p.setRequestInterception(false);
+  await p.click('.hero-code .retry');
+  await p.waitForSelector('.hero-code .out-head', { timeout: 60000 });
+  await p.click('.hero-code .run'); await sleep(30);
+  const stop = await p.$('.hero-code .run.stop');
+  if (stop) { await stop.click(); await p.waitForFunction(() => /cancelled|exit code/.test(document.querySelector('.hero-code .output-region').innerText), { timeout: 20000 }); }
+  assert(!p.errors.length, p.errors.join('\n'));
+  await p.close();
+});
+
+/* ───────── search ───────── */
+
+await check('search: Ctrl+K, punctuation queries, keyboard selection, Escape', async () => {
+  const p = await page();
+  await go(p, '/learn/headers/introduction');
+  const QUERIES = { printf: 'printf', fgets: 'fgets', size_t: 'size_t', uint8_t: 'uint8_t', '%zu': '%zu', '%td': '%td', '#include': 'include', '0x8100': '0x8100', '|': 'Bitwise operators', '<<': 'Bitwise operators' };
+  const bad = [];
+  for (const [q, want] of Object.entries(QUERIES)) {
+    await p.keyboard.down('Control'); await p.keyboard.press('k'); await p.keyboard.up('Control');
+    await p.waitForSelector('.search-dialog input');
+    await p.$eval('.search-dialog input', i => i.select());
+    await p.keyboard.type(q);
+    await p.waitForSelector('.search-item', { timeout: 20000 }).catch(() => {});
+    const top = await p.$$eval('.search-item .search-title', es => es.slice(0, 3).map(e => e.innerText));
+    if (!top.some(t => t.includes(want))) bad.push(`${q}: ${top.join(' | ')}`);
+    await p.keyboard.press('Escape');
+  }
+  assert(!bad.length, bad.join('\n'));
+  await p.keyboard.down('Control'); await p.keyboard.press('k'); await p.keyboard.up('Control');
+  await p.keyboard.type('fgets'); await p.waitForSelector('.search-item');
+  await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }), p.keyboard.press('Enter')]);
+  assert(p.url().endsWith('/ref/functions/fgets'), p.url());
+  await p.close();
+  return `${Object.keys(QUERIES).length} queries`;
+});
+
+/* ───────── accessibility ───────── */
+
+await check('accessibility: axe finds no serious or critical WCAG 2.2 AA issues on the main views, light and dark', async () => {
+  const axe = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+  const views = ['/', '/learn/headers', '/learn/memory/byte-order-endianness', '/learn/main/the-return-value-exit-status', '/ref/functions', '/ref/functions/printf', '/learn/types-overview/complete-reference-table', '/learn/conversions/conversion-lab', '/types'];
+  const bad = [];
+  for (const theme of ['light', 'dark']) {
+    const p = await page({ theme });
+    for (const v of views) {
+      await go(p, v);
+      await p.addScriptTag({ content: axe });
+      const r = await p.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] })).violations
+        .filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => `${v.id} (${v.nodes.length}): ${v.nodes[0].target.join(' ')}`));
+      for (const x of r) bad.push(`${theme} ${v}: ${x}`);
+    }
+    await p.close();
+  }
+  assert(!bad.length, bad.join('\n'));
+});
+
+await check('keyboard: the mobile menu opens and closes, focus is visible', async () => {
+  const p = await page({ width: 375, height: 800 });
+  await go(p, '/learn/char/escape-sequences');
+  await p.focus('.menu-btn'); await p.keyboard.press('Enter');
+  assert(await p.$eval('#course-nav', e => e.classList.contains('open')), 'menu did not open');
+  await p.keyboard.press('Escape');
+  assert(!(await p.$eval('#course-nav', e => e.classList.contains('open'))), 'Escape did not close the menu');
+  await p.keyboard.press('Tab');
+  const outline = await p.evaluate(() => getComputedStyle(document.activeElement).outlineStyle);
+  assert(outline !== 'none', 'focused element has no visible outline');
+  await p.close();
+});
+
+fs.mkdirSync(path.dirname(new URL(import.meta.url).pathname), { recursive: true });
+fs.writeFileSync(new URL('./results.json', import.meta.url), JSON.stringify({ base: BASE, browser: BROWSER, at: new Date().toISOString(), results }, null, 2));
+await browser.close();
+console.log(`\n${results.length - failed} passed, ${failed} failed (${BROWSER})`);
+process.exit(failed ? 1 : 0);

@@ -23,7 +23,7 @@ export type Block =
   | { t: 'table'; head: string[]; rows: string[][] }
   | { t: 'code'; code: string; caption?: string }
   /** edge: a lesser-known scenario, shown with an "Edge case" label; learners predict the output before running. */
-  | { t: 'example'; title: string; explain: string; code: string; stdin?: string; args?: string; tryThis?: string[]; edge?: boolean }
+  | { t: 'example'; /** Stable id: storage key for expected output, drafts and progress. Never derive it from position. */ id: string; title: string; explain: string; code: string; stdin?: string; args?: string; tryThis?: string[]; edge?: boolean }
   | { t: 'typecard'; name: string; kind: 'char' | 'int' | 'float' | 'bool'; bytes: number; range: string; printf: string; scanf?: string; literal: string; header?: string; note?: string }
   | { t: 'uses'; items: { icon: string; title: string; text: string }[] }
   /** preset picks a scenario for visuals that have several (see components/Visuals.tsx). */

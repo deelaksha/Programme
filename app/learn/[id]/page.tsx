@@ -9,7 +9,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const l = LESSONS.find(x => x.id === id);
-  return { title: l ? `${l.title} · Learn C` : 'Learn C' };
+  if (!l) return { title: 'Page not found · Learn C' };
+  return { title: `${l.title} · Learn C`, description: l.tagline, alternates: { canonical: `/learn/${l.id}` }, openGraph: { title: l.title, description: l.tagline, url: `/learn/${l.id}` } };
 }
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {

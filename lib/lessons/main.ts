@@ -46,7 +46,7 @@ export const lesson: Lesson = {
     call   *0x2f53(%rip)        # __libc_start_main(main, argc, argv, ...)
     hlt                         # never reached: exit() does not return` },
       { t: 'p', text: 'Steps 3 to 7 are glibc details; other systems use different names, but every hosted C implementation does the same three jobs: set up the library, call `main`, and clean up afterwards. That clean-up is why `printf` output that is still waiting in a buffer gets written even after `main` has finished (see [[streams-buffers]]).' },
-      { t: 'example', title: 'Code that runs after main returns', explain: '`atexit` (see [[fn:exit-atexit]]) registers a function for step 7. `main` prints its two lines and returns; then `exit` calls the registered functions in **reverse** order: `goodbye` (registered last) first, then `cleanup`. The last `printf` in `main` has no `\\n`, so its text waits in the `stdout` buffer; the handlers\' text is added after it, and `exit` writes the whole buffer out only after the handlers have run.',
+      { t: 'example', id: 'main-9', title: 'Code that runs after main returns', explain: '`atexit` (see [[fn:exit-atexit]]) registers a function for step 7. `main` prints its two lines and returns; then `exit` calls the registered functions in **reverse** order: `goodbye` (registered last) first, then `cleanup`. The last `printf` in `main` has no `\\n`, so its text waits in the `stdout` buffer; the handlers\' text is added after it, and `exit` writes the whole buffer out only after the handlers have run.',
         code: `#include <stdio.h>
 #include <stdlib.h>
 
@@ -83,7 +83,7 @@ $ ./prog && echo "it worked"    # runs echo only if status is 0
 $ ./prog || echo "it failed"    # runs echo only if status is not 0
 $ if ./prog; then echo ok; else echo "failed with $?"; fi` },
       { t: 'p', text: 'The output panel under each editor on this site shows the same number as an **exit code** badge.' },
-      { t: 'example', title: 'Return a different exit code', explain: 'Run this and look at the **exit code** badge in the output. Then change `return 3;` to `return 0;`.',
+      { t: 'example', id: 'main-20', title: 'Return a different exit code', explain: 'Run this and look at the **exit code** badge in the output. Then change `return 3;` to `return 0;`.',
         code: `#include <stdio.h>
 
 int main(void)
@@ -92,7 +92,7 @@ int main(void)
     return 3;
 }
 `, tryThis: ['Change the return value and watch the exit code badge change.', 'Use EXIT_SUCCESS / EXIT_FAILURE: add #include <stdlib.h> and return EXIT_FAILURE;'] },
-      { t: 'example', title: 'Pick an exit code', stdin: '300\n', explain: 'Type any number into the input box. The program prints what the shell will see, `n & 0xFF` (the low 8 bits), and returns `n`. For 300 that is 300 - 256 = **44**; compare with the exit code badge.',
+      { t: 'example', id: 'main-21', title: 'Pick an exit code', stdin: '300\n', explain: 'Type any number into the input box. The program prints what the shell will see, `n & 0xFF` (the low 8 bits), and returns `n`. For 300 that is 300 - 256 = **44**; compare with the exit code badge.',
         code: `#include <stdio.h>
 
 int main(void)
@@ -106,7 +106,7 @@ int main(void)
     return n;
 }
 `, tryThis: ['Try 0, 1, 255, 256 and 257.', 'Try -1 and -256.', 'Type a word instead of a number: the exit code is 2.'] },
-      { t: 'example', edge: true, title: "What does return 256 report?", explain: "On Linux and macOS the exit status is only 8 bits (0 to 255): the shell sees `status & 0xFF`. So 256 becomes **0**, which means *success*, even though the program meant to fail. Likewise `return -1;` shows up as 255. Keep exit codes between 0 and 125.",
+      { t: 'example', id: 'main-22', edge: true, title: "What does return 256 report?", explain: "On Linux and macOS the exit status is only 8 bits (0 to 255): the shell sees `status & 0xFF`. So 256 becomes **0**, which means *success*, even though the program meant to fail. Likewise `return -1;` shows up as 255. Keep exit codes between 0 and 125.",
         code: `#include <stdio.h>
 
 int main(void)
@@ -125,7 +125,7 @@ int main(void)
         ['`exit(n);`', '`<stdlib.h>`', 'End the program from any function, with the same clean-up as returning from `main` ([[fn:exit-atexit]])'],
         ['Reaching the final `}` of main', '–', 'Same as `return 0;` (C99 and later)'],
       ] },
-      { t: 'example', edge: true, title: "main with no return statement", explain: "Since C99, reaching the closing `}` of `main` is the same as `return 0;`, so the exit code is **0** and gcc does not warn. This rule is special to `main`: any other `int` function that falls off its end returns garbage (gcc warns with `-Wall`).",
+      { t: 'example', id: 'main-25', edge: true, title: "main with no return statement", explain: "Since C99, reaching the closing `}` of `main` is the same as `return 0;`, so the exit code is **0** and gcc does not warn. This rule is special to `main`: any other `int` function that falls off its end returns garbage (gcc warns with `-Wall`).",
         code: `#include <stdio.h>
 
 int main(void)
@@ -138,7 +138,7 @@ int main(void)
       { t: 'h', text: 'Statements run top to bottom', id: 'statement-order' },
       { t: 'p', text: 'Inside `main`, statements run **in the order they are written**, one at a time. Each one finishes completely before the next starts, and each runs exactly once unless a loop or a function call sends execution back (later lessons, such as [[kw:for]]).' },
       { t: 'p', text: 'Inside the machine, the compiler turned each statement into a few CPU instructions, stored one after another in memory. The CPU has a register called the **instruction pointer** (`rip` on x86-64) that holds the address of the next instruction. After each instruction it moves on to the following one, which is why the order of your statements becomes the order of execution. Only jump instructions change it: `call` to enter a function, `ret` to go back. `return 0;` in `main` compiles to `ret`, which sends `rip` back into `__libc_start_main`, so the instructions after it are never reached.' },
-      { t: 'example', title: 'Order of execution', explain: 'Statements inside `main` run in order. Nothing after `return` runs.',
+      { t: 'example', id: 'main-29', title: 'Order of execution', explain: 'Statements inside `main` run in order. Nothing after `return` runs.',
         code: `#include <stdio.h>
 
 int main(void)
@@ -150,7 +150,7 @@ int main(void)
     printf("4. you will never see this\\n");
 }
 `, tryThis: ['Move the return statement above line 2 and predict the output before running.'] },
-      { t: 'example', title: 'An assignment is not a formula', stdin: '4 25\n', explain: '`total = qty * price;` runs **once**, at the moment execution reaches it, using the values at that moment: 4 × 25 = 100. Changing `qty` to 10 afterwards does not update `total`; only running the multiplication again does (250).',
+      { t: 'example', id: 'main-30', title: 'An assignment is not a formula', stdin: '4 25\n', explain: '`total = qty * price;` runs **once**, at the moment execution reaches it, using the values at that moment: 4 × 25 = 100. Changing `qty` to 10 afterwards does not update `total`; only running the multiplication again does (250).',
         code: `#include <stdio.h>
 
 int main(void)
@@ -180,7 +180,7 @@ int main(void)
 
 int x = 5;   /* comments can also sit at the end of a line */` },
       { t: 'note', tone: 'warn', title: 'Block comments do not nest', text: 'In `/* outer /* inner */ still outer? */` the first `*/` ends the comment, so `still outer? */` becomes a syntax error.' },
-      { t: 'example', title: 'Comments change nothing', explain: 'Both `printf` calls are identical to the compiler. The commented-out line does not run at all.',
+      { t: 'example', id: 'main-35', title: 'Comments change nothing', explain: 'Both `printf` calls are identical to the compiler. The commented-out line does not run at all.',
         code: `#include <stdio.h>
 
 int main(void)
@@ -212,7 +212,7 @@ int main(void)
         '`argv[argc]` is always `NULL`, a marker for the end of the list.',
       ] },
       { t: 'p', text: 'In the examples below, type arguments into the **arguments** box (click **Args** in the toolbar to show it on any editor). The box splits on spaces like a very simple shell: it does not handle quotes or wildcards.' },
-      { t: 'example', title: 'argc and argv', explain: '`argv[0]` is always the program name. The **arguments** box above the output holds the words typed after it: change them and run again. The loop (see [[kw:for]]) visits each index from 0 to `argc - 1`.', args: 'apple banana 42',
+      { t: 'example', id: 'main-41', title: 'argc and argv', explain: '`argv[0]` is always the program name. The **arguments** box above the output holds the words typed after it: change them and run again. The loop (see [[kw:for]]) visits each index from 0 to `argc - 1`.', args: 'apple banana 42',
         code: `#include <stdio.h>
 
 int main(int argc, char *argv[])
@@ -225,7 +225,7 @@ int main(int argc, char *argv[])
 ` },
       { t: 'h', text: "Arguments are strings" },
       { t: 'p', text: 'Every argument arrives as a **string** of characters, even if it looks like a number: `"42"` is the bytes `\'4\'`, `\'2\'` and a zero byte, not the number 42. To compute with it, convert it: [[fn:strtol-strtod]] (with error checking) or the quick [[fn:atoi-atof]] (no error checking: `atoi("abc")` is just 0).' },
-      { t: 'example', title: 'Turning arguments into numbers', explain: 'With fewer than two arguments the program prints how to use it and returns `EXIT_FAILURE`. Try deleting the arguments.', args: '12 30',
+      { t: 'example', id: 'main-44', title: 'Turning arguments into numbers', explain: 'With fewer than two arguments the program prints how to use it and returns `EXIT_FAILURE`. Try deleting the arguments.', args: '12 30',
         code: `#include <stdio.h>
 #include <stdlib.h>
 
@@ -241,7 +241,7 @@ int main(int argc, char *argv[])
     return EXIT_SUCCESS;
 }
 `, tryThis: ['Change the arguments to 7 abc. What does atoi("abc") give?'] },
-      { t: 'example', edge: true, title: "Is 10 less than 9?", args: "10 9", explain: "Compared as **strings** with `strcmp`, \"10\" comes before \"9\" because the first characters `'1'` and `'9'` decide it, exactly like dictionary order. Compared as **numbers** after `atoi`, 10 is bigger. Sorting file names like `img10.png` / `img9.png` runs into the same thing.",
+      { t: 'example', id: 'main-45', edge: true, title: "Is 10 less than 9?", args: "10 9", explain: "Compared as **strings** with `strcmp`, \"10\" comes before \"9\" because the first characters `'1'` and `'9'` decide it, exactly like dictionary order. Compared as **numbers** after `atoi`, 10 is bigger. Sorting file names like `img10.png` / `img9.png` runs into the same thing.",
         code: `#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -264,7 +264,7 @@ int main(int argc, char *argv[])
 
       { t: 'h', text: 'Real-world use' },
       { t: 'uses', items: [{"icon": "Terminal", "title": "Every command-line tool", "text": "`ls -l`, `grep error log.txt` and `git commit` are C-style programs: `main` reads `argv` to know what you asked for."}, {"icon": "Workflow", "title": "Scripts and CI pipelines", "text": "`make` and CI systems stop the build when a program returns non-zero. That is how a failing test fails the whole build."}, {"icon": "Server", "title": "Servers and daemons", "text": "Web servers such as nginx start in `main`, read their options, then run until stopped."}] },
-      { t: 'example', title: "A tiny command-line calculator", explain: "Works like a real Unix tool: reads `argv`, prints errors to `stderr`, and returns different exit codes for different problems. Edit the **arguments** box.", args: "12 x 4",
+      { t: 'example', id: 'main-49', title: "A tiny command-line calculator", explain: "Works like a real Unix tool: reads `argv`, prints errors to `stderr`, and returns different exit codes for different problems. Edit the **arguments** box.", args: "12 x 4",
         code: `#include <stdio.h>
 #include <stdlib.h>
 

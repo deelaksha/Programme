@@ -20,7 +20,7 @@ export const lesson: Lesson = {
       { t: 'p', text: 'This lesson first explains how a negative number is stored in those bits, then what happens when a result does not fit, then how division works inside the processor. The pages for each type explain why that size exists.' },
       { t: 'h', text: "Declaring and printing integers" },
       { t: 'p', text: 'Each type needs its matching format specifier, because `printf` reads exactly that many bytes for the argument ([[fmt:d-i]], [[fmt:hd-hhd]], [[fmt:ld-lld]]).' },
-      { t: 'example', title: 'Declaring and printing integers', explain: 'Each type needs its matching format specifier. Using the wrong one gives garbage output and a compiler warning.',
+      { t: 'example', id: 'int-5', title: 'Declaring and printing integers', explain: 'Each type needs its matching format specifier. Using the wrong one gives garbage output and a compiler warning.',
         code: `#include <stdio.h>
 
 int main(void)
@@ -69,7 +69,7 @@ int main(void)
       { t: 'p', text: "The most negative value has no positive partner: −128 is `10000000`, inverted `01111111`, plus 1 gives `10000000` again. For `int` this means `-INT_MIN` does not fit, which is [[signed-overflow]]." },
       { t: 'sub', text: 'Why one adder serves signed and unsigned' },
       { t: 'p', text: "The CPU adds bit patterns column by column and drops any carry out of the top bit. That is arithmetic modulo 2^N. A negative −k is stored as the pattern 2^N − k, so adding it is the same as subtracting k: 5 + (−3) is `00000101 + 11111101 = 1 00000010`; the ninth bit falls off and `00000010` = 2 remains. The `add` instruction does not know whether you meant signed or unsigned. It produces the same bits and sets two flags: **CF** (carry: the unsigned reading went past the top) and **OF** (overflow: the signed reading went past the top). Later instructions pick the flag they care about. One adder, one zero, and the sign is one bit: that is why two's complement won." },
-      { t: 'example', title: 'One adder, two meanings', explain: "With input `5 -3` the patterns are `00000101` and `11111101`. Adding them as plain bytes gives `00000010`: 2 whether you read it as unsigned or signed. Reading the pattern as `signed char` is implementation-defined; gcc uses two's complement.", stdin: '5 -3',
+      { t: 'example', id: 'int-24', title: 'One adder, two meanings', explain: "With input `5 -3` the patterns are `00000101` and `11111101`. Adding them as plain bytes gives `00000010`: 2 whether you read it as unsigned or signed. Reading the pattern as `signed char` is implementation-defined; gcc uses two's complement.", stdin: '5 -3',
         code: `#include <stdio.h>
 
 void bits8(unsigned char v)                  // print 8 bits, top bit first
@@ -98,7 +98,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Type `100 100`. The real sum is 200, but the signed 8-bit reading is −56: that is signed overflow in 8 bits.', 'Type `-1 -1`. Both patterns are all ones; what does the sum look like?', 'Type `-128 -128`.'] },
-      { t: 'example', title: 'Inspect an int: bits, hex and negation', explain: "For −5 the 32 bits are all ones except `011` at the bottom: hex `0xFFFFFFFB`. Inverting gives `...00000100` (4) and adding 1 gives `...00000101` (5). The bit work is done on an `unsigned` copy, where every operation is defined. `-x` is skipped for `INT_MIN`, the one value with no positive partner.", stdin: '-5',
+      { t: 'example', id: 'int-25', title: 'Inspect an int: bits, hex and negation', explain: "For −5 the 32 bits are all ones except `011` at the bottom: hex `0xFFFFFFFB`. Inverting gives `...00000100` (4) and adding 1 gives `...00000101` (5). The bit work is done on an `unsigned` copy, where every operation is defined. `-x` is skipped for `INT_MIN`, the one value with no positive partner.", stdin: '-5',
         code: `#include <stdio.h>
 #include <limits.h>
 
@@ -149,7 +149,7 @@ int main(void)
 ;   imul eax, edi      32-bit multiply: the shorts arrived as ints
 ;   ret                the caller keeps the low 16 bits (ax)`, caption: 'Arithmetic on shorts is int arithmetic.' },
       { t: 'note', tone: 'tip', title: 'Where it is used', text: "16-bit audio samples (CD audio), sensor readings, large arrays of small numbers." },
-      { t: 'example', title: "Clipping an audio sample", explain: "Doubling a loud sample does not fit in a `short`, so audio code clips it to `SHRT_MAX`. The doubling itself is done in `int`, so 60000 is computed correctly before the check.",
+      { t: 'example', id: 'int-33', title: "Clipping an audio sample", explain: "Doubling a loud sample does not fit in a `short`, so audio code clips it to `SHRT_MAX`. The doubling itself is done in `int`, so 60000 is computed correctly before the check.",
         code: `#include <stdio.h>
 #include <limits.h>
 
@@ -166,7 +166,7 @@ int main(void)
     return 0;
 }
 ` },
-      { t: 'example', edge: true, title: "short at its maximum, plus one", explain: "`x++` computes 32768 as an `int` (no overflow there) and converts it back to `short`. That conversion is implementation-defined; gcc keeps the low 16 bits, giving **-32768**. With an `int` at `INT_MAX`, `x++` would be undefined behaviour instead ([[signed-overflow]]).",
+      { t: 'example', id: 'int-34', edge: true, title: "short at its maximum, plus one", explain: "`x++` computes 32768 as an `int` (no overflow there) and converts it back to `short`. That conversion is implementation-defined; gcc keeps the low 16 bits, giving **-32768**. With an `int` at `INT_MAX`, `x++` would be undefined behaviour instead ([[signed-overflow]]).",
         code: `#include <stdio.h>
 #include <limits.h>
 
@@ -180,7 +180,7 @@ int main(void)
     return 0;
 }
 ` },
-      { t: 'example', edge: true, title: "300 times 300 in shorts", explain: "`a * b` is computed in `int` (that is what `sizeof(a * b)` = 4 shows), so the product **90000** is correct. Storing it in a `short` keeps the low 16 bits: 90000 - 65536 = **24464** on gcc.",
+      { t: 'example', id: 'int-35', edge: true, title: "300 times 300 in shorts", explain: "`a * b` is computed in `int` (that is what `sizeof(a * b)` = 4 shows), so the product **90000** is correct. Storing it in a `short` keeps the low 16 bits: 90000 - 65536 = **24464** on gcc.",
         code: `#include <stdio.h>
 
 int main(void)
@@ -202,7 +202,7 @@ int main(void)
       { t: 'p', text: "**Why this size exists.** The C standard says a plain `int` \"has the natural size suggested by the architecture\": the size the processor handles best. That was 16 bits on the PDP-11 and in MS-DOS, and 32 bits from the Intel 386 (1985) on. On 64-bit x86 `int` stayed at 32 bits: 32-bit instructions are just as fast and shorter to encode, arrays of `int` stay half the size, and old code kept working. That arrangement (32-bit `int`, 64-bit `long` and addresses) is called **LP64**." },
       { t: 'p', text: "**How it is used inside.** An `int` variable is 4 consecutive bytes, lowest byte first on x86 ([[endianness]]). Reading it loads those 4 bytes into a 32-bit register; `x = x + 1` is load, add, store ([[read-modify-write]]), which gcc can do as a single `add DWORD PTR [x], 1`. Every arithmetic expression on smaller types is also computed in `int` ([[integer-promotion]]), and an integer literal without a suffix is an `int` if it fits." },
       { t: 'note', tone: 'tip', title: 'Where it is used', text: "Loop counters, array indexes, scores, ages, menu choices: almost every whole number in everyday code." },
-      { t: 'example', title: "Summing with int", explain: "A classic loop ([[kw:for]] repeats the body). `INT_MAX` shows the ceiling you must stay under.",
+      { t: 'example', id: 'int-42', title: "Summing with int", explain: "A classic loop ([[kw:for]] repeats the body). `INT_MAX` shows the ceiling you must stay under.",
         code: `#include <stdio.h>
 #include <limits.h>
 
@@ -225,7 +225,7 @@ int main(void)
       { t: 'p', text: "**Why this size exists.** When `int` could be 16 bits, `long` was the standard way to get at least 32. On 32-bit machines both were 32 bits. When 64-bit Unix systems arrived in the early 1990s, vendors agreed to make `long` as wide as an address: 64 bits (LP64). Microsoft chose differently for 64-bit Windows (**LLP64**): `long` stayed 32 bits so that existing structures and files using it did not change size. So `long` is the integer type whose size really differs between major platforms." },
       { t: 'p', text: "**How it is used inside.** On x86-64 Linux a `long` lives in a full 64-bit register (`rax`, …) and 8 bytes of memory. Unix interfaces use it for values that grow with the machine, such as times and file offsets." },
       { t: 'note', tone: 'tip', title: 'Where it is used', text: "Unix timestamps (`time_t` is a long on Linux), file offsets, sizes larger than 2 GB." },
-      { t: 'example', title: "Big file sizes", explain: "5 GB does not fit in an `int`, but it fits easily in a 64-bit `long`. The `L` suffix makes the whole calculation happen in `long`.",
+      { t: 'example', id: 'int-49', title: "Big file sizes", explain: "5 GB does not fit in an `int`, but it fits easily in a 64-bit `long`. The `L` suffix makes the whole calculation happen in `long`.",
         code: `#include <stdio.h>
 #include <limits.h>
 
@@ -240,7 +240,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ["Remove the L from 5L. Read the overflow warning."] },
-      { t: 'example', edge: true, title: "How big is long, really?", explain: "On 64-bit Linux and macOS (the **LP64** model) `long` is 8 bytes. On 64-bit Windows (**LLP64**) it is only 4 bytes with `LONG_MAX` = 2,147,483,647, so 3 billion would not fit there. Portable code uses `long long` or `int64_t` for big values.",
+      { t: 'example', id: 'int-50', edge: true, title: "How big is long, really?", explain: "On 64-bit Linux and macOS (the **LP64** model) `long` is 8 bytes. On 64-bit Windows (**LLP64**) it is only 4 bytes with `LONG_MAX` = 2,147,483,647, so 3 billion would not fit there. Portable code uses `long long` or `int64_t` for big values.",
         code: `#include <stdio.h>
 #include <limits.h>
 
@@ -255,7 +255,7 @@ int main(void)
     return 0;
 }
 ` },
-      { t: 'example', edge: true, title: "30 days in milliseconds", explain: "`long ms = days * 24 * 60 * 60 * 1000;` looks safe, but the right-hand side is computed entirely in `int`, and 2,592,000,000 overflows it (undefined behaviour) **before** it reaches the `long`. gcc's `__builtin_mul_overflow` confirms it. One `L` operand makes the whole product `long`.",
+      { t: 'example', id: 'int-51', edge: true, title: "30 days in milliseconds", explain: "`long ms = days * 24 * 60 * 60 * 1000;` looks safe, but the right-hand side is computed entirely in `int`, and 2,592,000,000 overflows it (undefined behaviour) **before** it reaches the `long`. gcc's `__builtin_mul_overflow` confirms it. One `L` operand makes the whole product `long`.",
         code: `#include <stdio.h>
 
 int main(void)
@@ -287,7 +287,7 @@ void inc(void) { q = q + 1; }
 ; gcc -O2 (x86-64):
 ;   add QWORD PTR q,   1    one 64-bit add`, caption: 'The same C line on a 32-bit and a 64-bit processor.' },
       { t: 'note', tone: 'tip', title: 'Where it is used', text: "Large counters, money in cents for big totals, factorials and combinatorics, database row ids." },
-      { t: 'example', title: "Factorials", explain: "20! is about 2.4 × 10¹⁸, the largest factorial that fits in a `long long`.",
+      { t: 'example', id: 'int-59', title: "Factorials", explain: "20! is about 2.4 × 10¹⁸, the largest factorial that fits in a `long long`.",
         code: `#include <stdio.h>
 #include <limits.h>
 
@@ -304,7 +304,7 @@ int main(void)
     return 0;
 }
 ` },
-      { t: 'example', edge: true, title: "What type is 2147483648?", explain: "A decimal literal without a suffix gets the first type that can hold it: `int`, then `long`, then `long long`. So 2147483647 is a 4-byte `int` but 2147483648 silently becomes 8 bytes. Shifts are different: `1 << 40` shifts an `int` (gcc warns; it is undefined), while `1LL << 40` is fine.",
+      { t: 'example', id: 'int-60', edge: true, title: "What type is 2147483648?", explain: "A decimal literal without a suffix gets the first type that can hold it: `int`, then `long`, then `long long`. So 2147483647 is a 4-byte `int` but 2147483648 silently becomes 8 bytes. Shifts are different: `1 << 40` shifts an `int` (gcc warns; it is undefined), while `1LL << 40` is fine.",
         code: `#include <stdio.h>
 
 int main(void)
@@ -316,7 +316,7 @@ int main(void)
     return 0;
 }
 ` },
-      { t: 'example', edge: true, title: "Can a double hold every long long?", explain: "A `double` has 53 bits of precision ([[float-precision]]), so above 2^53 (9,007,199,254,740,992) it cannot represent every integer. 2^53 + 1 rounds to 9,007,199,254,740,992 and the round trip loses 1. JavaScript numbers are doubles, which is why big ids are sent to web pages as strings.",
+      { t: 'example', id: 'int-61', edge: true, title: "Can a double hold every long long?", explain: "A `double` has 53 bits of precision ([[float-precision]]), so above 2^53 (9,007,199,254,740,992) it cannot represent every integer. 2^53 + 1 rounds to 9,007,199,254,740,992 and the round trip loses 1. JavaScript numbers are doubles, which is why big ids are sent to web pages as strings.",
         code: `#include <stdio.h>
 
 int main(void)
@@ -337,7 +337,7 @@ int main(void)
 int oct = 0377;     // octal: starts with 0      → 255
 int hex = 0xFF;     // hexadecimal: starts with 0x → 255
 int bin = 0b11111111; // binary (C23, supported by gcc) → 255` },
-      { t: 'example', title: 'One number, many notations', explain: '`%o` prints octal, `%x` prints hex. All three variables hold the same value.',
+      { t: 'example', id: 'int-65', title: 'One number, many notations', explain: '`%o` prints octal, `%x` prints hex. All three variables hold the same value.',
         code: `#include <stdio.h>
 
 int main(void)
@@ -354,7 +354,7 @@ int main(void)
 
       { t: 'h', text: "Reading integers with scanf" },
       { t: 'p', text: "How `scanf` turns the characters you type into an `int` is shown step by step on [[fn:scanf]]. For integer types two things matter. The specifier must match the type (`%hd`, `%d`, `%ld`, `%lld`), because `scanf` writes exactly that many bytes at the address you pass with `&x` ([[memory-addresses]]). And a typed number too big for the type is undefined behaviour in `scanf`; for input you cannot trust, [[fn:strtol-strtod]] reports out-of-range values." },
-      { t: 'example', title: 'Reading an integer', explain: 'Type two numbers separated by a space into stdin, then run. `scanf` returns how many values it stored, so 2 means both were read.', stdin: '40 2',
+      { t: 'example', id: 'int-68', title: 'Reading an integer', explain: 'Type two numbers separated by a space into stdin, then run. `scanf` returns how many values it stored, so 2 means both were read.', stdin: '40 2',
         code: `#include <stdio.h>
 
 int main(void)
@@ -371,9 +371,9 @@ int main(void)
 `, tryThis: ['Type `40 abc`. What does the program print?', 'Type `50000 50000`. The product does not fit in an int: see [[signed-overflow]].'] },
 
       { t: 'h', text: 'Signed overflow', id: 'signed-overflow' },
-      { t: 'p', text: "An `int` holds at most 2,147,483,647 (`INT_MAX`). What is `INT_MAX + 1`? There are two answers: what the processor does, and what the C language promises. They are different." },
+      { t: 'p', text: "With a 32-bit `int`, as on x86-64 Linux and every mainstream desktop or phone platform, an `int` holds at most 2,147,483,647 (`INT_MAX`); C itself only guarantees at least 32,767, so portable code uses `INT_MAX` rather than the number. What is `INT_MAX + 1`? There are two answers: what the processor does, and what the C language promises. They are different." },
       { t: 'sub', text: 'What the CPU does' },
-      { t: 'p', text: "The `add` instruction always produces the low 32 bits of the true sum. `0x7FFFFFFF + 1` = `0x80000000`, which in [[twos-complement]] reads as **−2,147,483,648**. Two positive numbers gave a negative one, so the CPU sets the **OF** (overflow) flag. Nothing stops: no error, no signal. The program just carries on with the wrapped value." },
+      { t: 'p', text: "On x86-64, for example, the `add` instruction always produces the low 32 bits of the true sum. `0x7FFFFFFF + 1` = `0x80000000`, which in [[twos-complement]] reads as **−2,147,483,648**. Two positive numbers gave a negative one, so the CPU sets the **OF** (overflow) flag. Nothing stops: no error, no signal. The program just carries on with the wrapped value." },
       { t: 'sub', text: 'What C says' },
       { t: 'p', text: "C says signed overflow is **undefined behaviour**: the standard places no requirement at all on what happens. Originally this was because machines used different representations and some trapped on overflow. Today the reason that matters is optimisation: the compiler may **assume signed overflow never happens** and simplify code on that basis." },
       { t: 'code', code: `int bigger(int x)           { return x + 1 > x; }
@@ -397,7 +397,7 @@ int bigger_u(unsigned x)    { return x + 1 > x; }
         '**Division**: only `INT_MIN / -1` overflows (see [[division-by-zero]]).',
         '**gcc and clang**: `__builtin_add_overflow(a, b, &r)` does the add, stores the wrapped bits in `r` and returns 1 if it overflowed. It compiles to an `add` followed by a jump on the OF flag.',
       ] },
-      { t: 'example', title: 'Checked addition', explain: "2,147,483,600 + 100 = 2,147,483,700, which is 53 more than `INT_MAX`. The portable check catches it before adding. The builtin reports the overflow and the wrapped bits it produced (2,147,483,700 − 2^32 = −2,147,483,596). The `long long` sum is exact because 64 bits have room.", stdin: '2147483600 100',
+      { t: 'example', id: 'int-83', title: 'Checked addition', explain: "2,147,483,600 + 100 = 2,147,483,700, which is 53 more than `INT_MAX`. The portable check catches it before adding. The builtin reports the overflow and the wrapped bits it produced (2,147,483,700 − 2^32 = −2,147,483,596). The `long long` sum is exact because 64 bits have room.", stdin: '2147483600 100',
         code: `#include <stdio.h>
 #include <limits.h>
 
@@ -446,7 +446,7 @@ int main(void)
 ;   ret` },
       { t: 'p', text: "Try it in the machine: divide negative numbers, watch the quotient truncate toward zero and the remainder take the dividend's sign, then set the divisor to 0." },
       { t: 'visual', name: 'intMachine', preset: 'divide' },
-      { t: 'example', title: 'Quotient and remainder', explain: "For `-7 2`: −7 / 2 = −3 (truncated toward zero), −7 % 2 = −1 (sign of −7), and −3 × 2 + (−1) gives back −7. The program refuses the two inputs that have no `int` answer.", stdin: '-7 2',
+      { t: 'example', id: 'int-93', title: 'Quotient and remainder', explain: "For `-7 2`: −7 / 2 = −3 (truncated toward zero), −7 % 2 = −1 (sign of −7), and −3 × 2 + (−1) gives back −7. The program refuses the two inputs that have no `int` answer.", stdin: '-7 2',
         code: `#include <stdio.h>
 #include <limits.h>
 
@@ -477,7 +477,7 @@ int main(void)
 
       { t: 'h', text: 'Division pitfalls' },
       { t: 'p', text: "Two everyday consequences of [[integer-division]]: an odd-number test that fails for negatives, and percentages that come out as 0." },
-      { t: 'example', edge: true, title: "Is -7 odd?", explain: "Since C99 `/` rounds toward zero, so `%` takes the sign of the **left** operand: `-7 % 2` is **-1**. The common test `n % 2 == 1` therefore calls -7 even. Test `n % 2 != 0` instead. `7 % -2` is 1.",
+      { t: 'example', id: 'int-96', edge: true, title: "Is -7 odd?", explain: "Since C99 `/` rounds toward zero, so `%` takes the sign of the **left** operand: `-7 % 2` is **-1**. The common test `n % 2 == 1` therefore calls -7 even. Test `n % 2 != 0` instead. `7 % -2` is 1.",
         code: `#include <stdio.h>
 
 int main(void)
@@ -491,7 +491,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ["Print -7 / 2 and check that (-7 / 2) * 2 + (-7 % 2) gives back -7."] },
-      { t: 'example', edge: true, title: "3 out of 4 as a percentage", explain: "Both lines use the same numbers, but `*` and `/` run left to right. `3 / 4` is 0 in integer maths, so the first line gives **0**. Multiplying first keeps the information: **75**. (Just make sure `done * 100` cannot overflow.)",
+      { t: 'example', id: 'int-97', edge: true, title: "3 out of 4 as a percentage", explain: "Both lines use the same numbers, but `*` and `/` run left to right. `3 / 4` is 0 in integer maths, so the first line gives **0**. Multiplying first keeps the information: **75**. (Just make sure `done * 100` cannot overflow.)",
         code: `#include <stdio.h>
 
 int main(void)
@@ -517,7 +517,7 @@ int main(void)
       ] },
       { t: 'sub', text: 'INT_MIN / -1' },
       { t: 'p', text: "The exact answer of −2,147,483,648 / −1 is 2,147,483,648, one more than `INT_MAX`. It is overflow, so undefined in C, and on x86-64 `idiv` raises the **same divide error**: this division crashes with SIGFPE too. `INT_MIN % -1` does as well, even though the remainder 0 would fit." },
-      { t: 'example', title: 'A real crash', explain: 'With input `10 0` the output panel reports **crashed: SIGFPE**. `fflush` makes sure the first line is printed before the crash; without it the line could be lost in the buffer.', stdin: '10 0',
+      { t: 'example', id: 'int-105', title: 'A real crash', explain: 'With input `10 0` the output panel reports **crashed: SIGFPE**. `fflush` makes sure the first line is printed before the crash; without it the line could be lost in the buffer.', stdin: '10 0',
         code: `#include <stdio.h>
 
 int main(void)
@@ -537,7 +537,7 @@ int main(void)
 
       { t: 'h', text: 'Real-world use' },
       { t: 'uses', items: [{"icon": "Banknote", "title": "Money", "text": "Banks and payment systems store amounts as whole **cents** in integers, because floating point cannot represent 0.10 exactly."}, {"icon": "Clock", "title": "Time", "text": "Operating systems count time as an integer number of seconds (or nanoseconds) since 1 January 1970."}, {"icon": "ListOrdered", "title": "Counting and IDs", "text": "Order numbers, array indexes, scores and page views are all integers."}] },
-      { t: 'example', title: "Splitting a bill in cents", explain: "Integer division gives each share; `%` tells you how many cents are left over. Type the bill in cents and the number of people.", stdin: '125075 4',
+      { t: 'example', id: 'int-109', title: "Splitting a bill in cents", explain: "Integer division gives each share; `%` tells you how many cents are left over. Type the bill in cents and the number of people.", stdin: '125075 4',
         code: `#include <stdio.h>
 
 int main(void)
@@ -557,7 +557,7 @@ int main(void)
 }
 `, tryThis: ["Split the bill between 7 people: type `125075 7`."] },
       { t: 'h', text: "Real-world: time durations" },
-      { t: 'example', title: "Seconds to hh:mm:ss", explain: "The same `/` and `%` trick turns a duration into hours, minutes and seconds. Enter any number of seconds in stdin.", stdin: "98765",
+      { t: 'example', id: 'int-111', title: "Seconds to hh:mm:ss", explain: "The same `/` and `%` trick turns a duration into hours, minutes and seconds. Enter any number of seconds in stdin.", stdin: "98765",
         code: `#include <stdio.h>
 
 int main(void)

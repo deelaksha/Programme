@@ -1,43 +1,86 @@
 import type { Block, Lesson } from './lessons';
+import { COURSE } from './course';
 import { slug } from './slug';
 
-/** One page of a lesson. `idx` keeps each block's position in the whole lesson (used for saved code and expected output). */
+/** What a page asks the learner to do; a page can have several. Derived from its content, so the labels are always accurate. */
+export type Activity = 'code' | 'lab' | 'reference' | 'reading' | 'summary';
+
+/** One page of a lesson. `idx` is each block's position in the lesson source (a React key only, never a storage key). */
 export type Part = {
   slug: string;
   title: string;
   kind: 'intro' | 'section' | 'summary';
-  /** idea: explains a concept (has a concept id or a visual); practice: examples; wrap: real-world use and the recap. */
-  group: 'idea' | 'practice' | 'wrap';
+  /** The manifest section this page belongs to (lib/course.ts). */
+  section: string;
+  advanced: boolean;
+  activities: Activity[];
   blocks: { b: Block; idx: number }[];
 };
 
-const GROUP_ORDER = { idea: 0, practice: 1, wrap: 2 };
+function activitiesOf(kind: Part['kind'], blocks: { b: Block }[]): Activity[] {
+  if (kind === 'summary') return ['summary'];
+  const has = (t: Block['t']) => blocks.some(x => x.b.t === t);
+  const a: Activity[] = [];
+  if (has('example')) a.push('code');
+  if (has('visual')) a.push('lab');
+  if (has('table') || has('typecard')) a.push('reference');
+  if (!a.length || blocks.filter(x => x.b.t === 'p').length >= 3) a.push('reading');
+  return a;
+}
+
+/** The lesson's pages split from its source: blocks before the first heading are the Introduction, each heading starts a page, Key points ends it. */
+function splitPages(lesson: Lesson) {
+  const pages: Omit<Part, 'section' | 'advanced' | 'activities'>[] = [{ slug: 'introduction', title: 'Introduction', kind: 'intro', blocks: [] }];
+  lesson.blocks.forEach((b, idx) => {
+    if (b.t === 'h') pages.push({ slug: slug(b.text), title: b.text, kind: 'section', blocks: [] });
+    else pages[pages.length - 1].blocks.push({ b, idx });
+  });
+  pages.push({ slug: 'key-points', title: 'Key points', kind: 'summary', blocks: [] });
+  return pages.filter(p => p.kind !== 'intro' || p.blocks.length > 0);
+}
+
+const cache = new WeakMap<Lesson, Part[]>();
 
 /**
- * Splits a lesson into pages: the blocks before the first heading become "Introduction",
- * every heading starts a new page, and the key points get their own final page.
- * Pages are then ordered by group (ideas, then practice, then wrap-up), keeping the written order within each group.
+ * The pages of a lesson in reading order, as listed in the course manifest (lib/course.ts).
+ * Nothing about a page's content changes its position. A page missing from the manifest is appended
+ * at the end under "Not yet placed" (and `npm run check` fails), so it is never lost.
  */
 export function lessonParts(lesson: Lesson): Part[] {
-  const parts: Part[] = [{ slug: 'introduction', title: 'Introduction', kind: 'intro', group: 'idea', blocks: [] }];
-  const concept = new Set<string>();
-  lesson.blocks.forEach((b, idx) => {
-    if (b.t === 'h') {
-      parts.push({ slug: slug(b.text), title: b.text, kind: 'section', group: 'practice', blocks: [] });
-      if (b.id) concept.add(slug(b.text));
-    } else parts[parts.length - 1].blocks.push({ b, idx });
-  });
-  parts.push({ slug: 'key-points', title: 'Key points', kind: 'summary', group: 'wrap', blocks: [] });
-  for (const p of parts) {
-    if (p.kind !== 'section') continue;
-    if (/^real[- ]world/i.test(p.title)) p.group = 'wrap';
-    else if (concept.has(p.slug) || p.blocks.some(x => x.b.t === 'visual')) p.group = 'idea';
+  const hit = cache.get(lesson);
+  if (hit) return hit;
+  const pages = splitPages(lesson);
+  const bySlug = new Map(pages.map(p => [p.slug, p]));
+  const out: Part[] = [];
+  for (const sec of COURSE[lesson.id] ?? []) {
+    for (const s of sec.pages) {
+      const p = bySlug.get(s);
+      if (!p) continue;
+      bySlug.delete(s);
+      out.push({ ...p, section: sec.title, advanced: !!sec.advanced, activities: activitiesOf(p.kind, p.blocks) });
+    }
   }
-  return parts
-    .filter(p => p.kind !== 'intro' || p.blocks.length > 0)
-    .map((p, i) => ({ p, i }))
-    .sort((a, b) => GROUP_ORDER[a.p.group] - GROUP_ORDER[b.p.group] || a.i - b.i)
-    .map(x => x.p);
+  for (const p of bySlug.values()) out.push({ ...p, section: 'Not yet placed', advanced: false, activities: activitiesOf(p.kind, p.blocks) });
+  cache.set(lesson, out);
+  return out;
+}
+
+/** Contiguous runs of pages that share a section (order unchanged). */
+export function sectionsOf(lesson: Lesson) {
+  const runs: { title: string; advanced: boolean; note?: string; pages: { p: Part; n: number }[] }[] = [];
+  lessonParts(lesson).forEach((p, i) => {
+    const last = runs[runs.length - 1];
+    if (last && last.title === p.section) last.pages.push({ p, n: i + 1 });
+    else runs.push({ title: p.section, advanced: p.advanced, note: COURSE[lesson.id]?.find(s => s.title === p.section)?.note, pages: [{ p, n: i + 1 }] });
+  });
+  return runs;
+}
+
+/** Visible example numbers, consecutive in reading order. Edge cases carry their own label and take no number. */
+export function exampleNumbers(lesson: Lesson) {
+  const n = new Map<string, number>();
+  for (const p of lessonParts(lesson)) for (const { b } of p.blocks) if (b.t === 'example' && !b.edge) n.set(b.id, n.size + 1);
+  return n;
 }
 
 export const partHref = (lessonId: string, partSlug: string) => `/learn/${lessonId}/${partSlug}`;
@@ -58,15 +101,20 @@ export function readingMinutes(lesson: Lesson) {
 
 /* ───────── progress rules (pure, shared by every progress display) ───────── */
 
-type ProgressLike = { completed: string[]; examples: string[] };
+type ProgressLike = { completed: string[]; incomplete?: string[]; examples: string[] };
 
 /** Editor ids of the runnable examples on one page (the same ids CodeEditor records). */
 export const pageExamples = (lesson: Lesson, part: Part) =>
-  part.blocks.filter(x => x.b.t === 'example').map(x => `${lesson.id}-${x.idx}`);
+  part.blocks.flatMap(x => (x.b.t === 'example' ? [x.b.id] : []));
 
-/** A page is complete when the learner marked it, or when every example on it ran successfully. */
+/**
+ * A page is complete when the learner marked it complete, or when every example on it ran as intended,
+ * unless the learner marked it "not complete": that choice wins until they change it.
+ */
 export function isPageDone(p: ProgressLike, lesson: Lesson, part: Part) {
-  if (p.completed.includes(partKey(lesson.id, part.slug))) return true;
+  const key = partKey(lesson.id, part.slug);
+  if (p.incomplete?.includes(key)) return false;
+  if (p.completed.includes(key)) return true;
   const ex = pageExamples(lesson, part);
   return ex.length > 0 && ex.every(id => p.examples.includes(id));
 }

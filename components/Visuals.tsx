@@ -23,7 +23,7 @@ export function Visual({ name, preset }: { name: string; preset?: string }) {
       case 'pipeline': return <Pipeline />;
       case 'mainAnatomy': return <MainAnatomy />;
       case 'sizes': return <Sizes />;
-      case 'bits': return <BitExplorer />;
+      case 'bits': return <BitExplorer preset={preset} />;
       case 'float': return <FloatViz />;
       case 'ascii': return <Ascii />;
       case 'family': return <Family />;
@@ -185,11 +185,25 @@ const BIT_TYPES = [
   { name: 'int', bits: 32, signed: true },
 ];
 
-function BitExplorer() {
-  const [ti, setTi] = useState(1);
-  const [raw, setRaw] = useState(5n); // unsigned bit pattern
-  const [input, setInput] = useState('5');
-  const t = BIT_TYPES[ti];
+/** Each lesson asks a different question with the explorer, so it is never the same exercise twice. */
+const BIT_PRESETS: Record<string, { types: string[]; start: string; raw: bigint; ask: string }> = {
+  char: { types: ['signed char', 'unsigned char'], start: 'signed char', raw: 255n,
+    ask: 'The bits are 1111 1111, read as a signed char. Predict what the same bits mean as an unsigned char, then switch type to check. Then press +1 at 127 (signed) and at 255 (unsigned): where does each wrap?' },
+  unsigned: { types: BIT_TYPES.map(t => t.name), start: 'unsigned int', raw: 4294967295n,
+    ask: 'This is UINT_MAX, every bit 1. Predict the value after +1, then predict what these same 32 bits mean as an int, and switch type to check.' },
+};
+
+function BitExplorer({ preset }: { preset?: string }) {
+  const P = preset ? BIT_PRESETS[preset] : undefined;
+  const types = P ? BIT_TYPES.filter(t => P.types.includes(t.name)) : BIT_TYPES;
+  const start = P ? types.findIndex(t => t.name === P.start) : 1;
+  const [ti, setTi] = useState(start);
+  const [raw, setRaw] = useState(P?.raw ?? 5n); // unsigned bit pattern
+  const [input, setInput] = useState(() => {
+    const t0 = types[start], m = 1n << BigInt(t0.bits), r = P?.raw ?? 5n;
+    return String(t0.signed && r >= m / 2n ? r - m : r);
+  });
+  const t = types[ti];
   const n = BigInt(t.bits);
   const mod = 1n << n;
   const pattern = ((raw % mod) + mod) % mod;
@@ -210,7 +224,7 @@ function BitExplorer() {
   }
   function changeType(k: number) {
     setTi(k);
-    const nt = BIT_TYPES[k], m = 1n << BigInt(nt.bits);
+    const nt = types[k], m = 1n << BigInt(nt.bits);
     const p = ((pattern % m) + m) % m;
     setRaw(p);
     setInput(String(nt.signed ? (p >= m / 2n ? p - m : p) : p));
@@ -221,9 +235,10 @@ function BitExplorer() {
 
   return (
     <div className="viz">
+      {P && <p className="bit-ask"><b>Predict first.</b> {P.ask}</p>}
       <div className="bit-controls">
         <div className="seg">
-          {BIT_TYPES.map((b, k) => <button key={b.name} className={k === ti ? 'on' : ''} onClick={() => changeType(k)}>{b.name}</button>)}
+          {types.map((b, k) => <button key={b.name} className={k === ti ? 'on' : ''} aria-pressed={k === ti} onClick={() => changeType(k)}>{b.name}</button>)}
         </div>
         <div className="bit-input">
           <button className="step" onClick={() => set(pattern - 1n)} aria-label="minus one">−1</button>
@@ -241,7 +256,8 @@ function BitExplorer() {
           return (
             <button key={i} className={`bit ${b ? 'one' : ''} ${isSign ? 'sign' : ''} ${pos % 8 === 7 && i ? 'byte-start' : ''}`}
               onClick={() => set(pattern ^ (1n << BigInt(pos)))}
-              title={`bit ${pos}: worth ${isSign ? '-' : ''}${2n ** BigInt(pos)}`}>
+              title={`bit ${pos}: worth ${isSign ? '-' : ''}${2n ** BigInt(pos)}`}
+              aria-label={`bit ${pos}, worth ${isSign ? 'minus ' : ''}${2n ** BigInt(pos)}, is ${b}; press to flip`}>
               <span className="bit-v">{String(b)}</span>
               {t.bits <= 16 && <span className="bit-w">{isSign ? '−' : ''}{fmtPow(pos)}</span>}
             </button>

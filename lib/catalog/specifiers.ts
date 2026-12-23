@@ -5,7 +5,7 @@ export const CATALOG: Catalog = {
   title: 'Format specifiers',
   icon: 'Printer',
   color: '#e8590c',
-  blurb: 'Every `%` code that `printf` and `scanf` understand, with real outputs, common mistakes and runnable examples.',
+  blurb: 'The `%` codes you will meet in real code, how `printf` and `scanf` differ, real outputs, common mistakes and runnable examples. The full list is in C17 7.21.6.',
   families: [
     // ───── INTEGERS ─────
     {
@@ -47,7 +47,7 @@ export const CATALOG: Catalog = {
               { icon: 'GraduationCap', title: 'Scores and counts', text: 'Printing marks, totals and loop counters, e.g. `Score: %d/%d`.' },
               { icon: 'Thermometer', title: 'Sensor readings', text: 'Whole-number temperatures that can be negative, like `-12` degrees.' },
             ] },
-            { t: 'example', title: 'Read two numbers and add them', explain: 'scanf with `%d` fills each variable through its address. The return value tells you how many numbers were actually read.',
+            { t: 'example', id: 'format-specifiers/d-i-12', title: 'Read two numbers and add them', explain: 'scanf with `%d` fills each variable through its address. The return value tells you how many numbers were actually read.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -65,7 +65,7 @@ int main(void)
     return 0;
 }
 `, stdin: '17 -5', tryThis: ['Change the input to `abc 3` and see the error message.', 'Replace `%d` with `%i` in scanf and type `0x10 1`.'] },
-            { t: 'example', title: 'Doing %d by hand', explain: 'The loop is the core of `%d`: `% 10` gives the last digit, `/ 10` removes it, and each digit is turned into a character with `\'0\' + digit`. The digits appear last-first, so they are stored from the end of `buf` backwards. The value is copied into a `long long` first so that -2147483648 can be negated safely.',
+            { t: 'example', id: 'format-specifiers/d-i-13', title: 'Doing %d by hand', explain: 'The loop is the core of `%d`: `% 10` gives the last digit, `/ 10` removes it, and each digit is turned into a character with `\'0\' + digit`. The digits appear last-first, so they are stored from the end of `buf` backwards. The value is copied into a `long long` first so that -2147483648 can be negated safely.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -99,7 +99,7 @@ int main(void)
     return 0;
 }
 `, stdin: '-1234', tryThis: ['Type `0`: why does the loop still run once?', 'Type `-2147483648` (INT_MIN).', 'Change `% 10` and `/ 10` to `% 8` and `/ 8` and compare with `%o`.'] },
-            { t: 'example', edge: true, title: 'What does printf itself return?', explain: '`printf` returns the number of characters it wrote, including the `\\n`. `7\\n` is 2 characters, `-12345\\n` is 7 (the minus sign counts), and `%5d` always writes at least 5 plus the newline, so 6.',
+            { t: 'example', id: 'format-specifiers/d-i-14', edge: true, title: 'What does printf itself return?', explain: '`printf` returns the number of characters it wrote, including the `\\n`. `7\\n` is 2 characters, `-12345\\n` is 7 (the minus sign counts), and `%5d` always writes at least 5 plus the newline, so 6.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -112,7 +112,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Print a negative number with `%5d`: does the return value change?'] },
-            { t: 'example', edge: true, title: 'scanf("%d") meets 12abc', explain: '`%d` reads digits until the first non-digit, so `a` gets 12 and `abc` stays in the input buffer. The second `scanf` sees `a`, fails immediately and returns 0 without touching `b`, and the `a` is still there for `getchar`. A loop that retries `scanf` without discarding the bad text never ends.',
+            { t: 'example', id: 'format-specifiers/d-i-15', edge: true, title: 'scanf("%d") meets 12abc', explain: '`%d` reads digits until the first non-digit, so `a` gets 12 and `abc` stays in the input buffer. The second `scanf` sees `a`, fails immediately and returns 0 without touching `b`, and the `a` is still there for `getchar`. A loop that retries `scanf` without discarding the bad text never ends.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -154,7 +154,7 @@ int main(void)
               { icon: 'ListOrdered', title: 'IDs and counters', text: 'Packet counts, record numbers and other values that can never be negative.' },
               { icon: 'Cpu', title: 'Bit masks', text: 'Printing flag words and checksums in decimal when hex is not wanted.' },
             ] },
-            { t: 'example', title: 'Counting past the int limit', explain: 'An `unsigned int` can count to about 4 billion, twice as far as a signed `int`.',
+            { t: 'example', id: 'format-specifiers/u-10', title: 'Counting past the int limit', explain: 'An `unsigned int` can count to about 4 billion, twice as far as a signed `int`.',
               code: `#include <stdio.h>
 #include <limits.h>
 
@@ -170,7 +170,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Compute `dropped - packets` and see the wrap-around.'] },
-            { t: 'example', edge: true, title: 'scanf("%u") is given -5', explain: 'You might expect `%u` to reject a minus sign, but it follows `strtoul` rules: the sign is accepted and the value is negated in unsigned arithmetic. scanf returns 1 (success) and `u` holds 4294967296 - 5 = 4294967291, so adding 5 wraps back to 0. To reject negatives, read into a signed type and check.',
+            { t: 'example', id: 'format-specifiers/u-11', edge: true, title: 'scanf("%u") is given -5', explain: 'You might expect `%u` to reject a minus sign, but it follows `strtoul` rules: the sign is accepted and the value is negated in unsigned arithmetic. scanf returns 1 (success) and `u` holds 4294967296 - 5 = 4294967291, so adding 5 wraps back to 0. To reject negatives, read into a signed type and check.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -184,7 +184,7 @@ int main(void)
     return 0;
 }
 `, stdin: '-5', tryThis: ['Try the input `4294967297` (one more than 2^32).'] },
-            { t: 'example', edge: true, title: 'The average of two big unsigned values', explain: 'Each value fits in an `unsigned int`, but their sum 6000000000 does not, so it wraps modulo 2^32 to 1705032704 and the "average" is 852516352. Unsigned wrap-around is well defined, so no warning and no crash: just a wrong answer. `a + (b - a) / 2` never builds the big sum.',
+            { t: 'example', id: 'format-specifiers/u-12', edge: true, title: 'The average of two big unsigned values', explain: 'Each value fits in an `unsigned int`, but their sum 6000000000 does not, so it wraps modulo 2^32 to 1705032704 and the "average" is 852516352. Unsigned wrap-around is well defined, so no warning and no crash: just a wrong answer. `a + (b - a) / 2` never builds the big sum.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -227,7 +227,7 @@ int main(void)
               { icon: 'Clock', title: 'Timestamps', text: 'Milliseconds since 1970 no longer fit in 32 bits, so they are printed with `%lld`.' },
               { icon: 'Database', title: 'File and disk sizes', text: 'Byte counts of large files and disks easily pass 4 GB.' },
             ] },
-            { t: 'example', title: 'Big byte counts', explain: 'A 64-bit `long long` holds sizes that would overflow a plain `int`.',
+            { t: 'example', id: 'format-specifiers/ld-lld-11', title: 'Big byte counts', explain: 'A 64-bit `long long` holds sizes that would overflow a plain `int`.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -243,7 +243,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Change `long long` to `int` and read the compiler warning.'] },
-            { t: 'example', edge: true, title: 'How big is a long?', explain: 'On gcc / x86-64 Linux `long` and `long long` are both 8 bytes, so `%ld` and `%lld` print the same maximum. On 64-bit Windows `long` is only 4 bytes and `LONG_MAX` is 2147483647, so code that stores file sizes in a `long` breaks there. Use `long long` (or `int64_t`) when you need 64 bits everywhere.',
+            { t: 'example', id: 'format-specifiers/ld-lld-12', edge: true, title: 'How big is a long?', explain: 'On gcc / x86-64 Linux `long` and `long long` are both 8 bytes, so `%ld` and `%lld` print the same maximum. On 64-bit Windows `long` is only 4 bytes and `LONG_MAX` is 2147483647, so code that stores file sizes in a `long` breaks there. Use `long long` (or `int64_t`) when you need 64 bits everywhere.',
               code: `#include <stdio.h>
 #include <limits.h>
 
@@ -256,7 +256,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Add a line printing `INT_MAX` with `%d` to compare.'] },
-            { t: 'example', edge: true, title: 'A long long result from int maths', explain: 'Storing into a `long long` does not help if the multiplication is done in `int` first: `days * 86400000` is computed as `int`, overflows (undefined behaviour, so we only detect it with `__builtin_mul_overflow`), and only then gets widened. Making one operand `long long` with the `LL` suffix moves the whole multiplication to 64 bits.',
+            { t: 'example', id: 'format-specifiers/ld-lld-13', edge: true, title: 'A long long result from int maths', explain: 'Storing into a `long long` does not help if the multiplication is done in `int` first: `days * 86400000` is computed as `int`, overflows (undefined behaviour, so we only detect it with `__builtin_mul_overflow`), and only then gets widened. Making one operand `long long` with the `LL` suffix moves the whole multiplication to 64 bits.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -298,7 +298,7 @@ int main(void)
               { icon: 'Palette', title: 'RGB colours', text: 'Each colour channel is one byte, read and printed with `%hhu`.' },
               { icon: 'Network', title: 'IPv4 addresses', text: 'Parsing `192.168.1.10` into four bytes with `%hhu.%hhu.%hhu.%hhu`.' },
             ] },
-            { t: 'example', title: 'Parse an IPv4 address', explain: 'Each part of an IPv4 address is one byte, so `%hhu` reads it straight into an `unsigned char`.',
+            { t: 'example', id: 'format-specifiers/hd-hhd-8', title: 'Parse an IPv4 address', explain: 'Each part of an IPv4 address is one byte, so `%hhu` reads it straight into an `unsigned char`.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -315,7 +315,7 @@ int main(void)
     return 0;
 }
 `, stdin: '192.168.1.10', tryThis: ['Try the input `10.0.0.1`.', 'Change the input to `300.1.1.1` and see how the value wraps.'] },
-            { t: 'example', edge: true, title: '%hhd chops an int down', explain: 'printf receives a full `int`, but `hh` tells it to convert the value to `signed char` (or `unsigned char`) before printing. 200 does not fit in a signed byte and comes out as 200 - 256 = -56; 40000 through `%hd` becomes 40000 - 65536 = -25536 (gcc / x86-64 Linux). So `h` and `hh` are not just decoration in printf.',
+            { t: 'example', id: 'format-specifiers/hd-hhd-9', edge: true, title: '%hhd chops an int down', explain: 'printf receives a full `int`, but `hh` tells it to convert the value to `signed char` (or `unsigned char`) before printing. 200 does not fit in a signed byte and comes out as 200 - 256 = -56; 40000 through `%hd` becomes 40000 - 65536 = -25536 (gcc / x86-64 Linux). So `h` and `hh` are not just decoration in printf.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -330,7 +330,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Try `%hhu` with 256 and with 257.'] },
-            { t: 'example', edge: true, title: 'One short, two answers', explain: 'A `short` holding -1 and an `unsigned short` holding 65535 contain exactly the same 16 bits (`ffff`). `%hd` reads those bits as signed, `%hu` as unsigned, so each variable can print either way. The number you see depends on the specifier, not only on the variable.',
+            { t: 'example', id: 'format-specifiers/hd-hhd-10', edge: true, title: 'One short, two answers', explain: 'A `short` holding -1 and an `unsigned short` holding 65535 contain exactly the same 16 bits (`ffff`). `%hd` reads those bits as signed, `%hu` as unsigned, so each variable can print either way. The number you see depends on the specifier, not only on the variable.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -367,7 +367,7 @@ int main(void)
               { icon: 'MemoryStick', title: 'Memory reports', text: 'Showing how many bytes a buffer or struct takes.' },
               { icon: 'FileText', title: 'String lengths', text: 'Printing the result of `strlen` when validating user input.' },
             ] },
-            { t: 'example', title: 'Sizes and lengths', explain: '`sizeof` and `strlen` both return `size_t`, so both are printed with `%zu`.',
+            { t: 'example', id: 'format-specifiers/zu-7', title: 'Sizes and lengths', explain: '`sizeof` and `strlen` both return `size_t`, so both are printed with `%zu`.',
               code: `#include <stdio.h>
 #include <string.h>
 
@@ -386,7 +386,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Change the name and watch the length change while the buffer size stays 32.'] },
-            { t: 'example', edge: true, title: 'sizeof an array inside a function', explain: 'In `main`, `arr` is a real array, so `sizeof` gives 10 x 4 = 40. Passed to a function it decays to a pointer, so `sizeof` gives 8 (pointer size on x86-64). Writing the parameter as `int a[10]` changes nothing: it still means `int *a`, and gcc warns `-Wsizeof-array-argument` if you take its `sizeof`. Pass the length as a separate `size_t`.',
+            { t: 'example', id: 'format-specifiers/zu-8', edge: true, title: 'sizeof an array inside a function', explain: 'In `main`, `arr` is a real array, so `sizeof` gives 10 x 4 = 40. Passed to a function it decays to a pointer, so `sizeof` gives 8 (pointer size on x86-64). Writing the parameter as `int a[10]` changes nothing: it still means `int *a`, and gcc warns `-Wsizeof-array-argument` if you take its `sizeof`. Pass the length as a separate `size_t`.',
               code: `#include <stdio.h>
 
 static size_t size_in_function(int *a)   /* int a[10] means the same */
@@ -405,7 +405,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Change `arr` to `double arr[10]` (and the parameter type) and predict all three.'] },
-            { t: 'example', edge: true, title: 'Subtracting two lengths', explain: '`strlen` returns `size_t`, which is unsigned, so 2 - 3 cannot be -1: it wraps to 2^64 - 1 = 18446744073709551615. That huge value is greater than 0, so the "is a longer?" test says yes. Compare the lengths directly (`strlen(a) > strlen(b)`) instead of subtracting.',
+            { t: 'example', id: 'format-specifiers/zu-9', edge: true, title: 'Subtracting two lengths', explain: '`strlen` returns `size_t`, which is unsigned, so 2 - 3 cannot be -1: it wraps to 2^64 - 1 = 18446744073709551615. That huge value is greater than 0, so the "is a longer?" test says yes. Compare the lengths directly (`strlen(a) > strlen(b)`) instead of subtracting.',
               code: `#include <stdio.h>
 #include <string.h>
 
@@ -420,6 +420,41 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Print `diff + 1` with `%zu`.'] },
+          ],
+        },
+        {
+          slug: 'td-jd',
+          name: '%td / %jd / %zd',
+          summary: 'The size modifiers for `ptrdiff_t`, `intmax_t` and signed `size_t`: `t`, `j` and `z`.',
+          facts: [['Matches', '%td ptrdiff_t, %jd intmax_t, %zd the signed type of size_t'], ['printf', '%td, %jd, %zd (and %tu, %ju, %zu)'], ['scanf', 'the same letters, with a pointer'], ['Example output', '7']],
+          body: [
+            { t: 'p', text: 'Some integer types have no fixed size, so no fixed specifier would be right on every system. C17 gives them their own length modifiers, which go between `%` and the conversion letter like `l` does: `t` for `ptrdiff_t` (the type of `p - q` for two pointers), `j` for `intmax_t` / `uintmax_t` (the widest integer types), and `z` for `size_t` ([[fmt:zu]]).' },
+            { t: 'table', head: ['Type', 'Header', 'Signed', 'Unsigned', 'Size on x86-64 Linux'], rows: [
+              ['`ptrdiff_t`', '`<stddef.h>`', '`%td`', '`%tu` (rare)', '8 bytes'],
+              ['`intmax_t` / `uintmax_t`', '`<stdint.h>`', '`%jd`', '`%ju`', '8 bytes'],
+              ['`size_t`', '`<stddef.h>`', '`%zd` (its signed counterpart)', '`%zu`', '8 bytes'],
+            ] },
+            { t: 'p', text: 'The sizes in the last column are what gcc uses on x86-64 Linux; on a 32-bit system `ptrdiff_t` and `size_t` are 4 bytes. The modifier is what keeps the same source correct on both. For the exact-width types (`int32_t` and friends) use the `PRId32`-style macros instead ([[type:int32-t-uint32-t]]).' },
+            { t: 'example', id: 'format-specifiers/td-jd-4', title: 'Printing a pointer difference and the widest integer', explain: '`last - first` counts elements, not bytes, and has type `ptrdiff_t`: 9 - 2 = **7**. `INTMAX_MAX` is the largest value of the widest signed type (2^63 - 1 here). `sizeof a` is 10 ints of 4 bytes.',
+              code: `#include <stdio.h>
+#include <stddef.h>
+#include <stdint.h>
+
+int main(void)
+{
+    int a[10];
+    int *first = &a[2], *last = &a[9];
+    ptrdiff_t gap = last - first;          /* pointer difference: ptrdiff_t */
+    intmax_t big = INTMAX_MAX;             /* the widest signed integer type */
+    size_t n = sizeof a;                   /* sizes: size_t */
+
+    printf("gap  = %td elements\\n", gap);
+    printf("big  = %jd\\n", big);
+    printf("size = %zu bytes\\n", n);
+    printf("-gap = %td\\n", -gap);
+    return 0;
+}
+`, tryThis: ['Print `gap` with `%d` and read the -Wformat warning: `ptrdiff_t` is `long` here, not `int`.'] },
           ],
         },
         {
@@ -456,7 +491,7 @@ int main(void)
               { icon: 'Network', title: 'MAC addresses', text: '`%02X:%02X:...` prints addresses like `00:1A:2B:3C:4D:5E`.' },
               { icon: 'Palette', title: 'Web colours', text: '`#%02X%02X%02X` turns RGB bytes into `#FF8800`.' },
             ] },
-            { t: 'example', title: 'MAC address and colour code', explain: '`%02X` always prints two hex digits, which is exactly what byte-based formats need.',
+            { t: 'example', id: 'format-specifiers/x-13', title: 'MAC address and colour code', explain: '`%02X` always prints two hex digits, which is exactly what byte-based formats need.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -472,7 +507,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Change `%02X` to `%x` in the MAC line and compare.', 'Make the colour lowercase with `%02x`.'] },
-            { t: 'example', title: 'Doing %x by hand', explain: 'Each round keeps the lowest 4 bits with `& 0xF`, looks up its digit in the table, and shifts the value right by 4. The digits come out last-first, exactly like the table above, and the result matches `%x`.',
+            { t: 'example', id: 'format-specifiers/x-14', title: 'Doing %x by hand', explain: 'Each round keeps the lowest 4 bits with `& 0xF`, looks up its digit in the table, and shifts the value right by 4. The digits come out last-first, exactly like the table above, and the result matches `%x`.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -501,7 +536,7 @@ int main(void)
     return 0;
 }
 `, stdin: '48879', tryThis: ['Type `255`, then `256`.', 'Type `4294967295` and count the rounds.', 'Make the table uppercase and compare with `%X`.'] },
-            { t: 'example', edge: true, title: 'Hex dump of a plain char', explain: 'On gcc / x86-64 Linux `char` is signed, so the byte `0xE9` is stored as -23. Converting -23 to `unsigned int` sign-extends it to `ffffffe9`, and `%02x` is only a minimum width. Casting to `unsigned char` first keeps the value 0..255 and gives the two digits you wanted.',
+            { t: 'example', id: 'format-specifiers/x-15', edge: true, title: 'Hex dump of a plain char', explain: 'On gcc / x86-64 Linux `char` is signed, so the byte `0xE9` is stored as -23. Converting -23 to `unsigned int` sign-extends it to `ffffffe9`, and `%02x` is only a minimum width. Casting to `unsigned char` first keeps the value 0..255 and gives the two digits you wanted.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -515,7 +550,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Change the array to `unsigned char` and remove the casts.'] },
-            { t: 'example', edge: true, title: '%#x of zero, and who counts the 0x', explain: 'The `#` flag adds `0x` only to non-zero values, so 0 prints as plain `0`. The width includes the `0x` prefix: `%#08x` makes 8 characters in total, leaving room for only 6 hex digits. A negative `int` must be cast to `unsigned` for `%x`, and shows its two\'s-complement bits.',
+            { t: 'example', id: 'format-specifiers/x-16', edge: true, title: '%#x of zero, and who counts the 0x', explain: 'The `#` flag adds `0x` only to non-zero values, so 0 prints as plain `0`. The width includes the `0x` prefix: `%#08x` makes 8 characters in total, leaving room for only 6 hex digits. A negative `int` must be cast to `unsigned` for `%x`, and shows its two\'s-complement bits.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -554,7 +589,7 @@ int main(void)
               { icon: 'Lock', title: 'File permissions', text: 'Showing modes like `755` or `644` as `chmod` and `ls` do.' },
               { icon: 'Terminal', title: 'Escape codes', text: 'Octal escapes such as `\\033` appear in terminal colour codes.' },
             ] },
-            { t: 'example', title: 'File permission modes', explain: 'Each octal digit is 3 bits: read (4), write (2) and execute (1) for owner, group and others.',
+            { t: 'example', id: 'format-specifiers/o-9', title: 'File permission modes', explain: 'Each octal digit is 3 bits: read (4), write (2) and execute (1) for owner, group and others.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -569,7 +604,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Add `0777` to the list (and make the array size 4).'] },
-            { t: 'example', edge: true, title: '%#o on zero', explain: '`#` adds a leading `0` only when the result would not already start with one, so 0 stays `0` and never becomes `00`. `%03o` is different: it pads to 3 digits, so 8 prints as `010` with both, but 493 (`0755`) prints `755` with `%03o` and `0755` with `%#o`.',
+            { t: 'example', id: 'format-specifiers/o-10', edge: true, title: '%#o on zero', explain: '`#` adds a leading `0` only when the result would not already start with one, so 0 stays `0` and never becomes `00`. `%03o` is different: it pads to 3 digits, so 8 prints as `010` with both, but 493 (`0755`) prints `755` with `%03o` and `0755` with `%#o`.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -583,7 +618,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Add `%#5o` and see where the padding goes.'] },
-            { t: 'example', edge: true, title: 'A user types 08', explain: '`%i` reads a leading `0` as "octal follows". `010` is therefore 8, not 10. For `08` it reads `0`, then finds `8`, which is not an octal digit, stops there and returns success with the value 0, leaving `8` in the buffer. Dates and zip codes with leading zeros must be read with `%d`.',
+            { t: 'example', id: 'format-specifiers/o-11', edge: true, title: 'A user types 08', explain: '`%i` reads a leading `0` as "octal follows". `010` is therefore 8, not 10. For `08` it reads `0`, then finds `8`, which is not an octal digit, stops there and returns success with the value 0, leaving `8` in the buffer. Dates and zip codes with leading zeros must be read with `%d`.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -634,7 +669,7 @@ int main(void)
               { icon: 'Terminal', title: 'Menu choices', text: 'Reading `y`/`n` answers or menu letters like `a`, `b`, `q`.' },
               { icon: 'Gamepad2', title: 'Text graphics', text: 'Drawing boards and borders one character at a time.' },
             ] },
-            { t: 'example', title: 'Number, then a letter', explain: 'The space in `" %c"` skips the newline left behind after the number.',
+            { t: 'example', id: 'format-specifiers/c-10', title: 'Number, then a letter', explain: 'The space in `" %c"` skips the newline left behind after the number.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -653,7 +688,7 @@ int main(void)
     return 0;
 }
 `, stdin: '2\nL', tryThis: ['Remove the space before `%c` and run again.'] },
-            { t: 'example', edge: true, title: '%3c is not %3s', explain: '`%3c` reads exactly 3 characters, spaces included, and does **not** add a `\\0`. So `buf` gets `a`, space, `b`, and the 4th star from the initial value is still there. With `%3s` scanf would stop at the space and add the terminator.',
+            { t: 'example', id: 'format-specifiers/c-11', edge: true, title: '%3c is not %3s', explain: '`%3c` reads exactly 3 characters, spaces included, and does **not** add a `\\0`. So `buf` gets `a`, space, `b`, and the 4th star from the initial value is still there. With `%3s` scanf would stop at the space and add the terminator.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -668,7 +703,7 @@ int main(void)
     return 0;
 }
 `, stdin: 'a b c', tryThis: ['Change `%3c` to `%3s` and compare.'] },
-            { t: 'example', edge: true, title: '%c of a number bigger than 255', explain: '`%c` converts its `int` argument to `unsigned char`, which keeps only the low 8 bits (the value modulo 256). 321, -191 and 577 all leave 65 behind, so every line prints `A`.',
+            { t: 'example', id: 'format-specifiers/c-12', edge: true, title: '%c of a number bigger than 255', explain: '`%c` converts its `int` argument to `unsigned char`, which keeps only the low 8 bits (the value modulo 256). 321, -191 and 577 all leave 65 behind, so every line prints `A`.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -708,7 +743,7 @@ int main(void)
               { icon: 'ListOrdered', title: 'Aligned tables', text: '`%-10s` left-aligns names so columns line up in reports.' },
               { icon: 'FileText', title: 'Log messages', text: 'Inserting user names, file names and error text into messages.' },
             ] },
-            { t: 'example', title: 'Read a name and print a table', explain: '`%31s` reads one word safely; `%-8s` and `%.3s` control how strings are laid out.',
+            { t: 'example', id: 'format-specifiers/s-10', title: 'Read a name and print a table', explain: '`%31s` reads one word safely; `%-8s` and `%.3s` control how strings are laid out.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -727,7 +762,7 @@ int main(void)
     return 0;
 }
 `, stdin: 'Grace Hopper', tryThis: ['Notice only `Grace` was read. Add a second `%31s` for the surname.'] },
-            { t: 'example', edge: true, title: 'A \\0 in the middle of a string', explain: '`%s` stops at the first `\\0`, so only `abc` is printed even though the array holds 8 bytes (`abc`, the inner `\\0`, `def` and the final terminator). `strlen` stops at the same place. The rest is still in memory: starting `%s` at `s + 4` prints `def`.',
+            { t: 'example', id: 'format-specifiers/s-11', edge: true, title: 'A \\0 in the middle of a string', explain: '`%s` stops at the first `\\0`, so only `abc` is printed even though the array holds 8 bytes (`abc`, the inner `\\0`, `def` and the final terminator). `strlen` stops at the same place. The rest is still in memory: starting `%s` at `s + 4` prints `def`.',
               code: `#include <stdio.h>
 #include <string.h>
 
@@ -742,7 +777,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Print `s` with `%.5s`: does precision get past the `\\0`?'] },
-            { t: 'example', edge: true, title: 'A long word through %5s', explain: 'The width `5` stops `%5s` after 5 characters even in the middle of a word. The rest of the word stays in the input, so the next `%5s` continues from `c` and gets `calif`. That makes it safe for the 6-byte arrays, but it silently splits long input.',
+            { t: 'example', id: 'format-specifiers/s-12', edge: true, title: 'A long word through %5s', explain: 'The width `5` stops `%5s` after 5 characters even in the middle of a word. The rest of the word stays in the input, so the next `%5s` continues from `c` and gets `calif`. That makes it safe for the 6-byte arrays, but it silently splits long input.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -795,7 +830,7 @@ int main(void)
               { icon: 'Banknote', title: 'Prices', text: '`%.2f` prints money with exactly two decimals: `19.99`.' },
               { icon: 'FlaskConical', title: 'Measurements', text: 'Lab readings and averages shown to a fixed precision.' },
             ] },
-            { t: 'example', title: 'Shopping bill', explain: 'Read a `double` with `%lf`, print it with `%.2f` so it looks like money.',
+            { t: 'example', id: 'format-specifiers/f-12', title: 'Shopping bill', explain: 'Read a `double` with `%lf`, print it with `%.2f` so it looks like money.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -818,7 +853,7 @@ int main(void)
     return 0;
 }
 `, stdin: '4.99 3', tryThis: ['Print the total with plain `%f` to see six decimals.'] },
-            { t: 'example', edge: true, title: 'Rounding 2.675 to two decimals', explain: 'You might expect `2.68`, but 2.675 cannot be stored exactly: the nearest `double` is 2.67499999999999982236431605997495353221893310546875, which rounds down. 1.005 is also just below its true value and prints `1.00`. `%.20f` shows what is really stored.',
+            { t: 'example', id: 'format-specifiers/f-13', edge: true, title: 'Rounding 2.675 to two decimals', explain: 'You might expect `2.68`, but 2.675 cannot be stored exactly: the nearest `double` is 2.67499999999999982236431605997495353221893310546875, which rounds down. 1.005 is also just below its true value and prints `1.00`. `%.20f` shows what is really stored.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -832,7 +867,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Try `2.665` and `2.685`.'] },
-            { t: 'example', edge: true, title: 'Negative zero', explain: 'IEEE doubles have a separate `-0.0`, and `%f` prints its sign. A small negative number that rounds to zero keeps its sign too, so -0.001 with `%.2f` shows `-0.00`. Yet `-0.0 == 0.0` is true. Reports that print `-0.00` usually come from this.',
+            { t: 'example', id: 'format-specifiers/f-14', edge: true, title: 'Negative zero', explain: 'IEEE doubles have a separate `-0.0`, and `%f` prints its sign. A small negative number that rounds to zero keeps its sign too, so -0.001 with `%.2f` shows `-0.00`. Yet `-0.0 == 0.0` is true. Reports that print `-0.00` usually come from this.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -869,7 +904,7 @@ int main(void)
               { icon: 'FlaskConical', title: 'Scientific code', text: 'Long sums where extra precision reduces rounding error.' },
               { icon: 'Banknote', title: 'Financial checks', text: 'Comparing a double result against a more precise reference value.' },
             ] },
-            { t: 'example', title: 'Sum of a series', explain: 'Adding many small terms, once in `double` and once in `long double`, and printing each with the right specifier.',
+            { t: 'example', id: 'format-specifiers/lf-long-double-8', title: 'Sum of a series', explain: 'Adding many small terms, once in `double` and once in `long double`, and printing each with the right specifier.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -888,7 +923,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Change both to 6 decimals: the difference disappears from view.'] },
-            { t: 'example', edge: true, title: '0.1 vs 0.1L', explain: 'Without the `L` suffix, `0.1` is a `double` and is rounded to double precision *before* it is stored in the `long double`. The extra precision of `long double` cannot recover the lost digits, so the two values differ and the comparison says `no`.',
+            { t: 'example', id: 'format-specifiers/lf-long-double-9', edge: true, title: '0.1 vs 0.1L', explain: 'Without the `L` suffix, `0.1` is a `double` and is rounded to double precision *before* it is stored in the `long double`. The extra precision of `long double` cannot recover the lost digits, so the two values differ and the comparison says `no`.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -902,7 +937,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Try `0.5` and `0.5L`: why are they equal?'] },
-            { t: 'example', edge: true, title: 'Counting past 2^53', explain: 'A `double` has 53 bits of mantissa, so above 2^53 = 9007199254740992 it can only hold even numbers and 2^53 + 1 is rounded down. On gcc / x86-64 Linux `long double` has 64 mantissa bits and keeps the exact value. (On other systems `long double` may be the same as `double`.)',
+            { t: 'example', id: 'format-specifiers/lf-long-double-10', edge: true, title: 'Counting past 2^53', explain: 'A `double` has 53 bits of mantissa, so above 2^53 = 9007199254740992 it can only hold even numbers and 2^53 + 1 is rounded down. On gcc / x86-64 Linux `long double` has 64 mantissa bits and keeps the exact value. (On other systems `long double` may be the same as `double`.)',
               code: `#include <stdio.h>
 #include <float.h>
 
@@ -946,7 +981,7 @@ int main(void)
               { icon: 'FlaskConical', title: 'Physics constants', text: 'Values like `6.022e+23` or `1.602e-19` are unreadable in `%f`.' },
               { icon: 'Server', title: 'Benchmark timings', text: 'Showing tiny durations such as `3.20e-07` seconds.' },
             ] },
-            { t: 'example', title: 'Very big and very small', explain: 'Compare `%f` and `%e` on values far from 1.',
+            { t: 'example', id: 'format-specifiers/e-8', title: 'Very big and very small', explain: 'Compare `%f` and `%e` on values far from 1.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -962,7 +997,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Print `avogadro` with `%f` and count the digits.'] },
-            { t: 'example', edge: true, title: 'How many exponent digits?', explain: 'The exponent always has **at least** two digits, so it widens to three for 1e100 and for tiny values like 1e-310. Infinity and NaN have no exponent at all: `%e` prints `inf` and `nan`, and `%E` prints them in capitals.',
+            { t: 'example', id: 'format-specifiers/e-9', edge: true, title: 'How many exponent digits?', explain: 'The exponent always has **at least** two digits, so it widens to three for 1e100 and for tiny values like 1e-310. Infinity and NaN have no exponent at all: `%e` prints `inf` and `nan`, and `%E` prints them in capitals.',
               code: `#include <stdio.h>
 #include <math.h>
 
@@ -976,7 +1011,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Print `1e308 * 10` with `%e`.'] },
-            { t: 'example', edge: true, title: 'Rounding that bumps the exponent', explain: 'Rounding 9.96 to one decimal gives 10.0, which no longer has one digit before the point, so printf shifts it to `1.0e+01`. 9.5 is exactly halfway and rounds to even (10), but 8.5 rounds to 8. `%#.0e` keeps the decimal point even with no digits after it.',
+            { t: 'example', id: 'format-specifiers/e-10', edge: true, title: 'Rounding that bumps the exponent', explain: 'Rounding 9.96 to one decimal gives 10.0, which no longer has one digit before the point, so printf shifts it to `1.0e+01`. 9.5 is exactly halfway and rounds to even (10), but 8.5 rounds to 8. `%#.0e` keeps the decimal point even with no digits after it.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -1020,7 +1055,7 @@ int main(void)
               { icon: 'Settings', title: 'Config values', text: 'Printing settings like `0.5` or `1e-06` in their shortest form.' },
               { icon: 'Monitor', title: 'Calculators', text: 'Showing results without a tail of useless zeros.' },
             ] },
-            { t: 'example', title: 'Shortest form', explain: 'The same values through `%f` and `%g`.',
+            { t: 'example', id: 'format-specifiers/g-8', title: 'Shortest form', explain: 'The same values through `%f` and `%g`.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -1034,7 +1069,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Change `%g` to `%.3g`.'] },
-            { t: 'example', edge: true, title: '%g on a seven-digit number', explain: '`%g` keeps 6 **significant** digits by default. 123456 fits, but 1234567 needs 7, so `%g` switches to scientific form and rounds to `1.23457e+06`, losing a digit. Never use plain `%g` for IDs or big counts.',
+            { t: 'example', id: 'format-specifiers/g-9', edge: true, title: '%g on a seven-digit number', explain: '`%g` keeps 6 **significant** digits by default. 123456 fits, but 1234567 needs 7, so `%g` switches to scientific form and rounds to `1.23457e+06`, losing a digit. Never use plain `%g` for IDs or big counts.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -1047,7 +1082,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Use `%.10g` instead of `%g`.'] },
-            { t: 'example', edge: true, title: '%.2g of 100', explain: 'With precision 2, `%g` may show only 2 significant digits. `100` needs 3 digits in plain form, so `%g` switches to `1e+02`. With `%.3g` it fits and prints `100`. The `#` flag stops `%g` from removing trailing zeros, so 2.5 prints as `2.50000`.',
+            { t: 'example', id: 'format-specifiers/g-10', edge: true, title: '%.2g of 100', explain: 'With precision 2, `%g` may show only 2 significant digits. `100` needs 3 digits in plain form, so `%g` switches to `1e+02`. With `%.3g` it fits and prints `100`. The `#` flag stops `%g` from removing trailing zeros, so 2.5 prints as `2.50000`.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -1082,7 +1117,7 @@ int main(void)
               { icon: 'FlaskConical', title: 'Exact test data', text: 'Saving doubles as text without losing a single bit.' },
               { icon: 'TriangleAlert', title: 'Debugging rounding', text: 'Seeing why `0.1 + 0.2 != 0.3`.' },
             ] },
-            { t: 'example', title: 'Why 0.1 + 0.2 is not 0.3', explain: '`%a` reveals the last bit that `%f` hides.',
+            { t: 'example', id: 'format-specifiers/a-7', title: 'Why 0.1 + 0.2 is not 0.3', explain: '`%a` reveals the last bit that `%f` hides.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -1096,7 +1131,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Try `0.5 + 0.25` against `0.75`.'] },
-            { t: 'example', edge: true, title: 'Saving a double as text', explain: '`%.15g` rounds 0.1 + 0.2 to `0.3`, which hides the error; `%.17g` shows enough digits to tell it apart. `%a` is exact by design: converting its text back with `strtod` gives the very same bits, so the round trip compares equal.',
+            { t: 'example', id: 'format-specifiers/a-8', edge: true, title: 'Saving a double as text', explain: '`%.15g` rounds 0.1 + 0.2 to `0.3`, which hides the error; `%.17g` shows enough digits to tell it apart. `%a` is exact by design: converting its text back with `strtod` gives the very same bits, so the round trip compares equal.',
               code: `#include <stdio.h>
 #include <stdlib.h>
 
@@ -1115,7 +1150,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Use `%.15g` in the `snprintf` instead and check the round trip.'] },
-            { t: 'example', edge: true, title: '0.1f vs 0.1 in hex', explain: 'A `float` is promoted to `double` when passed to printf, but the promotion keeps the float\'s value, so `%a` shows its shorter fraction `0x1.99999ap-4` (23 bits) against the double\'s `0x1.999999999999ap-4` (52 bits). Zero is `0x0p+0`, and negative zero keeps its sign.',
+            { t: 'example', id: 'format-specifiers/a-9', edge: true, title: '0.1f vs 0.1 in hex', explain: 'A `float` is promoted to `double` when passed to printf, but the promotion keeps the float\'s value, so `%a` shows its shorter fraction `0x1.99999ap-4` (23 bits) against the double\'s `0x1.999999999999ap-4` (52 bits). Zero is `0x0p+0`, and negative zero keeps its sign.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -1138,8 +1173,54 @@ int main(void)
     // ───── OTHER ─────
     {
       title: 'Other',
-      blurb: 'Pointers and the literal percent sign.',
+      blurb: 'Pointers, the literal percent sign, and the conversions that work differently in scanf.',
       items: [
+        {
+          slug: 'scanf-only',
+          name: 'scanf: %lf, %i, %*, %[ ] and %n',
+          summary: 'Where `scanf` differs from `printf`: `%lf` for double, `%i` reads any base, `*` skips, scansets and `%n`.',
+          facts: [['Matches', 'pointers: double * for %lf, int * for %i and %n, char array for %[...]'], ['printf', '%f prints a double; * means "width from an argument"'], ['scanf', '%lf reads a double; * means "read and discard"'], ['Example output', 'code 31']],
+          body: [
+            { t: 'p', text: 'printf and scanf share most of their letters, but not all meanings. printf receives *values*, and a `float` argument is promoted to `double`, so `%f` prints both. scanf receives *pointers*, and nothing is promoted through a pointer, so it must know the exact type it writes to.' },
+            { t: 'table', head: ['Code', 'In printf', 'In scanf'], rows: [
+              ['`%f`', 'prints a `double` (a `float` is promoted)', 'reads into a `float *`'],
+              ['`%lf`', 'same as `%f` (C99 and later)', 'reads into a `double *`'],
+              ['`%i`', 'same as `%d`', 'reads decimal, `0x1F` as hex or `017` as octal, from the prefix'],
+              ['`*`', 'width or precision taken from an `int` argument ([[fmt:star]])', 'read the field and throw it away: nothing is stored or counted'],
+              ['`%[a-z]`', 'not available', 'a *scanset*: reads only the listed characters; `%[^\\n]` reads up to the end of the line'],
+              ['`%n`', 'stores how many characters were written so far', 'stores how many characters were read so far; not counted in the return value'],
+            ] },
+            { t: 'p', text: 'Give a scanset a width, as with `%s`, or a long input overflows the array: `%15[a-z]` for a 16-byte array leaves room for the `\\0`. The return value of scanf counts the successful assigning conversions, so `%*d` and `%n` add nothing to it ([[fn:scanf]]).' },
+            { t: 'example', id: 'format-specifiers/scanf-only-4', title: 'Four scanf conversions that printf does differently', stdin: '9.5\n0x1F\n123\n  hello42\n', explain: '`%lf` fills the `double`. `%i` sees the `0x` prefix and reads 31. `%*d` consumes 123 and returns 0 because nothing was assigned. The space skips whitespace, the scanset takes `hello` and stops at `4`, and `%n` reports 8 characters consumed by that call (3 whitespace + 5 letters).',
+              code: `#include <stdio.h>
+
+int main(void)
+{
+    double price;
+    int code, used, skipped_ok;
+    char word[16];
+
+    /* %lf: scanf needs the type of the pointer; double * means %lf */
+    if (scanf("%lf", &price) != 1) return 1;
+
+    /* %i reads the base from the prefix: 0x1F is hex, 017 is octal */
+    if (scanf("%i", &code) != 1) return 1;
+
+    /* %*d reads a number and throws it away: nothing is stored, nothing is counted */
+    skipped_ok = scanf("%*d");
+
+    /* %15[a-z] is a scanset: only lowercase letters, at most 15 of them; %n stores how many characters were read so far */
+    if (scanf(" %15[a-z]%n", word, &used) != 1) return 1;
+
+    printf("price %.2f (printf uses %%f for double too)\\n", price);
+    printf("code  %d\\n", code);
+    printf("%%*d returned %d: suppressed conversions are not counted\\n", skipped_ok);
+    printf("word  \\"%s\\", %d characters consumed in that call\\n", word, used);
+    return 0;
+}
+`, tryThis: ['Change the input `0x1F` to `017`: `%i` reads octal, 15.', 'Change `%lf` to `%f` and read the -Wformat warning: a `float *` is expected.'] },
+          ],
+        },
         {
           slug: 'p',
           name: '%p',
@@ -1160,7 +1241,7 @@ int main(void)
               { icon: 'MemoryStick', title: 'Debugging memory', text: 'Checking whether two pointers point to the same object.' },
               { icon: 'Boxes', title: 'Tracking allocations', text: 'Logging the address returned by `malloc` and freed later.' },
             ] },
-            { t: 'example', title: 'Pointers and NULL', explain: 'Real addresses change on every run, so this prints comparisons instead. Uncomment the last printf to see a real address.',
+            { t: 'example', id: 'format-specifiers/p-7', title: 'Pointers and NULL', explain: 'Real addresses change on every run, so this prints comparisons instead. Uncomment the last printf to see a real address.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -1177,7 +1258,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Uncomment the last printf and run twice: the address changes.'] },
-            { t: 'example', edge: true, title: '%p of a made-up address', explain: 'Converting an integer to a pointer is implementation-defined, but on gcc / glibc it keeps the number, so the output is deterministic. glibc prints `%p` as lowercase hex with `0x` and no zero padding, and a null pointer as `(nil)`. Width still works like for any other specifier.',
+            { t: 'example', id: 'format-specifiers/p-8', edge: true, title: '%p of a made-up address', explain: 'Converting an integer to a pointer is implementation-defined, but on gcc / glibc it keeps the number, so the output is deterministic. glibc prints `%p` as lowercase hex with `0x` and no zero padding, and a null pointer as `(nil)`. Width still works like for any other specifier.',
               code: `#include <stdio.h>
 #include <stdint.h>
 
@@ -1193,7 +1274,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Add `[%-20p]` for `b`.'] },
-            { t: 'example', edge: true, title: 'How far does p + 1 move?', explain: 'Adding 1 to a pointer moves it by one *element*, not one byte. Converting both pointers to `char *` and subtracting gives the real distance in bytes: 4 for `int`, 8 for `double`, 1 for `char`. That is why consecutive `%p` values of an `int` array step by 4. A pointer difference is a `ptrdiff_t`, printed with `%td`.',
+            { t: 'example', id: 'format-specifiers/p-9', edge: true, title: 'How far does p + 1 move?', explain: 'Adding 1 to a pointer moves it by one *element*, not one byte. Converting both pointers to `char *` and subtracting gives the real distance in bytes: 4 for `int`, 8 for `double`, 1 for `char`. That is why consecutive `%p` values of an `int` array step by 4. A pointer difference is a `ptrdiff_t`, printed with `%td`.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -1230,7 +1311,7 @@ int main(void)
               { icon: 'Workflow', title: 'Progress bars', text: '`[%3d%%]` prints download or build progress.' },
               { icon: 'Banknote', title: 'Discounts and rates', text: 'Interest rates and sale tags like `20% off`.' },
             ] },
-            { t: 'example', title: 'Progress and percentages', explain: 'Each `%%` becomes one `%` in the output.',
+            { t: 'example', id: 'format-specifiers/percent-5', title: 'Progress and percentages', explain: 'Each `%%` becomes one `%` in the output.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -1248,7 +1329,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Remove one `%` from `%%` and read the warning.'] },
-            { t: 'example', edge: true, title: 'Does %% count as one character or two?', explain: 'The return value counts characters *written*, and `%%` writes just one. `100%%\\n` therefore returns 5, `%d%%\\n` with 42 returns 4, and `snprintf` with `%%%%` produces the 2-character string `%%`.',
+            { t: 'example', id: 'format-specifiers/percent-6', edge: true, title: 'Does %% count as one character or two?', explain: 'The return value counts characters *written*, and `%%` writes just one. `100%%\\n` therefore returns 5, `%d%%\\n` with 42 returns 4, and `snprintf` with `%%%%` produces the 2-character string `%%`.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -1262,7 +1343,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Print `buf` with `printf(buf)`... then think about why that is risky.'] },
-            { t: 'example', edge: true, title: 'Building a format string at run time', explain: 'To create the format `[%5d%%]` with `snprintf`, every `%` must be doubled once more: `%%` becomes `%`, and `%%%%` becomes `%%`. Then that string, used as a format, turns its own `%%` into the single `%` you finally see.',
+            { t: 'example', id: 'format-specifiers/percent-7', edge: true, title: 'Building a format string at run time', explain: 'To create the format `[%5d%%]` with `snprintf`, every `%` must be doubled once more: `%%` becomes `%`, and `%%%%` becomes `%%`. Then that string, used as a format, turns its own `%%` into the single `%` you finally see.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -1309,7 +1390,7 @@ int main(void)
               { icon: 'ListOrdered', title: 'Number columns', text: 'Right-aligned numbers so the digits line up in a table.' },
               { icon: 'Terminal', title: 'CLI output', text: 'Tools like `ls -l` and `df` pad columns with widths.' },
             ] },
-            { t: 'example', title: 'Right-aligned table', explain: 'The same width on every line keeps the columns straight.',
+            { t: 'example', id: 'format-specifiers/width-8', title: 'Right-aligned table', explain: 'The same width on every line keeps the columns straight.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -1323,7 +1404,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Change `%6d` to `%d` and see the columns break.'] },
-            { t: 'example', edge: true, title: 'Width counts bytes, not letters', explain: 'printf measures width in **bytes**. In UTF-8 `é` takes 2 bytes, so `café` is 5 bytes and gets only one space of padding instead of two. Columns with accented or non-Latin text drift out of line.',
+            { t: 'example', id: 'format-specifiers/width-9', edge: true, title: 'Width counts bytes, not letters', explain: 'printf measures width in **bytes**. In UTF-8 `é` takes 2 bytes, so `café` is 5 bytes and gets only one space of padding instead of two. Columns with accented or non-Latin text drift out of line.',
               code: `#include <stdio.h>
 #include <string.h>
 
@@ -1335,7 +1416,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Try `%6s` with `"日本"` (2 characters).'] },
-            { t: 'example', edge: true, title: 'Width in scanf splits digits', explain: 'In `scanf` the width is the *maximum* number of characters, so `%2d%2d%4d` cuts the digits `25122024` into 25, 12 and 2024 with no separators. Handy for fixed-format data such as dates, but a short input shifts every field.',
+            { t: 'example', id: 'format-specifiers/width-10', edge: true, title: 'Width in scanf splits digits', explain: 'In `scanf` the width is the *maximum* number of characters, so `%2d%2d%4d` cuts the digits `25122024` into 25, 12 and 2024 with no separators. Handy for fixed-format data such as dates, but a short input shifts every field.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -1372,7 +1453,7 @@ int main(void)
               { icon: 'FileText', title: 'Log files', text: '`%-5s` aligns levels like `INFO` and `ERROR` so messages start in the same column.' },
               { icon: 'Tags', title: 'Receipts', text: 'Item names on the left, prices right-aligned.' },
             ] },
-            { t: 'example', title: 'A receipt', explain: 'Names use `%-12s` (left), prices use `%7.2f` (right).',
+            { t: 'example', id: 'format-specifiers/left-align-5', title: 'A receipt', explain: 'Names use `%-12s` (left), prices use `%7.2f` (right).',
               code: `#include <stdio.h>
 
 int main(void)
@@ -1389,7 +1470,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Remove the `-` from `%-12s`.'] },
-            { t: 'example', edge: true, title: 'A name longer than the column', explain: '`%-6s` pads short names but never cuts long ones, so `Maximilian` pushes its line out of the column. Adding a precision of the same size, `%-6.6s`, both pads and truncates, giving a truly fixed-width column.',
+            { t: 'example', id: 'format-specifiers/left-align-6', edge: true, title: 'A name longer than the column', explain: '`%-6s` pads short names but never cuts long ones, so `Maximilian` pushes its line out of the column. Adding a precision of the same size, `%-6.6s`, both pads and truncates, giving a truly fixed-width column.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -1402,7 +1483,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Change to `%-4.4s`.'] },
-            { t: 'example', edge: true, title: 'Where did the padding go?', explain: 'Left alignment fills with spaces *after* the text, and those spaces are part of the string. `buf` is 8 characters long, so it is no longer equal to `"OK"`: a test that compares formatted output fails for reasons you cannot see on screen.',
+            { t: 'example', id: 'format-specifiers/left-align-7', edge: true, title: 'Where did the padding go?', explain: 'Left alignment fills with spaces *after* the text, and those spaces are part of the string. `buf` is 8 characters long, so it is no longer equal to `"OK"`: a test that compares formatted output fails for reasons you cannot see on screen.',
               code: `#include <stdio.h>
 #include <string.h>
 
@@ -1439,7 +1520,7 @@ int main(void)
               { icon: 'Clock', title: 'Clocks and dates', text: '`%02d:%02d:%02d` gives `09:05:03`, and `%04d-%02d-%02d` gives ISO dates.' },
               { icon: 'FileImage', title: 'Numbered files', text: '`frame_%04d.png` keeps files sorted: `frame_0001.png`, `frame_0002.png`.' },
             ] },
-            { t: 'example', title: 'Times, dates and file names', explain: 'Zero padding keeps every field the same width.',
+            { t: 'example', id: 'format-specifiers/zero-pad-5', title: 'Times, dates and file names', explain: 'Zero padding keeps every field the same width.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -1456,7 +1537,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Change `%02d` to `%2d` in the time line.'] },
-            { t: 'example', edge: true, title: 'Zero padding plus a precision', explain: 'For integers, giving a precision switches the `0` flag off. `%08.3d` first makes `007` (precision 3), then pads to width 8 with **spaces**. Use either `%08d` or `%.8d` for 8 zero-padded digits, not both. gcc warns about the combination, which is why the format is kept in an array here.',
+            { t: 'example', id: 'format-specifiers/zero-pad-6', edge: true, title: 'Zero padding plus a precision', explain: 'For integers, giving a precision switches the `0` flag off. `%08.3d` first makes `007` (precision 3), then pads to width 8 with **spaces**. Use either `%08d` or `%.8d` for 8 zero-padded digits, not both. gcc warns about the combination, which is why the format is kept in an array here.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -1470,7 +1551,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Try a precision with a floating value: `%08.3f` of `7.0`.'] },
-            { t: 'example', edge: true, title: 'Zeros around a minus sign and infinity', explain: 'The zeros go *after* the sign, so -3.14159 becomes `-0003.14`. For infinity there are no digits to pad, so the `0` flag is ignored and spaces are used: `     inf`.',
+            { t: 'example', id: 'format-specifiers/zero-pad-7', edge: true, title: 'Zeros around a minus sign and infinity', explain: 'The zeros go *after* the sign, so -3.14159 becomes `-0003.14`. For infinity there are no digits to pad, so the `0` flag is ignored and spaces are used: `     inf`.',
               code: `#include <stdio.h>
 #include <math.h>
 
@@ -1505,7 +1586,7 @@ int main(void)
               { icon: 'Banknote', title: 'Price changes', text: 'Stock tickers show `+1.25` and `-0.80`.' },
               { icon: 'Thermometer', title: 'Temperature deltas', text: '`%+.1f C` makes rises and falls equally clear.' },
             ] },
-            { t: 'example', title: 'Daily temperature changes', explain: 'The `+` makes increases stand out just like decreases.',
+            { t: 'example', id: 'format-specifiers/plus-sign-5', title: 'Daily temperature changes', explain: 'The `+` makes increases stand out just like decreases.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -1519,7 +1600,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Replace `%+.1f` with `% .1f`.'] },
-            { t: 'example', edge: true, title: 'The sign of a rounded-away value', explain: 'The sign belongs to the original value, not the rounded digits. -0.04 rounded to one decimal shows `-0.0`, and `%+.0f` of -0.4 shows `-0`, while 0.04 shows `+0.0`. A change column can therefore show both `-0.0` and `+0.0`.',
+            { t: 'example', id: 'format-specifiers/plus-sign-6', edge: true, title: 'The sign of a rounded-away value', explain: 'The sign belongs to the original value, not the rounded digits. -0.04 rounded to one decimal shows `-0.0`, and `%+.0f` of -0.4 shows `-0`, while 0.04 shows `+0.0`. A change column can therefore show both `-0.0` and `+0.0`.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -1531,7 +1612,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Try `%+.1f` of `-0.05`.'] },
-            { t: 'example', edge: true, title: 'Does the + count in the width?', explain: 'The sign is part of the field, so `%+5d` of 42 is `+42` padded to 5. With `0` the zeros go between sign and digits (`+0042`), with `-` the padding moves to the right, and the space flag reserves a blank where the `+` would be.',
+            { t: 'example', id: 'format-specifiers/plus-sign-7', edge: true, title: 'Does the + count in the width?', explain: 'The sign is part of the field, so `%+5d` of 42 is `+42` padded to 5. With `0` the zeros go between sign and digits (`+0042`), with `-` the padding moves to the right, and the space flag reserves a blank where the `+` would be.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -1575,7 +1656,7 @@ int main(void)
               { icon: 'Banknote', title: 'Money', text: '`%.2f` for prices and totals.' },
               { icon: 'Thermometer', title: 'Readable readings', text: '`%.1f` for temperatures, percentages and averages.' },
             ] },
-            { t: 'example', title: 'Average marks', explain: 'Different precisions on the same result.',
+            { t: 'example', id: 'format-specifiers/precision-6', title: 'Average marks', explain: 'Different precisions on the same result.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -1596,7 +1677,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Change the last mark to `87` and see how each line rounds.'] },
-            { t: 'example', edge: true, title: '%.0d of zero prints nothing', explain: 'For integers precision is the *minimum* number of digits, and the rule says that zero with precision 0 produces **no characters at all**. So `[%.0d]` with 0 prints `[]`. `%#.0o` is the exception: `#` forces a leading `0`.',
+            { t: 'example', id: 'format-specifiers/precision-7', edge: true, title: '%.0d of zero prints nothing', explain: 'For integers precision is the *minimum* number of digits, and the rule says that zero with precision 0 produces **no characters at all**. So `[%.0d]` with 0 prints `[]`. `%#.0o` is the exception: `#` forces a leading `0`.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -1609,7 +1690,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Try `[%5.0d]` with zero.'] },
-            { t: 'example', edge: true, title: '%.5d vs %05d on a negative', explain: 'Precision counts **digits only**, so `%.5d` of -42 gives five digits plus the sign: `-00042` (6 characters). Width counts everything, so `%05d` gives 5 characters in total: `-0042`. Combining them, `%7.5d` pads the 6-character result with one space.',
+            { t: 'example', id: 'format-specifiers/precision-8', edge: true, title: '%.5d vs %05d on a negative', explain: 'Precision counts **digits only**, so `%.5d` of -42 gives five digits plus the sign: `-00042` (6 characters). Width counts everything, so `%05d` gives 5 characters in total: `-0042`. Combining them, `%7.5d` pads the 6-character result with one space.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -1646,7 +1727,7 @@ int main(void)
               { icon: 'ListOrdered', title: 'Auto-sized columns', text: 'Measure the longest name first, then pad every row to that width.' },
               { icon: 'Settings', title: 'User-chosen decimals', text: 'A `--precision` option that feeds `%.*f`.' },
             ] },
-            { t: 'example', title: 'Column width chosen at run time', explain: 'The width is computed from the data and passed with `*`.',
+            { t: 'example', id: 'format-specifiers/star-6', title: 'Column width chosen at run time', explain: 'The width is computed from the data and passed with `*`.',
               code: `#include <stdio.h>
 #include <string.h>
 
@@ -1670,7 +1751,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Add a longer name and watch the column grow.'] },
-            { t: 'example', edge: true, title: 'A negative star', explain: 'A negative `*` width works like the `-` flag. A negative `*` precision has another meaning: it counts as **no precision given**. So `%.*f` with -1 falls back to the default 6 decimals, and `%.*s` with -1 prints the whole string.',
+            { t: 'example', id: 'format-specifiers/star-7', edge: true, title: 'A negative star', explain: 'A negative `*` width works like the `-` flag. A negative `*` precision has another meaning: it counts as **no precision given**. So `%.*f` with -1 falls back to the default 6 decimals, and `%.*s` with -1 prints the whole string.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -1685,7 +1766,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Set `good` to `0` and predict both lines.'] },
-            { t: 'example', edge: true, title: 'Skipping a CSV field with %*', explain: 'In `scanf`, `*` means "read but do not store". `%*[^,]` swallows the name up to the comma, then `%d` and `%15s` fill the two variables. The return value counts only **stored** values, so it is 2, not 3.',
+            { t: 'example', id: 'format-specifiers/star-8', edge: true, title: 'Skipping a CSV field with %*', explain: 'In `scanf`, `*` means "read but do not store". `%*[^,]` swallows the name up to the comma, then `%d` and `%15s` fill the two variables. The return value counts only **stored** values, so it is 2, not 3.',
               code: `#include <stdio.h>
 
 int main(void)

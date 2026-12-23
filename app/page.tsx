@@ -3,12 +3,13 @@ import type { CSSProperties } from 'react';
 import { ArrowRight, Clock, Code2, MousePointerClick, Sparkles } from 'lucide-react';
 import { CodeEditor } from '@/components/CodeEditor';
 import { ContinueCard } from '@/components/ContinueCard';
+import { SearchButton } from '@/components/Search';
 import { LessonIcon } from '@/components/icons';
 import { ViewControls } from '@/components/ViewControls';
 import { GROUPS, LESSONS } from '@/lib/lessons';
 import { CATALOGS, catalogHref, flatItems } from '@/lib/catalog';
 import { typeFamilies } from '@/lib/typeIndex';
-import { readingMinutes } from '@/lib/parts';
+import { lessonParts, readingMinutes } from '@/lib/parts';
 import { plainText } from '@/lib/slug';
 
 const HERO = `#include <stdio.h>
@@ -27,15 +28,17 @@ export default function Home() {
   const groups = [...new Set(LESSONS.map(l => l.group))];
   // Counted from the content itself: lessons plus every reference page.
   const refBlocks = CATALOGS.flatMap(c => flatItems(c).flatMap(it => it.body));
-  const allBlocks = [...LESSONS.flatMap(l => l.blocks), ...refBlocks];
-  const nEx = allBlocks.filter(b => b.t === 'example').length;
-  const nViz = allBlocks.filter(b => b.t === 'visual').length;
+  const lessonBlocks = LESSONS.flatMap(l => l.blocks);
+  const nLessonEx = lessonBlocks.filter(b => b.t === 'example').length;
+  const nRefEx = refBlocks.filter(b => b.t === 'example').length;
+  const nViz = [...lessonBlocks, ...refBlocks].filter(b => b.t === 'visual').length;
+  const nPages = LESSONS.reduce((n, l) => n + lessonParts(l).length, 0);
   const nRef = CATALOGS.reduce((n, c) => n + flatItems(c).length, 0) + typeFamilies().reduce((n, f) => n + f.types.length, 0);
   return (
     <div className="home">
       <header className="home-top">
         <span className="brand"><span className="logo">C</span>Learn C</span>
-        <span className="top-right"><ViewControls inline /><Link href={`/learn/${LESSONS[0].id}`} className="top-link">Start learning <ArrowRight size={15} /></Link></span>
+        <span className="top-right"><SearchButton /><ViewControls inline /><Link href={`/learn/${LESSONS[0].id}`} className="top-link">Start learning <ArrowRight size={15} /></Link></span>
       </header>
 
       <section className="hero">
@@ -48,8 +51,9 @@ export default function Home() {
             <Link href="#reference" className="btn-secondary">Browse the reference</Link>
           </div>
           <div className="stats">
-            <div><b>{LESSONS.length}</b><span>lessons</span></div>
-            <div><b>{nEx}</b><span>runnable examples</span></div>
+            <div><b>{LESSONS.length}</b><span>lessons, {nPages} pages</span></div>
+            <div><b>{nLessonEx}</b><span>lesson examples</span></div>
+            <div><b>{nRefEx}</b><span>reference examples</span></div>
             <div><b>{nViz}</b><span>interactive visuals</span></div>
             <div><b>{nRef}</b><span>reference cards</span></div>
           </div>

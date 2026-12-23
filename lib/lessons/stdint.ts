@@ -40,7 +40,7 @@ typedef __int16_t int16_t;
 typedef __int32_t int32_t;
 typedef __int64_t int64_t;`, caption: 'Abridged from glibc 2.39. The unsigned ones follow the same pattern.' },
       { t: 'p', text: "Two consequences. First, an exact-width type behaves exactly like the type behind it: `uint8_t` **is** `unsigned char`, so it is promoted to `int` in arithmetic ([[integer-promotion]]). Second, `int64_t` is `long` on 64-bit Linux but `long long` on 32-bit Linux and on Windows, so no single `printf` specifier is right everywhere. The next page shows the fix. The example below asks the compiler which type each name really is, using `_Generic` (a C11 feature that picks a value by type, [[kw:generic]])." },
-      { t: 'example', title: 'What is int64_t really?', explain: "On gcc / x86-64 Linux: `int8_t` is `signed char`, `uint16_t` is `unsigned short`, `int32_t` is `int`, `int64_t` and `uint64_t` are `long` and `unsigned long`, and `size_t` is `unsigned long`. `int_fast16_t` is a full 8-byte `long`, because glibc chose 64-bit registers as the fast choice.",
+      { t: 'example', id: 'stdint-10', title: 'What is int64_t really?', explain: "On gcc / x86-64 Linux: `int8_t` is `signed char`, `uint16_t` is `unsigned short`, `int32_t` is `int`, `int64_t` and `uint64_t` are `long` and `unsigned long`, and `size_t` is `unsigned long`. `int_fast16_t` is a full 8-byte `long`, because glibc chose 64-bit registers as the fast choice.",
         code: `#include <stdio.h>
 #include <stdint.h>
 
@@ -73,7 +73,7 @@ int main(void)
         ['`ptrdiff_t`', 'Difference between two addresses (`<stddef.h>`)', '`long`', '`%td`'],
       ] },
       { t: 'p', text: 'Each type has `_MIN` / `_MAX` macros (`INT8_MIN`, `UINT16_MAX`, `INTMAX_MAX`, …), defined in `<stdint.h>` alongside the types.' },
-      { t: 'example', title: 'Limits of exact-width types', explain: 'Every type comes with `_MIN` / `_MAX` macros. On x86-64 Linux `int_least16_t` is 2 bytes but `int_fast16_t` is 8.',
+      { t: 'example', id: 'stdint-14', title: 'Limits of exact-width types', explain: 'Every type comes with `_MIN` / `_MAX` macros. On x86-64 Linux `int_least16_t` is 2 bytes but `int_fast16_t` is 8.',
         code: `#include <stdio.h>
 #include <stdint.h>
 #include <inttypes.h>
@@ -97,7 +97,7 @@ int main(void)
         '`SCN` + conversion + size for `scanf`: `SCNu16` is `"hu"`, `SCNu8` is `"hhu"`, so `scanf` writes exactly 2 or 1 byte(s).',
         'For the small types `PRIu8` and `PRIu16` are just `"u"`: the value is promoted to `int` when passed to `printf` anyway.',
       ] },
-      { t: 'example', title: 'Fixed-width integers', explain: '`"%" PRIu64` becomes the right specifier (`%lu` or `%llu`) for whatever system compiles it.',
+      { t: 'example', id: 'stdint-18', title: 'Fixed-width integers', explain: '`"%" PRIu64` becomes the right specifier (`%lu` or `%llu`) for whatever system compiles it.',
         code: `#include <stdio.h>
 #include <stdint.h>
 #include <inttypes.h>
@@ -119,7 +119,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Change ip to 167772161u. Which address is that?'] },
-      { t: 'example', title: 'Reading a port number with SCNu16', explain: "`\"%\" SCNu16` becomes `\"%hu\"`, so `scanf` stores exactly 2 bytes into the `uint16_t`. 8080 is `0x1F90`; a network packet sends the high byte first (big-endian, see [[endianness]]).", stdin: '8080',
+      { t: 'example', id: 'stdint-19', title: 'Reading a port number with SCNu16', explain: "`\"%\" SCNu16` becomes `\"%hu\"`, so `scanf` stores exactly 2 bytes into the `uint16_t`. 8080 is `0x1F90`; a network packet sends the high byte first (big-endian, see [[endianness]]).", stdin: '8080',
         code: `#include <stdio.h>
 #include <stdint.h>
 #include <inttypes.h>
@@ -140,7 +140,7 @@ int main(void)
       { t: 'typecard', name: "int8_t / uint8_t", kind: "int", bytes: 1, range: "-128..127 / 0..255", printf: "\"%\" PRId8 / \"%\" PRIu8", literal: "(uint8_t)200", header: "<stdint.h>, <inttypes.h>" },
       { t: 'p', text: "Exactly 8 bits. `uint8_t` is the clearest way to say **byte** in modern C. On gcc it is a typedef for `unsigned char` (and `int8_t` for `signed char`), so all arithmetic on it happens in `int` ([[integer-promotion]])." },
       { t: 'note', tone: 'tip', title: 'Where it is used', text: "Image pixels, binary file contents, network bytes, microcontroller I/O." },
-      { t: 'example', title: "Brightening pixels safely", explain: "Adding 50 to 250 would wrap to 44, so image code **saturates** at 255 instead.",
+      { t: 'example', id: 'stdint-24', title: "Brightening pixels safely", explain: "Adding 50 to 250 would wrap to 44, so image code **saturates** at 255 instead.",
         code: `#include <stdio.h>
 #include <stdint.h>
 #include <inttypes.h>
@@ -159,7 +159,7 @@ int main(void)
     return 0;
 }
 ` },
-      { t: 'example', edge: true, title: "The average of two bytes", explain: "In `(a + b) / 2` both `uint8_t`s are promoted to `int`, so 300 / 2 = **150** is correct. Storing the sum in a `uint8_t` first wraps it to 44, and halving that gives **22**. Keep intermediate results in `int`.",
+      { t: 'example', id: 'stdint-25', edge: true, title: "The average of two bytes", explain: "In `(a + b) / 2` both `uint8_t`s are promoted to `int`, so 300 / 2 = **150** is correct. Storing the sum in a `uint8_t` first wraps it to 44, and halving that gives **22**. Keep intermediate results in `int`.",
         code: `#include <stdio.h>
 #include <stdint.h>
 #include <inttypes.h>
@@ -178,7 +178,7 @@ int main(void)
     return 0;
 }
 ` },
-      { t: 'example', edge: true, title: "Negating -128", explain: "`-x` is computed as an `int`, so it really is **128**. But 128 does not fit in an `int8_t`, so storing it back gives **-128** again (gcc wraps the conversion). The most negative value has no positive partner in [[twos-complement]].",
+      { t: 'example', id: 'stdint-26', edge: true, title: "Negating -128", explain: "`-x` is computed as an `int`, so it really is **128**. But 128 does not fit in an `int8_t`, so storing it back gives **-128** again (gcc wraps the conversion). The most negative value has no positive partner in [[twos-complement]].",
         code: `#include <stdio.h>
 #include <stdint.h>
 #include <inttypes.h>
@@ -199,7 +199,7 @@ int main(void)
       { t: 'typecard', name: "int16_t / uint16_t", kind: "int", bytes: 2, range: "-32,768..32,767 / 0..65,535", printf: "\"%\" PRId16 / \"%\" PRIu16", literal: "(int16_t)-1024", header: "<stdint.h>, <inttypes.h>" },
       { t: 'p', text: "Exactly 16 bits, on every compiler and chip." },
       { t: 'note', tone: 'tip', title: 'Where it is used', text: "Sensor chips (accelerometers, analogue-to-digital converters), audio samples, many file and network fields." },
-      { t: 'example', title: "Reading sensor values", explain: "A 12-bit converter gives 0 to 4095, stored in a `uint16_t`. An accelerometer gives signed readings in an `int16_t`.",
+      { t: 'example', id: 'stdint-31', title: "Reading sensor values", explain: "A 12-bit converter gives 0 to 4095, stored in a `uint16_t`. An accelerometer gives signed readings in an `int16_t`.",
         code: `#include <stdio.h>
 #include <stdint.h>
 #include <inttypes.h>
@@ -214,7 +214,7 @@ int main(void)
     return 0;
 }
 ` },
-      { t: 'example', edge: true, title: "Port 8080 or 36895?", explain: "Network protocols send 16-bit values **big-endian**: high byte first. Rebuilding the value as `b[0] << 8 | b[1]` gives 8080. Reading the bytes in the wrong order (or copying them into a `uint16_t` on a little-endian x86 machine) gives **36895**. That is what `ntohs` fixes.",
+      { t: 'example', id: 'stdint-32', edge: true, title: "Port 8080 or 36895?", explain: "Network protocols send 16-bit values **big-endian**: high byte first. Rebuilding the value as `b[0] << 8 | b[1]` gives 8080. Reading the bytes in the wrong order (or copying them into a `uint16_t` on a little-endian x86 machine) gives **36895**. That is what `ntohs` fixes.",
         code: `#include <stdio.h>
 #include <stdint.h>
 #include <inttypes.h>
@@ -231,7 +231,7 @@ int main(void)
     return 0;
 }
 ` },
-      { t: 'example', edge: true, title: "Widening -2", explain: "When a signed value widens it is **sign-extended**: -2 as an `int16_t` (0xFFFE) becomes 0xFFFFFFFE in 32 bits, which as `uint32_t` is **4294967294**, not 65534. To get 65534 you must go through `uint16_t` first.",
+      { t: 'example', id: 'stdint-33', edge: true, title: "Widening -2", explain: "When a signed value widens it is **sign-extended**: -2 as an `int16_t` (0xFFFE) becomes 0xFFFFFFFE in 32 bits, which as `uint32_t` is **4294967294**, not 65534. To get 65534 you must go through `uint16_t` first.",
         code: `#include <stdio.h>
 #include <stdint.h>
 #include <inttypes.h>
@@ -251,7 +251,7 @@ int main(void)
       { t: 'typecard', name: "int32_t / uint32_t", kind: "int", bytes: 4, range: "about ±2.1 × 10⁹ / 0..4.29 × 10⁹", printf: "\"%\" PRId32 / \"%\" PRIu32", literal: "UINT32_C(42)", header: "<stdint.h>, <inttypes.h>" },
       { t: 'p', text: "Exactly 32 bits. Use these instead of `int`/`unsigned` when the size is part of a format or protocol." },
       { t: 'note', tone: 'tip', title: 'Where it is used', text: "IPv4 addresses, colours with alpha (RGBA), checksums (CRC32), millisecond timers in embedded systems." },
-      { t: 'example', title: "The 49.7-day bug", explain: "A `uint32_t` millisecond counter wraps after about 49.7 days. Windows 95 famously crashed after exactly that long.",
+      { t: 'example', id: 'stdint-38', title: "The 49.7-day bug", explain: "A `uint32_t` millisecond counter wraps after about 49.7 days. Windows 95 famously crashed after exactly that long.",
         code: `#include <stdio.h>
 #include <stdint.h>
 #include <inttypes.h>
@@ -266,7 +266,7 @@ int main(void)
     return 0;
 }
 ` },
-      { t: 'example', edge: true, title: "A timer that wraps around", explain: "The millisecond counter wrapped past `UINT32_MAX` between the two readings, so `now` is smaller than `start`. Unsigned subtraction wraps too ([[unsigned-wraparound]]), and the two wraps cancel: `now - start` is still the correct **16 ms**. Code that compares `now > start` instead breaks after 49.7 days.",
+      { t: 'example', id: 'stdint-39', edge: true, title: "A timer that wraps around", explain: "The millisecond counter wrapped past `UINT32_MAX` between the two readings, so `now` is smaller than `start`. Unsigned subtraction wraps too ([[unsigned-wraparound]]), and the two wraps cancel: `now - start` is still the correct **16 ms**. Code that compares `now > start` instead breaks after 49.7 days.",
         code: `#include <stdio.h>
 #include <stdint.h>
 #include <inttypes.h>
@@ -281,7 +281,7 @@ int main(void)
     return 0;
 }
 ` },
-      { t: 'example', edge: true, title: "abs() of the most negative int32_t", explain: "`INT32_MIN` is -2,147,483,648, but `INT32_MAX` is only 2,147,483,647, so `abs(INT32_MIN)` ([[fn:abs-llabs]]) has no `int32_t` answer: it is undefined behaviour. Safe code checks for that one value, or computes the magnitude as an unsigned number.",
+      { t: 'example', id: 'stdint-40', edge: true, title: "abs() of the most negative int32_t", explain: "`INT32_MIN` is -2,147,483,648, but `INT32_MAX` is only 2,147,483,647, so `abs(INT32_MIN)` ([[fn:abs-llabs]]) has no `int32_t` answer: it is undefined behaviour. Safe code checks for that one value, or computes the magnitude as an unsigned number.",
         code: `#include <stdio.h>
 #include <stdint.h>
 #include <inttypes.h>
@@ -302,7 +302,7 @@ int main(void)
       { t: 'typecard', name: "int64_t / uint64_t", kind: "int", bytes: 8, range: "about ±9.22 × 10¹⁸ / 0..1.84 × 10¹⁹", printf: "\"%\" PRId64 / \"%\" PRIu64", literal: "INT64_C(42)", header: "<stdint.h>, <inttypes.h>" },
       { t: 'p', text: "Exactly 64 bits: the portable choice for very large integers, even on Windows where `long` is 32-bit." },
       { t: 'note', tone: 'tip', title: 'Where it is used', text: "Timestamps in milliseconds, file sizes, database ids, money totals in cents." },
-      { t: 'example', title: "Millisecond timestamps", explain: "1 January 2026 in milliseconds since 1970 needs 64 bits.",
+      { t: 'example', id: 'stdint-45', title: "Millisecond timestamps", explain: "1 January 2026 in milliseconds since 1970 needs 64 bits.",
         code: `#include <stdio.h>
 #include <stdint.h>
 #include <inttypes.h>
@@ -315,7 +315,7 @@ int main(void)
     return 0;
 }
 ` },
-      { t: 'example', edge: true, title: "What does PRId64 contain?", explain: "`PRId64` is just a string literal that gets glued into your format. On 64-bit Linux `int64_t` is `long`, so it is `\"ld\"`; on Windows and 32-bit systems it is `\"lld\"`. Hard-coding `%ld` works here but breaks there, which is why the macro exists.",
+      { t: 'example', id: 'stdint-46', edge: true, title: "What does PRId64 contain?", explain: "`PRId64` is just a string literal that gets glued into your format. On 64-bit Linux `int64_t` is `long`, so it is `\"ld\"`; on Windows and 32-bit systems it is `\"lld\"`. Hard-coding `%ld` works here but breaks there, which is why the macro exists.",
         code: `#include <stdio.h>
 #include <stdint.h>
 #include <inttypes.h>
@@ -330,7 +330,7 @@ int main(void)
     return 0;
 }
 ` },
-      { t: 'example', edge: true, title: "Averaging two huge timestamps", explain: "`(a + b) / 2` adds first, and the sum is bigger than `INT64_MAX`: [[signed-overflow]], undefined behaviour. `a + (b - a) / 2` never leaves the range and gives the right midpoint. A famous binary-search bug in Java's library was exactly this.",
+      { t: 'example', id: 'stdint-47', edge: true, title: "Averaging two huge timestamps", explain: "`(a + b) / 2` adds first, and the sum is bigger than `INT64_MAX`: [[signed-overflow]], undefined behaviour. `a + (b - a) / 2` never leaves the range and gives the right midpoint. A famous binary-search bug in Java's library was exactly this.",
         code: `#include <stdio.h>
 #include <stdint.h>
 #include <inttypes.h>
@@ -351,7 +351,7 @@ int main(void)
       { t: 'p', text: "**Why its size matches the address size.** `size_t` must be able to hold the size of the largest object a program could have, and an object can, in principle, fill the whole address space ([[memory-addresses]]). On x86-64 addresses are 64 bits, so `size_t` is 64 bits: on gcc / x86-64 Linux it is `unsigned long` (the compiler predefines `__SIZE_TYPE__` as `long unsigned int`). On a 32-bit system it is a 32-bit `unsigned int`. An `unsigned int` used for sizes on a 64-bit machine would cap every object at 4 GB." },
       { t: 'p', text: "**Why unsigned.** A size is never negative, and dropping the sign bit doubles the range. That mattered on 16-bit machines: a signed 16-bit size would have capped objects at 32 KB instead of 64 KB. The price is every unsigned trap: `len - 1` with `len == 0` wraps to `SIZE_MAX` ([[unsigned-wraparound]]), and comparing a `size_t` with a negative `int` converts the `int` ([[signed-unsigned-compare]]). POSIX adds the signed `ssize_t` for functions that return either a size or −1." },
       { t: 'p', text: "Print and read it with `%zu` ([[fmt:zu]]); its largest value is `SIZE_MAX` from `<stdint.h>`." },
-      { t: 'example', title: 'size_t in practice', explain: 'Use `size_t` for sizes, lengths and counts of elements.',
+      { t: 'example', id: 'stdint-53', title: 'size_t in practice', explain: 'Use `size_t` for sizes, lengths and counts of elements.',
         code: `#include <stdio.h>
 #include <string.h>
 
@@ -368,7 +368,7 @@ int main(void)
     return 0;
 }
 ` },
-      { t: 'example', title: 'How many bytes for n ints?', explain: "1,000,000 ints of 4 bytes need 4,000,000 bytes. Size calculations like `n * sizeof(int)` are done in `size_t` and wrap silently if `n` is huge, which is a classic source of too-small memory allocations. `__builtin_mul_overflow` (gcc/clang) does the multiplication and reports the wrap.", stdin: '1000000',
+      { t: 'example', id: 'stdint-54', title: 'How many bytes for n ints?', explain: "1,000,000 ints of 4 bytes need 4,000,000 bytes. Size calculations like `n * sizeof(int)` are done in `size_t` and wrap silently if `n` is huge, which is a classic source of too-small memory allocations. `__builtin_mul_overflow` (gcc/clang) does the multiplication and reports the wrap.", stdin: '1000000',
         code: `#include <stdio.h>
 #include <stdint.h>
 
@@ -389,7 +389,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Type `4611686018427387903` (2^62 − 1): the result just fits.', 'Type `4611686018427387904` (2^62): times 4 is 2^64, which wraps to 0.'] },
-      { t: 'example', edge: true, title: 'Which string is longer?', explain: "`strlen` returns `size_t`, so `strlen(a) - strlen(b)` is unsigned: 3 − 5 wraps to **18446744073709551614**, which is greater than 0. The first test wrongly says \"cat\" is longer. Compare the two lengths directly instead of subtracting.",
+      { t: 'example', id: 'stdint-55', edge: true, title: 'Which string is longer?', explain: "`strlen` returns `size_t`, so `strlen(a) - strlen(b)` is unsigned: 3 − 5 wraps to **18446744073709551614**, which is greater than 0. The first test wrongly says \"cat\" is longer. Compare the two lengths directly instead of subtracting.",
         code: `#include <stdio.h>
 #include <string.h>
 
@@ -410,8 +410,38 @@ int main(void)
 }
 ` },
       { t: 'h', text: 'Real-world use' },
+      { t: 'sub', text: 'One packet, byte by byte: 0x81 0x00 becomes 0x8100', id: 'vlan-packet' },
+      { t: 'p', text: 'This puts the Memory lesson to work: hexadecimal, shifts, OR and byte order ([[endianness]]). A network sends the bytes of a 16-bit field **high byte first** (big-endian, *network byte order*). Your x86-64 machine stores a `uint16_t` **low byte first** (*host byte order*). So the field is rebuilt from its bytes with shifts and OR, which gives the same answer on every machine, instead of copying the bytes into a `uint16_t`.' },
+      { t: 'example', id: 'stdint-vlan', title: 'Reading a VLAN tag from the bytes of an Ethernet frame', explain: 'The bytes `0x81 0x00` mean *a VLAN tag follows* (the TPID 0x8100). `frame[0] << 8` moves 0x81 into the high byte (it is promoted to `int` first, so nothing is lost), and `| frame[1]` fills the low byte. The VLAN id is the low 12 bits of the next field, 0x0064 = 100. The last line shows the trap: `memcpy` keeps the bytes in memory order, and a little-endian host reads them as **0x0081**.',
+        code: `#include <stdio.h>
+#include <stdint.h>
+#include <string.h>
+
+int main(void)
+{
+    /* Bytes 12 to 17 of an Ethernet frame that carries a VLAN tag, exactly as they arrive */
+    const uint8_t frame[] = { 0x81, 0x00, 0x00, 0x64, 0x08, 0x00 };
+
+    /* Network byte order is big-endian: the FIRST byte is the HIGH byte. */
+    uint16_t tpid = (uint16_t)((frame[0] << 8) | frame[1]);   /* 0x8100 means: a VLAN tag follows */
+    uint16_t tci  = (uint16_t)((frame[2] << 8) | frame[3]);
+    uint16_t vlan = tci & 0x0FFF;                               /* the low 12 bits are the VLAN id */
+    uint16_t type = (uint16_t)((frame[4] << 8) | frame[5]);   /* 0x0800 is IPv4 */
+
+    printf("bytes %02X %02X\\n", (unsigned)frame[0], (unsigned)frame[1]);
+    printf("(0x%02X << 8) = 0x%04X\\n", (unsigned)frame[0], (unsigned)(frame[0] << 8));
+    printf("0x%04X | 0x%02X  = 0x%04X\\n", (unsigned)(frame[0] << 8), (unsigned)frame[1], (unsigned)tpid);
+    printf("VLAN id %u, then EtherType 0x%04X (IPv4)\\n", (unsigned)vlan, (unsigned)type);
+
+    /* The wrong way: copying the two bytes into a uint16_t uses the HOST's byte order. */
+    uint16_t raw;
+    memcpy(&raw, frame, sizeof raw);
+    printf("memcpy on this little-endian host gives 0x%04X, not 0x8100\\n", (unsigned)raw);
+    return 0;
+}
+`, tryThis: ['Change the VLAN bytes to `0x0F, 0xFF`: the id is 4095, the largest a 12-bit field holds.', 'Use `ntohs(raw)` from `<arpa/inet.h>` on the memcpy result: it swaps the bytes on a little-endian host and gives 0x8100.'] },
       { t: 'uses', items: [{"icon": "FileImage", "title": "File formats", "text": "BMP, PNG and ZIP files have headers with fields of exact sizes, such as a 4-byte file size. `uint32_t` matches them exactly."}, {"icon": "Network", "title": "Network packets", "text": "An IPv4 header has 8-, 16- and 32-bit fields. Routers and operating systems read them with `uint8_t`, `uint16_t` and `uint32_t`."}, {"icon": "Cpu", "title": "Hardware registers", "text": "A microcontroller's 32-bit control register is accessed through a `volatile uint32_t`."}] },
-      { t: 'example', title: "Reading a BMP image header", explain: "These are the first 14 bytes of a real 512×512 BMP file. The file stores numbers in little-endian order (lowest byte first), so we rebuild each `uint32_t` from its bytes.",
+      { t: 'example', id: 'stdint-58', title: "Reading a BMP image header", explain: "These are the first 14 bytes of a real 512×512 BMP file. The file stores numbers in little-endian order (lowest byte first), so we rebuild each `uint32_t` from its bytes.",
         code: `#include <stdio.h>
 #include <stdint.h>
 

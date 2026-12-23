@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronRight, Cpu, LayoutGrid, Menu, RotateCcw } from 'lucide-react';
 import { courseStats, lessonStats } from '@/lib/parts';
+import { SearchButton } from './Search';
 import { progress, useProgress } from '@/lib/progress';
 import { LESSONS } from '@/lib/lessons';
 import { CATALOGS, catalogHref } from '@/lib/catalog';
@@ -13,7 +14,7 @@ import { LessonIcon } from './icons';
 /** Reference card sets that belong to one lesson: shown under that lesson instead of in the Reference list. */
 const LESSON_REF: Record<string, { href: string; label: string }[]> = {
   headers: [{ href: catalogHref('headers'), label: 'All header file cards' }],
-  'types-overview': [{ href: '/types', label: 'All data type cards' }, { href: catalogHref('format-specifiers'), label: 'Format specifier cards' }],
+  'types-overview': [{ href: '/types', label: 'Data type cards' }, { href: catalogHref('format-specifiers'), label: 'Format specifier cards' }],
   variables: [{ href: catalogHref('escapes-literals'), label: 'Escape & literal cards' }],
 };
 const NESTED = Object.values(LESSON_REF).flat().map(r => r.href);
@@ -53,10 +54,12 @@ export function Sidebar() {
     <>
       <div className="topbar">
         <Link href="/" className="brand"><span className="logo">C</span>Learn C</Link>
-        <button className="menu-btn" onClick={() => setOpen(o => !o)} aria-expanded={open}><Menu size={16} /> {current ? current.title : 'Lessons'}</button>
+        <SearchButton compact />
+        <button className="menu-btn" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls="course-nav" aria-label={`${open ? 'Close' : 'Open'} course menu${current ? `, current lesson: ${current.title}` : ''}`}><Menu size={16} aria-hidden /> {current ? current.title : 'Lessons'}</button>
       </div>
-      <aside ref={asideRef} className={`sidebar ${open ? 'open' : ''}`} aria-label="Course navigation">
+      <aside ref={asideRef} id="course-nav" className={`sidebar ${open ? 'open' : ''}`} aria-label="Course navigation">
         <Link href="/" className="brand desk"><span className="logo">C</span>Learn C</Link>
+        <div className="side-search"><SearchButton /></div>
         <div className="side-progress">
           <span><b>{course.lessonsDone}</b> of {course.lessons} lessons complete</span>
           <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={course.pages} aria-valuenow={course.pagesDone} aria-label="Pages complete"><span style={{ width: `${(course.pagesDone / course.pages) * 100}%` }} /></div>

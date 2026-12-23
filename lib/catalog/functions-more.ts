@@ -29,7 +29,7 @@ export const MORE_FAMILIES: CatalogFamily[] = [
             ['3', '`0` (`\\0`)', 'yes: stop', 'returns **3**'],
           ] },
           { t: 'p', text: 'glibc on x86-64 does not really test one byte at a time: it loads 16 or 32 bytes into a vector register (SSE2/AVX2) and checks them all for a zero in a few instructions. That makes it fast, but the work still grows with the length: a 1 MB string means reading 1 MB. The result is identical to the simple loop.' },
-          { t: 'example', title: 'Measure the words you type', explain: 'Each word is read into a 100-byte array and measured. `strlen` counts only the letters: `cat` is 3, `x` is 1, `supercalifragilistic` is 20. The array is 100 bytes, but that is its capacity, not the string\'s length.',
+          { t: 'example', id: 'functions/strlen-8', title: 'Measure the words you type', explain: 'Each word is read into a 100-byte array and measured. `strlen` counts only the letters: `cat` is 3, `x` is 1, `supercalifragilistic` is 20. The array is 100 bytes, but that is its capacity, not the string\'s length.',
             code: `#include <stdio.h>
 #include <string.h>
 
@@ -50,7 +50,7 @@ int main(void)
             'Non-ASCII text: `strlen` counts **bytes**, not letters. In UTF-8, `é` takes 2 bytes, so `"café"` has length 5.',
             'No `\\0` at all: `strlen` keeps reading past the end of the array into whatever memory follows. That is undefined behaviour: a wrong number or a crash.',
           ] },
-          { t: 'example', edge: true, title: 'Length, capacity and hidden zeros', explain: '`a` holds `"hi"`, a zero byte, then `there`: `strlen` stops at the first zero and says 2, while `sizeof a` is the whole 20-byte array. The empty string has length 0. `"café"` is 5 because gcc stores source text as UTF-8 and `é` is the two bytes 195 169.',
+          { t: 'example', id: 'functions/strlen-13', edge: true, title: 'Length, capacity and hidden zeros', explain: '`a` holds `"hi"`, a zero byte, then `there`: `strlen` stops at the first zero and says 2, while `sizeof a` is the whole 20-byte array. The empty string has length 0. `"café"` is 5 because gcc stores source text as UTF-8 and `é` is the two bytes 195 169.',
             code: `#include <stdio.h>
 #include <string.h>
 
@@ -95,7 +95,7 @@ int main(void)
             'Upper case sorts before lower case: `Z` is 90 and `a` is 97 in [[ascii]], so `"Zebra"` comes before `"apple"`.',
             'Bytes are compared as `unsigned char` (0–255), even though plain `char` is signed on x86-64 ([[char-signedness]]). A UTF-8 byte like 195 therefore sorts after every ASCII letter.',
           ] },
-          { t: 'example', title: 'Which word comes first?', explain: 'Each line holds two words. Only the sign of the result is used. `apple`/`apply` differ at `e` vs `y`; `app` is a prefix of `apple`; `Zebra` sorts before `apple` because capital letters have smaller codes; `cat`/`cat` are equal.',
+          { t: 'example', id: 'functions/strcmp-6', title: 'Which word comes first?', explain: 'Each line holds two words. Only the sign of the result is used. `apple`/`apply` differ at `e` vs `y`; `app` is a prefix of `apple`; `Zebra` sorts before `apple` because capital letters have smaller codes; `cat`/`cat` are equal.',
             code: `#include <stdio.h>
 #include <string.h>
 
@@ -112,7 +112,7 @@ int main(void)
 `, stdin: 'apple apply\napp apple\nZebra apple\ncat cat\n', tryThis: ['Add the line `10 9`: text comparison puts `10` before `9` because `1` < `9`.', 'Compare `Cat` with `cat`.'] },
           { t: 'sub', text: 'Return value: only the sign is promised' },
           { t: 'p', text: 'The C standard only says "negative, zero or positive". glibc\'s x86-64 version happens to return the difference of the first differing bytes, but other libraries return -1 and 1, and gcc itself may replace a call on two literals with a constant. Always test `< 0`, `== 0` or `> 0`, never `== -1`.' },
-          { t: 'example', edge: true, title: 'What number does strcmp really return?', explain: 'On glibc / x86-64 the result is the difference of the first differing bytes: `a` (97) minus `c` (99) is -2, `z` (122) minus `a` (97) is 25, and `ab` vs `a` is `b` (98) minus `\\0` (0) = 98. Another C library could print -1, 1 and 1 here and still be correct.',
+          { t: 'example', id: 'functions/strcmp-9', edge: true, title: 'What number does strcmp really return?', explain: 'On glibc / x86-64 the result is the difference of the first differing bytes: `a` (97) minus `c` (99) is -2, `z` (122) minus `a` (97) is 25, and `ab` vs `a` is `b` (98) minus `\\0` (0) = 98. Another C library could print -1, 1 and 1 here and still be correct.',
             code: `#include <stdio.h>
 #include <string.h>
 
@@ -153,7 +153,7 @@ int main(void)
 dst[sizeof dst - 1] = '\\0';           /* guarantee the terminator       */
 
 snprintf(dst, sizeof dst, "%s", src); /* simpler: always terminated     */`, caption: 'Two safe ways to copy into a fixed-size array (works when `dst` is an array, so `sizeof dst` is its size).' },
-          { t: 'example', title: 'Copy only when it fits', explain: '`box` holds 8 bytes, so it fits at most 7 characters plus `\\0`. `Ann` (3) is copied with `strcpy`. `Bartholomew` (11) would overflow, so the program refuses it. `Charlotte` (9) is too long as well. In both cases the program shows the safe fallback: `strncpy` copies the first 7 characters and the next line puts the `\\0` in the last byte, giving `Barthol` and `Charlot`.',
+          { t: 'example', id: 'functions/strcpy-strncpy-9', title: 'Copy only when it fits', explain: '`box` holds 8 bytes, so it fits at most 7 characters plus `\\0`. `Ann` (3) is copied with `strcpy`. `Bartholomew` (11) would overflow, so the program refuses it. `Charlotte` (9) is too long as well. In both cases the program shows the safe fallback: `strncpy` copies the first 7 characters and the next line puts the `\\0` in the last byte, giving `Barthol` and `Charlot`.',
             code: `#include <stdio.h>
 #include <string.h>
 
@@ -178,7 +178,7 @@ int main(void)
     return 0;
 }
 `, stdin: 'Ann\nBartholomew\nCharlotte\n', tryThis: ['Add `Charlotte` to the input.', 'Change `box` to 4 bytes and predict which names still fit.'] },
-          { t: 'example', edge: true, title: 'strncpy: padding, and the missing terminator', explain: 'The source is `hi`. With n = 6, `strncpy` copies `h` `i` and pads with four zeros. With the 4-byte array and the source `abcdef` (read on the second line), it copies `a b c d` and writes **no** zero byte, so `small` is not a string. The program prints the bytes one by one instead of using `%s`, which would read past the end.',
+          { t: 'example', id: 'functions/strcpy-strncpy-10', edge: true, title: 'strncpy: padding, and the missing terminator', explain: 'The source is `hi`. With n = 6, `strncpy` copies `h` `i` and pads with four zeros. With the 4-byte array and the source `abcdef` (read on the second line), it copies `a b c d` and writes **no** zero byte, so `small` is not a string. The program prints the bytes one by one instead of using `%s`, which would read past the end.',
             code: `#include <stdio.h>
 #include <string.h>
 
@@ -230,7 +230,7 @@ int main(void)
           { t: 'p', text: 'This one line is safe in every case: a normal line, an empty line (`"\\n"` becomes `""`), and a last line with no newline. That is why it is preferred over `line[strlen(line) - 1] = \'\\0\'`, which breaks on the last two cases.' },
           { t: 'sub', text: 'How it works inside' },
           { t: 'p', text: 'A naive version would compare every character of `s` with every character of `reject`. glibc first builds a 256-entry table, one slot per possible byte value, marking the bytes in `reject`. Then each byte of `s` costs a single table lookup. The total work is the length of `reject` plus the length of `s`.' },
-          { t: 'example', title: 'Strip the newline that fgets keeps', explain: '`fgets` stores the Enter key as `\\n`, so `hello` measures 6. After the cut it is 5. The empty line goes from 1 to 0. The last input line has no newline at all: `strcspn` returns its length, and the cut changes nothing.',
+          { t: 'example', id: 'functions/strcspn-8', title: 'Strip the newline that fgets keeps', explain: '`fgets` stores the Enter key as `\\n`, so `hello` measures 6. After the cut it is 5. The empty line goes from 1 to 0. The last input line has no newline at all: `strcspn` returns its length, and the cut changes nothing.',
             code: `#include <stdio.h>
 #include <string.h>
 
@@ -245,7 +245,7 @@ int main(void)
     return 0;
 }
 `, stdin: 'hello\n\nlast line', tryThis: ['Add a line with spaces at the end and see that they stay.', 'Change the set to `"\\n "` so the line is cut at the first space too.'] },
-          { t: 'example', title: 'Split a line into fields', explain: '`strspn` skips the leading spaces (2 of them), then `strcspn` measures the field up to the next comma or space. `%.*s` prints exactly that many characters ([[fmt:precision]]). The loop moves past each field and its separator.',
+          { t: 'example', id: 'functions/strcspn-9', title: 'Split a line into fields', explain: '`strspn` skips the leading spaces (2 of them), then `strcspn` measures the field up to the next comma or space. `%.*s` prints exactly that many characters ([[fmt:precision]]). The loop moves past each field and its separator.',
             code: `#include <stdio.h>
 #include <string.h>
 
@@ -269,7 +269,7 @@ int main(void)
     return 0;
 }
 `, stdin: '  Ada,1815, London\n', tryThis: ['Use `;` as the separator in both the input and the two sets.'] },
-          { t: 'example', edge: true, title: 'Windows line endings', explain: 'A file written on Windows ends each line with `\\r\\n` (carriage return, code 13, then newline). Cutting only at `\\n` leaves an invisible `\\r` in the string: `abc` measures 4, not 3. Putting both characters in the set fixes it.',
+          { t: 'example', id: 'functions/strcspn-10', edge: true, title: 'Windows line endings', explain: 'A file written on Windows ends each line with `\\r\\n` (carriage return, code 13, then newline). Cutting only at `\\n` leaves an invisible `\\r` in the string: `abc` measures 4, not 3. Putting both characters in the set fixes it.',
             code: `#include <stdio.h>
 #include <string.h>
 
@@ -306,7 +306,7 @@ int main(void)
           ] },
           { t: 'sub', text: 'How it works inside' },
           { t: 'p', text: 'It compares each byte with `(char)c` until it finds a match or the terminating `\\0`. The terminator counts as part of the string, so `strchr(s, \'\\0\')` finds the end instead of returning `NULL`. The character is passed as an `int` (an old C habit, as with [[fn:getchar|getchar]]) and converted to `char` before comparing. Like [[fn:strlen|strlen]], glibc checks 16 or 32 bytes per step with vector instructions.' },
-          { t: 'example', title: 'Split email addresses at the @', explain: 'For `ana@example.com`, `@` is at index 3, so the user part is the first 3 characters and the domain starts just after the `@`. `bob` contains no `@`, so `strchr` returns `NULL`. `%.*s` prints only the first `pos` characters ([[fmt:precision]]).',
+          { t: 'example', id: 'functions/strchr-7', title: 'Split email addresses at the @', explain: 'For `ana@example.com`, `@` is at index 3, so the user part is the first 3 characters and the domain starts just after the `@`. `bob` contains no `@`, so `strchr` returns `NULL`. `%.*s` prints only the first `pos` characters ([[fmt:precision]]).',
             code: `#include <stdio.h>
 #include <string.h>
 
@@ -325,7 +325,7 @@ int main(void)
     return 0;
 }
 `, stdin: 'ana@example.com\nbob\nx@y\n', tryThis: ['Add `a@b@c` and see that only the first `@` is used.', 'Add `@start` and look at the empty user part.'] },
-          { t: 'example', edge: true, title: 'First dot, last dot, and the terminator', explain: '`strchr` finds the first `.` (index 7) and `strrchr` the last (index 11), so the "extension" is `.tar.gz` or `.gz` depending on which you ask for. Searching for `\\0` does not fail: it finds the terminator at index 14, the same as `strlen`.',
+          { t: 'example', id: 'functions/strchr-8', edge: true, title: 'First dot, last dot, and the terminator', explain: '`strchr` finds the first `.` (index 7) and `strrchr` the last (index 11), so the "extension" is `.tar.gz` or `.gz` depending on which you ask for. Searching for `\\0` does not fail: it finds the terminator at index 14, the same as `strlen`.',
             code: `#include <stdio.h>
 #include <string.h>
 
@@ -377,7 +377,7 @@ int main(void)
             ['4', 'offset 3 → 4', '`a a a a a`'],
           ] },
           { t: 'p', text: '`memmove` checks where the destination is. If it lies **after** the source, it copies **back to front** (offset 3 → 4 first, then 2 → 3, …), so each source byte is read before anything overwrites it, giving `a a b c d`. If the destination lies before the source, front to back is safe. `memcpy` is allowed to assume the areas do not overlap: glibc copies 16 or 32 bytes per instruction in whatever order is fastest, so with overlap the result is undefined behaviour. Use `memmove` whenever source and destination are in the same array.' },
-          { t: 'example', title: 'Look at the bytes of a double', explain: '`memcpy` copies the 8 bytes of the `double` into a byte array without changing them. In [[ieee754]] format 1.0 is the 64-bit value `3FF0000000000000` (hex). x86-64 is little-endian ([[endianness]]): the lowest byte is stored first, so memory holds `00 00 00 00 00 00 F0 3F`, the value read backwards. -2.5 ends in `C0`: its top bit, the sign, is set. 0.1 shows the repeating `99` pattern of a fraction that binary cannot store exactly.',
+          { t: 'example', id: 'functions/memcpy-memmove-8', title: 'Look at the bytes of a double', explain: '`memcpy` copies the 8 bytes of the `double` into a byte array without changing them. In [[ieee754]] format 1.0 is the 64-bit value `3FF0000000000000` (hex). x86-64 is little-endian ([[endianness]]): the lowest byte is stored first, so memory holds `00 00 00 00 00 00 F0 3F`, the value read backwards. -2.5 ends in `C0`: its top bit, the sign, is set. 0.1 shows the repeating `99` pattern of a fraction that binary cannot store exactly.',
             code: `#include <stdio.h>
 #include <string.h>
 
@@ -395,7 +395,7 @@ int main(void)
     return 0;
 }
 `, stdin: '1\n-2.5\n0.1\n', tryThis: ['Try `0` and `-0`: they differ in one bit.', 'Change `double` to `float` and see 4 bytes.'] },
-          { t: 'example', title: 'Insert a character with memmove', explain: 'To insert `l` at index 3 of `helo`, everything from index 3 (the `o` and the `\\0`, 2 bytes) moves one place right. Source and destination overlap, so this must be `memmove`. Then the new letter goes into the gap: `hello`.',
+          { t: 'example', id: 'functions/memcpy-memmove-9', title: 'Insert a character with memmove', explain: 'To insert `l` at index 3 of `helo`, everything from index 3 (the `o` and the `\\0`, 2 bytes) moves one place right. Source and destination overlap, so this must be `memmove`. Then the new letter goes into the gap: `hello`.',
             code: `#include <stdio.h>
 #include <string.h>
 
@@ -416,7 +416,7 @@ int main(void)
     return 0;
 }
 `, stdin: 'helo 3 l\n', tryThis: ['Insert at position 0 or at the end (position 4).', 'Try `wrd 1 o`.'] },
-          { t: 'example', edge: true, title: 'A front-to-back copy over itself', explain: 'The hand-written loop copies forward from offset 0 to offset 1 and smears the first letter across the buffer, exactly as in the table above. `memmove` with the same arguments shifts correctly and gives `aabcd`. (Calling `memcpy` here would be undefined behaviour, which is why the demo uses a visible loop instead.)',
+          { t: 'example', id: 'functions/memcpy-memmove-10', edge: true, title: 'A front-to-back copy over itself', explain: 'The hand-written loop copies forward from offset 0 to offset 1 and smears the first letter across the buffer, exactly as in the table above. `memmove` with the same arguments shifts correctly and gives `aabcd`. (Calling `memcpy` here would be undefined behaviour, which is why the demo uses a visible loop instead.)',
             code: `#include <stdio.h>
 #include <string.h>
 
@@ -470,7 +470,7 @@ int main(void)
           { t: 'sub', text: 'How they work inside' },
           { t: 'p', text: 'There is no chain of comparisons. glibc keeps a table with one 16-bit entry per possible character, and each entry has one bit per class ("digit", "alpha", "space", …). `isdigit(c)` is a macro that reads entry `c` and tests the digit bit: one memory load and one AND instruction. The table belongs to the current **locale**; a program that calls `setlocale` can switch to a table where, for example, `é` counts as a letter.' },
           { t: 'p', text: 'Because the answer is "the bit, if set", the result is **some non-zero value**, not necessarily 1. glibc returns the bit\'s value, such as 2048 for `isdigit`. Use the result as a condition ([[truthiness]]); never compare it with `== 1`.' },
-          { t: 'example', title: 'Count the kinds of characters in the input', explain: 'The program reads every character with `getchar` until [[eof]]. `Hello, World! 42` plus a tab, `ok` and the newline contains 12 letters (2 upper, 10 lower), 2 digits, 4 whitespace characters (2 spaces, the tab, the newline), 2 punctuation marks (`,` and `!`), and 2 control characters (the tab and the newline count as control too).',
+          { t: 'example', id: 'functions/ctype-tests-6', title: 'Count the kinds of characters in the input', explain: 'The program reads every character with `getchar` until [[eof]]. `Hello, World! 42` plus a tab, `ok` and the newline contains 12 letters (2 upper, 10 lower), 2 digits, 4 whitespace characters (2 spaces, the tab, the newline), 2 punctuation marks (`,` and `!`), and 2 control characters (the tab and the newline count as control too).',
             code: `#include <stdio.h>
 #include <ctype.h>
 
@@ -493,7 +493,7 @@ int main(void)
     return 0;
 }
 `, stdin: 'Hello, World! 42\tok\n', tryThis: ['Add `#$%` to the input and watch the punctuation count.', 'Remove the tab and see two counters drop.'] },
-          { t: 'example', title: 'Is this a valid whole number?', explain: 'Each line is accepted only if it is non-empty and every character is a digit. `2024` passes; `12a` fails at `a`; `-5` fails at `-` (a sign is not a digit); the empty line fails the length check. For real number parsing with signs and range checks, use [[fn:strtol-strtod|strtol]].',
+          { t: 'example', id: 'functions/ctype-tests-7', title: 'Is this a valid whole number?', explain: 'Each line is accepted only if it is non-empty and every character is a digit. `2024` passes; `12a` fails at `a`; `-5` fails at `-` (a sign is not a digit); the empty line fails the length check. For real number parsing with signs and range checks, use [[fn:strtol-strtod|strtol]].',
             code: `#include <stdio.h>
 #include <string.h>
 #include <ctype.h>
@@ -514,7 +514,7 @@ int main(void)
 `, stdin: '2024\n12a\n-5\n\n', tryThis: ['Allow an optional leading `-` by starting the loop at index 1 when `line[0] == \'-\'`.'] },
           { t: 'sub', text: 'The unsigned char rule' },
           { t: 'p', text: 'The argument must be `EOF` (-1) or a value 0–255, because it is used as an index into the table. Plain `char` is signed on x86-64 ([[char-signedness]]), so a byte like 233 (`é` in Latin-1) or the first byte of a UTF-8 letter (195) arrives as a **negative** number, and passing that is undefined behaviour. Values from [[fn:getchar|getchar]] are already in range. Characters taken from a `char` array need a cast: `isalpha((unsigned char)s[i])`, as in the example above.' },
-          { t: 'example', edge: true, title: 'True is not always 1', explain: 'These are glibc\'s raw answers on x86-64 Linux: each is the value of one bit in the class table, so `isdigit` gives 2048, `isalpha` 1024, `isupper` 256 and `isspace` 8192. For a false answer every function gives 0. A test like `if (isdigit(c) == 1)` would therefore never be true.',
+          { t: 'example', id: 'functions/ctype-tests-10', edge: true, title: 'True is not always 1', explain: 'These are glibc\'s raw answers on x86-64 Linux: each is the value of one bit in the class table, so `isdigit` gives 2048, `isalpha` 1024, `isupper` 256 and `isspace` 8192. For a false answer every function gives 0. A test like `if (isdigit(c) == 1)` would therefore never be true.',
             code: `#include <stdio.h>
 #include <ctype.h>
 
@@ -550,7 +550,7 @@ int main(void)
             ['`z`', '122', '`0111 1010`'],
           ] },
           { t: 'p', text: 'That is why the hand-written trick `c - 32` works for letters. But it also changes everything else: `\'1\' - 32` is 17, an invisible control code. `toupper` first checks that `c` is a lower-case letter and only then converts; anything else is returned as it was. glibc does this with a lookup table indexed by `c` (like the [[fn:ctype-tests|classification functions]]), so it also respects the locale. The same rule applies to the argument: pass an `unsigned char` value or `EOF`.' },
-          { t: 'example', title: 'Shout the input', explain: 'Every character from the input goes through `toupper` and straight to [[fn:putchar|putchar]]. Letters change; digits, spaces, punctuation and the newline pass through untouched.',
+          { t: 'example', id: 'functions/toupper-tolower-6', title: 'Shout the input', explain: 'Every character from the input goes through `toupper` and straight to [[fn:putchar|putchar]]. Letters change; digits, spaces, punctuation and the newline pass through untouched.',
             code: `#include <stdio.h>
 #include <ctype.h>
 
@@ -562,7 +562,7 @@ int main(void)
     return 0;
 }
 `, stdin: 'hello, world 42!\nMixed Case\n', tryThis: ['Change `toupper` to `tolower`.', 'Capitalise only the first letter of each word: remember whether the previous char was a space.'] },
-          { t: 'example', title: 'Compare two words ignoring case', explain: 'Both words are walked together and each pair of characters is compared after `tolower`. `Yes`/`YES` match, `Hello`/`help` differ at the fourth letter, and `abc`/`abcd` differ in length (the loop stops when one word ends, then checks that both ended).',
+          { t: 'example', id: 'functions/toupper-tolower-7', title: 'Compare two words ignoring case', explain: 'Both words are walked together and each pair of characters is compared after `tolower`. `Yes`/`YES` match, `Hello`/`help` differ at the fourth letter, and `abc`/`abcd` differ in length (the loop stops when one word ends, then checks that both ended).',
             code: `#include <stdio.h>
 #include <ctype.h>
 
@@ -580,7 +580,7 @@ int main(void)
     return 0;
 }
 `, stdin: 'Yes YES\nHello help\nabc abcd\n', tryThis: ['Add `QUIT quit`.'] },
-          { t: 'example', edge: true, title: 'toupper vs subtracting 32', explain: 'For `a`, both give 65 (`A`). For `1` (49), `c - 32` gives 17, an invisible control code, while `toupper` returns 49 unchanged. For `A` (65), `c - 32` gives 33, which is `!`. `toupper` only touches lower-case letters.',
+          { t: 'example', id: 'functions/toupper-tolower-8', edge: true, title: 'toupper vs subtracting 32', explain: 'For `a`, both give 65 (`A`). For `1` (49), `c - 32` gives 17, an invisible control code, while `toupper` returns 49 unchanged. For `A` (65), `c - 32` gives 33, which is `!`. `toupper` only touches lower-case letters.',
             code: `#include <stdio.h>
 #include <ctype.h>
 
@@ -626,7 +626,7 @@ int main(void)
             ['`\\0`', '', 'stop'],
           ] },
           { t: 'p', text: 'Before the digits, `atoi` skips leading whitespace and accepts one `+` or `-`. It stops at the first character that is not a digit and ignores the rest. The standard defines `atoi(s)` as `(int)strtol(s, NULL, 10)`, but without any error reporting: if the value does not fit in an `int` the behaviour is undefined.' },
-          { t: 'example', title: 'Convert command-line arguments', explain: 'Each argument is converted twice. `42` and `-7` are clean. `12abc` gives 12: parsing stops at `a` and nobody tells you. `abc` gives 0, exactly like a real `0`. `3.75` gives 3 with `atoi` (stops at the dot) and 3.75 with `atof`. `1e3` is 1 with `atoi` but 1000 with `atof`, which understands exponents.',
+          { t: 'example', id: 'functions/atoi-atof-6', title: 'Convert command-line arguments', explain: 'Each argument is converted twice. `42` and `-7` are clean. `12abc` gives 12: parsing stops at `a` and nobody tells you. `abc` gives 0, exactly like a real `0`. `3.75` gives 3 with `atoi` (stops at the dot) and 3.75 with `atof`. `1e3` is 1 with `atoi` but 1000 with `atof`, which understands exponents.',
             code: `#include <stdio.h>
 #include <stdlib.h>
 
@@ -639,7 +639,7 @@ int main(int argc, char *argv[])
 `, args: '42 -7 12abc abc 0 3.75 1e3', tryThis: ['Add `0x1A`: `atof` reads hexadecimal, `atoi` does not.', 'Add `inf` and `nan`.'] },
           { t: 'sub', text: 'The problem: no error reporting' },
           { t: 'p', text: '`atoi("0")` and `atoi("hello")` both return 0, and `atoi("12abc")` returns 12 as if the input were fine. There is no way to find out afterwards. Use `atoi` only for text you already know is a valid number (for example, digits you checked with [[fn:ctype-tests|isdigit]]). For anything typed by a person, use [[fn:strtol-strtod|strtol and strtod]], which report where parsing stopped and whether the value overflowed.' },
-          { t: 'example', edge: true, title: 'Spaces, signs and where it stops', explain: '`atoi` skips the leading spaces and reads `+15` as 15. `- 5` gives 0: the sign must be directly followed by a digit. `007` is 7 (leading zeros are just zeros in base 10). `12 34` stops at the space and gives 12. `--3` gives 0. Lines are read with `fgets`, so the spaces stay in the text.',
+          { t: 'example', id: 'functions/atoi-atof-9', edge: true, title: 'Spaces, signs and where it stops', explain: '`atoi` skips the leading spaces and reads `+15` as 15. `- 5` gives 0: the sign must be directly followed by a digit. `007` is 7 (leading zeros are just zeros in base 10). `12 34` stops at the space and gives 12. `--3` gives 0. Lines are read with `fgets`, so the spaces stay in the text.',
             code: `#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -685,7 +685,7 @@ int main(void)
           ] },
           { t: 'sub', text: 'errno: the error flag' },
           { t: 'p', text: '`errno` is a global `int` declared in [[hdr:errno-h]]. Library functions set it to an error code when something fails, but **never reset it to 0** on success. So the rule is: set `errno = 0` just before the call, then check it just after. A result of `LONG_MAX` alone is not proof of an error: the text may really have been `9223372036854775807`.' },
-          { t: 'example', title: 'Validate a number completely', explain: 'Each line goes through all three checks. `42` and `  -17` are fine (leading spaces are skipped). `12abc` reads 12 but stops at `a`: trailing junk. `abc` has no digits, so `end` stays at the start. The 20-digit number is bigger than `LONG_MAX`: `strtol` returns 9223372036854775807 and sets `ERANGE`. `0x1F` in base 10 reads only the `0`, then stops at `x`.',
+          { t: 'example', id: 'functions/strtol-strtod-8', title: 'Validate a number completely', explain: 'Each line goes through all three checks. `42` and `  -17` are fine (leading spaces are skipped). `12abc` reads 12 but stops at `a`: trailing junk. `abc` has no digits, so `end` stays at the start. The 20-digit number is bigger than `LONG_MAX`: `strtol` returns 9223372036854775807 and sets `ERANGE`. `0x1F` in base 10 reads only the `0`, then stops at `x`.',
             code: `#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -714,7 +714,7 @@ int main(void)
     return 0;
 }
 `, stdin: '42\n  -17\n12abc\nabc\n99999999999999999999\n0x1F\n', tryThis: ['Change the base to 0: `0x1F` becomes 31 and `017` becomes 15.', 'Add `-99999999999999999999` and see `LONG_MIN`.'] },
-          { t: 'example', title: 'The same digits in different bases', explain: 'Each line gives text and a base. `ff` in base 16 is 255, `777` in base 8 is 511, `101` in base 2 is 5, `0x1F` with base 0 is detected as hex, 31. In base 36, `z` is the last digit, 35. `9` is not a digit in base 8, so nothing is read and the result is 0.',
+          { t: 'example', id: 'functions/strtol-strtod-9', title: 'The same digits in different bases', explain: 'Each line gives text and a base. `ff` in base 16 is 255, `777` in base 8 is 511, `101` in base 2 is 5, `0x1F` with base 0 is detected as hex, 31. In base 36, `z` is the last digit, 35. `9` is not a digit in base 8, so nothing is read and the result is 0.',
             code: `#include <stdio.h>
 #include <stdlib.h>
 
@@ -732,7 +732,7 @@ int main(void)
 `, stdin: 'ff 16\n777 8\n101 2\n0x1F 0\nz 36\n9 8\n', tryThis: ['Try `hello 36`.', 'Try `11111111 2` and `FF 16`.'] },
           { t: 'sub', text: 'strtod and doubles' },
           { t: 'p', text: '`strtod` follows the same pattern for floating-point text: decimals (`3.25`), exponents (`1e-3`), `inf`, `nan` and hex floats (`0x1p4` = 16). The text is rounded to the nearest `double` ([[float-precision]]), so `"0.1"` becomes 0.1000000000000000055…. If the value is too large it returns `HUGE_VAL` (infinity, [[inf-nan]]) with `ERANGE`; if it is too small to represent it returns 0 (or a tiny value) and glibc also sets `ERANGE`.' },
-          { t: 'example', edge: true, title: 'strtod at the edges', explain: '`0.1` is stored as the nearest double, which `%.17g` reveals as 0.10000000000000001. `1e400` is beyond the largest double (about 1.8e308): the result is `inf` with `ERANGE`. `1e-400` is below the smallest double: the result is 0 with `ERANGE` (glibc). `nan` and `0x1p4` are valid input with no error.',
+          { t: 'example', id: 'functions/strtol-strtod-12', edge: true, title: 'strtod at the edges', explain: '`0.1` is stored as the nearest double, which `%.17g` reveals as 0.10000000000000001. `1e400` is beyond the largest double (about 1.8e308): the result is `inf` with `ERANGE`. `1e-400` is below the smallest double: the result is 0 with `ERANGE` (glibc). `nan` and `0x1p4` are valid input with no error.',
             code: `#include <stdio.h>
 #include <stdlib.h>
 #include <errno.h>
@@ -774,7 +774,7 @@ int main(void)
           { t: 'p', text: 'The absolute value is the distance from zero: |-7| = 7 and |7| = 7. It answers questions like "how far apart are these two numbers?" without caring which is larger. There is one function per integer type because C has no overloading: each function takes and returns exactly one type.' },
           { t: 'sub', text: 'How it works inside' },
           { t: 'p', text: 'The meaning is simply `n < 0 ? -n : n`. gcc treats `abs` as a built-in and usually emits no call at all: on x86-64 it is three instructions, `mov` (copy n), `neg` (negate the copy) and `cmovs` (if the negated value came out negative, keep the original instead). There is no branch, so it is equally fast for any input.' },
-          { t: 'example', title: 'Distance between two numbers', explain: 'The distance is `abs(a - b)`, which is the same whichever number is larger: 3 and 10 are 7 apart in both orders, and -4 and 4 are 8 apart. For values this small, `a - b` cannot overflow.',
+          { t: 'example', id: 'functions/abs-llabs-4', title: 'Distance between two numbers', explain: 'The distance is `abs(a - b)`, which is the same whichever number is larger: 3 and 10 are 7 apart in both orders, and -4 and 4 are 8 apart. For values this small, `a - b` cannot overflow.',
             code: `#include <stdio.h>
 #include <stdlib.h>
 
@@ -788,7 +788,7 @@ int main(void)
 `, stdin: '3 10\n10 3\n-4 4\n0 0\n', tryThis: ['Add `-100 -1`.'] },
           { t: 'sub', text: 'The one input that breaks it' },
           { t: 'p', text: 'In [[twos-complement]], `int` runs from -2147483648 to 2147483647: there is one more negative value than positive. So `abs(INT_MIN)` would be 2147483648, which does not fit in an `int`. The C standard says that is undefined behaviour ([[signed-overflow]]). In practice, x86-64 `neg` of -2147483648 gives back -2147483648, so the "absolute value" comes out **negative**. The same applies to `llabs(LLONG_MIN)`.' },
-          { t: 'example', edge: true, title: 'Absolute value of INT_MIN, done safely', explain: '`abs` is only called when the value is not `INT_MIN`. For `INT_MIN` the program converts to `long long` first, where 2147483648 fits easily, and uses `llabs`. The naive `abs(INT_MIN)` is undefined, which is why the program never calls it.',
+          { t: 'example', id: 'functions/abs-llabs-7', edge: true, title: 'Absolute value of INT_MIN, done safely', explain: '`abs` is only called when the value is not `INT_MIN`. For `INT_MIN` the program converts to `long long` first, where 2147483648 fits easily, and uses `llabs`. The naive `abs(INT_MIN)` is undefined, which is why the program never calls it.',
             code: `#include <stdio.h>
 #include <stdlib.h>
 #include <limits.h>
@@ -826,7 +826,7 @@ int main(void)
           ] },
           { t: 'sub', text: 'Main use: "close enough" comparisons' },
           { t: 'p', text: 'Floating-point results carry tiny rounding errors, so `a == b` is often false when you expect true ([[float-comparison]]). The usual test is `fabs(a - b) < tolerance`.' },
-          { t: 'example', title: 'Compare sums with a tolerance', explain: '0.1 + 0.2 is stored as 0.30000000000000004, so `==` says no while the tolerance test says yes. 1 + 2 is exactly 3, so both say yes. 0.5 + 0.25 is exact in binary too.',
+          { t: 'example', id: 'functions/fabs-5', title: 'Compare sums with a tolerance', explain: '0.1 + 0.2 is stored as 0.30000000000000004, so `==` says no while the tolerance test says yes. 1 + 2 is exactly 3, so both say yes. 0.5 + 0.25 is exact in binary too.',
             code: `#include <stdio.h>
 #include <math.h>
 
@@ -841,7 +841,7 @@ int main(void)
     return 0;
 }
 `, stdin: '0.1 0.2 0.3\n1 2 3\n0.5 0.25 0.75\n', tryThis: ['Try `0.1 0.7 0.8`.', 'For very large numbers a fixed tolerance is too small: try `1e20 1 1e20`.'] },
-          { t: 'example', edge: true, title: 'Negative zero', explain: '-0.0 is a real value in IEEE 754: all bits zero except the sign. `printf` shows it as `-0`, and `-0.0 == 0.0` is true. `fabs` clears the sign bit and gives `0`. `signbit` reads the sign bit directly.',
+          { t: 'example', id: 'functions/fabs-6', edge: true, title: 'Negative zero', explain: '-0.0 is a real value in IEEE 754: all bits zero except the sign. `printf` shows it as `-0`, and `-0.0 == 0.0` is true. `fabs` clears the sign bit and gives `0`. `signbit` reads the sign bit directly.',
             code: `#include <stdio.h>
 #include <math.h>
 
@@ -878,7 +878,7 @@ int main(void)
             ['`-4`', 'NaN, `errno = EDOM`', 'no real root ([[inf-nan]])'],
             ['`INFINITY`', '`inf`', ''],
           ] },
-          { t: 'example', title: 'Square roots of your numbers', explain: '16 gives exactly 4. 2 gives 1.4142135623730951, the double closest to √2. 0 gives 0. -4 has no real square root: the result is NaN, which glibc prints as `-nan` (the hardware\'s default NaN has its sign bit set). 1e100 gives 1.0000000000000001e+50: 1e100 itself is not stored exactly, so neither is its root.',
+          { t: 'example', id: 'functions/sqrt-6', title: 'Square roots of your numbers', explain: '16 gives exactly 4. 2 gives 1.4142135623730951, the double closest to √2. 0 gives 0. -4 has no real square root: the result is NaN, which glibc prints as `-nan` (the hardware\'s default NaN has its sign bit set). 1e100 gives 1.0000000000000001e+50: 1e100 itself is not stored exactly, so neither is its root.',
             code: `#include <stdio.h>
 #include <math.h>
 
@@ -890,7 +890,7 @@ int main(void)
     return 0;
 }
 `, stdin: '16\n2\n0\n-4\n1e100\n', tryThis: ['Add `0.25` and `1e-100`.', 'Check the input with `if (x < 0)` and print a message instead.'] },
-          { t: 'example', title: 'Distance between two points', explain: 'By Pythagoras the distance from (0,0) to (3,4) is √(3² + 4²) = √25 = 5. From (1,1) to (4,5) the differences are again 3 and 4. From (0,0) to (1,1) it is √2. [[fn:math-misc|hypot]] does the same job and avoids overflow for huge values.',
+          { t: 'example', id: 'functions/sqrt-7', title: 'Distance between two points', explain: 'By Pythagoras the distance from (0,0) to (3,4) is √(3² + 4²) = √25 = 5. From (1,1) to (4,5) the differences are again 3 and 4. From (0,0) to (1,1) it is √2. [[fn:math-misc|hypot]] does the same job and avoids overflow for huge values.',
             code: `#include <stdio.h>
 #include <math.h>
 
@@ -904,7 +904,7 @@ int main(void)
     return 0;
 }
 `, stdin: '0 0 3 4\n1 1 4 5\n0 0 1 1\n', tryThis: ['Add `0 0 -6 -8`.'] },
-          { t: 'example', edge: true, title: 'sqrt(2) squared is not 2', explain: 'The double nearest to √2 is very slightly larger than √2. Squaring it gives 2.0000000000000004, so the `==` test fails ([[float-comparison]]). For a perfect square such as 49, `sqrt` returns exactly 7 and squaring gives 49 again.',
+          { t: 'example', id: 'functions/sqrt-8', edge: true, title: 'sqrt(2) squared is not 2', explain: 'The double nearest to √2 is very slightly larger than √2. Squaring it gives 2.0000000000000004, so the `==` test fails ([[float-comparison]]). For a perfect square such as 49, `sqrt` returns exactly 7 and squaring gives 49 again.',
             code: `#include <stdio.h>
 #include <math.h>
 
@@ -943,7 +943,7 @@ int main(void)
             ['`pow(-2, 3)`', '-8', 'whole exponent: allowed'],
             ['`pow(10, 400)`', '`inf`, `errno = ERANGE`', 'too big for a double'],
           ] },
-          { t: 'example', title: 'Powers of your choice', explain: 'Each line is a base and an exponent. `2 10` is exactly 1024. `2 0.5` is √2. `10 -2` is 0.01. `-8 0.333…` is NaN because a negative base with a fractional exponent has no real answer. `0 0` is defined as 1. `10 400` overflows to `inf`.',
+          { t: 'example', id: 'functions/pow-5', title: 'Powers of your choice', explain: 'Each line is a base and an exponent. `2 10` is exactly 1024. `2 0.5` is √2. `10 -2` is 0.01. `-8 0.333…` is NaN because a negative base with a fractional exponent has no real answer. `0 0` is defined as 1. `10 400` overflows to `inf`.',
             code: `#include <stdio.h>
 #include <math.h>
 
@@ -955,7 +955,7 @@ int main(void)
     return 0;
 }
 `, stdin: '2 10\n2 0.5\n10 -2\n-8 0.3333333333333333\n0 0\n10 400\n', tryThis: ['Add `-2 3` and `-2 0.5`.', 'Add `1.0001 10000`.'] },
-          { t: 'example', title: 'Compound interest', explain: 'Money grows by a factor (1 + rate) each year, so after n years it is `amount × (1 + rate)^n`. 1000 at 5% for 10 years becomes 1628.89; at 7% for 30 years it becomes 7612.26. The result is rounded to cents only when printed.',
+          { t: 'example', id: 'functions/pow-6', title: 'Compound interest', explain: 'Money grows by a factor (1 + rate) each year, so after n years it is `amount × (1 + rate)^n`. 1000 at 5% for 10 years becomes 1628.89; at 7% for 30 years it becomes 7612.26. The result is rounded to cents only when printed.',
             code: `#include <stdio.h>
 #include <math.h>
 
@@ -970,7 +970,7 @@ int main(void)
     return 0;
 }
 `, stdin: '1000 5 10\n1000 7 30\n', tryThis: ['Try 1% for 70 years and 7% for 10 years: both roughly double the money.'] },
-          { t: 'example', edge: true, title: 'XOR is not power, and big powers lose digits', explain: '`a ^ b` with 2 and 3 is XOR: binary 10 XOR 11 = 01, so 1. `pow` gives 8. For 3^39 the exact answer 4052555153018976267 needs 62 bits, but a double keeps only 53 bits of precision, so `pow` returns the nearest double, 4052555153018976256 (off by 11). The integer loop is exact.',
+          { t: 'example', id: 'functions/pow-7', edge: true, title: 'XOR is not power, and big powers lose digits', explain: '`a ^ b` with 2 and 3 is XOR: binary 10 XOR 11 = 01, so 1. `pow` gives 8. For 3^39 the exact answer 4052555153018976267 needs 62 bits, but a double keeps only 53 bits of precision, so `pow` returns the nearest double, 4052555153018976256 (off by 11). The integer loop is exact.',
             code: `#include <stdio.h>
 #include <math.h>
 
@@ -1021,7 +1021,7 @@ int main(void)
           ] },
           { t: 'sub', text: 'How they work inside' },
           { t: 'p', text: 'x86-64 CPUs since 2008 have `roundsd` (SSE4.1), which rounds a double with a mode in its instruction: down, up or toward zero. gcc uses it for `floor`, `ceil` and `trunc` when told the CPU has it (`-msse4.1` or `-march=native`); the default x86-64 target only assumes SSE2, so by default they are calls into libm. `round` (halves away from zero) has no matching hardware mode; glibc does it with bit operations on the exponent and mantissa ([[ieee754]]). Any double ≥ 2^52 (4503599627370496) is already whole, so all four return it unchanged.' },
-          { t: 'example', title: 'All four directions, plus lround', explain: 'This prints the table above. Compare the positive and negative rows: `floor` and `ceil` swap roles, `trunc` always moves toward zero, and `round` takes 2.5 to 3 and -2.5 to -3. `lround` gives the same answers as a `long`, printed with `%ld`.',
+          { t: 'example', id: 'functions/floor-ceil-round-trunc-6', title: 'All four directions, plus lround', explain: 'This prints the table above. Compare the positive and negative rows: `floor` and `ceil` swap roles, `trunc` always moves toward zero, and `round` takes 2.5 to 3 and -2.5 to -3. `lround` gives the same answers as a `long`, printed with `%ld`.',
             code: `#include <stdio.h>
 #include <math.h>
 
@@ -1035,7 +1035,7 @@ int main(void)
     return 0;
 }
 `, stdin: '2.3\n2.5\n2.7\n-2.3\n-2.5\n-2.7\n', tryThis: ['Add `0.5`, `-0.5` and `0.49999999999999994`.', 'Add `1e20`: lround cannot represent it.'] },
-          { t: 'example', title: 'How many buses?', explain: '`ceil` rounds up: 45 people need 1 bus of 50 seats, 101 people need 3 buses (101 / 50 = 2.02). `floor` tells how many full buses there are. The division is done in `double`, because `101 / 50` in integers would already chop to 2 ([[integer-division]]).',
+          { t: 'example', id: 'functions/floor-ceil-round-trunc-7', title: 'How many buses?', explain: '`ceil` rounds up: 45 people need 1 bus of 50 seats, 101 people need 3 buses (101 / 50 = 2.02). `floor` tells how many full buses there are. The division is done in `double`, because `101 / 50` in integers would already chop to 2 ([[integer-division]]).',
             code: `#include <stdio.h>
 #include <math.h>
 
@@ -1050,7 +1050,7 @@ int main(void)
     return 0;
 }
 `, stdin: '45 50\n101 50\n100 50\n', tryThis: ['Add `0 50`.', 'Integer-only alternative: `(people + seats - 1) / seats`.'] },
-          { t: 'example', edge: true, title: 'Rounding money to cents', explain: 'The usual recipe is `round(x * 100) / 100`, and whether it works depends on how the multiplication rounds. 2.675 is stored as 2.67499999999999982…, but × 100 happens to round to exactly 267.5, so the result is 2.68. 1.005 is stored as 1.00499999999999989…, × 100 gives 100.49999999999999, and it rounds **down** to 1.00. 0.125 is exact in binary and gives 0.13. Real money code avoids this by storing whole cents in an integer.',
+          { t: 'example', id: 'functions/floor-ceil-round-trunc-8', edge: true, title: 'Rounding money to cents', explain: 'The usual recipe is `round(x * 100) / 100`, and whether it works depends on how the multiplication rounds. 2.675 is stored as 2.67499999999999982…, but × 100 happens to round to exactly 267.5, so the result is 2.68. 1.005 is stored as 1.00499999999999989…, × 100 gives 100.49999999999999, and it rounds **down** to 1.00. 0.125 is exact in binary and gives 0.13. Real money code avoids this by storing whole cents in an integer.',
             code: `#include <stdio.h>
 #include <math.h>
 
@@ -1088,7 +1088,7 @@ int main(void)
           { t: 'p', text: 'Unlike integer `% 0`, which crashes the program ([[division-by-zero]]), `fmod(x, 0)` returns NaN and the program carries on.' },
           { t: 'sub', text: 'How it works inside' },
           { t: 'p', text: '`fmod` is one of the few maths functions whose result is always **exact**: the remainder of two doubles is always a representable double. glibc computes it like long division in binary: it repeatedly subtracts y, shifted to line up with x\'s exponent, from the mantissa of x ([[ieee754]]). It never forms x / y as a rounded double, so no rounding error creeps in.' },
-          { t: 'example', title: 'Remainders and wrapping angles', explain: '`fmod` follows the sign of x: 7, 3 → 1 but -7, 3 → -1. For angles you want a result in 0–360, so the program adds y when the remainder is negative: -30° wraps to 330°. 370° wraps to 10°. With y = 0 the result is NaN (printed by glibc as `-nan`).',
+          { t: 'example', id: 'functions/fmod-8', title: 'Remainders and wrapping angles', explain: '`fmod` follows the sign of x: 7, 3 → 1 but -7, 3 → -1. For angles you want a result in 0–360, so the program adds y when the remainder is negative: -30° wraps to 330°. 370° wraps to 10°. With y = 0 the result is NaN (printed by glibc as `-nan`).',
             code: `#include <stdio.h>
 #include <math.h>
 
@@ -1103,7 +1103,7 @@ int main(void)
     return 0;
 }
 `, stdin: '7 3\n-7 3\n7 -3\n5.5 2\n370 360\n-30 360\n1 0\n', tryThis: ['Add `725 360` and `-725 360`.', 'Add `10 2.5` (no remainder).'] },
-          { t: 'example', edge: true, title: 'fmod(1, 0.1) is not 0', explain: 'The double nearest 0.1 is a tiny bit **more** than 0.1 ([[float-precision]]). So 0.1 fits into 1.0 only 9 whole times, and the exact remainder is just under 0.1: 0.09999999999999995. `fmod` reports that exactly. 0.5 and 0.25 are exact in binary, so `fmod(1, 0.25)` is 0.',
+          { t: 'example', id: 'functions/fmod-9', edge: true, title: 'fmod(1, 0.1) is not 0', explain: 'The double nearest 0.1 is a tiny bit **more** than 0.1 ([[float-precision]]). So 0.1 fits into 1.0 only 9 whole times, and the exact remainder is just under 0.1: 0.09999999999999995. `fmod` reports that exactly. 0.5 and 0.25 are exact in binary, so `fmod(1, 0.25)` is 0.',
             code: `#include <stdio.h>
 #include <math.h>
 
@@ -1133,7 +1133,7 @@ int main(void)
           { t: 'sub', text: 'How it works inside' },
           { t: 'p', text: '`isnan` is a **macro**, not a single function: it looks at the type of its argument (float, double or long double) and picks the matching check. gcc turns it into `__builtin_isnan`, which compiles to one instruction, `ucomisd x, x`: comparing x with itself. For NaN the CPU reports "unordered" (it sets the parity flag), and the next instruction tests that flag. No library call, so it works without `-lm`.' },
           { t: 'p', text: 'The old trick `x != x` relies on the same rule and also works, but `-ffast-math` tells gcc to assume NaN never occurs and then it may optimise the test away. `isnan` states what you mean.' },
-          { t: 'example', title: 'Classify special values', explain: '`scanf("%lf")` accepts `nan` and `inf` as input. For 1.5 and 0 all three tests are ordinary. For `nan`, `isnan` is 1 and `x == x` is **0**. Infinities are not NaN: `isinf` is 1 and they equal themselves. glibc\'s `isinf` returns -1 for minus infinity, so test it as true/false, not `== 1`.',
+          { t: 'example', id: 'functions/isnan-5', title: 'Classify special values', explain: '`scanf("%lf")` accepts `nan` and `inf` as input. For 1.5 and 0 all three tests are ordinary. For `nan`, `isnan` is 1 and `x == x` is **0**. Infinities are not NaN: `isinf` is 1 and they equal themselves. glibc\'s `isinf` returns -1 for minus infinity, so test it as true/false, not `== 1`.',
             code: `#include <stdio.h>
 #include <math.h>
 
@@ -1145,7 +1145,7 @@ int main(void)
     return 0;
 }
 `, stdin: '1.5\nnan\ninf\n-inf\n0\n', tryThis: ['Add `isfinite(x)` to the output.'] },
-          { t: 'example', title: 'One NaN poisons a whole average', explain: 'Every arithmetic operation with NaN gives NaN, so the plain sum of `3 nan 5 4` is NaN and so is its average. The second loop skips values for which `isnan` is true and averages the remaining three: 4. `x > max` is false for NaN, so code that tracks a maximum silently ignores it instead of noticing.',
+          { t: 'example', id: 'functions/isnan-6', title: 'One NaN poisons a whole average', explain: 'Every arithmetic operation with NaN gives NaN, so the plain sum of `3 nan 5 4` is NaN and so is its average. The second loop skips values for which `isnan` is true and averages the remaining three: 4. `x > max` is false for NaN, so code that tracks a maximum silently ignores it instead of noticing.',
             code: `#include <stdio.h>
 #include <math.h>
 
@@ -1170,7 +1170,7 @@ int main(void)
     return 0;
 }
 `, stdin: '3 nan 5 4\n', tryThis: ['Remove `nan` from the input.', 'Put `inf` in instead: `isnan` does not catch it.'] },
-          { t: 'example', edge: true, title: 'Making NaN at run time', explain: 'The inputs are read so that gcc cannot compute the answers at compile time. 0/0 and inf − inf are NaN; 1/0 is `inf`, not NaN. `sqrt(-1)` is NaN too. glibc prints a NaN with its sign bit set as `-nan`, which is how x86-64 creates them.',
+          { t: 'example', id: 'functions/isnan-7', edge: true, title: 'Making NaN at run time', explain: 'The inputs are read so that gcc cannot compute the answers at compile time. 0/0 and inf − inf are NaN; 1/0 is `inf`, not NaN. `sqrt(-1)` is NaN too. glibc prints a NaN with its sign bit set as `-nan`, which is how x86-64 creates them.',
             code: `#include <stdio.h>
 #include <math.h>
 
@@ -1211,7 +1211,7 @@ int main(void)
           { t: 'p', text: 'All trig functions use radians: a full circle is 2π, so degrees × π / 180 gives radians. Many tutorials use `M_PI`, but it is a POSIX extra, not standard C: with `gcc -std=c17` it is **not defined** (it only appears with `-std=gnu17`, the default, or `_DEFAULT_SOURCE`). Portable code defines its own: `const double PI = acos(-1.0);`.' },
           { t: 'sub', text: 'How sin and cos work inside' },
           { t: 'p', text: 'SSE2 has no sine instruction. (The old x87 `fsin` exists but is inaccurate for large angles.) glibc first reduces the angle to a small range: it subtracts the right multiple of π/2, using π stored to far more than double precision so that even `sin(1e22)` comes out correct. Then it evaluates a short polynomial that approximates sine on that small range. The result is accurate to within one unit in the last place.' },
-          { t: 'example', title: 'Sine and cosine of degrees', explain: 'sin 30° is 0.5 and cos 60° is 0.5 up to rounding. sin 180° is not 0 but 1.2246e-16: π itself cannot be stored exactly, so the angle is a tiny bit off and its sine is that tiny difference ([[float-precision]]). `%.4f` hides such noise, `%g` shows it.',
+          { t: 'example', id: 'functions/math-misc-5', title: 'Sine and cosine of degrees', explain: 'sin 30° is 0.5 and cos 60° is 0.5 up to rounding. sin 180° is not 0 but 1.2246e-16: π itself cannot be stored exactly, so the angle is a tiny bit off and its sine is that tiny difference ([[float-precision]]). `%.4f` hides such noise, `%g` shows it.',
             code: `#include <stdio.h>
 #include <math.h>
 
@@ -1227,7 +1227,7 @@ int main(void)
     return 0;
 }
 `, stdin: '0\n30\n60\n90\n180\n', tryThis: ['Add `45` and `270`.', 'Print `atan2(1, -1) * 180 / PI`: 135, an angle in the correct quadrant.'] },
-          { t: 'example', title: 'Logarithms', explain: '`log` is the natural log: log(e) would be 1, log(1000) is 6.9. `log10(1000)` is 3 (the number of zeros), `log2(1024)` is 10 (the number of bits). `log(0)` is `-inf` and log of a negative number is NaN.',
+          { t: 'example', id: 'functions/math-misc-6', title: 'Logarithms', explain: '`log` is the natural log: log(e) would be 1, log(1000) is 6.9. `log10(1000)` is 3 (the number of zeros), `log2(1024)` is 10 (the number of bits). `log(0)` is `-inf` and log of a negative number is NaN.',
             code: `#include <stdio.h>
 #include <math.h>
 
@@ -1239,7 +1239,7 @@ int main(void)
     return 0;
 }
 `, stdin: '1\n1000\n1024\n0\n-1\n', tryThis: ['Use `log2(n)` to estimate how many bits a number needs.'] },
-          { t: 'example', edge: true, title: 'hypot survives where sqrt(x*x + y*y) overflows', explain: 'For 3 and 4 both give 5. For 1e200, `x * x` is 1e400, beyond the largest double, so it becomes `inf` before `sqrt` ever runs. `hypot` scales the values internally and returns the right answer, 1.4142e200. `fmax(1, NaN)` returns 1, ignoring the NaN, while the plain `a > b ? a : b` test returns the NaN.',
+          { t: 'example', id: 'functions/math-misc-7', edge: true, title: 'hypot survives where sqrt(x*x + y*y) overflows', explain: 'For 3 and 4 both give 5. For 1e200, `x * x` is 1e400, beyond the largest double, so it becomes `inf` before `sqrt` ever runs. `hypot` scales the values internally and returns the right answer, 1.4142e200. `fmax(1, NaN)` returns 1, ignoring the NaN, while the plain `a > b ? a : b` test returns the NaN.',
             code: `#include <stdio.h>
 #include <math.h>
 
@@ -1279,7 +1279,7 @@ int main(void)
           { t: 'p', text: '`creal` and `cimag` do no maths: they just read one of the two stored doubles. `printf` has no complex format, so you print the two parts separately with `%g`.' },
           { t: 'sub', text: 'Why csqrt is useful' },
           { t: 'p', text: '`sqrt(-4)` is NaN because no real number squares to -4 ([[fn:sqrt]]). `csqrt(-4)` is `2i`. This is what lets a quadratic equation with a negative discriminant still have two answers.' },
-          { t: 'example', title: 'Solve any quadratic equation', explain: 'For ax² + bx + c = 0 the roots are (-b ± √(b² − 4ac)) / 2a. With `1 2 5` the discriminant is 4 − 20 = -16; `csqrt` gives 4i, so the roots are -1 + 2i and -1 − 2i. With `1 -3 2` the discriminant is 1 and the roots are the real numbers 2 and 1 (imaginary part 0; `-0i` is a negative zero, [[fn:fabs|see fabs]]). With `1 0 1` the roots are ±i.',
+          { t: 'example', id: 'functions/complex-functions-6', title: 'Solve any quadratic equation', explain: 'For ax² + bx + c = 0 the roots are (-b ± √(b² − 4ac)) / 2a. With `1 2 5` the discriminant is 4 − 20 = -16; `csqrt` gives 4i, so the roots are -1 + 2i and -1 − 2i. With `1 -3 2` the discriminant is 1 and the roots are the real numbers 2 and 1 (imaginary part 0; `-0i` is a negative zero, [[fn:fabs|see fabs]]). With `1 0 1` the roots are ±i.',
             code: `#include <stdio.h>
 #include <complex.h>
 
@@ -1296,7 +1296,7 @@ int main(void)
     return 0;
 }
 `, stdin: '1 2 5\n1 -3 2\n1 0 1\n', tryThis: ['Add `1 -2 1` (one double root).', 'Print `cabs(r1)`.'] },
-          { t: 'example', title: 'Magnitude and angle', explain: '3 + 4i has magnitude 5 and angle 0.9273 radians (53.13°). -1 + 0i has magnitude 1 and angle π. Multiplying by `I` rotates a point by 90°: 3 + 4i becomes -4 + 3i. `sizeof` confirms the two doubles: 16 bytes.',
+          { t: 'example', id: 'functions/complex-functions-7', title: 'Magnitude and angle', explain: '3 + 4i has magnitude 5 and angle 0.9273 radians (53.13°). -1 + 0i has magnitude 1 and angle π. Multiplying by `I` rotates a point by 90°: 3 + 4i becomes -4 + 3i. `sizeof` confirms the two doubles: 16 bytes.',
             code: `#include <stdio.h>
 #include <complex.h>
 
@@ -1313,7 +1313,7 @@ int main(void)
     return 0;
 }
 `, stdin: '3 4\n-1 0\n0 1\n', tryThis: ['Add `1 1`: magnitude √2, angle π/4.'] },
-          { t: 'example', edge: true, title: 'The sign of a zero picks the root', explain: '-4 + 0i and -4 − 0i are equal as numbers, but `csqrt` uses the sign of the zero imaginary part to decide which side of the "branch cut" you are on: +0 gives +2i, -0 gives -2i. Both are valid square roots of -4; C picks one by this rule ([[ieee754]] keeps the sign of zero).',
+          { t: 'example', id: 'functions/complex-functions-8', edge: true, title: 'The sign of a zero picks the root', explain: '-4 + 0i and -4 − 0i are equal as numbers, but `csqrt` uses the sign of the zero imaginary part to decide which side of the "branch cut" you are on: +0 gives +2i, -0 gives -2i. Both are valid square roots of -4; C picks one by this rule ([[ieee754]] keeps the sign of zero).',
             code: `#include <stdio.h>
 #include <complex.h>
 
@@ -1367,7 +1367,7 @@ int main(void)
           ] },
           { t: 'sub', text: 'atexit' },
           { t: 'p', text: '`int atexit(void (*f)(void))` takes the **name of a function** that has no parameters and returns nothing, and remembers it for later. (The `(*f)` syntax is a function pointer, a later topic: you just write the function\'s name.) At least 32 functions can be registered. It returns 0 on success. Typical handlers save state, delete temporary files or print a summary.' },
-          { t: 'example', title: 'Stop from a helper function', explain: 'The helper reads 5 and returns it. Then it reads -1, prints its message and calls `exit(EXIT_FAILURE)`: the loop in `main` never continues and `main finished normally` is never printed. Before the program ends, the two handlers run, `say_bye` first because it was registered last. The exit status is 1.',
+          { t: 'example', id: 'functions/exit-atexit-8', title: 'Stop from a helper function', explain: 'The helper reads 5 and returns it. Then it reads -1, prints its message and calls `exit(EXIT_FAILURE)`: the loop in `main` never continues and `main finished normally` is never printed. Before the program ends, the two handlers run, `say_bye` first because it was registered last. The exit status is 1.',
             code: `#include <stdio.h>
 #include <stdlib.h>
 
@@ -1399,7 +1399,7 @@ int main(void)
     return 0;                            /* handlers run here too */
 }
 `, stdin: '5\n-1\n7\n', tryThis: ['Change the input to `5 2 7`: main finishes, the handlers still run and the status is 0.', 'Swap the two `atexit` lines.'] },
-          { t: 'example', edge: true, title: '_Exit throws away buffered output', explain: 'The first line is pushed out with `fflush`. The second line is only in the stdout buffer when `_Exit` ends the process, and `_Exit` skips flushing, so it is never written. The handler does not run either. (When output goes to a pipe or file, as here, stdout is fully buffered, so even a `\\n` does not save the line.)',
+          { t: 'example', id: 'functions/exit-atexit-9', edge: true, title: '_Exit throws away buffered output', explain: 'The first line is pushed out with `fflush`. The second line is only in the stdout buffer when `_Exit` ends the process, and `_Exit` skips flushing, so it is never written. The handler does not run either. (When output goes to a pipe or file, as here, stdout is fully buffered, so even a `\\n` does not save the line.)',
             code: `#include <stdio.h>
 #include <stdlib.h>
 
@@ -1440,7 +1440,7 @@ int main(void)
           { t: 'p', text: 'When the condition is false, `__assert_fail` writes `prog: main.c:12: average: Assertion \'count > 0\' failed.` to stderr and calls `abort()`. `abort` raises the signal SIGABRT, which kills the process at once: no [[fn:exit-atexit|atexit]] handlers, no flushing of stdout. A shell shows the exit status as 134 (128 + signal number 6).' },
           { t: 'sub', text: 'NDEBUG switches every assert off' },
           { t: 'p', text: 'If the macro `NDEBUG` is defined before `<assert.h>` is included (for example with `gcc -DNDEBUG`, common in release builds), `assert(anything)` expands to `((void)0)`. The condition is **not evaluated at all**. So never put work that must happen inside an assert: `assert(scanf("%d", &n) == 1)` stops reading input in a release build.' },
-          { t: 'example', title: 'Guard a function\'s assumption', explain: 'The function `average` assumes it is never called with `count` 0, because dividing by 0 would be meaningless. With the input `3` and three numbers the check passes and the average is 20. With `0` the assertion fails: the program is killed by SIGABRT and the message (on stderr) names the file, line, function and condition.',
+          { t: 'example', id: 'functions/assert-9', title: 'Guard a function\'s assumption', explain: 'The function `average` assumes it is never called with `count` 0, because dividing by 0 would be meaningless. With the input `3` and three numbers the check passes and the average is 20. With `0` the assertion fails: the program is killed by SIGABRT and the message (on stderr) names the file, line, function and condition.',
             code: `#include <stdio.h>
 #include <assert.h>
 
@@ -1461,7 +1461,7 @@ int main(void)
     return 0;
 }
 `, stdin: '3\n10 20 30\n', tryThis: ['Change the first input to `0` and look at the error message.', 'A real program would check `count == 0` in main and print a message; add that check.'] },
-          { t: 'example', edge: true, title: 'Side effects vanish with NDEBUG', explain: '`NDEBUG` is defined before the include, so both asserts expand to nothing. The `++calls > 0` inside the first assert never runs: `calls` stays 0. The second assert is false but nothing happens, and the program prints its last line. Delete the `#define` and the first assert increments `calls`, then the second aborts the program.',
+          { t: 'example', id: 'functions/assert-10', edge: true, title: 'Side effects vanish with NDEBUG', explain: '`NDEBUG` is defined before the include, so both asserts expand to nothing. The `++calls > 0` inside the first assert never runs: `calls` stays 0. The second assert is false but nothing happens, and the program prints its last line. Delete the `#define` and the first assert increments `calls`, then the second aborts the program.',
             code: `#define NDEBUG
 #include <stdio.h>
 #include <assert.h>
@@ -1516,7 +1516,7 @@ int main(void)
 }`, caption: 'The standard recipe for ints. `*(const int *)pa` means "treat pa as the address of an int and read that int". Pointers are a later topic; copy the pattern.' },
           { t: 'sub', text: 'How it works inside' },
           { t: 'p', text: 'The standard does not say which algorithm qsort uses or guarantee its speed, despite the name ("quicksort"). glibc used a merge sort for many years and has switched to introsort (quicksort that falls back to heapsort) in recent versions; both need about n·log₂n comparisons, about 20,000 for 1,000 elements. Neither is **stable**: two elements that compare equal may end up in either order.' },
-          { t: 'example', title: 'Sort the numbers you type', explain: 'Up to 100 numbers are read into an array, then sorted with the comparator above. `-3` comes first and `42` last; the two `7`s end up next to each other. To sort from largest to smallest, swap `a` and `b` in the comparator\'s return line.',
+          { t: 'example', id: 'functions/qsort-10', title: 'Sort the numbers you type', explain: 'Up to 100 numbers are read into an array, then sorted with the comparator above. `-3` comes first and `42` last; the two `7`s end up next to each other. To sort from largest to smallest, swap `a` and `b` in the comparator\'s return line.',
             code: `#include <stdio.h>
 #include <stdlib.h>
 
@@ -1542,7 +1542,7 @@ int main(void)
     return 0;
 }
 `, stdin: '42 7 -3 19 7 0 8\n', tryThis: ['Sort in descending order.', 'Sort by distance from 10: compare `abs(a - 10)` with `abs(b - 10)`.'] },
-          { t: 'example', title: 'Sort words alphabetically', explain: 'Each word occupies a fixed 16-byte row, so `size` is 16 and qsort moves whole rows. The comparator hands both rows to [[fn:strcmp|strcmp]], which already returns negative/0/positive. Capital letters sort before lower case, so `Zoe` comes before `adam`.',
+          { t: 'example', id: 'functions/qsort-11', title: 'Sort words alphabetically', explain: 'Each word occupies a fixed 16-byte row, so `size` is 16 and qsort moves whole rows. The comparator hands both rows to [[fn:strcmp|strcmp]], which already returns negative/0/positive. Capital letters sort before lower case, so `Zoe` comes before `adam`.',
             code: `#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1566,7 +1566,7 @@ int main(void)
     return 0;
 }
 `, stdin: 'pear apple Zoe banana adam cherry\n', tryThis: ['Make the sort ignore case by comparing with [[fn:toupper-tolower|tolower]] first.'] },
-          { t: 'example', edge: true, title: 'Why "return a - b" is a broken comparator', explain: 'Many tutorials write `return a - b;`. For 2147483647 and -1 the true difference is 2147483648, which does not fit in an `int`: in the comparator that is undefined behaviour ([[signed-overflow]]). This program computes the difference safely in `long long` and shows what a 32-bit result wraps to on gcc / x86-64: -2147483648, a **negative** answer claiming the large number is smaller. The `(a > b) - (a < b)` form returns 1, correctly.',
+          { t: 'example', id: 'functions/qsort-12', edge: true, title: 'Why "return a - b" is a broken comparator', explain: 'Many tutorials write `return a - b;`. For 2147483647 and -1 the true difference is 2147483648, which does not fit in an `int`: in the comparator that is undefined behaviour ([[signed-overflow]]). This program computes the difference safely in `long long` and shows what a 32-bit result wraps to on gcc / x86-64: -2147483648, a **negative** answer claiming the large number is smaller. The `(a > b) - (a < b)` form returns 1, correctly.',
             code: `#include <stdio.h>
 
 int main(void)
@@ -1614,7 +1614,7 @@ int main(void)
             '**One `free` for every `malloc`**, exactly once. Forgetting is a *memory leak*: long-running programs slowly grow. Freeing twice can corrupt the heap. `free(NULL)` is allowed and does nothing.',
             'When the program ends the operating system takes back all its memory anyway; leaks matter for programs that run for a long time.',
           ] },
-          { t: 'example', title: 'Store as many numbers as the user says', explain: 'The first number says how many values follow (5). `malloc` reserves exactly 5 × 4 = 20 bytes, the program checks for `NULL`, fills the block, uses it twice (average 6.4, then the values in reverse) and gives it back with `free`.',
+          { t: 'example', id: 'functions/malloc-free-9', title: 'Store as many numbers as the user says', explain: 'The first number says how many values follow (5). `malloc` reserves exactly 5 × 4 = 20 bytes, the program checks for `NULL`, fills the block, uses it twice (average 6.4, then the values in reverse) and gives it back with `free`.',
             code: `#include <stdio.h>
 #include <stdlib.h>
 
@@ -1647,7 +1647,7 @@ int main(void)
     return 0;
 }
 `, stdin: '5\n4 8 15 2 3\n', tryThis: ['Change the count to 3: only 12 bytes are requested and only 3 numbers read.', 'Use `calloc(n, sizeof(int))` and print the values before filling them.'] },
-          { t: 'example', edge: true, title: 'When malloc says no', explain: 'The program asks for the given number of gigabytes. 1 GB succeeds: Linux hands out address space lazily and only finds real memory when the bytes are first touched. A billion gigabytes (10^18 bytes) is far beyond the 128 TiB address space a process has on x86-64, so `malloc` returns `NULL`. Code that skipped the check would crash on first use.',
+          { t: 'example', id: 'functions/malloc-free-10', edge: true, title: 'When malloc says no', explain: 'The program asks for the given number of gigabytes. 1 GB succeeds: Linux hands out address space lazily and only finds real memory when the bytes are first touched. A billion gigabytes (10^18 bytes) is far beyond the 128 TiB address space a process has on x86-64, so `malloc` returns `NULL`. Code that skipped the check would crash on first use.',
             code: `#include <stdio.h>
 #include <stdlib.h>
 
@@ -1711,7 +1711,7 @@ int main(void)
             ['`%%`', 'a literal `%`', ''],
           ] },
           { t: 'p', text: 'The current time comes from `time(NULL)`. The examples below avoid it so their output is always the same.' },
-          { t: 'example', title: 'Seconds since 1970 as a date', explain: '0 is the epoch itself, a Thursday. 1000000000 seconds fell on 9 September 2001. 1700000000 was 14 November 2023. 2147483647 is the largest value of a 32-bit signed integer: 19 January 2038, 03:14:07, the "year 2038 problem" for systems that still store `time_t` in 32 bits ([[size-and-range]]). -86400 is one day before the epoch.',
+          { t: 'example', id: 'functions/time-functions-8', title: 'Seconds since 1970 as a date', explain: '0 is the epoch itself, a Thursday. 1000000000 seconds fell on 9 September 2001. 1700000000 was 14 November 2023. 2147483647 is the largest value of a 32-bit signed integer: 19 January 2038, 03:14:07, the "year 2038 problem" for systems that still store `time_t` in 32 bits ([[size-and-range]]). -86400 is one day before the epoch.',
             code: `#include <stdio.h>
 #include <time.h>
 
@@ -1728,7 +1728,7 @@ int main(void)
     return 0;
 }
 `, stdin: '0\n1000000000\n1700000000\n2147483647\n-86400\n', tryThis: ['Add `2147483648`, one second past the 32-bit limit.', 'Change the format to `"%F %T"`.'] },
-          { t: 'example', title: 'Add days to a date', explain: 'The day of the month is simply increased by n, even past the end of the month, and `mktime` normalises it. 28 Feb 2024 + 1 is 29 Feb (a leap year). 31 Dec 2024 + 1 rolls into the next year. 31 Jan 2023 + 30 is 2 March (February 2023 has 28 days). Going back 1 day from 1 March 2024 lands on 29 February. The time is set to noon so a daylight-saving shift in your time zone can never change the date.',
+          { t: 'example', id: 'functions/time-functions-9', title: 'Add days to a date', explain: 'The day of the month is simply increased by n, even past the end of the month, and `mktime` normalises it. 28 Feb 2024 + 1 is 29 Feb (a leap year). 31 Dec 2024 + 1 rolls into the next year. 31 Jan 2023 + 30 is 2 March (February 2023 has 28 days). Going back 1 day from 1 March 2024 lands on 29 February. The time is set to noon so a daylight-saving shift in your time zone can never change the date.',
             code: `#include <stdio.h>
 #include <time.h>
 
@@ -1753,7 +1753,7 @@ int main(void)
     return 0;
 }
 `, stdin: '2024 2 28 1\n2024 12 31 1\n2023 1 31 30\n2024 3 1 -1\n', tryThis: ['Add 365 days to 2024-01-01: 2024 is a leap year.', 'Add 10000 days to your birthday.'] },
-          { t: 'example', edge: true, title: 'Day 0 is the last day of the previous month', explain: 'Normalisation also works backwards. Asking `mktime` for day **0** of a month gives the last day of the month before, which is a neat way to find how long a month is: day 0 of March 2024 is 29 February, of March 2023 it is 28 February, day 0 of month 13 of 2024 (January 2025) is 31 December 2024, and 1900 was not a leap year (divisible by 100 but not by 400), so its February has 28 days.',
+          { t: 'example', id: 'functions/time-functions-10', edge: true, title: 'Day 0 is the last day of the previous month', explain: 'Normalisation also works backwards. Asking `mktime` for day **0** of a month gives the last day of the month before, which is a neat way to find how long a month is: day 0 of March 2024 is 29 February, of March 2023 it is 28 February, day 0 of month 13 of 2024 (January 2025) is 31 December 2024, and 1900 was not a leap year (divisible by 100 but not by 400), so its February has 28 days.',
             code: `#include <stdio.h>
 #include <time.h>
 

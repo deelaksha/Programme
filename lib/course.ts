@@ -1,0 +1,112 @@
+/**
+ * The course manifest: the one place that decides the order of pages inside every lesson and how they are grouped.
+ * Pages are named by slug (the URL segment). Sections are contiguous: grouping never changes the order.
+ * Every page of a lesson must be listed exactly once; `npm run check` fails otherwise, so renaming a heading,
+ * adding a visual or a concept link can never silently move a page.
+ */
+export type CourseSection = {
+  title: string;
+  pages: string[];
+  /** Optional material: applications that build on later lessons. Shown with an "Advanced" label. */
+  advanced?: boolean;
+  /** Shown under the section title on the lesson page. */
+  note?: string;
+};
+
+const WRAP = (...pages: string[]): CourseSection => ({ title: 'Wrap up', pages: [...pages, 'key-points'] });
+
+export const COURSE: Record<string, CourseSection[]> = {
+  headers: [
+    { title: 'Start here', pages: ['introduction', 'your-first-program'] },
+    { title: 'From source code to a program', pages: ['from-source-code-to-a-program', 'include-pastes-a-file', 'watching-the-preprocessor-work', 'what-is-inside-stdio-h'] },
+    { title: 'Declarations and linking', pages: ['declarations-telling-the-compiler-the-types', 'linking-finding-the-missing-code', 'the-c-standard-library'] },
+    WRAP('real-world-use'),
+  ],
+  main: [
+    { title: 'Start here', pages: ['introduction', 'anatomy-of-main', 'two-standard-forms', 'comments-and-whitespace'] },
+    { title: 'Running and returning', pages: ['statements-run-top-to-bottom', 'the-return-value-exit-status', 'who-calls-main'] },
+    { title: 'Command-line arguments', pages: ['reading-command-line-arguments', 'arguments-are-strings'] },
+    { title: 'Ending a program', pages: ['other-ways-to-end-a-program'] },
+    WRAP('real-world-use'),
+  ],
+  memory: [
+    { title: 'Start here', pages: ['introduction', 'bits-and-bytes'] },
+    { title: 'Number systems', pages: ['number-systems-and-place-value', 'binary', 'binary-in-practice', 'hexadecimal', 'where-you-meet-hex-every-day', 'conversion-tables', 'converting-by-hand', 'conversions-in-c'] },
+    { title: 'Bit operations', pages: ['bitwise-operators', 'shifts-multiply-and-divide-by-powers-of-2', 'logical-versus-bitwise-operators', 'bits-as-switches-flags-permissions-gpio', 'bit-tricks-you-will-see-in-real-code'] },
+    { title: 'Applied lab: networks, colours and checksums', advanced: true, pages: ['bit-tricks-for-networks-colours-and-checksums'],
+      note: 'Optional. Uses `uint8_t` and `uint32_t` from the Exact-width types lesson; skip it now and come back after that lesson if you prefer.' },
+    { title: 'Memory and byte order', pages: ['memory-and-addresses', 'byte-order-endianness', 'seeing-the-bytes-of-an-int', 'endianness-on-real-hardware', 'bugs-that-byte-order-causes-and-the-fix', 'reading-bytes-safely-memcpy-and-unions'] },
+    { title: 'Applied labs: networks and files', advanced: true, pages: ['talking-to-the-network', 'sending-data-to-files-and-other-machines'],
+      note: 'Optional. Real protocols and file formats; they use exact-width types, which the Exact-width types lesson explains in full.' },
+    WRAP('real-world-use'),
+  ],
+  'types-overview': [
+    { title: 'Start here', pages: ['introduction', 'why-types-exist', 'the-family-tree'] },
+    { title: 'Size and range', pages: ['how-size-and-range-are-decided', 'how-big-is-each-type', 'sizeof-ask-the-compiler', 'exact-limits-limits-h-and-float-h'] },
+    { title: 'Quick reference', pages: ['format-specifiers-at-a-glance', 'complete-reference-table', 'beyond-the-basic-types'] },
+    WRAP('real-world-use'),
+  ],
+  variables: [
+    { title: 'Start here', pages: ['introduction', 'naming-rules'] },
+    { title: 'Storing and reading values', pages: ['declaration-reserving-bytes', 'initialisation-and-garbage-values', 'assignment-store', 'reading-a-variable-load', 'changing-a-variable-read-modify-write'] },
+    { title: 'Values that do not change', pages: ['literals-values-written-in-code', 'constants-const-and-define'] },
+    { title: 'Scope and naming types', pages: ['scope-where-a-variable-exists', 'enum-and-typedef', 'type-qualifiers'] },
+    WRAP('real-world-use'),
+  ],
+  char: [
+    { title: 'Start here', pages: ['introduction', 'char', 'a-char-is-a-number'] },
+    { title: 'Character codes', pages: ['ascii-a-number-for-every-character', 'explore-the-ascii-table', 'escape-sequences'] },
+    { title: 'Signed and unsigned char', pages: ['three-kinds-of-char', 'signed-char', 'unsigned-char', 'is-plain-char-signed-or-unsigned'] },
+    { title: 'Reading characters', pages: ['reading-a-character-with-scanf', 'the-leftover-newline-trap', 'eof-why-getchar-returns-int', 'getchar-putchar-and-eof'] },
+    { title: 'Beyond ASCII', pages: ['beyond-ascii-bytes-above-127'] },
+    WRAP('real-world-use'),
+  ],
+  int: [
+    { title: 'Start here', pages: ['introduction', 'declaring-and-printing-integers'] },
+    { title: 'The integer types', pages: ['int', 'short', 'long', 'long-long', 'writing-integer-literals', 'reading-integers-with-scanf'] },
+    { title: 'Negative numbers and overflow', pages: ['how-negative-numbers-are-stored', 'negation-and-the-shared-adder', 'signed-overflow', 'checking-for-overflow-safely'] },
+    { title: 'Division', pages: ['integer-division', 'division-by-zero', 'division-pitfalls'] },
+    { title: 'Applications', pages: ['real-world-use', 'real-world-time-durations'] },
+    WRAP(),
+  ],
+  unsigned: [
+    { title: 'Start here', pages: ['introduction', 'how-unsigned-numbers-are-stored', 'bit-explorer'] },
+    { title: 'The unsigned types', pages: ['unsigned-short', 'unsigned-int', 'unsigned-long', 'unsigned-long-long'] },
+    { title: 'Wrap-around and its traps', pages: ['two-s-complement-by-hand', 'unsigned-wrap-around', 'overflow', 'the-signed-unsigned-comparison-trap'] },
+    { title: 'Applications', pages: ['real-world-use', 'real-world-the-year-2038-problem'] },
+    WRAP(),
+  ],
+  stdint: [
+    { title: 'Start here', pages: ['introduction', 'why-exact-width-types-exist'] },
+    { title: 'The exact-width types', pages: ['how-stdint-h-defines-them', 'int8-t-and-uint8-t', 'int16-t-and-uint16-t', 'int32-t-and-uint32-t', 'int64-t-and-uint64-t'] },
+    { title: 'Using them', pages: ['printing-exact-width-integers', 'the-rest-of-stdint-h', 'size-t-the-type-of-sizes'] },
+    WRAP('real-world-use'),
+  ],
+  float: [
+    { title: 'Start here', pages: ['introduction'] },
+    { title: 'The floating types', pages: ['float', 'double', 'long-double'] },
+    { title: 'Inside a floating-point number', pages: ['how-a-floating-point-number-is-stored-ieee-754', 'precision-how-many-digits-survive'] },
+    { title: 'Input and output', pages: ['formatting-output', 'reading-decimals-with-scanf'] },
+    { title: 'Pitfalls and extras', pages: ['comparing-floating-point-values', 'infinity-and-nan', 'complex-numbers'] },
+    { title: 'Applications', pages: ['real-world-use', 'real-world-why-banks-don-t-use-float'] },
+    WRAP(),
+  ],
+  bool: [
+    { title: 'Start here', pages: ['introduction'] },
+    { title: 'The boolean types', pages: ['bool-the-keyword', 'bool-from-stdbool-h', 'converting-to-bool-always-0-or-1'] },
+    { title: 'Truth in conditions', pages: ['how-if-tests-a-condition', 'comparisons-produce-0-or-1', 'bool-in-arithmetic-and-tests'] },
+    WRAP('real-world-use'),
+  ],
+  void: [
+    { title: 'Start here', pages: ['introduction', 'what-void-means'] },
+    { title: 'Uses of void', pages: ['functions-that-return-nothing', 'void-in-a-parameter-list', 'casting-to-void', 'void-pointers'] },
+    WRAP('real-world-use'),
+  ],
+  conversions: [
+    { title: 'Start here', pages: ['introduction'] },
+    { title: 'Automatic conversions', pages: ['implicit-conversions', 'integer-promotion', 'the-usual-arithmetic-conversions'] },
+    { title: 'Conversions you ask for', pages: ['casting-converting-on-purpose', 'widening-sign-extension-and-zero-extension', 'narrowing-keeping-the-low-bits', 'floating-integer-conversions'] },
+    { title: 'Lab', pages: ['conversion-lab'] },
+    WRAP('real-world-use'),
+  ],
+};

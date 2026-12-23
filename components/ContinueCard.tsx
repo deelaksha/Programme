@@ -1,25 +1,26 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, History, RotateCcw } from 'lucide-react';
+import { ArrowRight, BookMarked, History, RotateCcw } from 'lucide-react';
 import { LESSONS } from '@/lib/lessons';
 import { courseStats } from '@/lib/parts';
 import { useProgress } from '@/lib/progress';
 
-/** "Continue where you left off" on the home page; hidden until the learner has opened a page. */
+/** "Continue where you left off" on the home page; hidden until the learner has opened a lesson page. */
 export function ContinueCard() {
   const p = useProgress();
-  if (!p.last) return null;
+  if (!p.lastLesson) return null;
   const c = courseStats(p, LESSONS);
   return (
     <section className="continue" aria-label="Continue learning">
       <span className="continue-icon"><History size={20} /></span>
       <div className="continue-text">
         <small>Continue where you left off</small>
-        <b>{p.last.title}</b>
+        <b>{p.lastLesson.title}</b>
         <span>{c.complete ? 'Course complete: ' : ''}{c.pagesDone} of {c.pages} pages complete · {c.examplesRun} of {c.examples} lesson examples run</span>
+        {p.lastRef && <span className="continue-ref"><BookMarked size={13} /> Last reference card: <Link href={p.lastRef.href}>{p.lastRef.title}</Link></span>}
       </div>
-      <Link href={p.last.href} className="btn-primary">{c.complete ? <><RotateCcw size={16} /> Review</> : <>Continue <ArrowRight size={16} /></>}</Link>
+      <Link href={p.lastLesson.href} className="btn-primary">{c.complete ? <><RotateCcw size={16} /> Review</> : <>Continue <ArrowRight size={16} /></>}</Link>
     </section>
   );
 }

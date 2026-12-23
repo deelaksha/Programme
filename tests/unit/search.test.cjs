@@ -1,0 +1,44 @@
+// Global search: the queries learners actually type, punctuation included.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { buildSearchIndex } = require(`${process.env.LIB}/searchIndex.js`);
+const { search, grouped } = require(`${process.env.LIB}/search.js`);
+const index = buildSearchIndex();
+const top = (q, n = 3) => search(index, q).slice(0, n).map(r => `${r.e.k}: ${r.e.t} ${r.e.h}`);
+
+const EXPECT = {
+  printf: /Library function: printf/,
+  fgets: /Library function: fgets/,
+  size_t: /size_t|%zu/,
+  uint8_t: /int8_t/,
+  '%zu': /Format specifier: %zu/,
+  '%td': /Format specifier: %td/,
+  '#include': /include/i,
+  '0x8100': /vlan|0x81/i,
+  '|': /bitwise|bit/i,
+  '<<': /shift|bitwise/i,
+  sizeof: /sizeof/,
+  endian: /endian|byte order/i,
+  scanset: /scanf/,
+};
+
+for (const [q, re] of Object.entries(EXPECT)) test(`search "${q}" finds the right thing near the top`, () => {
+  const t = top(q, 3);
+  assert.ok(t.length > 0, `no results for ${q}`);
+  assert.ok(t.some(x => re.test(x)), `${q}: ${JSON.stringify(t)}`);
+});
+
+test('punctuation is not treated as an empty query', () => {
+  for (const q of ['|', '<<', '%', '#', '&', '~', '^']) assert.ok(search(index, q).length > 0, q);
+  assert.deepEqual(search(index, '   '), []);
+});
+
+test('every term must match', () => {
+  assert.ok(search(index, 'printf zzqqxx').length === 0);
+});
+
+test('results are grouped and every link points somewhere real', () => {
+  const g = grouped(search(index, 'printf'));
+  assert.ok(g.length > 1);
+  for (const e of index) assert.match(e.h, /^\/(learn|ref)\//);
+});

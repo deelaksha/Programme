@@ -1,27 +1,17 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import * as M from './progressModel';
+
+export type Progress = M.Progress;
 
 /*
- * Learning progress, kept in localStorage so it survives refreshes and browser restarts.
- *   visited   pages opened                        (never counts as completion)
- *   completed pages the learner finished           (marked complete, or every example on it ran successfully)
- *   examples  examples that compiled and exited 0  (failed runs, crashes and timeouts do not count)
- *   visuals   interactive visuals the learner explored
- *   last      the last page opened, for "Continue where you left off"
- * Page keys are `${lessonId}/${partSlug}`; example keys are the editor ids.
+ * Learning progress in localStorage, so it survives refreshes and browser restarts.
+ * The shape, the completion rules and the migrations live in lib/progressModel.ts (unit-tested).
  */
-export type Progress = {
-  v: 2;
-  visited: string[];
-  completed: string[];
-  examples: string[];
-  visuals: string[];
-  last?: { href: string; title: string; at: number };
-};
-
-const KEY = 'clearn:progress:v2';
-const EMPTY: Progress = { v: 2, visited: [], completed: [], examples: [], visuals: [] };
+const KEY = 'clearn:progress:v3';
+const OLD_KEYS = ['clearn:progress:v2'];
+/** Pre-v2 keys: they marked a whole lesson "done" after one run and cannot be converted honestly. */
 const LEGACY = ['clearn:done', 'clearn:visited', 'clearn:parts'];
 
 let cache: Progress | null = null;
@@ -29,51 +19,37 @@ const listeners = new Set<() => void>();
 
 function read(): Progress {
   if (cache) return cache;
-  if (typeof window === 'undefined') return EMPTY;
+  if (typeof window === 'undefined') return M.EMPTY;
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-    cache = raw && raw.v === 2 ? { ...EMPTY, ...raw } : EMPTY;
+    const now = localStorage.getItem(KEY);
+    const old = now === null ? OLD_KEYS.map(k => localStorage.getItem(k)).find(v => v !== null) ?? null : null;
+    cache = M.migrate(JSON.parse(now ?? old ?? 'null'));
+    if (old !== null) {
+      localStorage.setItem(KEY, JSON.stringify(cache));
+      OLD_KEYS.forEach(k => localStorage.removeItem(k));
+    }
+    LEGACY.forEach(k => localStorage.removeItem(k));
   } catch {
-    cache = EMPTY;
+    cache = { ...M.EMPTY };
   }
-  // The old format marked a whole lesson "done" after one run; it cannot be converted honestly.
-  for (const k of LEGACY) localStorage.removeItem(k);
-  return cache!;
+  return cache;
 }
 
 function write(next: Progress) {
   cache = next;
-  try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* storage full or blocked: keep in memory */ }
+  try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* storage full or blocked: keep it for this visit */ }
   listeners.forEach(l => l());
 }
 
-const add = (list: string[], key: string) => (list.includes(key) ? list : [...list, key]);
-
 export const progress = {
   get: read,
-  visitPage(pageKey: string, href: string, title: string) {
-    const p = read();
-    write({ ...p, visited: add(p.visited, pageKey), last: { href, title, at: Date.now() } });
-  },
-  /** Reference pages update "last visited" but are not course pages. */
-  visitOther(href: string, title: string) {
-    write({ ...read(), last: { href, title, at: Date.now() } });
-  },
-  setComplete(pageKey: string, done: boolean) {
-    const p = read();
-    write({ ...p, completed: done ? add(p.completed, pageKey) : p.completed.filter(k => k !== pageKey) });
-  },
-  exampleSucceeded(exampleKey: string) {
-    const p = read();
-    if (!p.examples.includes(exampleKey)) write({ ...p, examples: [...p.examples, exampleKey] });
-  },
-  visualExplored(visualKey: string) {
-    const p = read();
-    if (!p.visuals.includes(visualKey)) write({ ...p, visuals: [...p.visuals, visualKey] });
-  },
-  reset() {
-    write({ ...EMPTY });
-  },
+  visitPage: (pageKey: string, href: string, title: string) => write(M.visitLesson(read(), pageKey, href, title, Date.now())),
+  /** Reference cards: remembered separately, so looking something up does not move the course position. */
+  visitRef: (href: string, title: string) => write(M.visitRef(read(), href, title, Date.now())),
+  setComplete: (pageKey: string, done: boolean) => write(M.setPageComplete(read(), pageKey, done)),
+  exampleSucceeded: (id: string) => { const p = read(); const n = M.exampleSucceeded(p, id); if (n !== p) write(n); },
+  visualUsed: (id: string) => { const p = read(); const n = M.visualUsed(p, id); if (n !== p) write(n); },
+  reset: () => write({ ...M.EMPTY }),
 };
 
 function subscribe(l: () => void) {
@@ -85,5 +61,5 @@ function subscribe(l: () => void) {
 
 /** Current progress; EMPTY during server rendering and the first client render (no hydration mismatch). */
 export function useProgress(): Progress {
-  return useSyncExternalStore(subscribe, read, () => EMPTY);
+  return useSyncExternalStore(subscribe, read, () => M.EMPTY);
 }

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Check, ChevronDown, SquareChevronRight, CircleCheck, Eye, EyeOff, Lightbulb, CircleX, Clock, Copy, Download, Eraser, FileCode2, Info, Keyboard, Maximize2, Minimize2, Play, RefreshCw, RotateCcw, Square, SquareTerminal, TriangleAlert } from 'lucide-react';
 import { highlightC } from '@/lib/highlight';
+import { EXPECTED_ENV } from '@/lib/expected';
 import { progress } from '@/lib/progress';
 import type { RunnerInfo, RunResult as ApiResult } from '@/lib/runner/types';
 
@@ -57,8 +58,19 @@ function hash(text: string) {
 const COLLAPSE_AT = 18; // editors longer than this start collapsed
 const COLLAPSED_LINES = 12;
 
-export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArgs, expected, showHint }: {
-  id: string; lessonId: string; initialCode: string; initialStdin?: string; initialArgs?: string; expected?: string; showHint?: boolean;
+/** What a run of an example is supposed to end with (from lib/expected.ts EXPECTED_META). */
+export type ExpectedOutcome = { status?: number; signal?: string; timeout?: boolean; varies?: boolean };
+
+/** Did this run end the way the example is meant to? Exit 0 normally; some examples exit non-zero or crash on purpose. */
+export function endedAsIntended(r: RunResult, want: ExpectedOutcome = {}) {
+  if (r.stage !== 'run') return false;
+  if (r.timedOut) return !!want.timeout;
+  if (want.signal) return r.signal === want.signal;
+  return !r.signal && r.exitCode === (want.status ?? 0);
+}
+
+export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArgs, expected, outcome, showHint }: {
+  id: string; lessonId: string; initialCode: string; initialStdin?: string; initialArgs?: string; expected?: string; outcome?: ExpectedOutcome; showHint?: boolean;
 }) {
   // Saved edits are tied to the original code, so changing an example's code never loads stale edits into it.
   const storeKey = `clearn:code:${id}:${hash(initialCode)}`;
@@ -100,6 +112,7 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
 
   const lines = code.split('\n').length;
   const edited = code !== initialCode;
+  const stale = !!ranWith && (ranWith.code !== code || ranWith.stdin !== stdin || ranWith.args !== args);
   const collapsed = !expanded && lines > COLLAPSE_AT;
 
   const diags = useMemo(() => {
@@ -143,8 +156,9 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
     setResult(next);
     setRanWith(snapshot);
     setRunning(false);
-    // Only a clean run counts as practice: compile errors, crashes, timeouts and non-zero exits do not.
-    if (next.stage === 'run' && next.exitCode === 0 && !next.signal && !next.timedOut) progress.exampleSucceeded(id);
+    // Practice counts only when the run ends the way this example is meant to (usually exit 0; some exit
+    // non-zero or crash on purpose). Compile errors, unexpected crashes, timeouts and service errors never count.
+    if (endedAsIntended(next, outcome)) progress.exampleSucceeded(id);
   }
 
   function cancel() {
@@ -229,7 +243,10 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
         <button className="ghost" onClick={() => setShowArgs(v => !v)} aria-pressed={showArgs} title="Command-line arguments passed to main(argc, argv)"><SquareChevronRight size={14} /> <span className="lbl">Args</span></button>
         <button className="ghost" onClick={copy} title="Copy code">{copied ? <Check size={14} /> : <Copy size={14} />} <span className="lbl">{copied ? 'Copied' : 'Copy'}</span></button>
         <button className="ghost" onClick={download} title="Download as main.c" aria-label="Download as main.c"><Download size={14} /></button>
-        <button className="ghost" onClick={() => { setCode(initialCode); setResult(null); setRanWith(null); }} disabled={!edited} title="Restore the original example"><RotateCcw size={14} /> <span className="lbl">Reset</span></button>
+        <button className="ghost" onClick={() => {
+          if (!window.confirm('Discard your changes and restore the original example?')) return;
+          setCode(initialCode); setResult(null); setRanWith(null);
+        }} disabled={!edited} title="Restore the original example"><RotateCcw size={14} /> <span className="lbl">Reset</span></button>
         <button className="ghost" onClick={() => setFull(f => !f)} aria-pressed={full} title={full ? 'Exit full screen (Esc)' : 'Full screen'} aria-label={full ? 'Exit full screen' : 'Full screen'}>{full ? <Minimize2 size={14} /> : <Maximize2 size={14} />}</button>
         {running
           ? <button className="run stop" onClick={cancel} title="Stop waiting for this run"><Square size={12} fill="currentColor" /> Stop</button>
@@ -283,7 +300,7 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
       {expected !== undefined && (
         <div className="predict">
           <Lightbulb size={15} className="predict-icon" />
-          <span className="predict-text">{result ? 'Did it match what you expected?' : 'Before you run it: predict what it will print.'}</span>
+          <span className="predict-text">{result?.stage === 'run' && !stale ? 'Did it match what you predicted?' : 'Before you run it: predict what it will print.'}</span>
           <button className="ghost" onClick={() => setShowExpected(v => !v)}>
             {showExpected ? <EyeOff size={14} /> : <Eye size={14} />} <span className="lbl">{showExpected ? 'Hide' : 'Show'} expected output</span>
           </button>
@@ -291,21 +308,21 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
       )}
       {showExpected && expected !== undefined && (
         <div className="expected-wrap">
-          <div className="expected-title">Expected output <small>— recorded from gcc 13 on x86-64 Linux with the default input</small></div>
+          <div className="expected-title">Recorded output <small>— from {EXPECTED_ENV.compiler} on x86-64 Linux, with the default input and arguments</small></div>
           <pre className="terminal expected">{expected || '(no output)'}</pre>
         </div>
       )}
 
-      <Output result={result} running={running} diags={diags} showHint={!!showHint} info={info}
-        stale={!!ranWith && (ranWith.code !== code || ranWith.stdin !== stdin || ranWith.args !== args)}
+      <Output result={result} running={running} diags={diags} showHint={!!showHint} info={info} outcome={outcome}
+        stale={stale}
         onRetry={run} onClear={() => { setResult(null); setRanWith(null); }} onDiag={goToLine}
-        match={result?.stage === 'run' && expected !== undefined && !edited && stdin === (initialStdin ?? '') && args === (initialArgs ?? '') ? result.stdout === expected : undefined} />
+        match={result?.stage === 'run' && expected !== undefined && !outcome?.varies && !edited && stdin === (initialStdin ?? '') && args === (initialArgs ?? '') ? result.stdout === expected : undefined} />
     </div>
   );
 }
 
 type OutputProps = {
-  result: RunResult | null; running: boolean; diags: Diag[]; showHint: boolean; match?: boolean; stale: boolean;
+  result: RunResult | null; running: boolean; diags: Diag[]; showHint: boolean; match?: boolean; stale: boolean; outcome?: ExpectedOutcome;
   info: RunnerInfo | null; onRetry: () => void; onClear: () => void; onDiag: (line: number) => void;
 };
 
@@ -313,7 +330,7 @@ function Output(props: OutputProps) {
   return <div className="output-region" aria-live="polite" aria-busy={props.running}><OutputBody {...props} /></div>;
 }
 
-function OutputBody({ result, running, diags, showHint, match, stale, info, onRetry, onClear, onDiag }: OutputProps) {
+function OutputBody({ result, running, diags, showHint, match, stale, info, outcome, onRetry, onClear, onDiag }: OutputProps) {
   const where = info?.thirdParty ? <> on <a href={info.url} target="_blank" rel="noreferrer">{info.label}</a></> : null;
   if (running && (!result || result.stage === 'error')) return <div className="output"><div className="out-status muted"><span className="spinner dark" /> Compiling and running with gcc{where}…</div></div>;
   if (!result) return (
@@ -347,17 +364,19 @@ function OutputBody({ result, running, diags, showHint, match, stale, info, onRe
   }
 
   const warns = diags.filter(d => d.kind === 'warning');
-  const exitOk = result.exitCode === 0;
+  const intended = endedAsIntended(result, outcome);
+  const exitOk = result.exitCode === 0 || intended;
   return (
     <div className={`output ${running || stale ? 'stale' : ''}`}>
       <div className="out-head">
         <SquareTerminal size={14} /><span>Your program&apos;s output</span>
         <span className="spacer" />
         {result.timedOut ? <span className="badge bad"><CircleX size={12} /> stopped: time limit reached</span>
-          : result.signal ? <span className="badge bad" title={SIGNALS[result.signal] ?? 'The program was killed by the operating system'}><CircleX size={12} /> crashed: {result.signal}</span>
-          : <span className={`badge ${exitOk ? 'good' : 'warn'}`} title="The value main() returned">{exitOk ? <CircleCheck size={12} /> : <TriangleAlert size={12} />} exit code {result.exitCode}</span>}
+          : result.signal ? <span className={`badge ${intended ? 'warn' : 'bad'}`} title={SIGNALS[result.signal] ?? 'The program was killed by the operating system'}><CircleX size={12} /> crashed: {result.signal}{intended && ' (as intended)'}</span>
+          : <span className={`badge ${exitOk ? 'good' : 'warn'}`} title={intended && result.exitCode !== 0 ? 'This example returns a non-zero status on purpose' : 'The value main() returned'}>{exitOk ? <CircleCheck size={12} /> : <TriangleAlert size={12} />} exit code {result.exitCode}{intended && result.exitCode !== 0 && ' (as intended)'}</span>}
         {match === true && !stale && <span className="badge good"><Check size={12} /> matches expected</span>}
-        {match === false && !stale && exitOk && <span className="badge warn" title="Some programs print different values on every run (addresses, times)"><TriangleAlert size={12} /> differs from expected</span>}
+        {match === false && !stale && exitOk && <span className="badge warn" title="Compared with the output recorded from gcc on x86-64 Linux"><TriangleAlert size={12} /> differs from recorded output</span>}
+        {outcome?.varies && !stale && <span className="badge plain" title="This program prints its own name, an address or the time, so the output is different on every system"><Info size={12} /> output varies by system</span>}
         <span className="badge plain"><Clock size={12} /> {result.ms} ms</span>
         {clear}
       </div>
@@ -365,7 +384,7 @@ function OutputBody({ result, running, diags, showHint, match, stale, info, onRe
       <pre className="terminal">{result.stdout || <span className="muted">(no output)</span>}{result.truncated && <span className="muted">{'\n'}… output cut off</span>}</pre>
       {result.stderr && <pre className="terminal err" aria-label="standard error">{result.stderr}</pre>}
       {result.timedOut && <div className="crash"><TriangleAlert size={14} /> The program ran too long and was stopped. Look for a loop that never ends, or a <code>scanf</code> waiting for input you did not give.</div>}
-      {result.signal && <div className="crash"><TriangleAlert size={14} /> The program crashed with <b>{result.signal}</b>: {SIGNALS[result.signal] ?? 'it was killed by the operating system'}.</div>}
+      {result.signal && <div className="crash"><TriangleAlert size={14} /> The program {intended ? 'stopped, as this example intends, ' : 'crashed '}with <b>{result.signal}</b>: {SIGNALS[result.signal] ?? 'it was killed by the operating system'}.</div>}
       {warns.length > 0 && <DiagList diags={warns} title="Compiler warnings (the program still ran)" onDiag={onDiag} />}
     </div>
   );

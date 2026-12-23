@@ -1,10 +1,18 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect } from 'react';
-import { progress } from '@/lib/progress';
+import { CornerUpLeft } from 'lucide-react';
+import { progress, useProgress } from '@/lib/progress';
 
-/** Remembers a non-lesson page (reference cards) as the learner's last position. */
+/** Remembers the last reference card (separately from the course position) and offers the way back to the lesson. */
 export function TrackVisit({ href, title }: { href: string; title: string }) {
-  useEffect(() => progress.visitOther(href, title), [href, title]);
-  return null;
+  const p = useProgress();
+  useEffect(() => progress.visitRef(href, title), [href, title]);
+  if (!p.lastLesson) return null;
+  return (
+    <Link href={p.lastLesson.href} className="back-to-lesson">
+      <CornerUpLeft size={15} aria-hidden /> Back to the lesson: <b>{p.lastLesson.title}</b>
+    </Link>
+  );
 }

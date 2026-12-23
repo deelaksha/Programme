@@ -38,7 +38,7 @@ export const lesson: Lesson = {
         ['Back in the caller', 'reads `eax` into a variable', 'reads nothing; moves on'],
       ] },
       { t: 'p', text: 'A `void` function ends when it reaches its closing `}`, or earlier with a bare `return;`. Writing `return 5;` in a `void` function breaks a rule of the standard (gcc reports it), and using its "result" in an expression is a compile error.' },
-      { t: 'example', title: 'A function that returns nothing', explain: '`greet` does its job (printing) and hands nothing back. `line` takes no arguments, so it is declared `(void)`.',
+      { t: 'example', id: 'void-13', title: 'A function that returns nothing', explain: '`greet` does its job (printing) and hands nothing back. `line` takes no arguments, so it is declared `(void)`.',
         code: `#include <stdio.h>
 
 void greet(const char *name)
@@ -60,7 +60,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Try int x = line(); and read the compiler error.', 'Add return 1; inside greet and read the warning.'] },
-      { t: 'example', title: 'Leaving early with return;', explain: '`bar` draws `n` stars. For a value of 0 or less it prints a message and uses `return;` to leave before the loop. With the default input the output is:\n`3: ***`\n`0: (nothing to draw)`\n`5: *****`', stdin: '3 0 5',
+      { t: 'example', id: 'void-14', title: 'Leaving early with return;', explain: '`bar` draws `n` stars. For a value of 0 or less it prints a message and uses `return;` to leave before the loop. With the default input the output is:\n`3: ***`\n`0: (nothing to draw)`\n`5: *****`', stdin: '3 0 5',
         code: `#include <stdio.h>
 
 void bar(int n)
@@ -92,7 +92,7 @@ int main(void)
         ['`int f()`', 'arguments **not specified**, not checked', 'no arguments, checked', 'no arguments, checked'],
       ] },
       { t: 'p', text: 'So in C++ and in C23 the two forms are the same, but this course compiles as C17, where only `(void)` protects you. That is why every example here writes `int main(void)`.' },
-      { t: 'example', edge: true, title: "Calling f() with three arguments", explain: "Before C23, empty parentheses in a definition mean 'parameters not specified', so `old_style(1, 2, 3)` compiles without even a warning under `-Wall -Wextra`. On x86-64 the caller still loads 1, 2 and 3 into registers `edi`, `esi` and `edx`; the function never looks at them. With `(void)` the same mistake is a compile error. (In C23, `()` finally means the same as `(void)`.)",
+      { t: 'example', id: 'void-20', edge: true, title: "Calling f() with three arguments", explain: "Before C23, empty parentheses in a definition mean 'parameters not specified', so `old_style(1, 2, 3)` compiles without even a warning under `-Wall -Wextra`. On x86-64 the caller still loads 1, 2 and 3 into registers `edi`, `esi` and `edx`; the function never looks at them. With `(void)` the same mistake is a compile error. (In C23, `()` finally means the same as `(void)`.)",
         code: `#include <stdio.h>
 
 int old_style()                  // () : parameters not specified
@@ -116,7 +116,7 @@ int main(void)
 
       { t: 'h', text: "void pointers", id: 'void-pointers' },
       { t: 'p', text: 'A `void *` holds an address ([[memory-addresses]]) without saying what type lives there. Because `void` has no size, you cannot read through a `void *` directly: you first convert it to a pointer to a real type. Pointers get their own lesson later; this page is only a first look.' },
-      { t: 'example', title: 'void * points to anything', explain: 'A `void *` can hold the address of any variable. It is converted back to `int *` or `double *` before the value is read. `malloc` returns `void *` for this reason ([[fn:malloc-free]]).',
+      { t: 'example', id: 'void-23', title: 'void * points to anything', explain: 'A `void *` can hold the address of any variable. It is converted back to `int *` or `double *` before the value is read. `malloc` returns `void *` for this reason ([[fn:malloc-free]]).',
         code: `#include <stdio.h>
 
 int main(void)
@@ -136,7 +136,7 @@ int main(void)
 
       { t: 'h', text: 'Casting to void' },
       { t: 'p', text: 'Writing `(void)x;` or `(void)printf(...)` converts a value to `void`, which means "evaluate it, then throw the result away". It generates no extra machine code. It tells the compiler and the reader "I know I am ignoring this value", which silences "unused" warnings.' },
-      { t: 'example', edge: true, title: "Silencing warnings with (void)", explain: "`-Wextra` warns when a parameter is never used; `(void)level;` uses it without doing anything. `printf` returns the number of characters written (6 for `hello` plus the newline), a value almost everyone ignores; `(void)printf(...)` says that is deliberate.",
+      { t: 'example', id: 'void-26', edge: true, title: "Silencing warnings with (void)", explain: "`-Wextra` warns when a parameter is never used; `(void)level;` uses it without doing anything. `printf` returns the number of characters written (6 for `hello` plus the newline), a value almost everyone ignores; `(void)printf(...)` says that is deliberate.",
         code: `#include <stdio.h>
 
 void log_msg(const char *msg, int level)
@@ -158,7 +158,7 @@ int main(void)
 
       { t: 'h', text: 'Real-world use' },
       { t: 'uses', items: [{"icon": "FileText", "title": "Logging", "text": "Functions like `void log_error(const char *msg)` do a job and return nothing."}, {"icon": "MemoryStick", "title": "Memory management", "text": "`malloc` returns `void *` and `memcpy` takes `void *`, so they work with memory of any type."}, {"icon": "ArrowDownUp", "title": "Generic algorithms", "text": "The standard `qsort` sorts any array because it passes elements to your compare function as `void *`."}] },
-      { t: 'example', title: "Sorting scores with qsort", explain: "`qsort` knows nothing about `int` ([[fn:qsort]]). It hands your function two `void *` pointers, and you convert them back. `print_scores` is a `void` function: it only prints.",
+      { t: 'example', id: 'void-29', title: "Sorting scores with qsort", explain: "`qsort` knows nothing about `int` ([[fn:qsort]]). It hands your function two `void *` pointers, and you convert them back. `print_scores` is a `void` function: it only prints.",
         code: `#include <stdio.h>
 #include <stdlib.h>
 

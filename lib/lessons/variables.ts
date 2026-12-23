@@ -40,7 +40,7 @@ movl   %eax, -4(%rbp)     # copy lives at frame base - 4: store eax there` },
       { t: 'p', text: 'Reserving stack bytes does not clear them. The stack is reused all the time: the bytes your new variable gets were last used by some earlier function call, and they still hold whatever it left there. So `int count;` has an unpredictable value, called **garbage**. Formally its value is *indeterminate*, and using it is undefined behaviour: the compiler may assume it never happens and produce surprising code. gcc `-Wall` warns: *\'count\' is used uninitialized*.' },
       { t: 'sub', text: 'Globals and static variables start at zero' },
       { t: 'p', text: 'Variables declared outside every function, or marked `static` ([[kw:static]]), are not on the stack. They exist for the whole run of the program, and C guarantees they start at **0** if you give no initialiser. On Linux they are placed in a section of the program (`.bss`) that the operating system fills with zero bytes when it loads the program, so this costs nothing at run time.' },
-      { t: 'example', edge: true, title: "Which variables start at zero?", explain: "Variables with **static storage** (file scope, or marked `static`) are set to 0 automatically. Ordinary locals are not: without `= 0`, `local` would hold leftover garbage, reading it is undefined behaviour, and gcc `-Wall` warns that it *is used uninitialized*. That is why this program initialises it.",
+      { t: 'example', id: 'variables-15', edge: true, title: "Which variables start at zero?", explain: "Variables with **static storage** (file scope, or marked `static`) are set to 0 automatically. Ordinary locals are not: without `= 0`, `local` would hold leftover garbage, reading it is undefined behaviour, and gcc `-Wall` warns that it *is used uninitialized*. That is why this program initialises it.",
         code: `#include <stdio.h>
 
 int global_count;                // file scope: always starts at 0
@@ -65,7 +65,7 @@ int main(void)
         '**Store**: write `sizeof x` bytes to x\'s address, replacing the old bytes completely. The old value is gone.',
       ] },
       { t: 'p', text: 'The `=` is an operator, and an assignment is itself an expression whose value is the value just stored. That is why `a = b = 5;` works: `b = 5` runs first and its value, 5, is then stored in `a`.' },
-      { t: 'example', title: 'Assignment converts, then stores', stdin: '3.99 300',
+      { t: 'example', id: 'variables-20', title: 'Assignment converts, then stores', stdin: '3.99 300',
         explain: 'The double 3.99 is converted to int before the store, so `i` gets 3 (the fraction is dropped, not rounded). 300 does not fit in an `unsigned char` (0 to 255), so only its low byte is stored: 300 − 256 = 44.',
         code: `#include <stdio.h>
 
@@ -94,7 +94,7 @@ int main(void)
       { t: 'h', text: 'Reading a variable: load', id: 'reading-a-variable' },
       { t: 'p', text: 'Whenever a variable\'s name appears in an expression (other than on the left of `=`), the program **loads** its value: the CPU reads `sizeof x` bytes from x\'s address into a register, and the type decides how those bits are interpreted. Arithmetic then happens in registers, never directly "inside the name".' },
       { t: 'p', text: 'Reading does not change the variable. And `int y = x;` is a load from x followed by a store into y: y receives a **copy** of the bytes. After that the two variables have nothing to do with each other.' },
-      { t: 'example', title: 'A copy is independent', stdin: '7',
+      { t: 'example', id: 'variables-24', title: 'A copy is independent', stdin: '7',
         explain: '`y = x` copied the value 7. Changing `x` afterwards rewrites only x\'s bytes, so `y` keeps 7 while `x` becomes 70.',
         code: `#include <stdio.h>
 
@@ -122,7 +122,7 @@ int main(void)
       ] },
       { t: 'p', text: 'On x86-64, gcc often emits a single instruction for this, `addl $5, -8(%rbp)`, but inside the CPU it is still a read of memory, an addition and a write. If the result does not fit the type, an `int` overflows ([[signed-overflow]]) and an unsigned type wraps around ([[unsigned-wraparound]]). Step through it in the machine, with your own values:' },
       { t: 'visual', name: 'intMachine', preset: 'modify' },
-      { t: 'example', title: 'Three ways to add', stdin: '10 5',
+      { t: 'example', id: 'variables-30', title: 'Three ways to add', stdin: '10 5',
         explain: 'Starting at 10 with step 5: `x = x + step` gives 15, `x += step` gives 20, `x++` gives 21. Each line loads the current x, changes it, and stores it back.',
         code: `#include <stdio.h>
 
@@ -141,7 +141,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Change x += step to x *= step.', 'Try a negative step: 10 -3.'] },
-      { t: 'example', edge: true, title: 'x++ or ++x?', stdin: '5',
+      { t: 'example', id: 'variables-31', edge: true, title: 'x++ or ++x?', stdin: '5',
         explain: 'Predict first. Both add 1 to the variable, but the **expression** has a different value. `a++` gives the value *before* the increment (5) and `++b` the value *after* (6). After both lines, `a` and `b` are 6. As a statement on its own, `x++;` and `++x;` are identical.',
         code: `#include <stdio.h>
 
@@ -180,7 +180,7 @@ _Noreturn _Static_assert      _Thread_local` },
       { t: 'h', text: 'Scope: where a variable exists', id: 'scope' },
       { t: 'p', text: 'A variable declared inside `{ }` exists only inside those braces (**block scope**). One declared outside every function exists for the whole file (**file scope**, often called a global). An inner variable with the same name hides the outer one.' },
       { t: 'p', text: 'Scope is a compile-time rule about where a *name* can be used. For locals it matches what happens in memory: the bytes of a block\'s variables belong to the stack frame only while the block runs, and may be reused afterwards.' },
-      { t: 'example', title: 'Block scope and shadowing', explain: 'The inner `x` is a brand-new variable. When its block ends, the outer `x` is visible again.',
+      { t: 'example', id: 'variables-39', title: 'Block scope and shadowing', explain: 'The inner `x` is a brand-new variable. When its block ends, the outer `x` is visible again.',
         code: `#include <stdio.h>
 
 int global = 100;               // file scope: visible in every function below
@@ -197,7 +197,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Try to print the inner x after its closing brace. Read the error.'] },
-      { t: 'example', edge: true, title: "Which total does the loop change?", explain: "The `int total = 0;` inside the loop body is a **new** variable that hides the outer one and is re-created (at 0) on every pass. All the additions go into it and vanish at the closing brace, so the outer `total` stays **0**. Likewise the loop's own `int i` leaves the outer `i` at 100. gcc's `-Wshadow` (not part of `-Wall`) warns about both.",
+      { t: 'example', id: 'variables-40', edge: true, title: "Which total does the loop change?", explain: "The `int total = 0;` inside the loop body is a **new** variable that hides the outer one and is re-created (at 0) on every pass. All the additions go into it and vanish at the closing brace, so the outer `total` stays **0**. Likewise the loop's own `int i` leaves the outer `i` at 100. gcc's `-Wshadow` (not part of `-Wall`) warns about both.",
         code: `#include <stdio.h>
 
 int main(void)
@@ -232,7 +232,7 @@ int main(void)
         ['`\'A\'`', '`int` (yes, in C)', '[[esc:char-literal]]'],
         ['`"hi"`', '`char[3]`', '[[esc:string-literal]]'],
       ] },
-      { t: 'example', title: 'Literal types revealed by sizeof', explain: '`sizeof` ([[sizeof]]) shows the size of each literal\'s type: 4, 8, 4, 8, 16, 4 (a character literal is an int), 3 (h, i and the hidden `\\0`). `010` prints 8 because it is octal.',
+      { t: 'example', id: 'variables-44', title: 'Literal types revealed by sizeof', explain: '`sizeof` ([[sizeof]]) shows the size of each literal\'s type: 4, 8, 4, 8, 16, 4 (a character literal is an int), 3 (h, i and the hidden `\\0`). `010` prints 8 because it is octal.',
         code: `#include <stdio.h>
 
 int main(void)
@@ -251,7 +251,7 @@ int main(void)
 
       { t: 'h', text: 'Constants: const and #define' },
       { t: 'p', text: 'Use a constant for a value that must not change, such as a tax rate or a limit. `const` ([[kw:const]]) makes a typed variable that the compiler refuses to assign to. `#define` makes a **macro**: the preprocessor replaces the name with its text before compilation, so it has no type and ignores `{ }` scope.' },
-      { t: 'example', title: 'const and #define', explain: '`MAX_STUDENTS` is replaced by `40` before compilation. `TAX_RATE` and `year` are real variables that the compiler refuses to let you change.',
+      { t: 'example', id: 'variables-47', title: 'const and #define', explain: '`MAX_STUDENTS` is replaced by `40` before compilation. `TAX_RATE` and `year` are real variables that the compiler refuses to let you change.',
         code: `#include <stdio.h>
 
 #define MAX_STUDENTS 40          // macro: plain text replacement
@@ -270,7 +270,7 @@ int main(void)
 
       { t: 'h', text: 'enum and typedef' },
       { t: 'p', text: '`enum` ([[kw:enum]]) gives names to a set of related integer constants, counting up from 0 unless you set a value. `typedef` ([[kw:typedef]]) gives an existing type a second name; it does not create a new type. `size_t` ([[size-t]]) and `uint8_t` are typedefs from the standard headers.' },
-      { t: 'example', title: 'Named constants and type names', explain: '`WED` is just the int 2 and `HIGH` is 10 because we set it. `byte` is another name for `unsigned char`, so it is 1 byte.',
+      { t: 'example', id: 'variables-50', title: 'Named constants and type names', explain: '`WED` is just the int 2 and `HIGH` is 10 because we set it. `byte` is another name for `unsigned char`, so it is 1 byte.',
         code: `#include <stdio.h>
 
 enum Weekday { MON, TUE, WED, THU, FRI, SAT, SUN };   // 0, 1, 2, ...
@@ -301,7 +301,7 @@ int main(void)
 
       { t: 'h', text: 'Real-world use' },
       { t: 'uses', items: [{"icon": "Settings", "title": "Configuration limits", "text": "Servers define limits like `#define MAX_CLIENTS 1024` or `const int TIMEOUT_MS = 3000` in one place instead of scattering numbers."}, {"icon": "TrafficCone", "title": "State machines", "text": "Traffic lights, vending machines and network connections track their state with an `enum` such as `CONNECTING`, `OPEN`, `CLOSED`."}, {"icon": "ShieldCheck", "title": "Security bugs", "text": "Reading uninitialised stack memory has leaked passwords and keys: the garbage was data left by an earlier function. Initialising every local closes that hole."}, {"icon": "Tags", "title": "Readable APIs", "text": "POSIX uses typedefs like `pid_t` (process id) and `time_t` (timestamp) so the purpose of a value is clear from its type."}] },
-      { t: 'example', title: "Traffic-light controller", explain: "An `enum` names the states, `const` arrays hold fixed timings, and `#define` sets how many cycles to run.",
+      { t: 'example', id: 'variables-56', title: "Traffic-light controller", explain: "An `enum` names the states, `const` arrays hold fixed timings, and `#define` sets how many cycles to run.",
         code: `#include <stdio.h>
 
 #define CYCLES 2

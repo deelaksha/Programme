@@ -63,7 +63,14 @@ $ nm hello.o
       { t: 'p', text: 'The `U printf` line is the whole reason stage 4 exists: the object file *uses* `printf` but does not contain it. How the linker fills that hole is on the [[linking]] page.' },
 
       { t: 'h', text: 'Your first program' },
-      { t: 'example', title: 'Your first program', explain: 'Without `#include <stdio.h>` the compiler would not know what `printf` is. Run it, then delete the first line and run again to see the warning.',
+      { t: 'p', text: 'Run the program below first, then read what each line does. Every line gets its own full page later; the links take you there.' },
+      { t: 'table', head: ['Line', 'What it does', 'Full explanation'], rows: [
+        ['`#include <stdio.h>`', 'Pastes in the declaration of `printf`, so the compiler knows its name and types.', '[[include-directive]]'],
+        ['`int main(void)`', 'Where the program starts. The operating system calls `main` and waits for it to finish.', '[[main-function]]'],
+        ['`printf("Hello, C!\\n");`', 'Prints the text. `\\n` ends the line. The code of `printf` comes from the C library.', '[[fn:printf]]'],
+        ['`return 0;`', 'Ends `main` and reports *success* to whoever started the program.', '[[exit-status]]'],
+      ] },
+      { t: 'example', id: 'headers-16', title: 'Your first program', explain: 'Without `#include <stdio.h>` the compiler would not know what `printf` is. Run it, then delete the first line and run again to see the warning.',
         code: `#include <stdio.h>
 
 int main(void)
@@ -105,7 +112,7 @@ End of search list.` },
       { t: 'note', tone: 'warn', title: 'Common mistakes', text: 'No semicolon after `#include`. Spelling counts: `<stdio.h>` not `<studio.h>`. Each directive goes on its own line.' },
 
       { t: 'h', text: 'What is inside <stdio.h>?' },
-      { t: 'p', text: 'A standard header contains **no function bodies**. It holds three kinds of things, all of which only matter to the compiler. These excerpts are copied from `/usr/include/stdio.h` (glibc 2.39).' },
+      { t: 'p', text: 'A standard header is mostly *declarations*: the compiled code of `printf` is not in `<stdio.h>` but in the C library (`libc.so.6` with glibc), and the linker connects your call to it. The C standard does not forbid code in headers, though, and real ones contain some: glibc\'s `<stdio.h>` pulls in `<bits/stdio.h>` when you compile with optimisation, which defines `getchar` as an inline function, `{ return getc (stdin); }`. The bulk of a header is three kinds of things, all of which only matter to the compiler. These excerpts are copied from `/usr/include/stdio.h` (glibc 2.39, a glibc detail, not a C rule).' },
       { t: 'code', caption: '1. Declarations: the name and types of each function and variable', code: `extern int printf (const char *__restrict __format, ...);
 extern int puts (const char *__s);
 extern FILE *stdout;        /* Standard output stream.  */` },
@@ -129,7 +136,7 @@ int square(int x);        // a declaration (prototype)
 
       { t: 'h', text: 'Watching the preprocessor work' },
       { t: 'p', text: 'You cannot run `gcc -E` in the editor here, but you can make the program print what the preprocessor did. The `#` operator inside a macro turns its argument into a string, so `XSTR(EOF)` becomes the text that `EOF` was replaced with.' },
-      { t: 'example', title: 'What do header macros really say?', explain: 'Each macro was replaced by plain text before compiling: `EOF` became `(-1)`, `BUFSIZ` became `8192`, and `INT_MAX` became `0x7fffffff` (glibc defines it through gcc\'s built-in `__INT_MAX__`). `stdout` stays `stdout`: glibc writes `#define stdout stdout` only because the C standard says it must be a macro. The real value is a variable, printed last.',
+      { t: 'example', id: 'headers-40', title: 'What do header macros really say?', explain: 'Each macro was replaced by plain text before compiling: `EOF` became `(-1)`, `BUFSIZ` became `8192`, and `INT_MAX` became `0x7fffffff` (glibc defines it through gcc\'s built-in `__INT_MAX__`). `stdout` stays `stdout`: glibc writes `#define stdout stdout` only because the C standard says it must be a macro. The real value is a variable, printed last.',
         code: `#include <stdio.h>
 #include <limits.h>
 
@@ -146,7 +153,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Add `XSTR(SEEK_END)` and `XSTR(CHAR_BIT)`.', 'Use `STR(EOF)` instead of `XSTR(EOF)`: the argument is no longer expanded first, so you get the name itself.'] },
-      { t: 'example', title: '__FILE__, __LINE__ and __func__', explain: 'The preprocessor replaces `__FILE__` with the file name (`"main.c"` here) and `__LINE__` with the line number where it appears. `__func__` is filled in by the compiler with the current function name. Because `WHERE()` is a macro, it is pasted where it is used, so each use reports its **own** line and function: 7 in `helper`, then 14 and 15 in `main`. This is how `assert` knows which line failed.',
+      { t: 'example', id: 'headers-41', title: '__FILE__, __LINE__ and __func__', explain: 'The preprocessor replaces `__FILE__` with the file name (`"main.c"` here) and `__LINE__` with the line number where it appears. `__func__` is filled in by the compiler with the current function name. Because `WHERE()` is a macro, it is pasted where it is used, so each use reports its **own** line and function: 7 in `helper`, then 14 and 15 in `main`. This is how `assert` knows which line failed.',
         code: `#include <stdio.h>
 
 #define WHERE() printf("%s:%d in %s()\\n", __FILE__, __LINE__, __func__)
@@ -165,7 +172,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Add blank lines above `main` and watch the line numbers change.', 'Write `#line 100` on its own line before the last `WHERE();`.'] },
-      { t: 'example', edge: true, title: 'A macro is pasted text, not a function', explain: 'With `n = 1 + 2`, the preprocessor pastes the text literally: `SQUARE(1 + 2)` becomes `1 + 2 * 1 + 2`, which is 1 + 2 + 2 = **5**, not 9. Brackets around each use of `x` and around the whole body fix it: `((1 + 2) * (1 + 2))` is 9. The compiler never sees `SQUARE` at all.',
+      { t: 'example', id: 'headers-42', edge: true, title: 'A macro is pasted text, not a function', explain: 'With `n = 1 + 2`, the preprocessor pastes the text literally: `SQUARE(1 + 2)` becomes `1 + 2 * 1 + 2`, which is 1 + 2 + 2 = **5**, not 9. Brackets around each use of `x` and around the whole body fix it: `((1 + 2) * (1 + 2))` is 9. The compiler never sees `SQUARE` at all.',
         code: `#include <stdio.h>
 
 #define SQUARE(x)      x * x
@@ -197,7 +204,7 @@ int main(void)
         '**Converts each argument** to the parameter type. `half(7)` with `double half(double x);` turns the `int` 7 into the `double` 7.0 before the call. On x86-64 it then goes in a floating-point register (`xmm0`) instead of an integer one (`edi`), so getting this wrong means the function reads the wrong register.',
         '**Knows the return type**, so it fetches the result from the right place (`eax` for `int`, `xmm0` for `double`) and converts it if needed.',
       ] },
-      { t: 'example', title: 'Declaration vs definition', explain: 'This one file plays both roles. The top part is what a header contains (a promise that `square` exists); the bottom part is what a `.c` file or library contains (the real code). Because the prototype comes first, `main` can call `square` before its definition.',
+      { t: 'example', id: 'headers-48', title: 'Declaration vs definition', explain: 'This one file plays both roles. The top part is what a header contains (a promise that `square` exists); the bottom part is what a `.c` file or library contains (the real code). Because the prototype comes first, `main` can call `square` before its definition.',
         code: `#include <stdio.h>
 
 /* ---- this part would normally live in mathutils.h ---- */
@@ -217,7 +224,7 @@ int square(int x)               /* definition: the actual code */
     return x * x;
 }
 `, tryThis: ['Delete the line int square(int x); and run. gcc now meets square() before it has been declared: read the warning.', 'Call square(7, 8) and read the error.', 'Change PI to 3.0 and run again: the preprocessor replaces every PI before compiling.'] },
-      { t: 'example', title: 'The prototype converts the argument', stdin: '7\n', explain: '`n` is the `int` 7. Because the prototype says `half` takes a `double`, the compiler converts 7 to 7.0 at the call, so `half` returns **3.5**. Inside `main`, `n / 2` is integer division and gives 3. Delete the prototype and gcc guesses that `half` takes and returns `int`, then stops with "conflicting types for \'half\'" when it reaches the real definition.',
+      { t: 'example', id: 'headers-49', title: 'The prototype converts the argument', stdin: '7\n', explain: '`n` is the `int` 7. Because the prototype says `half` takes a `double`, the compiler converts 7 to 7.0 at the call, so `half` returns **3.5**. Inside `main`, `n / 2` is integer division and gives 3. Delete the prototype and gcc guesses that `half` takes and returns `int`, then stops with "conflicting types for \'half\'" when it reaches the real definition.',
         code: `#include <stdio.h>
 
 double half(double x);          /* prototype: takes a double */
@@ -284,7 +291,7 @@ $ gcc calc.c -o calc -lm        # works` },
         ['[[hdr:complex-h]]', 'Complex numbers', '[[fn:complex-functions]]'],
       ] },
       { t: 'p', text: 'The other headers (`<locale.h>`, `<setjmp.h>`, `<signal.h>`, `<stdarg.h>`, `<threads.h>`, `<wchar.h>`, …) handle languages, jumps, signals, variable arguments, threads and wide characters; this course does not need them yet. Each header above has its own page in the **Header files** catalogue, and each function its own page in the **Functions** catalogue, with how it works inside.' },
-      { t: 'example', title: 'Using several headers', explain: 'Each header declares a different set of tools. `sqrt` needs `<math.h>` (and libm at link time), `toupper` needs `<ctype.h>`, `strlen` needs `<string.h>`. Type a word and a number to try them.', stdin: 'hello 144\n',
+      { t: 'example', id: 'headers-67', title: 'Using several headers', explain: 'Each header declares a different set of tools. `sqrt` needs `<math.h>` (and libm at link time), `toupper` needs `<ctype.h>`, `strlen` needs `<string.h>`. Type a word and a number to try them.', stdin: 'hello 144\n',
         code: `#include <stdio.h>
 #include <math.h>
 #include <ctype.h>
@@ -306,7 +313,7 @@ int main(void)
 
       { t: 'h', text: 'Real-world use' },
       { t: 'uses', items: [{"icon": "Cpu", "title": "Device drivers & firmware", "text": "Chip makers ship headers such as `stm32f4xx.h` that declare every register and function of a microcontroller."}, {"icon": "Database", "title": "Libraries you can reuse", "text": "SQLite, OpenSSL and zlib are used through one header each (`sqlite3.h`, `zlib.h`) plus `-lsqlite3`, `-lssl` or `-lz` at link time; you never read their source."}, {"icon": "Boxes", "title": "Large projects", "text": "The Linux kernel splits millions of lines into `.c` files that share declarations through thousands of headers, each with an include guard."}] },
-      { t: 'example', title: "Savings calculator", stdin: '10000 7 5\n', explain: "A practical program that only works because `<math.h>` declares `pow` and libm defines it. Input: deposit, yearly interest in percent, number of years.",
+      { t: 'example', id: 'headers-70', title: "Savings calculator", stdin: '10000 7 5\n', explain: "A practical program that only works because `<math.h>` declares `pow` and libm defines it. Input: deposit, yearly interest in percent, number of years.",
         code: `#include <stdio.h>
 #include <math.h>
 

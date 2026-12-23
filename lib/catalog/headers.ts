@@ -47,29 +47,31 @@ export const CATALOG: Catalog = {
               '**Prompts without `\\n`.** `printf("Age? ")` has no newline, so in line-buffered mode it waits in the buffer. glibc writes it out when the program then reads `stdin`, but the C standard does not promise that, and in fully buffered mode it does not happen. Add `fflush(stdout);` after a prompt.',
               '**`stdout` and `stderr` out of order.** `stderr` is unbuffered and `stdout` may be fully buffered, so an error message can appear before normal output that was printed earlier.',
             ] },
-            { t: 'example', title: 'Output lost in a crash', stdin: '0\n', explain: 'The output here goes to a pipe, so `stdout` is **fully buffered**. With input 0 the program prints a line, which only lands in the buffer, then `abort()` kills it with **SIGABRT** before any flush: the output panel stays **empty**. Change the input to 1: `fflush(stdout)` sends the line to the kernel first, so it survives the crash.',
+            { t: 'example', id: 'headers/stdio-h-9', title: 'Three ways to end: return, _Exit and abort', stdin: '1\n', explain: 'The output here goes to a pipe, so `stdout` is **fully buffered**: the `printf` line only reaches the buffer. What happens next depends on how the program ends (glibc on Linux): **1** returns from `main`, which calls `exit`, which flushes every stream, so the line appears. **2** calls `_Exit`, which leaves at once without flushing: the output is empty and the exit code is still 0. **3** calls `abort`, which kills the program with SIGABRT, again without flushing. To save output before such an exit, see [[fn:fflush]].',
               code: `#include <stdio.h>
 #include <stdlib.h>
 
 int main(void)
 {
-    int flush_first;
-    if (scanf("%d", &flush_first) != 1)
+    int how;
+    if (scanf("%d", &how) != 1)
         return 1;
 
-    printf("this line is in the buffer\\n");
-    if (flush_first)
-        fflush(stdout);          /* write the buffer out now */
+    printf("written by printf, ending %d\\n", how);   /* waits in the stdout buffer */
 
-    abort();                     /* crash: no flush happens */
+    if (how == 1)
+        return 0;        /* normal end: exit() flushes every stream */
+    if (how == 2)
+        _Exit(0);        /* leaves at once: no flush, no atexit handlers */
+    abort();             /* crash with SIGABRT: no flush */
 }
-`, tryThis: ['Change the input to 1.', 'Replace `abort();` with `return 0;`: a normal end always flushes.', 'Add `setvbuf(stdout, NULL, _IONBF, 0);` as the first line of `main` and use input 0.'] },
+`, tryThis: ['Change the input to 2: the line is lost and the exit code is 0.', 'Change the input to 3: the line is lost and the program stops with SIGABRT.', 'Add `setvbuf(stdout, NULL, _IONBF, 0);` as the first line of `main` and try 2 again.'] },
             { t: 'uses', items: [
               { icon: 'Terminal', title: 'Command-line tools', text: 'Unix tools like `cat`, `grep` and `sort` read `stdin` and write `stdout`, which is why you can chain them with pipes.' },
               { icon: 'FileText', title: 'Log files', text: 'Servers such as nginx write access and error logs with `fprintf`-style formatted output to files.' },
               { icon: 'Settings', title: 'Config parsers', text: 'Programs read settings files line by line with `fgets`, then pick each line apart.' },
             ] },
-            { t: 'example', title: 'Read scores and print a neat table', explain: 'The loop keeps calling `scanf` until it can no longer read a name and a number. `%-6s` left-aligns the name in 6 columns and `%3d` right-aligns the score in 3, so the table lines up: Ana 91, Ben 78, Cleo 85, then the average 84.7.',
+            { t: 'example', id: 'headers/stdio-h-11', title: 'Read scores and print a neat table', explain: 'The loop keeps calling `scanf` until it can no longer read a name and a number. `%-6s` left-aligns the name in 6 columns and `%3d` right-aligns the score in 3, so the table lines up: Ana 91, Ben 78, Cleo 85, then the average 84.7.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -91,7 +93,7 @@ int main(void)
 }
 `, stdin: 'Ana 91\nBen 78\nCleo 85\n', tryThis: ['Add another line of input, such as `Dev 100`.', 'Change `%-6s` to `%6s` and see the names move to the right.'] },
             { t: 'note', tone: 'warn', title: 'Forgetting the & in scanf', text: '`scanf` needs the **address** of each variable (`&x`, see [[memory-addresses]]), because it stores into it. Why, and what goes wrong without it, is on the [[fn:scanf]] page.' },
-            { t: 'example', edge: true, title: 'What number does printf give back?', explain: '`printf` returns how many characters it wrote (or a negative number on error). `"Hello\\n"` is 6 characters because the newline counts, `"-12345\\n"` is 7 because the minus sign counts, and printing an empty string writes 0. Most programs ignore this value, but it is handy for lining up columns.',
+            { t: 'example', id: 'headers/stdio-h-13', edge: true, title: 'What number does printf give back?', explain: '`printf` returns how many characters it wrote (or a negative number on error). `"Hello\\n"` is 6 characters because the newline counts, `"-12345\\n"` is 7 because the minus sign counts, and printing an empty string writes 0. Most programs ignore this value, but it is handy for lining up columns.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -103,7 +105,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Print `printf("%5d\\n", 7)` and its return value.', 'Use the return value to print a line of dashes as long as the text.'] },
-            { t: 'example', edge: true, title: 'scanf, then getchar: who reads the y?', explain: 'The user typed `42`, Enter, `y`. `scanf("%d")` stops right after the digits and leaves the Enter key (`\'\\n\'`, code 10) waiting in the input buffer, so `getchar` returns that newline instead of `y`. Skip leftover whitespace first, for example with `scanf(" %c", &c)` (note the space).',
+            { t: 'example', id: 'headers/stdio-h-14', edge: true, title: 'scanf, then getchar: who reads the y?', explain: 'The user typed `42`, Enter, `y`. `scanf("%d")` stops right after the digits and leaves the Enter key (`\'\\n\'`, code 10) waiting in the input buffer, so `getchar` returns that newline instead of `y`. Skip leftover whitespace first, for example with `scanf(" %c", &c)` (note the space).',
               code: `#include <stdio.h>
 
 int main(void)
@@ -158,7 +160,7 @@ int main(void)
               { icon: 'Network', title: 'Network packets', text: 'Network software copies packet headers in and out of buffers with `memcpy` and clears them with `memset`.' },
               { icon: 'ShieldCheck', title: 'Input checking', text: 'Login forms and command shells check that typed text is not too long with `strlen` before using it.' },
             ] },
-            { t: 'example', title: 'Split an email address', explain: '`strchr` returns a pointer to the `@`, or `NULL` if there is none. Subtracting the start of the string gives the position, which is also the length of the user name (5). Everything after the `@` is the domain.',
+            { t: 'example', id: 'headers/string-h-7', title: 'Split an email address', explain: '`strchr` returns a pointer to the `@`, or `NULL` if there is none. Subtracting the start of the string gives the position, which is also the length of the user name (5). Everything after the `@` is the domain.',
               code: `#include <stdio.h>
 #include <string.h>
 
@@ -187,7 +189,7 @@ int main(void)
 }
 `, tryThis: ['Change the address to one without an @.', 'Use `strstr(email, ".com")` to check the ending.'] },
             { t: 'note', tone: 'warn', title: 'Comparing strings with ==', text: '`if (a == b)` compares the **addresses** of two strings, not their letters, so two equal words can still look different. Use `strcmp(a, b) == 0`. Also make sure the destination of `strcpy` or `strcat` is big enough, including room for the `\\0`.' },
-            { t: 'example', edge: true, title: 'strncpy into a buffer that is exactly full', explain: '`strncpy` copies at most n bytes and adds a `\\0` **only if there is room**. "Hello" is exactly 5 bytes, so `small` gets no terminator at all, and printing it with plain `%s` would run past the end. When the source is short, it does the opposite and pads every remaining byte with zeros: 72 105 0 0 0 0 0 0.',
+            { t: 'example', id: 'headers/string-h-9', edge: true, title: 'strncpy into a buffer that is exactly full', explain: '`strncpy` copies at most n bytes and adds a `\\0` **only if there is room**. "Hello" is exactly 5 bytes, so `small` gets no terminator at all, and printing it with plain `%s` would run past the end. When the source is short, it does the opposite and pads every remaining byte with zeros: 72 105 0 0 0 0 0 0.',
               code: `#include <stdio.h>
 #include <string.h>
 
@@ -211,7 +213,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Make `small` 6 bytes and check for the `\\0` again.', 'Copy with `snprintf(small, sizeof small, "%s", word)` instead: it always terminates.'] },
-            { t: 'example', edge: true, title: 'Which word comes first?', explain: '`strcmp` compares character **codes** one by one. `\'Z\'` is 90 and `\'a\'` is 97, so "Zebra" sorts before "apple"; `\'1\'` is less than `\'9\'`, so "10" comes before "9". A prefix comes first because its `\\0` (0) is smaller than any letter, and comparison stops at the first `\\0`, so the hidden "xyz" is never seen. Only the **sign** of the result is promised: test `< 0` or `> 0`, never `== -1` or `== 1`.',
+            { t: 'example', id: 'headers/string-h-10', edge: true, title: 'Which word comes first?', explain: '`strcmp` compares character **codes** one by one. `\'Z\'` is 90 and `\'a\'` is 97, so "Zebra" sorts before "apple"; `\'1\'` is less than `\'9\'`, so "10" comes before "9". A prefix comes first because its `\\0` (0) is smaller than any letter, and comparison stops at the first `\\0`, so the hidden "xyz" is never seen. Only the **sign** of the result is promised: test `< 0` or `> 0`, never `== -1` or `== 1`.',
               code: `#include <stdio.h>
 #include <string.h>
 
@@ -268,7 +270,7 @@ int main(void)
               { icon: 'Terminal', title: 'Compilers and shells', text: 'Tokenizers in compilers and shells use `isspace`, `isalpha` and `isdigit` to split source code into words and numbers.' },
               { icon: 'Database', title: 'Data cleaning', text: 'Import tools uppercase country codes or strip spaces from CSV fields before saving them to a database.' },
             ] },
-            { t: 'example', title: 'Count kinds of characters, then shout', explain: 'The loop looks at each character of `Hello World 42!`. It finds 10 letters, 2 digits, 2 spaces and 1 punctuation mark, then prints the text again with every letter turned into a capital.',
+            { t: 'example', id: 'headers/ctype-h-9', title: 'Count kinds of characters, then shout', explain: 'The loop looks at each character of `Hello World 42!`. It finds 10 letters, 2 digits, 2 spaces and 1 punctuation mark, then prints the text again with every letter turned into a capital.',
               code: `#include <stdio.h>
 #include <ctype.h>
 
@@ -294,7 +296,7 @@ int main(void)
 }
 `, tryThis: ['Change `toupper` to `tolower`.', 'Count capital letters with `isupper`.'] },
             { t: 'note', tone: 'warn', title: 'Pass an unsigned char value', text: 'These functions only accept values that fit in `unsigned char` (or `EOF`). On x86-64 plain `char` is signed, so an accented letter like `é` can be negative and cause undefined behaviour. Cast first: `isalpha((unsigned char)c)`.' },
-            { t: 'example', edge: true, title: 'Is true equal to true?', explain: 'The `is...` functions promise only "non-zero for yes". On glibc `isdigit(\'7\')` returns **2048** (a bit from an internal table), so comparing it with `true` (which is 1) says "no". Write `if (isdigit(c))` or `!= 0`; `!!` squashes any non-zero value to 1.',
+            { t: 'example', id: 'headers/ctype-h-11', edge: true, title: 'Is true equal to true?', explain: 'The `is...` functions promise only "non-zero for yes". On glibc `isdigit(\'7\')` returns **2048** (a bit from an internal table), so comparing it with `true` (which is 1) says "no". Write `if (isdigit(c))` or `!= 0`; `!!` squashes any non-zero value to 1.',
               code: `#include <stdio.h>
 #include <stdbool.h>
 #include <ctype.h>
@@ -310,7 +312,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Print `isalpha(\'a\')` and `isupper(\'A\')` to see other non-1 values.', 'Print `isdigit(\'x\')`.'] },
-            { t: 'example', edge: true, title: 'The number 7 or the character 7?', explain: 'These functions take a character **code**. The `int` 7 is the code of an invisible control character (bell), so it is not a digit; the character `\'7\'` has code 55. `toupper` leaves anything that is not a lower-case letter unchanged, and `toupper(97)` gives `A` because 97 is the code of `\'a\'`.',
+            { t: 'example', id: 'headers/ctype-h-12', edge: true, title: 'The number 7 or the character 7?', explain: 'These functions take a character **code**. The `int` 7 is the code of an invisible control character (bell), so it is not a digit; the character `\'7\'` has code 55. `toupper` leaves anything that is not a lower-case letter unchanged, and `toupper(97)` gives `A` because 97 is the code of `\'a\'`.',
               code: `#include <stdio.h>
 #include <ctype.h>
 
@@ -367,7 +369,7 @@ int main(void)
               { icon: 'Banknote', title: 'Finance', text: 'Loan and savings calculators use `pow` for compound interest and `round` to show amounts to the cent.' },
               { icon: 'FlaskConical', title: 'Science and engineering', text: 'Simulation code for weather, physics and signal processing is built on `exp`, `log` and trigonometry.' },
             ] },
-            { t: 'example', title: 'Distance and compound interest', explain: '`hypot(3, 4)` gives the straight-line distance 5.00. Then `pow(1.05, years)` grows 1000 by 5% a year: after 10 years it is about 1628.89. `ceil` and `floor` round the result up and down to whole units.',
+            { t: 'example', id: 'headers/math-h-7', title: 'Distance and compound interest', explain: '`hypot(3, 4)` gives the straight-line distance 5.00. Then `pow(1.05, years)` grows 1000 by 5% a year: after 10 years it is about 1628.89. `ceil` and `floor` round the result up and down to whole units.',
               code: `#include <stdio.h>
 #include <math.h>
 
@@ -391,7 +393,7 @@ int main(void)
 }
 `, tryThis: ['Change the rate to 0.10.', 'Print `sin(acos(-1.0) / 2)`: `acos(-1.0)` is pi, so this is sin of 90 degrees.'] },
             { t: 'note', tone: 'warn', title: 'Angles are in radians', text: 'Trig functions take **radians**, not degrees: 90 degrees is `90 * acos(-1.0) / 180`, about 1.5708. `sin(90.0)` is about 0.894, not 1.' },
-            { t: 'example', edge: true, title: 'Is a number equal to itself?', explain: '`NAN` means "not a number". Every comparison with NaN is false, even `x == x`, and every calculation with it gives NaN again, so one bad value spreads silently. `isnan(x)` is the only reliable test (and `x != x` is true only for NaN).',
+            { t: 'example', id: 'headers/math-h-9', edge: true, title: 'Is a number equal to itself?', explain: '`NAN` means "not a number". Every comparison with NaN is false, even `x == x`, and every calculation with it gives NaN again, so one bad value spreads silently. `isnan(x)` is the only reliable test (and `x != x` is true only for NaN).',
               code: `#include <stdio.h>
 #include <math.h>
 
@@ -408,7 +410,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Use `x = 0.0 / zero` where `double zero = 0.0;`.', 'Print `fmax(x, 5.0)`: it ignores the NaN.'] },
-            { t: 'example', edge: true, title: 'Remainders of negative numbers', explain: 'The result of `fmod` takes the sign of the **first** number, so `fmod(-7, 3)` is -1.0, not 2.0. `fmod(-6, 3)` gives **negative zero**: it prints as `-0.0` and still compares equal to 0.0, but dividing by it gives `-inf` instead of `inf`.',
+            { t: 'example', id: 'headers/math-h-10', edge: true, title: 'Remainders of negative numbers', explain: 'The result of `fmod` takes the sign of the **first** number, so `fmod(-7, 3)` is -1.0, not 2.0. `fmod(-6, 3)` gives **negative zero**: it prints as `-0.0` and still compares equal to 0.0, but dividing by it gives `-inf` instead of `inf`.',
               code: `#include <stdio.h>
 #include <math.h>
 
@@ -438,7 +440,7 @@ int main(void)
             { t: 'p', text: '**What it provides** (C17): the macros `complex` (spelled out as the keyword `_Complex`), `I` and `CMPLX`, and about 22 operations in three versions each (`csqrt`, `csqrtf`, `csqrtl`). Like `<math.h>`, the code is in libm, so Linux needs `-lm`.' },
             { t: 'sub', text: 'The I macro and how a complex number is stored' },
             { t: 'p', text: 'A `double complex` is simply **two `double`s side by side** in memory, real part first: 16 bytes. Arithmetic on it compiles to arithmetic on both halves (for `*`, the formula (a+bi)(c+di) = (ac-bd) + (ad+bc)i). `I` is a macro for a constant with real part 0 and imaginary part 1. On glibc it is spelled `(__extension__ 1.0iF)`, a gcc literal suffix. So `3.0 + 4.0 * I` is ordinary arithmetic: `4.0 * I` is 0 + 4i, and adding 3.0 gives 3 + 4i.' },
-            { t: 'example', title: 'What I and complex really are', explain: 'The `#x` trick prints what the macros expand to on glibc: `complex` is `_Complex` and `I` is `(__extension__ 1.0iF)`. A `float complex` is 8 bytes (two 4-byte floats) and a `double complex` 16 bytes (two doubles). `I * I` is -1 + 0i.',
+            { t: 'example', id: 'headers/complex-h-5', title: 'What I and complex really are', explain: 'The `#x` trick prints what the macros expand to on glibc: `complex` is `_Complex` and `I` is `(__extension__ 1.0iF)`. A `float complex` is 8 bytes (two 4-byte floats) and a `double complex` 16 bytes (two doubles). `I * I` is -1 + 0i.',
               code: `#include <stdio.h>
 #include <complex.h>
 
@@ -472,7 +474,7 @@ int main(void)
               { icon: 'Music', title: 'Audio analysis', text: 'Equalizers and spectrum analyzers turn sound into complex frequency values and read their size with `cabs`.' },
               { icon: 'Cpu', title: 'Electrical engineering', text: 'Circuit simulators describe AC voltage and impedance as complex numbers.' },
             ] },
-            { t: 'example', title: 'Solve x² + 2x + 5 = 0', explain: 'The discriminant `b*b - 4*a*c` is -16, so the roots are not real numbers. `csqrt(-16)` gives `4i`, and the two roots come out as -1 + 2i and -1 - 2i. `cabs` shows each root has size about 2.236 (the square root of 5).',
+            { t: 'example', id: 'headers/complex-h-8', title: 'Solve x² + 2x + 5 = 0', explain: 'The discriminant `b*b - 4*a*c` is -16, so the roots are not real numbers. `csqrt(-16)` gives `4i`, and the two roots come out as -1 + 2i and -1 - 2i. `cabs` shows each root has size about 2.236 (the square root of 5).',
               code: `#include <stdio.h>
 #include <complex.h>
 
@@ -495,7 +497,7 @@ int main(void)
 }
 `, tryThis: ['Change `c` to 1.0 so the roots become real.', 'Print `carg(x1)` to see the angle.'] },
             { t: 'note', tone: 'warn', title: 'printf has no complex format', text: 'There is no `printf` format for a complex number. Print the two parts separately with `creal(z)` and `cimag(z)`, as in the example.' },
-            { t: 'example', edge: true, title: 'Two square roots of -4', explain: 'Plain `sqrt` cannot handle a negative and returns NaN (glibc prints it as `-nan`). `csqrt` gives 2i, but the **sign of the zero** imaginary part decides which side of the cut you are on: -4 + 0i gives +2i, while -4 - 0i gives -2i, even though `==` says the two inputs are equal. `CMPLX` builds the number with exactly the zero you ask for.',
+            { t: 'example', id: 'headers/complex-h-10', edge: true, title: 'Two square roots of -4', explain: 'Plain `sqrt` cannot handle a negative and returns NaN (glibc prints it as `-nan`). `csqrt` gives 2i, but the **sign of the zero** imaginary part decides which side of the cut you are on: -4 + 0i gives +2i, while -4 - 0i gives -2i, even though `==` says the two inputs are equal. `CMPLX` builds the number with exactly the zero you ask for.',
               code: `#include <stdio.h>
 #include <math.h>
 #include <complex.h>
@@ -515,7 +517,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Try `clog` on the same two inputs and compare the imaginary parts.', 'Change -4.0 to 4.0.'] },
-            { t: 'example', edge: true, title: 'Where did the i go?', explain: 'Assigning a complex number to a plain `double` keeps only the real part, silently: no error and no warning with `-Wall -Wextra`. So `d` is 3.0, and `z == 3.0` is false because the 4i part is still in `z`. Use `cabs(z)` if you wanted the size (5.0).',
+            { t: 'example', id: 'headers/complex-h-11', edge: true, title: 'Where did the i go?', explain: 'Assigning a complex number to a plain `double` keeps only the real part, silently: no error and no warning with `-Wall -Wextra`. So `d` is 3.0, and `z == 3.0` is false because the 4i part is still in `z`. Use `cabs(z)` if you wanted the size (5.0).',
               code: `#include <stdio.h>
 #include <complex.h>
 
@@ -573,7 +575,7 @@ int main(void)
               { icon: 'ToggleRight', title: 'Feature flags', text: 'Programs keep settings such as `bool verbose` or `bool dark_mode` that are simply on or off.' },
               { icon: 'TrafficCone', title: 'Embedded controllers', text: 'Firmware for traffic lights and machines tracks states like `bool door_open` or `bool alarm_active`.' },
             ] },
-            { t: 'example', title: 'A function that answers yes or no', explain: '`is_prime` returns a `bool`, which makes its purpose obvious. The loop prints the primes up to 20: 2 3 5 7 11 13 17 19. Printing a `bool` with `%d` shows 1 or 0, and `_Bool` stores 1 for any non-zero value such as 42.',
+            { t: 'example', id: 'headers/stdbool-h-7', title: 'A function that answers yes or no', explain: '`is_prime` returns a `bool`, which makes its purpose obvious. The loop prints the primes up to 20: 2 3 5 7 11 13 17 19. Printing a `bool` with `%d` shows 1 or 0, and `_Bool` stores 1 for any non-zero value such as 42.',
               code: `#include <stdio.h>
 #include <stdbool.h>
 
@@ -602,7 +604,7 @@ int main(void)
 }
 `, tryThis: ['Change the limit to 50.', 'Write `bool is_even(int n)` and use it.'] },
             { t: 'note', tone: 'warn', title: 'No %b for bool', text: '`printf` has no format just for `bool` in C17. Use `%d` to print 1 or 0, or `b ? "true" : "false"` to print words.' },
-            { t: 'example', edge: true, title: 'Half a truth', explain: 'Converting to `bool` asks only "is it non-zero?", so 0.5 and 256 both become 1. Converting to other types cuts the value instead: 0.5 becomes `int` 0, and 256 wraps to 0 in an `unsigned char`. A flag kept in a small integer type can quietly turn false.',
+            { t: 'example', id: 'headers/stdbool-h-9', edge: true, title: 'Half a truth', explain: 'Converting to `bool` asks only "is it non-zero?", so 0.5 and 256 both become 1. Converting to other types cuts the value instead: 0.5 becomes `int` 0, and 256 wraps to 0 in an `unsigned char`. A flag kept in a small integer type can quietly turn false.',
               code: `#include <stdio.h>
 #include <stdbool.h>
 
@@ -621,7 +623,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Try `half = 0.0001`.', 'Try `big = -1`.'] },
-            { t: 'example', edge: true, title: 'Doing sums with true', explain: '`true` is just the `int` 1, so `true + true` is 2 and `sizeof(true)` is 4 (an `int`), while a `bool` variable is 1 byte. A `bool` can never hold 2: after `b = b + 1` it is still 1. And `b - 1` on false is -1, which is non-zero, so storing it gives 1 (true). (gcc even warns if you write `b++` or `b--` on a `bool`.)',
+            { t: 'example', id: 'headers/stdbool-h-10', edge: true, title: 'Doing sums with true', explain: '`true` is just the `int` 1, so `true + true` is 2 and `sizeof(true)` is 4 (an `int`), while a `bool` variable is 1 byte. A `bool` can never hold 2: after `b = b + 1` it is still 1. And `b - 1` on false is -1, which is non-zero, so storing it gives 1 (true). (gcc even warns if you write `b++` or `b--` on a `bool`.)',
               code: `#include <stdio.h>
 #include <stdbool.h>
 
@@ -677,7 +679,7 @@ typedef __int64_t int64_t;
               { icon: 'Network', title: 'Network protocols', text: 'IP and TCP headers have fields of exact sizes, like a 16-bit port number, so network code uses `uint16_t` and `uint32_t`.' },
               { icon: 'Cpu', title: 'Microcontrollers', text: 'Arduino and other embedded code uses `uint8_t` and `uint16_t` to match hardware registers exactly.' },
             ] },
-            { t: 'example', title: 'Exact sizes and wrap-around', explain: 'The sizes are the same on every machine: 1, 2, 4 and 8 bytes. A `uint8_t` holds 0 to 255, so adding 10 to 250 wraps around to 4. The colour `#FF8800` is split into three bytes: 255, 136 and 0.',
+            { t: 'example', id: 'headers/stdint-h-9', title: 'Exact sizes and wrap-around', explain: 'The sizes are the same on every machine: 1, 2, 4 and 8 bytes. A `uint8_t` holds 0 to 255, so adding 10 to 250 wraps around to 4. The colour `#FF8800` is split into three bytes: 255, 136 and 0.',
               code: `#include <stdio.h>
 #include <stdint.h>
 
@@ -701,7 +703,7 @@ int main(void)
 }
 `, tryThis: ['Change `level` to start at 255 and add 1.', 'Try another colour such as `0x3366CC`.'] },
             { t: 'note', tone: 'warn', title: 'Printing the big ones', text: 'Small types like `uint8_t` are promoted to `int`, so `%d` works. For `int64_t` or `uint32_t` the right `printf` format depends on the platform; use the `PRId64` / `PRIu32` macros from `<inttypes.h>`.' },
-            { t: 'example', edge: true, title: 'Adding two bytes', explain: 'Before arithmetic, any type smaller than `int` (like `uint8_t`) is **promoted** to `int`. So `a + b` is the `int` 300 (4 bytes), not a wrapped byte; it only becomes 44 when stored back in a `uint8_t`. For the same reason `zero - 1` is the `int` -1, which really is less than 0.',
+            { t: 'example', id: 'headers/stdint-h-11', edge: true, title: 'Adding two bytes', explain: 'Before arithmetic, any type smaller than `int` (like `uint8_t`) is **promoted** to `int`. So `a + b` is the `int` 300 (4 bytes), not a wrapped byte; it only becomes 44 when stored back in a `uint8_t`. For the same reason `zero - 1` is the `int` -1, which really is less than 0.',
               code: `#include <stdio.h>
 #include <stdint.h>
 
@@ -719,7 +721,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Change `uint8_t` to `uint32_t` everywhere and run again.', 'Print `sizeof(a)` next to `sizeof(a + b)`.'] },
-            { t: 'example', edge: true, title: 'Two unsigned numbers, one signed overflow', explain: '`uint16_t` is promoted to (signed) `int` before multiplying, as `sizeof(a * a)` = 4 shows. 65535 * 65535 = 4294836225, which is bigger than `INT32_MAX`, so plain `a * a` is a **signed overflow**: undefined behaviour, even though both operands are unsigned. Casting one operand to `uint32_t` keeps the maths unsigned and safe.',
+            { t: 'example', id: 'headers/stdint-h-12', edge: true, title: 'Two unsigned numbers, one signed overflow', explain: '`uint16_t` is promoted to (signed) `int` before multiplying, as `sizeof(a * a)` = 4 shows. 65535 * 65535 = 4294836225, which is bigger than `INT32_MAX`, so plain `a * a` is a **signed overflow**: undefined behaviour, even though both operands are unsigned. Casting one operand to `uint32_t` keeps the maths unsigned and safe.',
               code: `#include <stdio.h>
 #include <stdint.h>
 
@@ -766,7 +768,7 @@ int main(void)
               { icon: 'Database', title: 'Databases', text: 'Database engines such as SQLite print 64-bit row IDs and file offsets, which must format correctly on every platform.' },
               { icon: 'Server', title: 'Cross-platform servers', text: 'Code that builds on Linux, macOS and Windows uses `PRIu64` for byte counters so logs never show garbage.' },
             ] },
-            { t: 'example', title: 'Read and print 64-bit values portably', explain: 'The program reads a file size in bytes with `SCNu64`. It prints it back with `PRIu64`, works out the size in mebibytes, and shows a 32-bit value in hex with `PRIx32`. The same code would work unchanged on Windows.',
+            { t: 'example', id: 'headers/inttypes-h-8', title: 'Read and print 64-bit values portably', explain: 'The program reads a file size in bytes with `SCNu64`. It prints it back with `PRIu64`, works out the size in mebibytes, and shows a 32-bit value in hex with `PRIx32`. The same code would work unchanged on Windows.',
               code: `#include <stdio.h>
 #include <inttypes.h>
 
@@ -789,7 +791,7 @@ int main(void)
 }
 `, stdin: '5368709120\n', tryThis: ['Change the input to `1048576`.', 'Swap `PRIX32` for `PRIx32` to get small hex letters.'] },
             { t: 'note', tone: 'warn', title: 'The % stays outside the macro', text: 'The macro holds only the letters, not the `%`. Write `"%" PRId64`, not `PRId64` on its own and not `"%PRId64"` (inside quotes the name is just text).' },
-            { t: 'example', edge: true, title: 'What is inside PRId64?', explain: 'The macros are plain string pieces. On x86-64 Linux `PRId64` is `"ld"` and `PRIx8` is just `"x"`, because `printf` receives small types promoted to `int`. But `SCNu8` is `"hhu"`: `scanf` writes through a pointer, so it must know the target is 1 byte. Using `%u` to read a `uint8_t` would overwrite 3 bytes next to it.',
+            { t: 'example', id: 'headers/inttypes-h-10', edge: true, title: 'What is inside PRId64?', explain: 'The macros are plain string pieces. On x86-64 Linux `PRId64` is `"ld"` and `PRIx8` is just `"x"`, because `printf` receives small types promoted to `int`. But `SCNu8` is `"hhu"`: `scanf` writes through a pointer, so it must know the target is 1 byte. Using `%u` to read a `uint8_t` would overwrite 3 bytes next to it.',
               code: `#include <stdio.h>
 #include <inttypes.h>
 
@@ -803,7 +805,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Print `SCNd16` and `PRId16`.', 'Print `PRIdMAX` and `PRIuPTR`.'] },
-            { t: 'example', edge: true, title: 'Reading -1 into an unsigned number', explain: 'Unsigned conversions (`%u`, `SCNu32`, `strtoumax`) happily accept a minus sign: they read 1, then negate it in unsigned arithmetic, which wraps to the largest value. So `-1` becomes 4294967295 and 18446744073709551615 with no error. If negatives are not allowed, check for a `-` yourself or read into a signed type first.',
+            { t: 'example', id: 'headers/inttypes-h-11', edge: true, title: 'Reading -1 into an unsigned number', explain: 'Unsigned conversions (`%u`, `SCNu32`, `strtoumax`) happily accept a minus sign: they read 1, then negate it in unsigned arithmetic, which wraps to the largest value. So `-1` becomes 4294967295 and 18446744073709551615 with no error. If negatives are not allowed, check for a `-` yourself or read into a signed type first.',
               code: `#include <stdio.h>
 #include <inttypes.h>
 
@@ -851,7 +853,7 @@ int main(void)
               { icon: 'ShieldCheck', title: 'Security checks', text: 'Browsers and operating systems check sizes against `INT_MAX` before adding them, because integer overflow is a classic source of security holes.' },
               { icon: 'ListOrdered', title: 'Finding a minimum', text: 'Code that searches for the smallest value often starts with `int best = INT_MAX;` so any real value is smaller.' },
             ] },
-            { t: 'example', title: 'Ranges and a safe add', explain: 'The program prints the ranges of a few types on this machine. `safe_add` checks against `INT_MAX` and `INT_MIN` before adding, so `2000000000 + 2000000000` is refused instead of silently overflowing, while `100 + 23` works.',
+            { t: 'example', id: 'headers/limits-h-8', title: 'Ranges and a safe add', explain: 'The program prints the ranges of a few types on this machine. `safe_add` checks against `INT_MAX` and `INT_MIN` before adding, so `2000000000 + 2000000000` is refused instead of silently overflowing, while `100 + 23` works.',
               code: `#include <stdio.h>
 #include <stdbool.h>
 #include <limits.h>
@@ -880,7 +882,7 @@ int main(void)
 }
 `, tryThis: ['Print `SHRT_MIN` and `SHRT_MAX`.', 'Try `safe_add(-2000000000, -2000000000, &sum)`.'] },
             { t: 'note', tone: 'warn', title: 'INT_MAX + 1 is not INT_MIN', text: 'Overflowing a **signed** integer is undefined behaviour ([[signed-overflow]]). Test with the limits first, as `safe_add` does. Unsigned types wrap around instead ([[unsigned-wraparound]]).' },
-            { t: 'example', edge: true, title: 'How big is the smallest int?', explain: 'C has no negative literals: `-2147483648` is the minus operator applied to `2147483648`, which is too big for `int` and so becomes a `long` (8 bytes on x86-64). That is why `<limits.h>` defines `INT_MIN` as `(-INT_MAX - 1)`, which stays a 4-byte `int`.',
+            { t: 'example', id: 'headers/limits-h-10', edge: true, title: 'How big is the smallest int?', explain: 'C has no negative literals: `-2147483648` is the minus operator applied to `2147483648`, which is too big for `int` and so becomes a `long` (8 bytes on x86-64). That is why `<limits.h>` defines `INT_MIN` as `(-INT_MAX - 1)`, which stays a 4-byte `int`.',
               code: `#include <stdio.h>
 #include <limits.h>
 
@@ -894,7 +896,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Print `sizeof(4294967295u)` and `sizeof(4294967296u)`.', 'Print `sizeof(-1)`.'] },
-            { t: 'example', edge: true, title: 'Storing a big product in long long', explain: '100000 * 100000 is 10000000000, far above `INT_MAX`. Writing `long long area = width * height;` does not help: the multiplication happens in `int` **first**, which is a signed overflow (undefined behaviour), and only then is the result widened. Cast one operand, as in `(long long)width * height`, or check against `INT_MAX / height` before multiplying.',
+            { t: 'example', id: 'headers/limits-h-11', edge: true, title: 'Storing a big product in long long', explain: '100000 * 100000 is 10000000000, far above `INT_MAX`. Writing `long long area = width * height;` does not help: the multiplication happens in `int` **first**, which is a signed overflow (undefined behaviour), and only then is the result widened. Cast one operand, as in `(long long)width * height`, or check against `INT_MAX / height` before multiplying.',
               code: `#include <stdio.h>
 #include <limits.h>
 
@@ -938,7 +940,7 @@ int main(void)
               { icon: 'FlaskConical', title: 'Scientific code', text: 'Numerical libraries pick stopping tolerances from `DBL_EPSILON` so iterations stop when no more precision is possible.' },
               { icon: 'Gamepad2', title: 'Physics engines', text: 'Game physics compares positions with a small tolerance instead of `==`, because tiny rounding errors build up every frame.' },
             ] },
-            { t: 'example', title: 'Why 0.1 + 0.2 is not 0.3', explain: 'The ranges show `float` keeps 6 digits and `double` 15. Printed with 17 digits, `0.1 + 0.2` is 0.30000000000000004, so `==` says "not equal". Comparing the difference with a tolerance based on `DBL_EPSILON` says they are close enough.',
+            { t: 'example', id: 'headers/float-h-7', title: 'Why 0.1 + 0.2 is not 0.3', explain: 'The ranges show `float` keeps 6 digits and `double` 15. Printed with 17 digits, `0.1 + 0.2` is 0.30000000000000004, so `==` says "not equal". Comparing the difference with a tolerance based on `DBL_EPSILON` says they are close enough.',
               code: `#include <stdio.h>
 #include <float.h>
 #include <math.h>
@@ -960,7 +962,7 @@ int main(void)
 }
 `, tryThis: ['Change `%.17f` to `%.2f` and see the error disappear from view.', 'Try the same with `float` and `FLT_EPSILON`.'] },
             { t: 'note', tone: 'warn', title: 'Never compare decimals with ==', text: 'Compare with a tolerance instead ([[float-comparison]]). For large numbers scale the tolerance by their size, because `DBL_EPSILON` only describes the gap near 1.0.' },
-            { t: 'example', edge: true, title: 'Adding 1 that does nothing', explain: 'A `float` has 24 bits of mantissa (`FLT_MANT_DIG`). At 16777216 (2 to the 24) the gap between neighbouring floats is already 2, so `big + 1` rounds straight back to `big`, and the `int` 16777217 cannot be stored exactly. `FLT_EPSILON` is the gap only near 1.0; the gap grows with the size of the number.',
+            { t: 'example', id: 'headers/float-h-9', edge: true, title: 'Adding 1 that does nothing', explain: 'A `float` has 24 bits of mantissa (`FLT_MANT_DIG`). At 16777216 (2 to the 24) the gap between neighbouring floats is already 2, so `big + 1` rounds straight back to `big`, and the `int` 16777217 cannot be stored exactly. `FLT_EPSILON` is the gap only near 1.0; the gap grows with the size of the number.',
               code: `#include <stdio.h>
 #include <float.h>
 
@@ -980,7 +982,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Change `float` to `double`: the gap at this size is tiny.', 'Add 2.0f instead of 1.0f.'] },
-            { t: 'example', edge: true, title: 'Starting a maximum search at DBL_MIN', explain: '`DBL_MIN` is the smallest **positive** normal double (about 2.2e-308), not the most negative one. Starting a "highest value" search there means all-negative data never wins, so the answer is 2.22507e-308 instead of -2. Start from `-DBL_MAX` (or the first element). Even smaller positives exist below `DBL_MIN`: they are called subnormals.',
+            { t: 'example', id: 'headers/float-h-10', edge: true, title: 'Starting a maximum search at DBL_MIN', explain: '`DBL_MIN` is the smallest **positive** normal double (about 2.2e-308), not the most negative one. Starting a "highest value" search there means all-negative data never wins, so the answer is 2.22507e-308 instead of -2. Start from `-DBL_MAX` (or the first element). Even smaller positives exist below `DBL_MIN`: they are called subnormals.',
               code: `#include <stdio.h>
 #include <float.h>
 
@@ -1030,7 +1032,7 @@ typedef __PTRDIFF_TYPE__ ptrdiff_t;    /* long on x86-64 Linux */
               { icon: 'Boxes', title: 'Linux kernel lists', text: 'The Linux kernel `container_of` macro uses `offsetof` to get from a list node back to the struct that holds it.' },
               { icon: 'FileImage', title: 'Binary file formats', text: 'Code that reads file headers checks member positions with `offsetof` to be sure a struct matches the file layout.' },
             ] },
-            { t: 'example', title: 'Sizes, offsets and pointer distance', explain: 'The struct has a 1-byte `char`, then 3 bytes of padding so the `int` starts at offset 4, then a `double` at offset 8, giving 16 bytes total. Subtracting two pointers into the array gives a `ptrdiff_t` of 3 elements.',
+            { t: 'example', id: 'headers/stddef-h-8', title: 'Sizes, offsets and pointer distance', explain: 'The struct has a 1-byte `char`, then 3 bytes of padding so the `int` starts at offset 4, then a `double` at offset 8, giving 16 bytes total. Subtracting two pointers into the array gives a `ptrdiff_t` of 3 elements.',
               code: `#include <stdio.h>
 #include <stddef.h>
 
@@ -1061,7 +1063,7 @@ int main(void)
 }
 `, tryThis: ['Move `char tag` to the end of the struct and compare the size.', 'Compute `first - fourth` and see a negative `ptrdiff_t`.'] },
             { t: 'note', tone: 'warn', title: 'size_t never goes below zero', text: '`size_t` is unsigned. A loop like `for (size_t i = n - 1; i >= 0; i--)` never ends, because `i >= 0` is always true; when `i` is 0, `i--` wraps to a huge number. Print `size_t` with `%zu`, not `%d`.' },
-            { t: 'example', edge: true, title: 'Is cat longer than giraffe?', explain: '`strlen` returns `size_t`, which is unsigned, so 3 - 7 cannot be -4: it wraps to 18446744073709551612. That huge number is greater than 0, so the "longer" test passes. Compare the lengths directly (`a > b`) or convert to the signed `ptrdiff_t` before subtracting.',
+            { t: 'example', id: 'headers/stddef-h-10', edge: true, title: 'Is cat longer than giraffe?', explain: '`strlen` returns `size_t`, which is unsigned, so 3 - 7 cannot be -4: it wraps to 18446744073709551612. That huge number is greater than 0, so the "longer" test passes. Compare the lengths directly (`a > b`) or convert to the signed `ptrdiff_t` before subtracting.',
               code: `#include <stdio.h>
 #include <stddef.h>
 #include <string.h>
@@ -1082,7 +1084,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Change the test to `strlen(cat) > strlen(giraffe)`.', 'Print `diff + 5`.'] },
-            { t: 'example', edge: true, title: 'Distance in what units?', explain: 'Subtracting two pointers gives a `ptrdiff_t` counted in **elements**, not bytes: `&prices[4] - &prices[0]` is 4. Cast both to `char *` and the same distance is 32 bytes, because each `double` is 8 bytes. Likewise `first + 1` moves forward 8 bytes, one whole element.',
+            { t: 'example', id: 'headers/stddef-h-11', edge: true, title: 'Distance in what units?', explain: 'Subtracting two pointers gives a `ptrdiff_t` counted in **elements**, not bytes: `&prices[4] - &prices[0]` is 4. Cast both to `char *` and the same distance is 32 bytes, because each `double` is 8 bytes. Likewise `first + 1` moves forward 8 bytes, one whole element.',
               code: `#include <stdio.h>
 #include <stddef.h>
 
@@ -1137,7 +1139,7 @@ int main(void)
               { icon: 'ListOrdered', title: 'Sorting results', text: 'Tools such as `ls` and `sort` order file names and lines with `qsort`-style sorting.' },
               { icon: 'Terminal', title: 'Reading arguments', text: 'Command-line programs turn arguments like `-n 20` into numbers with `strtol` and signal failure with `exit(EXIT_FAILURE)`.' },
             ] },
-            { t: 'example', title: 'Turn arguments into numbers and sort them', explain: 'The numbers come in as text in `argv`. `strtol` turns each one into a number, `malloc` makes an array just the right size, `qsort` sorts it, and `free` gives the memory back. The output is the sorted list: -3 4 8 15 42.',
+            { t: 'example', id: 'headers/stdlib-h-5', title: 'Turn arguments into numbers and sort them', explain: 'The numbers come in as text in `argv`. `strtol` turns each one into a number, `malloc` makes an array just the right size, `qsort` sorts it, and `free` gives the memory back. The output is the sorted list: -3 4 8 15 42.',
               code: `#include <stdio.h>
 #include <stdlib.h>
 
@@ -1175,7 +1177,7 @@ int main(int argc, char *argv[])
 }
 `, args: '42 8 -3 15 4', tryThis: ['Swap `x` and `y` in `compare_ints` to sort largest first.', 'Add more numbers to the arguments.'] },
             { t: 'note', tone: 'warn', title: 'Every malloc needs a free', text: 'Memory from `malloc` stays taken until you call `free`; check that `malloc` did not return `NULL`. Leaks, double frees and use-after-free are explained on [[fn:malloc-free]].' },
-            { t: 'example', edge: true, title: 'atoi("abc") and atoi("0")', explain: '`atoi` returns 0 both for the real number "0" and for text with no number at all, and it ignores junk after the digits. `strtol` with an end pointer tells the cases apart: if `end` did not move there was no number, and if `*end` is not `\\0` there was extra text. Leading spaces are skipped by both.',
+            { t: 'example', id: 'headers/stdlib-h-7', edge: true, title: 'atoi("abc") and atoi("0")', explain: '`atoi` returns 0 both for the real number "0" and for text with no number at all, and it ignores junk after the digits. `strtol` with an end pointer tells the cases apart: if `end` did not move there was no number, and if `*end` is not `\\0` there was extra text. Leading spaces are skipped by both.',
               code: `#include <stdio.h>
 #include <stdlib.h>
 
@@ -1200,7 +1202,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Add `show("0x1A")` and then change the base to 16.', 'Add `show("")`.'] },
-            { t: 'example', edge: true, title: 'The number abs cannot make positive', explain: 'The positive version of `INT_MIN` (-2147483648) would be 2147483648, one more than `INT_MAX`, so it does not fit in an `int`: `abs(INT_MIN)` is undefined behaviour, and on gcc x86-64 it usually just returns -2147483648, still negative. Check for `INT_MIN` first, or widen to `long long` and use `llabs`.',
+            { t: 'example', id: 'headers/stdlib-h-8', edge: true, title: 'The number abs cannot make positive', explain: 'The positive version of `INT_MIN` (-2147483648) would be 2147483648, one more than `INT_MAX`, so it does not fit in an `int`: `abs(INT_MIN)` is undefined behaviour, and on gcc x86-64 it usually just returns -2147483648, still negative. Check for `INT_MIN` first, or widen to `long long` and use `llabs`.',
               code: `#include <stdio.h>
 #include <stdlib.h>
 #include <limits.h>
@@ -1239,7 +1241,7 @@ int main(void)
               '`mktime` does the reverse, from fields to seconds, which is why it can repair out-of-range dates (edge case below).',
               '`clock()` is different: processor time used by *this* program, in units of `CLOCKS_PER_SEC`, not the time on the wall.',
             ] },
-            { t: 'example', title: 'Seconds since 1970', stdin: '1700000000\n', explain: 'Type any number of seconds. `gmtime` converts it to a UTC date with no time zone involved, so the output is the same on every machine: 1700000000 is Tuesday 14 November 2023, 22:13:20. Dividing by 86400 gives whole days since the epoch.',
+            { t: 'example', id: 'headers/time-h-6', title: 'Seconds since 1970', stdin: '1700000000\n', explain: 'Type any number of seconds. `gmtime` converts it to a UTC date with no time zone involved, so the output is the same on every machine: 1700000000 is Tuesday 14 November 2023, 22:13:20. Dividing by 86400 gives whole days since the epoch.',
               code: `#include <stdio.h>
 #include <time.h>
 
@@ -1273,7 +1275,7 @@ int main(void)
               { icon: 'CalendarX', title: 'Expiry dates', text: 'Licence checks, TLS certificate tools and backups compute "30 days from now" by adjusting a `struct tm` and calling `mktime`.' },
               { icon: 'Clock', title: 'Benchmarks', text: 'Developers time how long a function takes with `clock()` before and after it runs.' },
             ] },
-            { t: 'example', title: 'The date 100 days later', explain: 'The date is fixed at 1 March 2025 so the output is always the same. Adding 100 to `tm_mday` gives a day number that is too big; `mktime` normalizes it into a real date, 9 June 2025, and fills in the weekday. `strftime` then formats both dates.',
+            { t: 'example', id: 'headers/time-h-9', title: 'The date 100 days later', explain: 'The date is fixed at 1 March 2025 so the output is always the same. Adding 100 to `tm_mday` gives a day number that is too big; `mktime` normalizes it into a real date, 9 June 2025, and fills in the weekday. `strftime` then formats both dates.',
               code: `#include <stdio.h>
 #include <time.h>
 
@@ -1302,7 +1304,7 @@ int main(void)
 }
 `, tryThis: ['Change 100 to 365.', 'Use the format `"%d/%m/%y"`.'] },
             { t: 'note', tone: 'warn', title: 'Year and month offsets', text: '`tm_year` counts from **1900** and `tm_mon` from **0** (January is 0). Forgetting this gives dates like the year 3925 or the wrong month. `tm_mday` is the exception: it starts at 1.' },
-            { t: 'example', edge: true, title: '30 February, day 0 and month 13', explain: '`mktime` never rejects a date: it **normalizes** out-of-range fields. 30 February 2025 rolls over to 2 March (2024 is a leap year, so there it is 1 March). Day 0 means "the day before the 1st", so 0 March 2024 is 29 February, and month 13 of 2025 is January 2026. To validate user input, compare the fields after `mktime` with what was typed.',
+            { t: 'example', id: 'headers/time-h-11', edge: true, title: '30 February, day 0 and month 13', explain: '`mktime` never rejects a date: it **normalizes** out-of-range fields. 30 February 2025 rolls over to 2 March (2024 is a leap year, so there it is 1 March). Day 0 means "the day before the 1st", so 0 March 2024 is 29 February, and month 13 of 2025 is January 2026. To validate user input, compare the fields after `mktime` with what was typed.',
               code: `#include <stdio.h>
 #include <time.h>
 
@@ -1330,7 +1332,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Try `show(2025, 1, -1)`.', 'Try `show(2100, 2, 29)`: 2100 is not a leap year.'] },
-            { t: 'example', edge: true, title: 'The last second of 32-bit time', explain: 'A 32-bit signed seconds counter tops out at `INT32_MAX`, which is 19 January 2038 03:14:07 UTC. One second later it would wrap to `INT32_MIN`, which is back in December 1901. On 64-bit Linux `time_t` is 8 bytes, so `last + 1` simply moves on to 03:14:08; old 32-bit systems and file formats still face the "Year 2038 problem".',
+            { t: 'example', id: 'headers/time-h-12', edge: true, title: 'The last second of 32-bit time', explain: 'A 32-bit signed seconds counter tops out at `INT32_MAX`, which is 19 January 2038 03:14:07 UTC. One second later it would wrap to `INT32_MIN`, which is back in December 1901. On 64-bit Linux `time_t` is 8 bytes, so `last + 1` simply moves on to 03:14:08; old 32-bit systems and file formats still face the "Year 2038 problem".',
               code: `#include <stdio.h>
 #include <stdint.h>
 #include <time.h>
@@ -1387,7 +1389,7 @@ int main(void)
               { icon: 'TriangleAlert', title: 'Clear error messages', text: 'Tools like `cp` and `ls` print messages such as "No such file or directory" by passing `errno` to `strerror`.' },
               { icon: 'Server', title: 'Servers that retry', text: 'Network servers check `errno` for codes like `EAGAIN` or `EINTR` to decide whether to retry an operation or give up.' },
             ] },
-            { t: 'example', title: 'Catch a number that is too big', explain: '`strtol` can only return values that fit in a `long`. For `"123"` it succeeds and `errno` stays 0. For the 30-digit number it returns `LONG_MAX` and sets `errno` to `ERANGE`, which `strerror` turns into "Numerical result out of range".',
+            { t: 'example', id: 'headers/errno-h-9', title: 'Catch a number that is too big', explain: '`strtol` can only return values that fit in a `long`. For `"123"` it succeeds and `errno` stays 0. For the 30-digit number it returns `LONG_MAX` and sets `errno` to `ERANGE`, which `strerror` turns into "Numerical result out of range".',
               code: `#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1413,7 +1415,7 @@ int main(void)
 }
 `, tryThis: ['Try a big negative number.', 'Print `strerror(EDOM)` to see another message.'] },
             { t: 'note', tone: 'warn', title: 'Set errno to 0 first', text: 'Successful calls do not reset `errno`, so an old error can still be sitting there. Set `errno = 0` just before the call, and only look at `errno` when the function signals failure (or when, like `strtol`, it cannot signal it any other way).' },
-            { t: 'example', edge: true, title: 'Does a successful call clear errno?', explain: 'No. The first `strtol` overflows and sets `errno` to `ERANGE`. The second call succeeds with 5, but `errno` still says "out of range", because successful calls never reset it. That is why you set `errno = 0` before each call. The values are copied straight away because even `printf` is allowed to change `errno`.',
+            { t: 'example', id: 'headers/errno-h-11', edge: true, title: 'Does a successful call clear errno?', explain: 'No. The first `strtol` overflows and sets `errno` to `ERANGE`. The second call succeeds with 5, but `errno` still says "out of range", because successful calls never reset it. That is why you set `errno = 0` before each call. The values are copied straight away because even `printf` is allowed to change `errno`.',
               code: `#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1433,7 +1435,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Add `errno = 0;` before the second `strtol`.', 'Print `strerror(0)`.'] },
-            { t: 'example', edge: true, title: 'Maths errors with no error return', explain: '`sqrt(-1)` and `log(0)` cannot return -1 or NULL to signal failure, so they return special values (`-nan` and `-inf` on glibc) and set `errno`: `EDOM` (33) for an input outside the allowed domain, `ERANGE` (34) when the result is too big to represent. `volatile` stops the compiler from working the answers out at compile time, which would skip setting `errno`.',
+            { t: 'example', id: 'headers/errno-h-12', edge: true, title: 'Maths errors with no error return', explain: '`sqrt(-1)` and `log(0)` cannot return -1 or NULL to signal failure, so they return special values (`-nan` and `-inf` on glibc) and set `errno`: `EDOM` (33) for an input outside the allowed domain, `ERANGE` (34) when the result is too big to represent. `volatile` stops the compiler from working the answers out at compile time, which would skip setting `errno`.',
               code: `#include <stdio.h>
 #include <string.h>
 #include <errno.h>
@@ -1488,7 +1490,7 @@ int main(void)
               { icon: 'ShieldCheck', title: 'SQLite', text: 'SQLite contains thousands of `assert` checks that run in its test builds to prove internal rules always hold.' },
               { icon: 'GraduationCap', title: 'Quick tests', text: 'Small test programs check each function with lines like `assert(add(2, 2) == 4);` before any test framework is needed.' },
             ] },
-            { t: 'example', title: 'Check your own assumptions', explain: '`static_assert` is checked by the compiler, so it costs nothing at run time. Each `assert` inside `average` and `main` is true, so the program runs normally and prints 4.0. Follow the first *Try this* to see a failing assert stop the program.',
+            { t: 'example', id: 'headers/assert-h-9', title: 'Check your own assumptions', explain: '`static_assert` is checked by the compiler, so it costs nothing at run time. Each `assert` inside `average` and `main` is true, so the program runs normally and prints 4.0. Follow the first *Try this* to see a failing assert stop the program.',
               code: `#include <stdio.h>
 #include <assert.h>
 
@@ -1514,7 +1516,7 @@ int main(void)
 }
 `, tryThis: ['Call `average(marks, 0)` and run again: the assert stops the program.', 'Change the `static_assert` to `sizeof(int) == 8` and see the compile error.'] },
             { t: 'note', tone: 'warn', title: 'No real work inside assert', text: 'With `-DNDEBUG` the whole `assert(...)` line disappears, including anything inside it. Never write `assert(fgets(buf, 80, stdin) != NULL);`: in a release build the input would never be read. Do the work first, then assert on the result.' },
-            { t: 'example', edge: true, title: 'NDEBUG defined too late', explain: '`NDEBUG` is checked **each time** `<assert.h>` is included, not when `assert` runs. Defined after the first include it has no effect, so `first()` still runs the check and its `++checks`. `<assert.h>` is the one header designed to be included again; after the second include, `assert` vanishes and `second()` never increments.',
+            { t: 'example', id: 'headers/assert-h-11', edge: true, title: 'NDEBUG defined too late', explain: '`NDEBUG` is checked **each time** `<assert.h>` is included, not when `assert` runs. Defined after the first include it has no effect, so `first()` still runs the check and its `++checks`. `<assert.h>` is the one header designed to be included again; after the second include, `assert` vanishes and `second()` never increments.',
               code: `#include <stdio.h>
 #include <assert.h>
 #define NDEBUG
@@ -1542,7 +1544,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Move `#define NDEBUG` above the first include.', 'Add `#undef NDEBUG` before the second include.'] },
-            { t: 'example', edge: true, title: 'An assert that explains itself', explain: 'This program **will crash** on purpose. A string literal is a non-NULL pointer, so `&& "message"` is always true and does not change the test, but the whole expression is printed in the failure message on `stderr`: `Assertion \'index < count && "index past the end"\' failed.` Then `abort()` stops the program with **SIGABRT**, after `pick 2: 30` was printed and flushed.',
+            { t: 'example', id: 'headers/assert-h-12', edge: true, title: 'An assert that explains itself', explain: 'This program **will crash** on purpose. A string literal is a non-NULL pointer, so `&& "message"` is always true and does not change the test, but the whole expression is printed in the failure message on `stderr`: `Assertion \'index < count && "index past the end"\' failed.` Then `abort()` stops the program with **SIGABRT**, after `pick 2: 30` was printed and flushed.',
               code: `#include <stdio.h>
 #include <assert.h>
 

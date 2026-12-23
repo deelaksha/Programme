@@ -34,7 +34,7 @@ bool isEmpty = false;  // true  = 1, false = 0` },
         ['`0`, `0.0`, `-0.0`, `\'\\0\'`, `NULL`', 'false'],
         ['Anything else: `1`, `-7`, `3.5`, `1e-300`, `\'A\'`, `\'0\'` (48)', 'true'],
       ] },
-      { t: 'example', title: 'Which values are true?', explain: 'Each number from the stdin box is used directly as a condition. Only 0 is false. With the default input the output is:\n`0 -> false`\n`1 -> true`\n`-7 -> true`\n`256 -> true`\n`0.001 -> true`', stdin: '0 1 -7 256 0.001',
+      { t: 'example', id: 'bool-10', title: 'Which values are true?', explain: 'Each number from the stdin box is used directly as a condition. Only 0 is false. With the default input the output is:\n`0 -> false`\n`1 -> true`\n`-7 -> true`\n`256 -> true`\n`0.001 -> true`', stdin: '0 1 -7 256 0.001',
         code: `#include <stdio.h>
 
 int main(void)
@@ -55,7 +55,7 @@ int main(void)
       { t: 'p', text: 'The relational operators `<`, `<=`, `>`, `>=` and the equality operators `==`, `!=` produce a value: **the `int` 1** if the comparison holds and **the `int` 0** if not. Not a `bool`: the result type is `int`, even in C23. The logical operators `!`, `&&` and `||` also produce the `int` 0 or 1.' },
       { t: 'p', text: 'Inside the CPU, `int r = a < b;` is a compare followed by an instruction that turns a flag into a number. On x86-64 that is `cmp a, b` then `setl al` ("set the byte to 1 if less, else 0"), then `movzbl` to widen that byte to a full `int`.' },
       { t: 'p', text: 'Because the result is an ordinary number, you can store it, print it with `%d`, or add results up. `&&` and `||` also **stop early**: in `a && b`, if `a` is 0, `b` is not evaluated at all.' },
-      { t: 'example', title: 'Booleans from comparisons', explain: 'Each comparison gives 0 or 1, and `sizeof(age >= 18)` is 4: the result is an `int`. With the default input 17 the output starts `age = 17`, `isAdult : false`, `isTeen  : true`.', stdin: '17',
+      { t: 'example', id: 'bool-16', title: 'Booleans from comparisons', explain: 'Each comparison gives 0 or 1, and `sizeof(age >= 18)` is 4: the result is an `int`. With the default input 17 the output starts `age = 17`, `isAdult : false`, `isTeen  : true`.', stdin: '17',
         code: `#include <stdio.h>
 #include <stdbool.h>
 
@@ -82,7 +82,7 @@ int main(void)
       { t: 'p', text: 'In maths `1 < x < 5` means "x is between 1 and 5". In C it is read left to right as `(1 < x) < 5`. The first part is 0 or 1, and both 0 and 1 are less than 5, so the whole thing is **always 1**, whatever `x` is. gcc warns about the unparenthesised form with `-Wall`.' },
       { t: 'code', code: `if (1 < x < 5)          // WRONG: (1 < x) < 5, always true
 if (1 < x && x < 5)     // right: both tests must hold` },
-      { t: 'example', edge: true, title: 'Is 100 between 1 and 5?', explain: 'The program does the chained form in its two real steps. For x = 100, `1 < x` is 1, and `1 < 5` is 1, so the chained form says "yes". The `&&` form tests both sides and says "no". The output is:\n`x = 100`\n`(1 < x) < 5   -> 1`\n`1 < x && x < 5 -> 0`', stdin: '100',
+      { t: 'example', id: 'bool-20', edge: true, title: 'Is 100 between 1 and 5?', explain: 'The program does the chained form in its two real steps. For x = 100, `1 < x` is 1, and `1 < 5` is 1, so the chained form says "yes". The `&&` form tests both sides and says "no". The output is:\n`x = 100`\n`(1 < x) < 5   -> 1`\n`1 < x && x < 5 -> 0`', stdin: '100',
         code: `#include <stdio.h>
 
 int main(void)
@@ -106,7 +106,7 @@ int main(void)
       { t: 'p', text: 'Before C99 every project made its own: `typedef int bool;`, `#define TRUE 1`, or a `char` flag. These had real bugs. A flag stored in a `char` keeps only the low 8 bits, so the "true" value 256 becomes 0. And a test like `if (flag == TRUE)` fails when `flag` is 2, even though 2 is true in an `if`. A dedicated type that always holds exactly 0 or 1 removes both problems.' },
       { t: 'sub', text: 'How it is stored' },
       { t: 'p', text: '`sizeof(_Bool)` is 1 on gcc / x86-64: one byte (an address can only point at whole bytes, so a single bit is not possible). Only the patterns `0000 0000` and `0000 0001` are ever stored; the compiler relies on that and can use the byte directly as 0 or 1 without testing it again.' },
-      { t: 'example', title: "Using _Bool directly", explain: "No header needed. Any non-zero value becomes 1, so 255 is stored as 1.",
+      { t: 'example', id: 'bool-28', title: "Using _Bool directly", explain: "No header needed. Any non-zero value becomes 1, so 255 is stored as 1.",
         code: `#include <stdio.h>
 
 int main(void)
@@ -129,7 +129,7 @@ int main(void)
         ['0.5', '1', '0', '0'],
         ['0', '0', '0', '0'],
       ] },
-      { t: 'example', title: 'bool converts everything to 0 or 1', explain: 'Assigning any non-zero value to a `bool` stores exactly 1. An `int` would keep the original number.',
+      { t: 'example', id: 'bool-33', title: 'bool converts everything to 0 or 1', explain: 'Assigning any non-zero value to a `bool` stores exactly 1. An `int` would keep the original number.',
         code: `#include <stdio.h>
 #include <stdbool.h>
 
@@ -146,7 +146,7 @@ int main(void)
     return 0;
 }
 ` },
-      { t: 'example', edge: true, title: "256: true for _Bool, 0 for a byte", explain: "Converting to `_Bool` asks only 'is it non-zero?', so 256 becomes **1**. Converting to `unsigned char` keeps the low 8 bits, and 256 is 0x100, so it becomes **0**. Using a byte as a flag silently turns 256 into false.",
+      { t: 'example', id: 'bool-34', edge: true, title: "256: true for _Bool, 0 for a byte", explain: "Converting to `_Bool` asks only 'is it non-zero?', so 256 becomes **1**. Converting to `unsigned char` keeps the low 8 bits, and 256 is 0x100, so it becomes **0**. Using a byte as a flag silently turns 256 into false.",
         code: `#include <stdio.h>
 
 int main(void)
@@ -160,7 +160,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Try n = 512 and n = 257.'] },
-      { t: 'example', edge: true, title: "_Bool from 0.5", explain: "Converting a floating value to `_Bool` compares it with zero, so 0.5 gives **1**. Converting to `int` truncates toward zero instead, so 0.5 gives **0**. Even a tiny value like 1e-300 is true.",
+      { t: 'example', id: 'bool-35', edge: true, title: "_Bool from 0.5", explain: "Converting a floating value to `_Bool` compares it with zero, so 0.5 gives **1**. Converting to `int` truncates toward zero instead, so 0.5 gives **0**. Even a tiny value like 1e-300 is true.",
         code: `#include <stdio.h>
 
 int main(void)
@@ -186,7 +186,7 @@ int main(void)
       { t: 'p', text: 'So after preprocessing, `bool ok = true;` is literally `_Bool ok = 1;`. Note that `true` is just the `int` 1, not a `bool`.' },
       { t: 'note', tone: 'info', title: 'C23 update', text: 'In C23, `bool`, `true` and `false` are real keywords, so the header is no longer needed, and `true`/`false` have type `bool`. Including `<stdbool.h>` is still harmless and keeps code portable to older compilers.' },
       { t: 'note', tone: 'tip', title: 'Where it is used', text: "Flags and settings, results of checks (`is_valid`), loop conditions (`while (running)`)." },
-      { t: 'example', title: "A login flag", explain: "`!` flips a `bool`: `!0` is 1 and `!1` is 0.",
+      { t: 'example', id: 'bool-43', title: "A login flag", explain: "`!` flips a `bool`: `!0` is 1 and `!1` is 0.",
         code: `#include <stdio.h>
 #include <stdbool.h>
 
@@ -201,7 +201,7 @@ int main(void)
     return 0;
 }
 ` },
-      { t: 'example', edge: true, title: "sizeof true is not sizeof(bool)", explain: "Up to C17, `true` is the macro for the `int` 1, so `sizeof true` is **4** while `sizeof(bool)` is **1**. In C23 `true` has type `bool` and both are 1.",
+      { t: 'example', id: 'bool-44', edge: true, title: "sizeof true is not sizeof(bool)", explain: "Up to C17, `true` is the macro for the `int` 1, so `sizeof true` is **4** while `sizeof(bool)` is **1**. In C23 `true` has type `bool` and both are 1.",
         code: `#include <stdio.h>
 #include <stdbool.h>
 
@@ -215,7 +215,7 @@ int main(void)
 
       { t: 'h', text: 'bool in arithmetic and tests' },
       { t: 'p', text: 'A `bool` is a small integer type, so in arithmetic it is promoted to `int` like a `char` ([[integer-promotion]]). And because many functions return "0 means success" or "0 means equal", storing their result in a `bool` can read backwards.' },
-      { t: 'example', edge: true, title: "true + true", explain: "In arithmetic, `bool` values are promoted to `int`, so `true + true` is **2**. Storing that back in a `bool` turns it into 1 again. Adding up comparison results is a handy way to count how many conditions hold.",
+      { t: 'example', id: 'bool-47', edge: true, title: "true + true", explain: "In arithmetic, `bool` values are promoted to `int`, so `true + true` is **2**. Storing that back in a `bool` turns it into 1 again. Adding up comparison results is a handy way to count how many conditions hold.",
         code: `#include <stdio.h>
 #include <stdbool.h>
 
@@ -233,7 +233,7 @@ int main(void)
     return 0;
 }
 ` },
-      { t: 'example', edge: true, title: "Are the passwords the same?", explain: "`strcmp` returns **0** when the strings are equal ([[fn:strcmp]]), so storing its result in a `bool` gives `false` for a match and `true` for a mismatch, the exact opposite of what the name suggests. Write `strcmp(a, b) == 0`. A pointer also converts to `bool`: `NULL` is false, anything else true.",
+      { t: 'example', id: 'bool-48', edge: true, title: "Are the passwords the same?", explain: "`strcmp` returns **0** when the strings are equal ([[fn:strcmp]]), so storing its result in a `bool` gives `false` for a match and `true` for a mismatch, the exact opposite of what the name suggests. Write `strcmp(a, b) == 0`. A pointer also converts to `bool`: `NULL` is false, anything else true.",
         code: `#include <stdio.h>
 #include <stdbool.h>
 #include <string.h>
@@ -257,7 +257,7 @@ int main(void)
 
       { t: 'h', text: 'Real-world use' },
       { t: 'uses', items: [{"icon": "ToggleRight", "title": "Settings and feature flags", "text": "Apps store choices like `dark_mode`, `notifications_on` and `is_admin` as booleans."}, {"icon": "ShieldCheck", "title": "Validation", "text": "Functions such as `is_valid_email()` or `is_leap_year()` answer yes/no questions with a `bool`."}, {"icon": "Gamepad2", "title": "Game state", "text": "`is_game_over`, `is_paused` and `has_key` drive what a game does next."}] },
-      { t: 'example', title: "Leap-year checker", explain: "A function that returns `bool` reads like a question. The stdin box holds several years; the loop checks each one.", stdin: "2024 1900 2000 2026",
+      { t: 'example', id: 'bool-52', title: "Leap-year checker", explain: "A function that returns `bool` reads like a question. The stdin box holds several years; the loop checks each one.", stdin: "2024 1900 2000 2026",
         code: `#include <stdio.h>
 #include <stdbool.h>
 

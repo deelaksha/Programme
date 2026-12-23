@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { CONV_TYPES, convert, floatBits, intMax, intMin } from '@/lib/convert';
 import { Inline } from './Inline';
 import { BitRow, Player, type Step } from './Trace';
 
@@ -280,73 +281,36 @@ export function RangeBuilder() {
   );
 }
 
-/* ───────── conversion lab ───────── */
+/* ───────── conversion lab (arithmetic in lib/convert.ts, unit-tested) ───────── */
 
-type CTy = { name: string; bits: number; signed: boolean; float?: 'f' | 'd' };
-const CL_TYPES: CTy[] = [
-  { name: 'signed char', bits: 8, signed: true }, { name: 'unsigned char', bits: 8, signed: false },
-  { name: 'short', bits: 16, signed: true }, { name: 'unsigned short', bits: 16, signed: false },
-  { name: 'int', bits: 32, signed: true }, { name: 'unsigned int', bits: 32, signed: false },
-  { name: 'long long', bits: 64, signed: true }, { name: 'unsigned long long', bits: 64, signed: false },
-  { name: 'float', bits: 32, signed: true, float: 'f' }, { name: 'double', bits: 64, signed: true, float: 'd' },
-];
-const fbits = (x: number, f: 'f' | 'd') => { const dv = new DataView(new ArrayBuffer(8)); if (f === 'f') { dv.setFloat32(0, x); return BigInt(dv.getUint32(0)); } dv.setFloat64(0, x); return dv.getBigUint64(0); };
-const toF = (x: number, f: 'f' | 'd') => (f === 'f' ? Math.fround(x) : x);
+const STATUS_LABEL = {
+  same: ['plain', 'no conversion'], kept: ['good', 'value kept'], changed: ['warn', 'value changed (defined by C)'],
+  impl: ['warn', 'implementation-defined (gcc result shown)'], rounded: ['warn', 'rounded'], ub: ['bad', 'undefined behaviour'],
+} as const;
 
 export function ConversionLab() {
   const [from, setFrom] = useState('int');
   const [to, setTo] = useState('unsigned char');
   const [text, setText] = useState('300');
-  const F = CL_TYPES.find(t => t.name === from)!, T = CL_TYPES.find(t => t.name === to)!;
-  const r = useMemo(() => {
-    // source value
-    let srcVal: number | bigint, srcBits: bigint, srcNote = '';
-    if (F.float) {
-      const x = Number(text); if (!text.trim() || Number.isNaN(x)) return null;
-      srcVal = toF(x, F.float); srcBits = fbits(srcVal, F.float);
-      if (srcVal !== x) srcNote = `${x} is stored as ${srcVal.toPrecision(F.float === 'f' ? 9 : 17)} ([[float-precision]])`;
-    } else {
-      const v = big(text); if (v === null) return null;
-      srcBits = pat(v, F.bits); srcVal = F.signed ? sval(srcBits, F.bits) : srcBits;
-      if (srcVal !== v) srcNote = `${v} does not fit in ${F.name}; it is stored as ${srcVal}`;
-    }
-    let dstVal: number | bigint, dstBits: bigint, how: string, hl: number[] = [];
-    if (!F.float && !T.float) {
-      const s = srcVal as bigint;
-      dstBits = pat(s, T.bits); dstVal = T.signed ? sval(dstBits, T.bits) : dstBits;
-      if (T.bits > F.bits) { how = F.signed ? `**Widening with sign extension**: the ${T.bits - F.bits} new upper bits are copies of the sign bit, so the value is kept ([[widening]]).` : `**Widening with zero extension**: the new upper bits are 0, so the value is kept ([[widening]]).`; hl = range(F.bits, T.bits); }
-      else if (T.bits < F.bits) { how = `**Narrowing**: only the low ${T.bits} bits are kept ([[narrowing]]). ${s === dstVal ? 'The value fits, so nothing is lost.' : T.signed ? 'The value does not fit; for a signed target the result is implementation-defined (gcc keeps the low bits).' : `The value does not fit; for an unsigned target C defines the result as the value mod 2^${T.bits}.`}`; hl = range(0, T.bits); }
-      else { how = s === dstVal ? 'Same size: the bits are copied unchanged and mean the same value.' : `Same size, different signedness: **the bits are copied unchanged**, but they are now read ${T.signed ? 'as two\'s complement' : 'as unsigned'}, so the value changes from ${s} to ${dstVal}.`; }
-    } else if (!F.float && T.float) {
-      const s = Number(srcVal as bigint); dstVal = toF(s, T.float); dstBits = fbits(dstVal, T.float);
-      how = BigInt(Math.round(dstVal)) === (srcVal as bigint) && Number.isInteger(dstVal) && BigInt(dstVal) === srcVal ? `**Integer → floating point**: the value is exact. ${T.name} represents every integer up to 2^${T.float === 'f' ? 24 : 53} exactly.` : `**Integer → floating point, rounded**: ${srcVal} needs more than ${T.float === 'f' ? 24 : 53} significant bits, so it is rounded to the nearest ${T.name}: **${BigInt(dstVal).toString()}** ([[float-precision]]).`;
-    } else if (F.float && !T.float) {
-      const x = srcVal as number;
-      if (!Number.isFinite(x) || Math.trunc(x) < Number(T.signed ? -pow2(T.bits - 1) : 0n) || Math.trunc(x) > Number(T.signed ? pow2(T.bits - 1) - 1n : pow2(T.bits) - 1n)) {
-        return { srcVal, srcBits, srcNote, dstVal: null, dstBits: null, how: `**Floating point → integer, out of range**: ${x} truncated is outside the range of ${T.name}. That is **undefined behaviour** in C: there is no defined result ([[float-to-int]]).`, hl };
-      }
-      const tr = BigInt(Math.trunc(x)); dstBits = pat(tr, T.bits); dstVal = tr;
-      how = `**Floating point → integer**: the fraction is **cut off toward zero** (${x} → ${tr}), not rounded ([[float-to-int]]). The CPU instruction is \`cvttsd2si\` ("convert with truncation").`;
-    } else {
-      const x = srcVal as number; dstVal = toF(x, T.float!); dstBits = fbits(dstVal, T.float!);
-      how = dstVal === x ? 'Floating point → floating point: the value is exact (float → double never loses anything).' : `**double → float**: rounded to the nearest float, **${(dstVal as number).toPrecision(9)}** ([[float-precision]]).`;
-    }
-    return { srcVal, srcBits, srcNote, dstVal, dstBits, how, hl };
-  }, [F, T, text]);
-  const show = (v: number | bigint | null, t: CTy) => (v === null ? '—' : t.float ? (v as number).toPrecision(t.float === 'f' ? 9 : 17).replace(/\.?0+$/, '') : String(v));
+  const F = CONV_TYPES.find(t => t.name === from)!, T = CONV_TYPES.find(t => t.name === to)!;
+  const r = useMemo(() => convert(F, T, text), [F, T, text]);
+  const [tone, label] = r ? STATUS_LABEL[r.status] : ['plain', ''];
   return (
     <div className="viz">
       <div className="trace-inputs">
-        <label>from <select value={from} onChange={e => setFrom(e.target.value)}>{CL_TYPES.map(t => <option key={t.name}>{t.name}</option>)}</select></label>
-        <label>value <input value={text} onChange={e => setText(e.target.value)} /></label>
-        <label>to <select value={to} onChange={e => setTo(e.target.value)}>{CL_TYPES.map(t => <option key={t.name}>{t.name}</option>)}</select></label>
+        <label>from <select value={from} onChange={e => setFrom(e.target.value)}>{CONV_TYPES.map(t => <option key={t.name}>{t.name}</option>)}</select></label>
+        <label>value <input value={text} onChange={e => setText(e.target.value)} inputMode={F.float ? 'decimal' : 'numeric'} aria-describedby="conv-result" /></label>
+        <label>to <select value={to} onChange={e => setTo(e.target.value)}>{CONV_TYPES.map(t => <option key={t.name}>{t.name}</option>)}</select></label>
       </div>
-      {r ? <div className="conv">
-        <div><span className="muted mono">{from} src = {text.trim()};</span><BitRow value={r.srcBits} bits={F.bits} /><span className="mono">= {show(r.srcVal, F)}</span>{r.srcNote && <small className="muted"><Inline text={r.srcNote} /></small>}</div>
-        <div className="conv-arrow">↓ <span className="mono">{to} dst = src;</span></div>
-        <div>{r.dstBits !== null ? <><BitRow value={r.dstBits} bits={T.bits} hl={r.hl} /><span className="mono">= <b>{show(r.dstVal, T)}</b></span></> : <span className="bit-warn">no defined result</span>}</div>
-        <p className="small"><Inline text={r.how} /></p>
-      </div> : <p className="bit-warn">Type a {F.float ? 'number' : 'whole number'}.</p>}
+      <p className="small muted">Sizes as on x86-64 Linux: char 8, short 16, int 32, long long 64 bits; float and double are IEEE 754.</p>
+      <div id="conv-result" aria-live="polite">
+        {r ? <div className="conv">
+          <div><span className="muted mono">{from} src = {text.trim()};</span><BitRow value={r.src.bits} bits={F.bits} /><span className="mono">= {r.src.text}</span>{r.src.note && <small className="muted"><Inline text={r.src.note} /></small>}</div>
+          <div className="conv-arrow">↓ <span className="mono">{to} dst = src;</span> <span className={`badge ${tone}`}>{label}</span></div>
+          <div>{r.dst ? <><BitRow value={r.dst.bits} bits={T.bits} hl={r.hl} /><span className="mono">= <b>{r.dst.text}</b></span></> : <span className="bit-warn">no defined result: C does not say what dst holds</span>}</div>
+          <p className="small"><Inline text={r.how} /></p>
+        </div> : <p className="bit-warn">Type a {F.float ? 'number such as 2.5, -1e20, inf or nan' : `whole number (the range of ${F.name} is ${intMin(F)} … ${intMax(F)})`}.</p>}
+      </div>
     </div>
   );
 }
@@ -383,7 +347,7 @@ export function FloatEncode() {
     const t = text.trim(); const neg = t.startsWith('-'); const abs = expandSci(neg ? t.slice(1) : t);
     if (!/^\d*(\.\d*)?$/.test(abs) || !/\d/.test(abs)) return null;
     const x = Number(t), E = kind === 'f' ? 8 : 11, M = kind === 'f' ? 23 : 52, bias = kind === 'f' ? 127 : 1023, total = 1 + E + M;
-    const stored = toF(x, kind), bitsAll = fbits(stored, kind);
+    const stored = kind === 'f' ? Math.fround(x) : x, bitsAll = floatBits(stored, kind);
     const expField = Number((bitsAll >> BigInt(M)) & ((1n << BigInt(E)) - 1n)), mant = bitsAll & ((1n << BigInt(M)) - 1n);
     const name = kind === 'f' ? 'float' : 'double';
     const code = `${name} x = ${t}${kind === 'f' ? 'f' : ''};`;

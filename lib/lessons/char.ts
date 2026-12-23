@@ -40,7 +40,7 @@ char newline = '\\n';   // an escape sequence, stored as 10` },
       { t: 'h', text: 'Explore the ASCII table' },
       { t: 'p', text: 'Click any character to see the number C actually stores. Try `A` and `a` and compare their binary: only one bit differs. Then look at `0` to `9`.' },
       { t: 'visual', name: 'ascii' },
-      { t: 'example', title: 'ASCII tricks on your input', explain: 'For every character typed, the program prints its code and uses the table layout: `c - \'0\'` for digits, `c - \'a\'` for the alphabet position, and `c ^ 32` (flip bit 5) to swap the case of a letter. With the default input `aZ7` it prints:\n`\'a\' = 97, letter 0 of the alphabet, other case \'A\'`\n`\'Z\' = 90, letter 25 of the alphabet, other case \'z\'`\n`\'7\' = 55, digit value 7`', stdin: 'aZ7',
+      { t: 'example', id: 'char-13', title: 'ASCII tricks on your input', explain: 'For every character typed, the program prints its code and uses the table layout: `c - \'0\'` for digits, `c - \'a\'` for the alphabet position, and `c ^ 32` (flip bit 5) to swap the case of a letter. With the default input `aZ7` it prints:\n`\'a\' = 97, letter 0 of the alphabet, other case \'A\'`\n`\'Z\' = 90, letter 25 of the alphabet, other case \'z\'`\n`\'7\' = 55, digit value 7`', stdin: 'aZ7',
         code: `#include <stdio.h>
 
 int main(void)
@@ -63,7 +63,7 @@ int main(void)
       { t: 'h', text: 'Beyond ASCII: bytes above 127' },
       { t: 'p', text: 'ASCII uses only 0 to 127, but a byte can hold up to 255. In the 1980s and 1990s each country filled 128..255 with its own letters (Latin-1 put `é` at 233), so the same byte meant different things on different computers.' },
       { t: 'p', text: 'Today almost all text is **UTF-8**: ASCII characters stay one byte with the same codes, and every other character is stored as a sequence of 2 to 4 bytes, each of them above 127. So a `char` is one byte, not always one letter, and `strlen` counts bytes (see [[fn:strlen]]).' },
-      { t: 'example', title: 'How many bytes is "é"?', explain: 'The source file is UTF-8, so `é` is stored as two bytes, 0xC3 0xA9. `strlen` counts 2, and the array has 3 bytes including the `\\0`. The output is:\n`strlen("é") = 2`\n`sizeof s    = 3`\n`bytes: C3 A9`',
+      { t: 'example', id: 'char-17', title: 'How many bytes is "é"?', explain: 'The source file is UTF-8, so `é` is stored as two bytes, 0xC3 0xA9. `strlen` counts 2, and the array has 3 bytes including the `\\0`. The output is:\n`strlen("é") = 2`\n`sizeof s    = 3`\n`bytes: C3 A9`',
         code: `#include <stdio.h>
 #include <string.h>
 
@@ -89,7 +89,7 @@ int main(void)
         ['3. Store', 'Keep the low 8 bits of 66 (0x42) and write them into `next`'],
         ['4. Print', '`%c` shows `B`, `%d` shows 66'],
       ] },
-      { t: 'example', title: 'Same bits, two views', explain: '`%c` prints the variable as a character, `%d` prints the very same value as a number. `ch + 1` is 66 = `B`, and `ch + 32` is 97 = `a`.',
+      { t: 'example', id: 'char-24', title: 'Same bits, two views', explain: '`%c` prints the variable as a character, `%d` prints the very same value as a number. `ch + 1` is 66 = `B`, and `ch + 32` is 97 = `a`.',
         code: `#include <stdio.h>
 
 int main(void)
@@ -107,7 +107,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Set ch = 97 (no quotes). What letter prints?', 'Print \'0\' with %d. Why is it 48, not 0?'] },
-      { t: 'example', edge: true, title: "What type is c + 1?", explain: "Arithmetic on a `char` is done in `int`: `c + 1` is the int 98, which `%c` shows as `b` and `%d` shows as `98`. That is why `sizeof(c + 1)` is 4, not 1. Even a character literal like `'z'` has type `int` in C, so `'z' - 'a'` is the int 25.",
+      { t: 'example', id: 'char-25', edge: true, title: "What type is c + 1?", explain: "Arithmetic on a `char` is done in `int`: `c + 1` is the int 98, which `%c` shows as `b` and `%d` shows as `98`. That is why `sizeof(c + 1)` is 4, not 1. Even a character literal like `'z'` has type `int` in C, so `'z' - 'a'` is the int 25.",
         code: `#include <stdio.h>
 
 int main(void)
@@ -132,8 +132,8 @@ int main(void)
         ['`unsigned char`', '0 to 255', 'Raw bytes (files, network, images)'],
       ] },
       { t: 'p', text: 'In the bit explorer, pick `signed char` and `unsigned char`, set the pattern `1111 1111`, and compare: -1 versus 255. Then add 1 to 127 and to 255 to see where each wraps.' },
-      { t: 'visual', name: 'bits' },
-      { t: 'example', title: 'signed vs unsigned char', explain: 'Both store the same 8 bits `11111111`. A `signed char` reads them as -1, an `unsigned char` reads them as 255. 255 + 1 = 256 needs 9 bits, so storing it back into an `unsigned char` keeps only the low 8 bits: 0 (see [[unsigned-wraparound]]).',
+      { t: 'visual', name: 'bits', preset: 'char' },
+      { t: 'example', id: 'char-31', title: 'signed vs unsigned char', explain: 'Both store the same 8 bits `11111111`. A `signed char` reads them as -1, an `unsigned char` reads them as 255. 255 + 1 = 256 needs 9 bits, so storing it back into an `unsigned char` keeps only the low 8 bits: 0 (see [[unsigned-wraparound]]).',
         code: `#include <stdio.h>
 
 int main(void)
@@ -167,7 +167,7 @@ int main(void)
         '**Storing `getchar()` in a `char`** breaks end-of-input detection in a different way on each platform. See [[eof]].',
       ] },
       { t: 'p', text: '`CHAR_MIN` from `<limits.h>` tells you which choice your compiler made: it is -128 when `char` is signed and 0 when it is unsigned (see [[limits-h]]). gcc can also be forced with `-fsigned-char` or `-funsigned-char`.' },
-      { t: 'example', edge: true, title: "Is the byte 0xE9 negative?", explain: "On x86-64 Linux plain `char` is signed, so the byte 0xE9 reads as **-23** and `c == 233` is false. On ARM Linux (Raspberry Pi, Android phones) plain `char` is unsigned and the same code prints 233 and yes. Convert to `unsigned char` whenever you treat a `char` as a byte value.",
+      { t: 'example', id: 'char-40', edge: true, title: "Is the byte 0xE9 negative?", explain: "On x86-64 Linux plain `char` is signed, so the byte 0xE9 reads as **-23** and `c == 233` is false. On ARM Linux (Raspberry Pi, Android phones) plain `char` is unsigned and the same code prints 233 and yes. Convert to `unsigned char` whenever you treat a `char` as a byte value.",
         code: `#include <stdio.h>
 
 int main(void)
@@ -181,7 +181,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ["Change char c to unsigned char c and run again."] },
-      { t: 'example', title: 'Calling ctype safely', explain: 'The text holds a UTF-8 `é` (bytes 0xC3 0xA9). On x86-64 each of those bytes is a negative `char`, so they are converted to `unsigned char` (195, 169) before calling `isalpha`. In the default "C" locale neither byte counts as a letter, so only `c`, `a` and `f` are counted:\n`letters: 3, other bytes: 2`',
+      { t: 'example', id: 'char-41', title: 'Calling ctype safely', explain: 'The text holds a UTF-8 `é` (bytes 0xC3 0xA9). On x86-64 each of those bytes is a negative `char`, so they are converted to `unsigned char` (195, 169) before calling `isalpha`. In the default "C" locale neither byte counts as a letter, so only `c`, `a` and `f` are counted:\n`letters: 3, other bytes: 2`',
         code: `#include <stdio.h>
 #include <ctype.h>
 
@@ -213,7 +213,7 @@ int main(void)
         'Do **not** use plain `char` for small numbers or raw bytes: use `signed char`, `unsigned char` or [[exact-width-types|int8_t / uint8_t]] so the range is the same everywhere.',
         'To hold the result of `getchar()`, use `int`, not `char` ([[eof]]).',
       ] },
-      { t: 'example', title: "Text is just chars", explain: "A string literal is stored as `char`s plus a terminating `'\\0'`. `CHAR_MIN` tells you whether plain `char` is signed here: on gcc / x86-64 Linux it is -128.",
+      { t: 'example', id: 'char-49', title: "Text is just chars", explain: "A string literal is stored as `char`s plus a terminating `'\\0'`. `CHAR_MIN` tells you whether plain `char` is signed here: on gcc / x86-64 Linux it is -128.",
         code: `#include <stdio.h>
 #include <limits.h>
 
@@ -241,7 +241,7 @@ int main(void)
         '`int8_t` from `<stdint.h>` is the same type on Linux and says "exactly 8 bits" more clearly.',
       ] },
       { t: 'note', tone: 'tip', title: 'Where it is used', text: "Small signed values in memory-tight code: temperature changes, sensor offsets, game tile movements (-1, 0, +1)." },
-      { t: 'example', title: "Tiny signed numbers", explain: "`%hhd` prints a `signed char` as a number, `%+hhd` adds the sign.",
+      { t: 'example', id: 'char-58', title: "Tiny signed numbers", explain: "`%hhd` prints a `signed char` as a number, `%+hhd` adds the sign.",
         code: `#include <stdio.h>
 #include <limits.h>
 
@@ -258,7 +258,7 @@ int main(void)
     return 0;
 }
 ` },
-      { t: 'example', edge: true, title: "127 + 1: printed vs stored", explain: "`s + 1` is computed as an `int`, so printing it directly gives **128**. Storing 128 back into a `signed char` cannot work: gcc keeps the low 8 bits and you get **-128**. That conversion is implementation-defined (this is gcc on x86-64 Linux, see [[narrowing]]), not undefined behaviour like overflowing an `int`.",
+      { t: 'example', id: 'char-59', edge: true, title: "127 + 1: printed vs stored", explain: "`s + 1` is computed as an `int`, so printing it directly gives **128**. Storing 128 back into a `signed char` cannot work: gcc keeps the low 8 bits and you get **-128**. That conversion is implementation-defined (this is gcc on x86-64 Linux, see [[narrowing]]), not undefined behaviour like overflowing an `int`.",
         code: `#include <stdio.h>
 
 int main(void)
@@ -271,7 +271,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ["Start with s = -128 and compute s - 1 instead."] },
-      { t: 'example', edge: true, title: "What does %hhd do to 300?", explain: "The `hh` length modifier tells `printf` to convert the value to `signed char` (`%hhu`: `unsigned char`) before printing, so only the low 8 bits survive: 300 - 256 = **44**. With 200, `%hhd` would print -56 while `%hhu` prints 200.",
+      { t: 'example', id: 'char-60', edge: true, title: "What does %hhd do to 300?", explain: "The `hh` length modifier tells `printf` to convert the value to `signed char` (`%hhu`: `unsigned char`) before printing, so only the low 8 bits survive: 300 - 256 = **44**. With 200, `%hhd` would print -56 while `%hhu` prints 200.",
         code: `#include <stdio.h>
 
 int main(void)
@@ -297,7 +297,7 @@ int main(void)
         '`uint8_t` is the same type on Linux; `unsigned char` is what the standard uses for "byte".',
       ] },
       { t: 'note', tone: 'tip', title: 'Where it is used', text: "Raw bytes: files, network packets, image pixels (one byte per colour channel), encryption." },
-      { t: 'example', title: "Looking at the bytes of an int", explain: "Viewing an `int` through an `unsigned char *` shows its 4 bytes. x86 stores the lowest byte first (little-endian, see [[endianness]]), so the output is 78, 56, 34, 12.",
+      { t: 'example', id: 'char-69', title: "Looking at the bytes of an int", explain: "Viewing an `int` through an `unsigned char *` shows its 4 bytes. x86 stores the lowest byte first (little-endian, see [[endianness]]), so the output is 78, 56, 34, 12.",
         code: `#include <stdio.h>
 #include <limits.h>
 
@@ -312,7 +312,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ["Change n to 1 and see where the 01 byte ends up."] },
-      { t: 'example', edge: true, title: "Flipping the bits of 0x0F", explain: "`~` works on the promoted `int` ([[integer-promotion]]), so all 32 bits flip, not just 8: the result is **-16** (0xFFFFFFF0). Cast back to `unsigned char` to get the byte you wanted, 0xF0 = 240. For the same reason `~b == 0xF0` is false, and gcc warns about such comparisons.",
+      { t: 'example', id: 'char-70', edge: true, title: "Flipping the bits of 0x0F", explain: "`~` works on the promoted `int` ([[integer-promotion]]), so all 32 bits flip, not just 8: the result is **-16** (0xFFFFFFF0). Cast back to `unsigned char` to get the byte you wanted, 0xF0 = 240. For the same reason `~b == 0xF0` is false, and gcc warns about such comparisons.",
         code: `#include <stdio.h>
 
 int main(void)
@@ -326,7 +326,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ["Try b = 0 instead."] },
-      { t: 'example', edge: true, title: "3 - 5 with unsigned chars", explain: "Both bytes are promoted to `int` before subtracting, so `a - b` is **-2** and the test `a - b < 0` really is true. Only when the result is stored back into an `unsigned char` does it wrap, to 254. With `unsigned int` the subtraction itself would wrap.",
+      { t: 'example', id: 'char-71', edge: true, title: "3 - 5 with unsigned chars", explain: "Both bytes are promoted to `int` before subtracting, so `a - b` is **-2** and the test `a - b < 0` really is true. Only when the result is stored back into an `unsigned char` does it wrap, to 254. With `unsigned int` the subtraction itself would wrap.",
         code: `#include <stdio.h>
 
 int main(void)
@@ -351,7 +351,7 @@ int main(void)
 
       { t: 'h', text: "Reading a character with scanf" },
       { t: 'p', text: '`scanf("%c", &c)` takes the **next byte** from the input, whatever it is: a letter, a space or a newline. Unlike `%d`, `%c` does not skip spaces first. The `&c` means "the address of c", so scanf knows where to store the byte ([[memory-addresses]]). How scanf walks through the input step by step is shown on [[fn:scanf]]; where the typed bytes wait before scanf reads them is [[streams-buffers]].' },
-      { t: 'example', title: 'Read a character from input', explain: 'Type a character in the **stdin** box below the editor, then run. `scanf` with `%c` reads one byte and stores it in `c`; `%d` then shows its ASCII code. The return value is 1 when a character was read and `EOF` if the input was empty.',
+      { t: 'example', id: 'char-77', title: 'Read a character from input', explain: 'Type a character in the **stdin** box below the editor, then run. `scanf` with `%c` reads one byte and stores it in `c`; `%d` then shows its ASCII code. The return value is 1 when a character was read and `EOF` if the input was empty.',
         stdin: 'k',
         code: `#include <stdio.h>
 
@@ -370,7 +370,7 @@ int main(void)
 
       { t: 'h', text: 'The leftover newline trap' },
       { t: 'p', text: 'When you type a number and press Enter, the input holds `5` and `\'\\n\'`. `scanf("%d")` takes the `5` and stops at the newline, leaving it unread. A following `scanf("%c")` grabs that newline instead of your next character. A **space before `%c`** tells scanf to skip any whitespace (spaces, tabs, newlines) first. The full rules are on [[fn:scanf]].' },
-      { t: 'example', title: 'Why " %c" needs a space', explain: 'The stdin box contains `5`, a newline, then `x`. `c1` gets the newline (code 10), `c2` gets `x`.', stdin: '5\nx',
+      { t: 'example', id: 'char-80', title: 'Why " %c" needs a space', explain: 'The stdin box contains `5`, a newline, then `x`. `c1` gets the newline (code 10), `c2` gets `x`.', stdin: '5\nx',
         code: `#include <stdio.h>
 
 int main(void)
@@ -399,7 +399,7 @@ int main(void)
         '**This website:** the end of the stdin box is end of input.',
       ] },
       { t: 'p', text: 'Once `EOF` is returned, every later call returns `EOF` again. That makes the standard loop safe: `while ((c = getchar()) != EOF)`.' },
-      { t: 'example', edge: true, title: 'Storing getchar() in a char', explain: 'If you write `char c = getchar();`, `EOF` (-1) and the real byte 0xFF (255, `ÿ` in Latin-1) are squeezed into the same 8 bits `1111 1111`. On gcc / x86-64 (signed char) both become -1, so a 0xFF byte in a file would be taken for end of input and the rest of the file skipped. With an unsigned char, EOF becomes 255 and never equals -1, so a loop would never stop. The output is:\n`EOF stored in char      = -1, equals EOF? yes`\n`byte 255 stored in char = -1, equals EOF? yes`\n`EOF in unsigned char    = 255, equals EOF? no`',
+      { t: 'example', id: 'char-87', edge: true, title: 'Storing getchar() in a char', explain: 'If you write `char c = getchar();`, `EOF` (-1) and the real byte 0xFF (255, `ÿ` in Latin-1) are squeezed into the same 8 bits `1111 1111`. On gcc / x86-64 (signed char) both become -1, so a 0xFF byte in a file would be taken for end of input and the rest of the file skipped. With an unsigned char, EOF becomes 255 and never equals -1, so a loop would never stop. The output is:\n`EOF stored in char      = -1, equals EOF? yes`\n`byte 255 stored in char = -1, equals EOF? yes`\n`EOF in unsigned char    = 255, equals EOF? no`',
         code: `#include <stdio.h>
 
 int main(void)
@@ -419,8 +419,8 @@ int main(void)
 `, tryThis: ['Print the value of EOF itself with %d.'] },
 
       { t: 'h', text: 'getchar, putchar and EOF' },
-      { t: 'p', text: '`getchar()` reads one character and `putchar(c)` writes one ([[fn:getchar]], [[fn:putchar]]). Keep the result in an `int` and stop at `EOF`. Because the value is 0..255 or `EOF`, it can go straight into the `<ctype.h>` tests without a cast.' },
-      { t: 'example', title: 'Classify every character', explain: 'Reads until the input ends. `ch - \'0\'` turns a digit character into its number value, and `toupper`/`tolower` swap case ([[fn:toupper-tolower]]). With the default input `a7Z!` the last line is `! is a symbol`.', stdin: 'a7Z!',
+      { t: 'p', text: 'Now put the previous page to work ([[eof]]): `getchar()` reads one character into an `int`, the loop stops at `EOF`, and `putchar(c)` writes one character back ([[fn:putchar]]). Because the value is 0..255 or `EOF`, it can go straight into the `<ctype.h>` tests without a cast.' },
+      { t: 'example', id: 'char-90', title: 'Classify every character', explain: 'Reads until the input ends. `ch - \'0\'` turns a digit character into its number value, and `toupper`/`tolower` swap case ([[fn:toupper-tolower]]). With the default input `a7Z!` the last line is `! is a symbol`.', stdin: 'a7Z!',
         code: `#include <stdio.h>
 #include <ctype.h>
 
@@ -443,7 +443,7 @@ int main(void)
 
       { t: 'h', text: 'Real-world use' },
       { t: 'uses', items: [{"icon": "Lock", "title": "Password and input checks", "text": "Sign-up forms count upper-case letters, digits and symbols character by character, exactly as below."}, {"icon": "Globe", "title": "Network protocols", "text": "HTTP, SMTP and FTP messages are plain ASCII text; a web server reads them one `char` at a time."}, {"icon": "Image", "title": "Raw bytes", "text": "Image, audio and zip files are handled as arrays of `unsigned char`, the C name for a byte."}] },
-      { t: 'example', title: "Password strength checker", explain: "Reads a password from stdin and checks each character with `<ctype.h>`. Change the password and run again.", stdin: "Hello2026!",
+      { t: 'example', id: 'char-93', title: "Password strength checker", explain: "Reads a password from stdin and checks each character with `<ctype.h>`. Change the password and run again.", stdin: "Hello2026!",
         code: `#include <stdio.h>
 #include <ctype.h>
 

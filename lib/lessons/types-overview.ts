@@ -30,7 +30,7 @@ char   grade  = 'A';` },
         '**Which operations and instructions.** `a + b` on two `int`s becomes an integer add in the CPU\'s general registers; on two `double`s it becomes `addsd` in the floating-point (XMM) registers. `7 / 2` is 3 for ints but 3.5 for doubles ([[integer-division]]).',
       ] },
       { t: 'p', text: 'The type is used only at **compile time**. The compiled program contains no type labels: just instructions that already "know" how many bytes to move and which unit of the CPU to use. That is why getting the type right matters: if you tell the compiler the wrong type, it will happily read the bytes the wrong way.' },
-      { t: 'example', title: 'Same bits, different types', stdin: '40490fdb',
+      { t: 'example', id: 'types-overview-6', title: 'Same bits, different types', stdin: '40490fdb',
         explain: 'The program reads one 32-bit pattern in hex and copies its 4 bytes, unchanged, into an `int` and a `float` (with `memcpy`, [[fn:memcpy-memmove]]). As an integer, `0x40490FDB` is 1078530011. As a float, the same bits are 3.14159274: the closest float to π.',
         code: `#include <stdio.h>
 #include <string.h>
@@ -53,7 +53,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Try 3f800000: as a float it is exactly 1, as an int over a billion.', 'Try c0490fdb: only the top bit changed. The int becomes negative and the float becomes -π.', 'Try ffffffff: unsigned 4294967295, int -1, and a float that is not a number at all (printed as -nan, see [[inf-nan]]).'] },
-      { t: 'example', title: 'Same operator, different instruction', stdin: '7 2',
+      { t: 'example', id: 'types-overview-7', title: 'Same operator, different instruction', stdin: '7 2',
         explain: 'The `/` in both lines is the same symbol, but the types make the compiler emit different instructions: integer division throws the fraction away (`7 / 2 = 3`), floating-point division keeps it (`7 / 2 = 3.5`).',
         code: `#include <stdio.h>
 
@@ -135,7 +135,7 @@ int main(void)
         'The expression is **not evaluated**: only its type is used.',
         'The result has type `size_t`, an unsigned type big enough for any object size ([[size-t]]), printed with `%zu` ([[fmt:zu]]).',
       ] },
-      { t: 'example', title: 'Ask the machine: sizeof', explain: 'On gcc / x86-64 Linux this prints 1, 2, 4, 8, 8, 4, 8, 16 and 1.',
+      { t: 'example', id: 'types-overview-31', title: 'Ask the machine: sizeof', explain: 'On gcc / x86-64 Linux this prints 1, 2, 4, 8, 8, 4, 8, 16 and 1.',
         code: `#include <stdio.h>
 #include <stdbool.h>
 
@@ -153,7 +153,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Add a line for unsigned int. Is it different from int?', 'Declare int x; and print sizeof x (no parentheses needed for variables).'] },
-      { t: 'example', edge: true, title: 'sizeof does not run its operand', explain: 'Predict `x` first. `sizeof(x++)` only asks for the type of `x++` (int, 4 bytes); the increment is never executed, so `x` stays 5. `sizeof(x + 1.0)` is 8 because adding a `double` makes the whole expression a `double`.',
+      { t: 'example', id: 'types-overview-32', edge: true, title: 'sizeof does not run its operand', explain: 'Predict `x` first. `sizeof(x++)` only asks for the type of `x++` (int, 4 bytes); the increment is never executed, so `x` stays 5. `sizeof(x + 1.0)` is 8 because adding a `double` makes the whole expression a `double`.',
         code: `#include <stdio.h>
 
 int main(void)
@@ -186,7 +186,7 @@ int main(void)
 $ gcc -dM -E - < /dev/null | grep -w __INT_MAX__
 #define __INT_MAX__ 0x7fffffff` },
       { t: 'p', text: '`<float.h>` does the same for floating-point types: `FLT_MAX`, `DBL_MAX`, the smallest values, and how many decimal digits are reliable (`FLT_DIG`, `DBL_DIG`, see [[float-precision]]).' },
-      { t: 'example', title: 'Exact limits from <limits.h> and <float.h>', explain: 'Each macro is already a constant of the right type, so it is printed with the matching specifier (`%d`, `%u`, `%ld`, `%lld`, `%e`).',
+      { t: 'example', id: 'types-overview-40', title: 'Exact limits from <limits.h> and <float.h>', explain: 'Each macro is already a constant of the right type, so it is printed with the matching specifier (`%d`, `%u`, `%ld`, `%lld`, `%e`).',
         code: `#include <stdio.h>
 #include <limits.h>
 #include <float.h>
@@ -239,7 +239,7 @@ int main(void)
 
       { t: 'h', text: 'Real-world use' },
       { t: 'uses', items: [{"icon": "Cpu", "title": "Microcontrollers", "text": "An Arduino Uno has only 2 KB of RAM. Choosing `char` instead of `double` for 500 readings saves 3.5 KB, more than the chip has."}, {"icon": "Gamepad2", "title": "Games and graphics", "text": "Game engines store positions as `float` (4 bytes) rather than `double` so millions of vertices fit in GPU memory."}, {"icon": "FlaskConical", "title": "Science and engineering", "text": "Weather and physics simulations use `double` because small rounding errors grow over millions of steps."}, {"icon": "FileImage", "title": "File formats", "text": "A file written on Linux with a `long` field cannot be read back on Windows with a `long`: 8 bytes versus 4. Formats such as PNG define every field by exact size instead."}] },
-      { t: 'example', title: "Memory budget for a sensor log", stdin: '10000', explain: "The same 10,000 readings need very different amounts of memory depending on the type you pick: 80000, 40000, 20000 and 10000 bytes.",
+      { t: 'example', id: 'types-overview-50', title: "Memory budget for a sensor log", stdin: '10000', explain: "The same 10,000 readings need very different amounts of memory depending on the type you pick: 80000, 40000, 20000 and 10000 bytes.",
         code: `#include <stdio.h>
 
 int main(void)

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ArrowRight, Boxes } from 'lucide-react';
 import { typeFamilies } from '@/lib/typeIndex';
 
-export const metadata = { title: 'All data types · Learn C' };
+export const metadata = { title: 'Data type cards · Learn C', description: 'Size, range, printf and scanf specifiers and a runnable example for each everyday C arithmetic type.', alternates: { canonical: '/types' } };
 
 export default function TypesPage() {
   const families = typeFamilies();
@@ -12,8 +12,8 @@ export default function TypesPage() {
       <header className="types-hero">
         <span className="types-hero-icon"><Boxes size={30} /></span>
         <div>
-          <h1>All C data types</h1>
-          <p>{total} types, each with its own page: size, range, how to print it, where it is used and a runnable example. Pick one to open it.</p>
+          <h1>Data type cards</h1>
+          <p>{total} selected types and related entries, the arithmetic types you will use every day, each with size, range, how to print it and a runnable example. Sizes are for x86-64 Linux (LP64); C only fixes minimums, and the exact-width types are optional. Pointers, arrays, structs, unions and <code>_Complex</code> types are not cards here.</p>
           <div className="legend">
             <span><i className="sw char" />character</span>
             <span><i className="sw int" />integer</span>

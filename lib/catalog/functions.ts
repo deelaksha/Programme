@@ -80,7 +80,7 @@ export const CATALOG: Catalog = {
               ['`\\n` `\\0`', 'copy the newline, then stop', '`x=42   |3.14` + newline'],
             ] },
             { t: 'p', text: 'Each conversion does real work. `%d` is the divide-by-10 loop from above. `%x` divides by 16 instead ([[hexadecimal]]). `%f` is the hardest: the `double` is stored in binary ([[ieee754]]), and glibc converts it to decimal exactly with big-number arithmetic before rounding it to the precision you asked for. `%s` copies characters from an address until it reaches `\\0`.' },
-            { t: 'example', title: 'One value, many formats', explain: 'With the input `65 3.14159`, the first line shows the same `int` five ways: plain, right-aligned in 5 columns, left-aligned, zero-padded and with a forced sign. The second line shows the same bits as hexadecimal (41), octal (101) and as a character (65 is `A`). The third line shows the `double` with the default 6 decimals, 2 decimals, 3 decimals in 8 columns, scientific notation and the shortest form `%g`.',
+            { t: 'example', id: 'functions/printf-18', title: 'One value, many formats', explain: 'With the input `65 3.14159`, the first line shows the same `int` five ways: plain, right-aligned in 5 columns, left-aligned, zero-padded and with a forced sign. The second line shows the same bits as hexadecimal (41), octal (101) and as a character (65 is `A`). The third line shows the `double` with the default 6 decimals, 2 decimals, 3 decimals in 8 columns, scientific notation and the shortest form `%g`.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -107,7 +107,7 @@ int main(void)
               '`float` becomes `double`. That is why `printf` has no separate specifier for `float`: `%f` prints both `float` and `double`.',
               '`int`, `long`, `double` and pointers are passed as they are.',
             ] },
-            { t: 'example', title: 'Promotions in action', explain: 'With the input `A 0.1`, the `char` holding `A` arrives in `printf` as the `int` 65, and the `short` -2 as the `int` -2, so `%d` prints both correctly. The `float` 0.1 is widened to `double`, so `%f` works; with 10 decimals you can see that the `float` really holds 0.1000000015 ([[float-precision]]). Note the asymmetry: `scanf` needs `%f` for a `float` and `%lf` for a `double`, because it receives addresses, and addresses are never promoted.',
+            { t: 'example', id: 'functions/printf-24', title: 'Promotions in action', explain: 'With the input `A 0.1`, the `char` holding `A` arrives in `printf` as the `int` 65, and the `short` -2 as the `int` -2, so `%d` prints both correctly. The `float` 0.1 is widened to `double`, so `%f` works; with 10 decimals you can see that the `float` really holds 0.1000000015 ([[float-precision]]). Note the asymmetry: `scanf` needs `%f` for a `float` and `%lf` for a `double`, because it receives addresses, and addresses are never promoted.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -138,7 +138,7 @@ int main(void)
 
             { t: 'sub', text: 'The return value' },
             { t: 'p', text: '`printf` returns the number of characters it produced, counting every newline and padding space, but not the `\\0`. It returns a negative number if output failed, for example when `stdout` is a closed pipe. Most programs ignore the value; programs that must not lose output (such as tools writing to a file) check it, or check [[fn:fflush]] at the end.' },
-            { t: 'example', title: 'Underline a title using the return value', explain: 'With the input `Results`, `printf` writes `Title: Results` plus a newline, which is 15 characters, and returns 15. The loop ([[kw:for]]) then prints 14 dashes, one per visible character, so the underline is exactly as long as the title.',
+            { t: 'example', id: 'functions/printf-33', title: 'Underline a title using the return value', explain: 'With the input `Results`, `printf` writes `Title: Results` plus a newline, which is 15 characters, and returns 15. The loop ([[kw:for]]) then prints 14 dashes, one per visible character, so the underline is exactly as long as the title.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -172,7 +172,7 @@ int main(void)
               { icon: 'Cpu', title: 'Embedded debugging', text: 'Microcontroller firmware often provides a small `printf` that sends characters out of a serial port instead of to a terminal.' },
             ] },
 
-            { t: 'example', edge: true, title: 'Width never cuts, precision does', explain: 'With the input `123456 abcdef`: `%3d` asks for *at least* 3 characters, so the 6-digit number is printed whole. For a string, `.3` is a *maximum*, so `%.3s` prints only `abc`. `%6.2s` combines them: at most 2 characters (`ab`), padded to 6 columns.',
+            { t: 'example', id: 'functions/printf-38', edge: true, title: 'Width never cuts, precision does', explain: 'With the input `123456 abcdef`: `%3d` asks for *at least* 3 characters, so the 6-digit number is printed whole. For a string, `.3` is a *maximum*, so `%.3s` prints only `abc`. `%6.2s` combines them: at most 2 characters (`ab`), padded to 6 columns.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -188,7 +188,7 @@ int main(void)
     return 0;
 }
 `, stdin: '123456 abcdef\n', tryThis: ['Type `7 xy` and see the padding appear.', 'Change `%.3s` to `%.10s` with a short word.'] },
-            { t: 'example', edge: true, title: 'Printing a percent sign', explain: 'With the input `0.875`, the value is multiplied by 100 and printed with one decimal in 5 columns. `%%` is not a conversion: it takes no argument and prints a single `%`. The output is `Progress:  87.5%`.',
+            { t: 'example', id: 'functions/printf-39', edge: true, title: 'Printing a percent sign', explain: 'With the input `0.875`, the value is multiplied by 100 and printed with one decimal in 5 columns. `%%` is not a conversion: it takes no argument and prints a single `%`. The output is `Progress:  87.5%`.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -259,7 +259,7 @@ int main(void)
               ['nothing (end of input, Ctrl+D)', '`"%d"`', '`EOF` (-1)', '**Input failure** before the first conversion.'],
             ] },
             { t: 'p', text: 'So the right test is `if (scanf("%d %d", &a, &b) == 2)`: compare with the number of values you asked for. Testing `!= EOF` is not enough, because a matching failure returns 0, and the variable is left unchanged (possibly uninitialised, [[initialization]]).' },
-            { t: 'example', title: 'Watch the return value', explain: 'The loop ([[kw:while]]) reads numbers while `scanf` returns 1. It reads 10, -3 and +7 (whitespace and newlines between them are skipped, the `+` sign is accepted). At `abc`, `%d` has a matching failure and returns 0. The `a` is still in the buffer, which the `getchar` call proves.',
+            { t: 'example', id: 'functions/scanf-16', title: 'Watch the return value', explain: 'The loop ([[kw:while]]) reads numbers while `scanf` returns 1. It reads 10, -3 and +7 (whitespace and newlines between them are skipped, the `+` sign is accepted). At `abc`, `%d` has a matching failure and returns 0. The `a` is still in the buffer, which the `getchar` call proves.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -277,7 +277,7 @@ int main(void)
 
             { t: 'sub', text: 'Leftover characters and recovering from bad input' },
             { t: 'p', text: 'After a matching failure the bad character is still at the front of the buffer. Calling `scanf("%d")` again fails on the same character, forever. To recover, read and throw away the rest of the line with [[fn:getchar]], then try again.' },
-            { t: 'example', title: 'Skip a bad line and try again', explain: 'The first line `abc` makes `scanf` return 0. The inner loop reads and echoes characters until it reaches the newline, so the buffer is clean. The next line, `42`, converts. With `EOF` the program gives up, because no more input will ever arrive.',
+            { t: 'example', id: 'functions/scanf-19', title: 'Skip a bad line and try again', explain: 'The first line `abc` makes `scanf` return 0. The inner loop reads and echoes characters until it reaches the newline, so the buffer is clean. The next line, `42`, converts. With `EOF` the program gives up, because no more input will ever arrive.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -305,7 +305,7 @@ int main(void)
             { t: 'sub', text: '%s needs a width' },
             { t: 'p', text: '`%s` reads characters until whitespace and stores them, plus a `\\0`, at the address you give. It has no idea how much room is there. `char name[8]` has 8 bytes; typing a 20-letter word makes `scanf("%s", name)` write 21 bytes, overwriting whatever lies after `name` in memory: a **buffer overflow**. Always give a width one less than the size: `%7s` for 8 bytes (7 characters + `\\0`).' },
             { t: 'note', tone: 'warn', title: 'gets is gone', text: 'The old `gets` function read a line with no size limit at all and caused countless security holes (the 1988 Morris worm used one). It was deprecated in C99 and **removed in C11**. Use [[fn:fgets]]. `scanf("%s")` without a width has exactly the same problem.' },
-            { t: 'example', edge: true, title: 'A width splits a long word', explain: 'With the input `Bartholomew`, `%7s` stores only `Barthol` (7 characters + `\\0` fill the 8 bytes). The other characters are not lost: they stay in the buffer, and the second `scanf` reads `omew`.',
+            { t: 'example', id: 'functions/scanf-23', edge: true, title: 'A width splits a long word', explain: 'With the input `Bartholomew`, `%7s` stores only `Barthol` (7 characters + `\\0` fill the 8 bytes). The other characters are not lost: they stay in the buffer, and the second `scanf` reads `omew`.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -321,7 +321,7 @@ int main(void)
 
             { t: 'sub', text: 'Why scanf("%d") then fgets misbehaves' },
             { t: 'p', text: '`%d` stops right after the last digit, so the Enter key (`\\n`) stays in the buffer. [[fn:fgets]] reads *up to and including* the next `\\n`, so it immediately returns that leftover newline as an empty line. The fix is to consume the rest of the line after `scanf`, or to read every line with `fgets` and convert it with [[fn:sscanf]] or [[fn:strtol-strtod|strtol]].' },
-            { t: 'example', edge: true, title: 'fgets reads the leftover newline', explain: 'The input is `42`, Enter, `Ana Smith`, Enter. `scanf` reads 42 and leaves the `\\n`. The first `fgets` gets only that newline: 1 character. The second `fgets` finally gets the name. ([[fn:strcspn]] is used to cut off the newline before printing.)',
+            { t: 'example', id: 'functions/scanf-26', edge: true, title: 'fgets reads the leftover newline', explain: 'The input is `42`, Enter, `Ana Smith`, Enter. `scanf` reads 42 and leaves the `\\n`. The first `fgets` gets only that newline: 1 character. The second `fgets` finally gets the name. ([[fn:strcspn]] is used to cut off the newline before printing.)',
               code: `#include <stdio.h>
 #include <string.h>
 
@@ -347,7 +347,7 @@ int main(void)
               { icon: 'GraduationCap', title: 'Contest and exercise programs', text: 'Programming-contest solutions read their test data with `scanf("%d", ...)` because the input format is guaranteed.' },
               { icon: 'Database', title: 'Simple data files', text: '`fscanf`, the file version, reads whitespace-separated numbers from data files, for example a list of coordinates.' },
             ] },
-            { t: 'example', edge: true, title: '%c does not skip whitespace', explain: 'The input is `5`, Enter, `x`. `%d` reads 5 and stops before the newline. `%c` takes the very next character, the newline, code 10. The second `scanf` uses `" %c"`: the space skips the remaining whitespace, so it gets `x` (code 120).',
+            { t: 'example', id: 'functions/scanf-29', edge: true, title: '%c does not skip whitespace', explain: 'The input is `5`, Enter, `x`. `%d` reads 5 and stops before the newline. `%c` takes the very next character, the newline, code 10. The second `scanf` uses `" %c"`: the space skips the remaining whitespace, so it gets `x` (code 120).',
               code: `#include <stdio.h>
 
 int main(void)
@@ -413,7 +413,7 @@ int main(void)
             { t: 'p', text: '`fgets` keeps the `\\n`, so the string `"yes\\n"` is not equal to `"yes"` ([[fn:strcmp]]). The usual one-line fix is:' },
             { t: 'code', code: 'line[strcspn(line, "\\n")] = \'\\0\';', caption: 'strcspn returns the index of the first \\n, or the string length if there is none.' },
             { t: 'p', text: '[[fn:strcspn]] counts characters until the first `\\n`. Writing `\\0` there ends the string one character earlier. If there was no newline, the index is the position of the existing `\\0`, so nothing changes: the line is safe either way.' },
-            { t: 'example', title: 'Read a line with spaces', explain: 'With the input `Ada Lovelace`, `fgets` stores 13 characters including the newline; `strlen` ([[fn:strlen]]) reports 13. After cutting the newline the length is 12, and the name prints without a line break inside the brackets.',
+            { t: 'example', id: 'functions/fgets-15', title: 'Read a line with spaces', explain: 'With the input `Ada Lovelace`, `fgets` stores 13 characters including the newline; `strlen` ([[fn:strlen]]) reports 13. After cutting the newline the length is 12, and the name prints without a line break inside the brackets.',
               code: `#include <stdio.h>
 #include <string.h>
 
@@ -434,7 +434,7 @@ int main(void)
 
             { t: 'sub', text: 'Detecting a line that was too long' },
             { t: 'p', text: 'If the array holds no `\\n` after `fgets`, either the line was longer than `n - 1` characters, or the input ended without a final newline. The rest of a long line is still in the buffer: the next `fgets` continues from there. You can read the line in pieces, or throw the rest away with a [[fn:getchar]] loop.' },
-            { t: 'example', title: 'A long line read in pieces', explain: 'The array has 6 bytes, so each call gets at most 5 characters. `hello world` arrives as `hello`, ` worl` and `d`; only the last piece contains the newline, which marks the end of the line. The short line `ok` fits in one piece.',
+            { t: 'example', id: 'functions/fgets-18', title: 'A long line read in pieces', explain: 'The array has 6 bytes, so each call gets at most 5 characters. `hello world` arrives as `hello`, ` worl` and `d`; only the last piece contains the newline, which marks the end of the line. The short line `ok` fits in one piece.',
               code: `#include <stdio.h>
 #include <string.h>
 
@@ -451,7 +451,7 @@ int main(void)
     return 0;
 }
 `, stdin: 'hello world\nok\n', tryThis: ['Change the size to `12` so `hello world` fits in one piece.', 'Change it to `2`: one character per call.'] },
-            { t: 'example', title: 'Reject lines that are too long', explain: 'A line, its newline and the `\\0` must fit in `line[8]`, so lines of up to 6 characters are accepted. When no `\\n` was read, the program drains the rest of the line with `getchar` so the next `fgets` starts on a fresh line. `ok` and `fine` are accepted; the long line is reported once, not split into pieces.',
+            { t: 'example', id: 'functions/fgets-19', title: 'Reject lines that are too long', explain: 'A line, its newline and the `\\0` must fit in `line[8]`, so lines of up to 6 characters are accepted. When no `\\n` was read, the program drains the rest of the line with `getchar` so the next `fgets` starts on a fresh line. `ok` and `fine` are accepted; the long line is reported once, not split into pieces.',
               code: `#include <stdio.h>
 #include <string.h>
 
@@ -476,7 +476,7 @@ int main(void)
 
             { t: 'sub', text: 'NULL at end of input' },
             { t: 'p', text: '`fgets` returns `NULL` when the input has ended ([[eof]]) and nothing was read, so `while (fgets(...) != NULL)` reads every line of a file or of `stdin`. The contents of the array are unchanged in that case: do not use them. The last line of a file may have no `\\n`; `fgets` still returns it, and the next call returns `NULL`.' },
-            { t: 'example', edge: true, title: 'The last line has no newline', explain: 'The input is `one`, `two` and `three` with no Enter after `three`. `fgets` returns all three lines; only the first two contain a newline. The fourth call returns `NULL`, which ends the loop.',
+            { t: 'example', id: 'functions/fgets-22', edge: true, title: 'The last line has no newline', explain: 'The input is `one`, `two` and `three` with no Enter after `three`. `fgets` returns all three lines; only the first two contain a newline. The fourth call returns `NULL`, which ends the loop.',
               code: `#include <stdio.h>
 #include <string.h>
 
@@ -536,7 +536,7 @@ int main(void)
               'On a terminal, the kernel collects what you type until Enter (so Backspace works), then delivers the whole line. That is why `getchar` seems to wait for Enter even though it only wants one character: the rest of the line waits in the buffer for the next calls.',
               'If `read` returns 0 bytes, input has ended (Ctrl+D on Linux, Ctrl+Z on Windows, or the end of a redirected file), and `getchar` returns `EOF`.',
             ] },
-            { t: 'example', title: 'Count characters, words and lines', explain: 'This is a small version of the Unix `wc` tool. Every character from `getchar` is counted, including the 3 newlines; each newline also counts a line. A word starts whenever a non-space character follows a space or the start of input. The input has 3 lines, 6 words and 23 characters.',
+            { t: 'example', id: 'functions/getchar-7', title: 'Count characters, words and lines', explain: 'This is a small version of the Unix `wc` tool. Every character from `getchar` is counted, including the 3 newlines; each newline also counts a line. A word starts whenever a non-space character follows a space or the start of input. The input has 3 lines, 6 words and 23 characters.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -560,7 +560,7 @@ int main(void)
     return 0;
 }
 `, stdin: 'the cat\nsat on\nthe mat\n', tryThis: ['Add spaces between words: the word count stays the same.', 'Remove the last newline: one line fewer, one character fewer.'] },
-            { t: 'example', edge: true, title: 'Enter is a character too', explain: 'The input is `Hi` and Enter. `getchar` returns 72 (`H`), 105 (`i`), then 10, the newline that Enter produced. The fourth call finds no more input and returns `EOF`, which is -1 on Linux.',
+            { t: 'example', id: 'functions/getchar-8', edge: true, title: 'Enter is a character too', explain: 'The input is `Hi` and Enter. `getchar` returns 72 (`H`), 105 (`i`), then 10, the newline that Enter produced. The fourth call finds no more input and returns `EOF`, which is -1 on Linux.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -591,7 +591,7 @@ int main(void)
           body: [
             { t: 'p', text: '`putchar` is the output partner of [[fn:getchar]]: it writes exactly one character, with no format string to parse. It is the natural choice for drawing with characters or copying input to output one character at a time.' },
             { t: 'p', text: 'It takes an `int` so that it can be fed the result of `getchar` directly. The value is converted to `unsigned char` before writing, which keeps only the low 8 bits ([[narrowing]]). The character goes into `stdout`\'s buffer, like everything [[fn:printf]] writes, and reaches the screen when the buffer is flushed ([[streams-buffers]]). `putchar` adds **no** newline.' },
-            { t: 'example', title: 'A bar chart from numbers', explain: 'For each number read, the inner loop ([[kw:for]]) calls `putchar(\'#\')` that many times, then one `putchar(\'\\n\')` ends the row. The input `3 7 1 5` draws four bars.',
+            { t: 'example', id: 'functions/putchar-2', title: 'A bar chart from numbers', explain: 'For each number read, the inner loop ([[kw:for]]) calls `putchar(\'#\')` that many times, then one `putchar(\'\\n\')` ends the row. The input `3 7 1 5` draws four bars.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -606,19 +606,31 @@ int main(void)
     return 0;
 }
 `, stdin: '3 7 1 5\n', tryThis: ['Add `0` and `12` to the input.', 'Change `\'#\'` to `\'*\'`.'] },
-            { t: 'example', title: 'Copy input to output, shouting', explain: 'This loop is the core of the Unix `cat` tool: read a character, write a character, until `EOF`. Passing each character through [[fn:toupper-tolower|toupper]] turns letters into capitals and leaves everything else, including newlines, unchanged.',
+            { t: 'example', id: 'functions/putchar-3', title: 'Printing a number with putchar alone', stdin: '0\n42\n2026\n', explain: '`putchar` writes one **character code**, not a number. To print 42 it must write the codes of `\'4\'` and `\'2\'`: each digit `d` becomes `\'0\' + d` (48 + d in [[ascii]]), and the recursion prints the higher digits first. The last line shows the difference: `putchar(7 + \'0\')` writes the digit `7`, while `putchar(7)` writes code 7, the invisible bell character. (To change letters to capitals while copying, see [[fn:toupper-tolower]].)',
               code: `#include <stdio.h>
-#include <ctype.h>
+
+/* Print a non-negative number using only putchar: one character per digit. */
+static void print_number(unsigned n)
+{
+    if (n >= 10)
+        print_number(n / 10);          /* the higher digits first */
+    putchar('0' + n % 10);             /* digit 7 becomes the character '7' (code 55) */
+}
 
 int main(void)
 {
-    int c;
-    while ((c = getchar()) != EOF)
-        putchar(toupper(c));
+    unsigned n;
+    while (scanf("%u", &n) == 1) {
+        print_number(n);
+        putchar('\\n');
+    }
+    putchar(7 + '0');                  /* the character '7' */
+    putchar(7);                        /* code 7: the invisible BEL character, not '7' */
+    putchar('\\n');
     return 0;
 }
-`, stdin: 'hello, world!\nline 2\n', tryThis: ['Use `tolower` instead.', 'Write `putchar(c == \' \' ? \'_\' : c)` to replace spaces.'] },
-            { t: 'example', edge: true, title: 'putchar keeps only the low 8 bits', explain: 'With the input `321`: 321 is 1 0100 0001 in binary. Converted to `unsigned char`, only the low 8 bits `0100 0001` remain, which is 65, `A`. `putchar` returns the character it actually wrote, 65.',
+`, tryThis: ['Change `putchar(\'0\' + n % 10)` to `putchar(n % 10)` and look at the output: control codes 0 to 9, not digits.', 'Print the number in hexadecimal: divide by 16 and use `"0123456789ABCDEF"[n % 16]`.'] },
+            { t: 'example', id: 'functions/putchar-4', edge: true, title: 'putchar keeps only the low 8 bits', explain: 'With the input `321`: 321 is 1 0100 0001 in binary. Converted to `unsigned char`, only the low 8 bits `0100 0001` remain, which is 65, `A`. `putchar` returns the character it actually wrote, 65.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -654,7 +666,7 @@ int main(void)
               ['`fputs(s, stdout)`', 'no', 'no'],
               ['`printf("%s", s)`', 'no', 'yes, but `s` is only data'],
             ] },
-            { t: 'example', title: 'puts after fgets: one newline too many', explain: 'With the input `hello`, [[fn:fgets]] stores `hello\\n`. `puts` adds its own newline, so an empty line appears before `---`. `fputs` writes the string exactly as it is, so the line ends once.',
+            { t: 'example', id: 'functions/puts-3', title: 'puts after fgets: one newline too many', explain: 'With the input `hello`, [[fn:fgets]] stores `hello\\n`. `puts` adds its own newline, so an empty line appears before `---`. `fputs` writes the string exactly as it is, so the line ends once.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -670,7 +682,7 @@ int main(void)
     return 0;
 }
 `, stdin: 'hello\n', tryThis: ['Remove the newline with `line[strcspn(line, "\\n")] = \'\\0\';` (needs `<string.h>`) before the first `puts`.'] },
-            { t: 'example', edge: true, title: 'Empty strings and percent signs', explain: '`puts("")` writes no characters, then the newline: an empty line. `puts("100% sure")` prints the `%` as it is, because `puts` never interprets it.',
+            { t: 'example', id: 'functions/puts-4', edge: true, title: 'Empty strings and percent signs', explain: '`puts("")` writes no characters, then the newline: an empty line. `puts("100% sure")` prints the `%` as it is, because `puts` never interprets it.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -707,7 +719,7 @@ int main(void)
             ] },
             { t: 'p', text: 'Inside, `snprintf` formats every conversion in full and counts every character. It copies characters into `s` only while there is room for them plus the `\\0`, so at most `n - 1` characters are stored, and it always writes the `\\0` (when `n` > 0). The return value is the full count, so:' },
             { t: 'code', code: 'int need = snprintf(buf, sizeof buf, "%s-%03d.txt", name, n);\nif (need < 0)                        /* encoding error */\n    ...\nelse if ((size_t)need >= sizeof buf) /* did not fit: buf holds a cut-off copy */\n    ...', caption: 'The standard truncation check.' },
-            { t: 'example', title: 'Build a file name, detect truncation', explain: 'With the input `report 7`, the full text `report-007.txt` needs 14 characters; the array has 16 bytes, so it fits. Type a longer name and `need` becomes 16 or more: the array then holds only the first 15 characters plus `\\0`, and the program says so instead of using a wrong file name.',
+            { t: 'example', id: 'functions/snprintf-5', title: 'Build a file name, detect truncation', explain: 'With the input `report 7`, the full text `report-007.txt` needs 14 characters; the array has 16 bytes, so it fits. Type a longer name and `need` becomes 16 or more: the array then holds only the first 15 characters plus `\\0`, and the program says so instead of using a wrong file name.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -729,7 +741,7 @@ int main(void)
     return 0;
 }
 `, stdin: 'report 7\n', tryThis: ['Type `summary 12` (exactly 15 characters: still fits).', 'Type `quarterly 2024`.', 'Type `report -5`: the minus sign takes one of the 3 digits of `%03d`.'] },
-            { t: 'example', edge: true, title: 'Measure first with a size of 0', explain: 'With `n` = 0, `snprintf` writes nothing at all (so `NULL` is allowed as the address) but still returns the length the text would need. For the input `-2147483648`, the smallest `int`, that is 11 characters, so an array of 12 bytes is enough.',
+            { t: 'example', id: 'functions/snprintf-6', edge: true, title: 'Measure first with a size of 0', explain: 'With `n` = 0, `snprintf` writes nothing at all (so `NULL` is allowed as the address) but still returns the length the text would need. For the input `-2147483648`, the smallest `int`, that is 11 characters, so an array of 12 bytes is enough.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -771,7 +783,7 @@ int main(void)
             { t: 'sub', text: 'Why stdout and stderr are separate' },
             { t: 'p', text: 'A program\'s output is often data: `./report > result.txt` saves it to a file, and `./report | sort` feeds it to another program. Error messages must not end up inside that data. `stdout` is file descriptor 1 and `stderr` is file descriptor 2, so the shell can send them to different places: with `> result.txt`, the data goes to the file while errors still appear on the screen.' },
             { t: 'p', text: 'They are also buffered differently ([[streams-buffers]]). `stderr` is **unbuffered**: every `fprintf(stderr, ...)` ends in its own `write(2, ...)` system call, so the message is out even if the program crashes on the next line. `stdout` is line-buffered on a terminal and fully buffered (4096 bytes on glibc) when redirected.' },
-            { t: 'example', title: 'Data to stdout, errors to stderr', explain: 'Valid numbers are printed to `stdout`, and the total at the end; the line `abc` is reported on `stderr`. The output panel on this site shows `stdout` (12, 30, total 42) and, in a separate block below it, `stderr` (`error: line 2: "abc" is not a number`). In a terminal with `./prog > out.txt`, only the error would stay on the screen.',
+            { t: 'example', id: 'functions/fprintf-4', title: 'Data to stdout, errors to stderr', explain: 'Valid numbers are printed to `stdout`, and the total at the end; the line `abc` is reported on `stderr`. The output panel on this site shows `stdout` (12, 30, total 42) and, in a separate block below it, `stderr` (`error: line 2: "abc" is not a number`). In a terminal with `./prog > out.txt`, only the error would stay on the screen.',
               code: `#include <stdio.h>
 #include <string.h>
 
@@ -794,7 +806,7 @@ int main(void)
     return 0;
 }
 `, stdin: '12\nabc\n30\n', tryThis: ['Add more bad lines such as `x1`.', 'Change `stderr` to `stdout` and see the error move into the data.'] },
-            { t: 'example', edge: true, title: 'Who comes first, stdout or stderr?', explain: 'The program writes A to `stdout`, B to `stderr`, C to `stdout`. In a terminal you would see A, B, C, because each `\\n` flushes `stdout`. When `stdout` is a pipe or file, as on this site, A and C wait in the buffer until the program ends, while B is written at once. So with `./prog 2>&1 | cat` the order becomes B, A, C. Here the panel shows `stdout` (A and C) and `stderr` (B) separately.',
+            { t: 'example', id: 'functions/fprintf-5', edge: true, title: 'Who comes first, stdout or stderr?', explain: 'The program writes A to `stdout`, B to `stderr`, C to `stdout`. In a terminal you would see A, B, C, because each `\\n` flushes `stdout`. When `stdout` is a pipe or file, as on this site, A and C wait in the buffer until the program ends, while B is written at once. So with `./prog 2>&1 | cat` the order becomes B, A, C. Here the panel shows `stdout` (A and C) and `stderr` (B) separately.',
               code: `#include <stdio.h>
 
 int main(void)
@@ -828,7 +840,7 @@ int main(void)
           body: [
             { t: 'p', text: '`sscanf` has the same format rules as [[fn:scanf]] (whitespace skipping, `&` addresses, return value), but its input is the string `s`. The end of the string (`\\0`) plays the role of end of input. Nothing is read from the keyboard, nothing blocks, and no `read` system call is made.' },
             { t: 'p', text: 'Its big advantage: a string is not consumed. If parsing fails, the bad text is not stuck in `stdin`; you still have the whole line and can report it, or try a different format. That makes [[fn:fgets]] + `sscanf` the safe replacement for calling `scanf` directly.' },
-            { t: 'example', title: 'Parse dates from lines', explain: 'Each line is read with `fgets`, then `sscanf` tries the format `"%d-%d-%d"`, where each `-` must match literally. `2024-03-15` gives 3 values. `15/03/2024` gives only 1: `%d` reads 15, then `/` does not match `-`. The program reports that line and goes on, and `1999-12-31` parses fine.',
+            { t: 'example', id: 'functions/sscanf-2', title: 'Parse dates from lines', explain: 'Each line is read with `fgets`, then `sscanf` tries the format `"%d-%d-%d"`, where each `-` must match literally. `2024-03-15` gives 3 values. `15/03/2024` gives only 1: `%d` reads 15, then `/` does not match `-`. The program reports that line and goes on, and `1999-12-31` parses fine.',
               code: `#include <stdio.h>
 #include <string.h>
 
@@ -847,7 +859,7 @@ int main(void)
     return 0;
 }
 `, stdin: '2024-03-15\n15/03/2024\n1999-12-31\n', tryThis: ['Add a line `2024-3`.', 'Add an empty line: `sscanf` returns `EOF` (-1).'] },
-            { t: 'example', edge: true, title: 'Detecting trailing junk', explain: '`"%d %c"` asks for a number and then one more non-blank character. If the line is a clean number, only the first conversion succeeds and `sscanf` returns 1. If anything follows, such as `abc`, the `%c` gets it and the return value is 2. ` 7 ` with spaces around it is still clean.',
+            { t: 'example', id: 'functions/sscanf-3', edge: true, title: 'Detecting trailing junk', explain: '`"%d %c"` asks for a number and then one more non-blank character. If the line is a clean number, only the first conversion succeeds and `sscanf` returns 1. If anything follows, such as `abc`, the `%c` gets it and the return value is 2. ` 7 ` with spaces around it is still clean.',
               code: `#include <stdio.h>
 #include <string.h>
 
@@ -896,7 +908,7 @@ int main(void)
               'The bytes are now in the kernel. For a file, that does not yet mean they are on the disk; that needs the POSIX function `fsync`.',
             ] },
             { t: 'p', text: 'You often do not need to call it: returning from `main` or calling `exit` flushes all streams, a full buffer flushes itself, and on a terminal `stdout` flushes at each `\\n`. A crash, `abort()` or `_Exit()` does **not** flush.' },
-            { t: 'example', title: 'A prompt that appears in time', explain: 'The prompt has no `\\n`, so without `fflush` it could stay in the buffer while the program waits for input (always when `stdout` is a pipe, as on this site). With the input `Ada`, the output is `Your name? Hello, Ada!`: the typed name is not part of the output, so both appear on one line.',
+            { t: 'example', id: 'functions/fflush-4', title: 'A prompt that appears in time', explain: 'The prompt has no `\\n`, so without `fflush` it could stay in the buffer while the program waits for input (always when `stdout` is a pipe, as on this site). With the input `Ada`, the output is `Your name? Hello, Ada!`: the typed name is not part of the output, so both appear on one line.',
               code: `#include <stdio.h>
 #include <string.h>
 
@@ -913,7 +925,7 @@ int main(void)
     return 0;
 }
 `, stdin: 'Ada\n', tryThis: ['Run it in a real terminal with and without the `fflush` line, and with `| cat` after the command.'] },
-            { t: 'example', edge: true, title: 'Output lost without a flush', explain: 'With the input `0`, the program writes a line with `printf` and then ends with `_Exit`, which on glibc leaves without flushing: the text was still in the buffer, so the output is empty. Type `1` and `fflush` sends the line before `_Exit`, so it appears. A crash loses unflushed output in the same way.',
+            { t: 'example', id: 'functions/fflush-5', edge: true, title: 'Output lost without a flush', explain: 'With the input `0`, the program writes a line with `printf` and then ends with `_Exit`, which on glibc leaves without flushing: the text was still in the buffer, so the output is empty. Type `1` and `fflush` sends the line before `_Exit`, so it appears. A crash loses unflushed output in the same way.',
               code: `#include <stdio.h>
 #include <stdlib.h>
 

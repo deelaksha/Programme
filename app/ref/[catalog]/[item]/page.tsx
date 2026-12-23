@@ -7,6 +7,7 @@ import { LessonIcon } from '@/components/icons';
 import { RefItemBody } from '@/components/RefItemBody';
 import { TrackVisit } from '@/components/TrackVisit';
 import { CATALOGS, catalogHref, findCatalog, flatItems, itemHref } from '@/lib/catalog';
+import { plainText } from '@/lib/slug';
 
 type Params = { params: Promise<{ catalog: string; item: string }> };
 
@@ -18,7 +19,9 @@ export async function generateMetadata({ params }: Params) {
   const { catalog, item } = await params;
   const c = findCatalog(catalog);
   const it = c && flatItems(c).find(x => x.slug === item);
-  return { title: c && it ? `${it.name} · ${c.title} · Learn C` : 'Learn C' };
+  if (!c || !it) return { title: 'Page not found · Learn C' };
+  const description = plainText(it.summary);
+  return { title: `${it.name} · ${c.title} · Learn C`, description, alternates: { canonical: itemHref(c.id, it.slug) }, openGraph: { title: `${it.name} · ${c.title}`, description, url: itemHref(c.id, it.slug), type: 'article' } };
 }
 
 export default async function ItemPage({ params }: Params) {

@@ -15,7 +15,9 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Params) {
   const c = findCatalog((await params).catalog);
-  return { title: c ? `${c.title} · Learn C` : 'Learn C' };
+  if (!c) return { title: 'Page not found · Learn C' };
+  const description = c.blurb.replace(/`/g, '');
+  return { title: `${c.title} · Learn C`, description, alternates: { canonical: `/ref/${c.id}` }, openGraph: { title: c.title, description, url: `/ref/${c.id}` } };
 }
 
 export default async function CatalogPage({ params }: Params) {

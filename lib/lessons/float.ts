@@ -32,7 +32,7 @@ export const lesson: Lesson = {
         ['`double` (64 bits)', '1 bit', '11 bits', '52 bits', '1023', '53 bits'],
       ] },
       { t: 'p', text: 'The exponent can be negative (0.25 = 1.0 × 2⁻²), but the field is stored as an unsigned number. So a fixed **bias** is added: a `float` stores exponent + 127. For 6.5 the exponent 2 is stored as 129 = `10000001`. The full pattern is `0 10000001 10100000000000000000000` = `0x40D00000`. Stored exponents 1 to 254 give real exponents −126 to +127; these are the **normal numbers**. The values 0 and 255 are reserved for zero, very tiny numbers and [[inf-nan]].' },
-      { t: 'example', title: 'Take a float apart', explain: 'The program reads a `float`, copies its 4 bytes into a 32-bit unsigned integer with [[fn:memcpy-memmove|memcpy]] (no conversion, just the raw bits), and cuts out the three fields with shifts (`>>`) and masks (`&`). For 0.1 the stored exponent is 123, so the real exponent is 123 − 127 = **−4**. The mantissa field makes **1.600000024**, and 1.600000024 × 2⁻⁴ is 0.100000001, not 0.1.', stdin: '0.1',
+      { t: 'example', id: 'float-14', title: 'Take a float apart', explain: 'The program reads a `float`, copies its 4 bytes into a 32-bit unsigned integer with [[fn:memcpy-memmove|memcpy]] (no conversion, just the raw bits), and cuts out the three fields with shifts (`>>`) and masks (`&`). For 0.1 the stored exponent is 123, so the real exponent is 123 − 127 = **−4**. The mantissa field makes **1.600000024**, and 1.600000024 × 2⁻⁴ is 0.100000001, not 0.1.', stdin: '0.1',
         code: `#include <stdio.h>
 #include <stdint.h>
 #include <string.h>
@@ -74,7 +74,7 @@ int main(void)
         ['10¹⁶', '1,073,741,824', '2'],
       ] },
       { t: 'p', text: 'So precision is **relative**, not absolute: a `float` always keeps about 24 binary digits, which is 24 × log₁₀2 ≈ **7.2 decimal digits**. A `double` keeps 53 bits ≈ **15.9 digits**. `<float.h>` gives the guaranteed counts: `FLT_DIG` = 6 and `DBL_DIG` = 15 decimal digits always survive a round trip.' },
-      { t: 'example', title: 'Measure the gap', explain: 'For each input, `nextafter` gives the next representable value above it (see [[fn:math-misc]]); the difference is the gap. Both gaps grow with the number, and the `float` gap is 2²⁹ times larger than the `double` one. At 16777216 the float gap is already **2**.', stdin: '1 1000 1000000 16777216 1e10 1e16',
+      { t: 'example', id: 'float-24', title: 'Measure the gap', explain: 'For each input, `nextafter` gives the next representable value above it (see [[fn:math-misc]]); the difference is the gap. Both gaps grow with the number, and the `float` gap is 2²⁹ times larger than the `double` one. At 16777216 the float gap is already **2**.', stdin: '1 1000 1000000 16777216 1e10 1e16',
         code: `#include <stdio.h>
 #include <math.h>
 
@@ -93,7 +93,7 @@ int main(void)
 `, tryThis: ['Add 0.001 and 1e-30 to the input. The gap shrinks with the number.', 'Add 3e38 and 1e300. What does the float gap say for 1e300 (too big for a float)?'] },
       { t: 'p', text: 'Type any decimal number into the visualiser below to see the nearest `float` and `double` and the error. Try 16777217 (the float rounds to an even number) and 0.1 (the float error is about 1.5 × 10⁻⁹).' },
       { t: 'visual', name: 'float' },
-      { t: 'example', edge: true, title: 'Adding 1 to 16777216', explain: 'Above 2²⁴ = 16,777,216 the gap between floats is 2, so only even numbers exist. 16777217 rounds to **16777216**, and adding 1 changes nothing: a `float` loop counter stops counting there.',
+      { t: 'example', id: 'float-27', edge: true, title: 'Adding 1 to 16777216', explain: 'Above 2²⁴ = 16,777,216 the gap between floats is 2, so only even numbers exist. 16777217 rounds to **16777216**, and adding 1 changes nothing: a `float` loop counter stops counting there.',
         code: `#include <stdio.h>
 
 int main(void)
@@ -107,7 +107,7 @@ int main(void)
     return 0;
 }
 ` },
-      { t: 'example', edge: true, title: '1e16 + 1', explain: 'At 10¹⁶ the gap between neighbouring doubles is 2. The exact sum 10¹⁶ + 1 lies halfway between two doubles and rounds back to 10¹⁶, so the 1 is **absorbed** and `big + 1 == big`. Adding 2 lands exactly on the next double. This is why adding many tiny values to one huge total can lose them all; adding the small values together first keeps them.',
+      { t: 'example', id: 'float-28', edge: true, title: '1e16 + 1', explain: 'At 10¹⁶ the gap between neighbouring doubles is 2. The exact sum 10¹⁶ + 1 lies halfway between two doubles and rounds back to 10¹⁶, so the 1 is **absorbed** and `big + 1 == big`. Adding 2 lands exactly on the next double. This is why adding many tiny values to one huge total can lose them all; adding the small values together first keeps them.',
         code: `#include <stdio.h>
 
 int main(void)
@@ -127,7 +127,7 @@ int main(void)
       { t: 'p', text: '`==` compares the stored bits exactly. 0.1, 0.2 and 0.3 are each rounded when stored ([[ieee754]]), and the addition rounds once more. The rounding errors do not cancel out: `0.1 + 0.2` is 0.30000000000000004, and `0.3` is 0.29999999999999999. They are neighbouring doubles, so `==` says **different**.' },
       { t: 'sub', text: 'Compare with a relative tolerance' },
       { t: 'p', text: 'Ask "are they close enough?" instead. Because the gap between floats grows with the size of the number ([[float-precision]]), "close" must grow too: allow a difference of, say, 10⁻⁹ **times the larger value**. That is a **relative** tolerance: `fabs(a - b) <= 1e-9 * fmax(fabs(a), fabs(b))`. A fixed (absolute) tolerance like `1e-9` only suits numbers near 1.' },
-      { t: 'example', title: 'Comparing with a tolerance', explain: 'Enter three numbers; the program compares `a + b` with `c`. For 0.1 + 0.2 vs 0.3, `==` says **different** but the relative test says **equal**. [[fn:fabs]] is the absolute value for doubles.', stdin: '0.1 0.2 0.3',
+      { t: 'example', id: 'float-34', title: 'Comparing with a tolerance', explain: 'Enter three numbers; the program compares `a + b` with `c`. For 0.1 + 0.2 vs 0.3, `==` says **different** but the relative test says **equal**. [[fn:fabs]] is the absolute value for doubles.', stdin: '0.1 0.2 0.3',
         code: `#include <stdio.h>
 #include <math.h>
 
@@ -147,7 +147,7 @@ int main(void)
     return 0;
 }
 `, tryThis: ['Try 0.5 0.25 0.75: all exact, so == works.', 'Try 1e20 1 1e20: the 1 is absorbed and both say equal.'] },
-      { t: 'example', edge: true, title: 'When a fixed epsilon lies', explain: '`fabs(a - b) < 1e-9` only works for numbers near 1. For tiny values it calls 1e-12 and 5e-12 **equal** (five times apart!), and for huge ones it calls two neighbouring doubles **different**. The relative test gets both right.',
+      { t: 'example', id: 'float-35', edge: true, title: 'When a fixed epsilon lies', explain: '`fabs(a - b) < 1e-9` only works for numbers near 1. For tiny values it calls 1e-12 and 5e-12 **equal** (five times apart!), and for huge ones it calls two neighbouring doubles **different**. The relative test gets both right.',
         code: `#include <stdio.h>
 #include <math.h>
 
@@ -164,7 +164,7 @@ int main(void)
     return 0;
 }
 ` },
-      { t: 'example', edge: true, title: 'Ten times 0.1f', explain: 'Multiplying once rounds once, and the result happens to land exactly on **1.0**. Adding 0.1f ten times rounds ten times, and the errors pile up to **1.0000001**. Same maths, different answers, so `==` cannot be trusted after a calculation.',
+      { t: 'example', id: 'float-36', edge: true, title: 'Ten times 0.1f', explain: 'Multiplying once rounds once, and the result happens to land exactly on **1.0**. Adding 0.1f ten times rounds ten times, and the errors pile up to **1.0000001**. Same maths, different answers, so `==` cannot be trusted after a calculation.',
         code: `#include <stdio.h>
 
 int main(void)
@@ -203,7 +203,7 @@ int main(void)
       ] },
       { t: 'sub', text: 'NaN is not equal to anything' },
       { t: 'p', text: 'IEEE 754 says every comparison with a NaN is false, except `!=`, which is true. So `x == x` is false when `x` is NaN. To test for it use [[fn:isnan|isnan(x)]] (and `isinf(x)`, `isfinite(x)`) from `<math.h>`. glibc\'s `printf` prints these values as `inf`, `-inf`, `nan` or `-nan`.' },
-      { t: 'example', title: 'Special values', explain: 'Dividing by zero in floating point does not crash. On gcc / x86-64 Linux, the default NaN that the CPU creates for `0.0 / 0.0` and `sqrt(-1)` has its sign bit set, so glibc prints **-nan**. `nan == nan` is **false**, while `isnan` finds it. The integer `0x7f800000` (`%x` prints hex) is the bit pattern of `+inf`.',
+      { t: 'example', id: 'float-46', title: 'Special values', explain: 'Dividing by zero in floating point does not crash. On gcc / x86-64 Linux, the default NaN that the CPU creates for `0.0 / 0.0` and `sqrt(-1)` has its sign bit set, so glibc prints **-nan**. `nan == nan` is **false**, while `isnan` finds it. The integer `0x7f800000` (`%x` prints hex) is the bit pattern of `+inf`.',
         code: `#include <stdio.h>
 #include <math.h>
 #include <stdint.h>
@@ -241,7 +241,7 @@ int main(void)
       { t: 'sub', text: 'Why it exists' },
       { t: 'p', text: 'Half the size of a `double` means half the memory and half the memory traffic. A million 3-D points take 12 MB as `float` and 24 MB as `double`. The CPU\'s vector (SIMD) registers also fit twice as many: a 256-bit AVX register holds 8 floats but only 4 doubles, so one instruction does twice the work. GPUs are built around 32-bit (and smaller) floats. When 7 digits are enough, `float` is faster.' },
       { t: 'note', tone: 'tip', title: 'Where it is used', text: 'Games and 3-D graphics, GPU and machine-learning maths, audio effects, sensor data on small chips.' },
-      { t: 'example', title: 'Moving a game object', explain: 'Each frame adds `speed × dt`. After 10 seconds (600 frames) the object should be at exactly 25.0, but 1/60 is not exact in binary and 600 roundings add up to **24.999910**.',
+      { t: 'example', id: 'float-54', title: 'Moving a game object', explain: 'Each frame adds `speed × dt`. After 10 seconds (600 frames) the object should be at exactly 25.0, but 1/60 is not exact in binary and 600 roundings add up to **24.999910**.',
         code: `#include <stdio.h>
 #include <float.h>
 
@@ -265,7 +265,7 @@ int main(void)
       { t: 'sub', text: 'Why it is the default' },
       { t: 'p', text: 'Every unsuffixed literal like `3.14` is a `double`, and every `<math.h>` function (`sqrt`, `sin`, `pow`) takes and returns `double`. On x86-64 a single `double` addition or multiplication (SSE2 instructions such as `addsd`) is as fast as a `float` one. You only pay for `double` in memory and in vectorised loops, and in return rounding errors are about 500 million times smaller.' },
       { t: 'note', tone: 'tip', title: 'Where it is used', text: 'Science and engineering, GPS and maps, statistics, finance calculations (before rounding to cents).' },
-      { t: 'example', title: 'Distance between two cities', explain: 'The haversine formula on GPS coordinates. `double` keeps the result accurate to metres.',
+      { t: 'example', id: 'float-62', title: 'Distance between two cities', explain: 'The haversine formula on GPS coordinates. `double` keeps the result accurate to metres.',
         code: `#include <stdio.h>
 #include <math.h>
 
@@ -297,7 +297,7 @@ int main(void)
       ] },
       { t: 'p', text: 'The cost: on x86-64 ordinary `double` maths runs on the SSE unit, but `long double` still runs on the old x87 unit, cannot be vectorised, and is noticeably slower.' },
       { t: 'note', tone: 'tip', title: 'Where it is used', text: 'High-precision accumulations, scientific code where rounding errors build up over many steps.' },
-      { t: 'example', title: 'One third in three precisions', explain: 'Each type stores 1/3 with a different number of correct digits: 7 for `float`, 16 for `double` and 19 for `long double` on x86-64 Linux.',
+      { t: 'example', id: 'float-71', title: 'One third in three precisions', explain: 'Each type stores 1/3 with a different number of correct digits: 7 for `float`, 16 for `double` and 19 for `long double` on x86-64 Linux.',
         code: `#include <stdio.h>
 #include <float.h>
 
@@ -314,7 +314,7 @@ int main(void)
     return 0;
 }
 ` },
-      { t: 'example', edge: true, title: 'long double x = 0.1', explain: '`0.1` without a suffix is a `double`, rounded to 53 bits *before* it is stored in the `long double`, so the extra precision is wasted. Only `0.1L` is rounded to the full 64-bit long double precision. (On x86-64 Linux; with MSVC both are the same.)',
+      { t: 'example', id: 'float-72', edge: true, title: 'long double x = 0.1', explain: '`0.1` without a suffix is a `double`, rounded to 53 bits *before* it is stored in the `long double`, so the extra precision is wasted. Only `0.1L` is rounded to the full 64-bit long double precision. (On x86-64 Linux; with MSVC both are the same.)',
         code: `#include <stdio.h>
 
 int main(void)
@@ -328,7 +328,7 @@ int main(void)
     return 0;
 }
 ` },
-      { t: 'example', edge: true, title: '16 bytes, but how many bits of precision?', explain: 'On x86-64 Linux a `long double` is the 80-bit x87 format padded to 16 bytes: 64 bits of mantissa versus 53 for `double`. So 1 + 2⁻⁶⁰ is still distinguishable from 1 in a `long double`, but not in a `double`.',
+      { t: 'example', id: 'float-73', edge: true, title: '16 bytes, but how many bits of precision?', explain: 'On x86-64 Linux a `long double` is the 80-bit x87 format padded to 16 bytes: 64 bits of mantissa versus 53 for `double`. So 1 + 2⁻⁶⁰ is still distinguishable from 1 in a `long double`, but not in a `double`.',
         code: `#include <stdio.h>
 #include <float.h>
 
@@ -359,7 +359,7 @@ int main(void)
 
       { t: 'h', text: 'Reading decimals with scanf' },
       { t: 'p', text: '[[fn:scanf]] stores into the variable whose address you pass, so it must know that variable\'s size: `%f` writes a 4-byte `float`, `%lf` writes an 8-byte `double`. `printf` uses `%f` for both because a `float` argument is converted to `double` when it is passed (see [[fmt:f]]).' },
-      { t: 'example', title: 'Area of a circle', explain: 'Enter a radius in stdin. Note `%lf` in `scanf` for a `double`, but plain `%f` in `printf`.', stdin: '2.5',
+      { t: 'example', id: 'float-80', title: 'Area of a circle', explain: 'Enter a radius in stdin. Note `%lf` in `scanf` for a `double`, but plain `%f` in `printf`.', stdin: '2.5',
         code: `#include <stdio.h>
 
 int main(void)
@@ -379,7 +379,7 @@ int main(void)
 
       { t: 'h', text: 'Complex numbers' },
       { t: 'p', text: 'C99 added complex numbers as built-in types: `float _Complex`, `double _Complex` and `long double _Complex`. In memory a `double complex` is simply two `double`s side by side, real part first. With `<complex.h>` you can write `double complex` and use `I` for the imaginary unit. The functions are listed in [[fn:complex-functions]].' },
-      { t: 'example', title: 'Arithmetic with complex numbers', explain: '`creal` and `cimag` give the two parts; `cabs` gives the length. The size is 16: two 8-byte doubles.',
+      { t: 'example', id: 'float-83', title: 'Arithmetic with complex numbers', explain: '`creal` and `cimag` give the two parts; `cabs` gives the length. The size is 16: two 8-byte doubles.',
         code: `#include <stdio.h>
 #include <complex.h>
 
@@ -398,7 +398,7 @@ int main(void)
 
       { t: 'h', text: 'Real-world use' },
       { t: 'uses', items: [{ icon: 'Gamepad2', title: 'Games and physics', text: 'Every frame, a game updates positions with `float` maths: `position += velocity * dt`.' }, { icon: 'Thermometer', title: 'Sensors and measurements', text: 'Temperatures, GPS coordinates and heart-rate readings are real numbers, stored as `float` or `double`.' }, { icon: 'TriangleAlert', title: 'Where NOT to use it', text: 'Never store money in `float`: tiny rounding errors add up. Use whole cents in an integer.' }] },
-      { t: 'example', title: 'Body-mass index', explain: 'Enter weight (kg) and height (m) in stdin. `%lf` reads doubles; `%.1f` prints one decimal.', stdin: '70 1.75',
+      { t: 'example', id: 'float-86', title: 'Body-mass index', explain: 'Enter weight (kg) and height (m) in stdin. `%lf` reads doubles; `%.1f` prints one decimal.', stdin: '70 1.75',
         code: `#include <stdio.h>
 
 int main(void)
@@ -413,7 +413,7 @@ int main(void)
 }
 ` },
       { t: 'h', text: "Real-world: why banks don't use float" },
-      { t: 'example', title: "Why banks don't use float", explain: 'Adding 10 cents a thousand times should give exactly $100.00. 0.10 is not exact in binary ([[ieee754]]), and as the total grows each addition rounds to a coarser grid ([[float-precision]]), so the float total drifts to **99.999046**. Whole cents in an integer are exact.',
+      { t: 'example', id: 'float-88', title: "Why banks don't use float", explain: 'Adding 10 cents a thousand times should give exactly $100.00. 0.10 is not exact in binary ([[ieee754]]), and as the total grows each addition rounds to a coarser grid ([[float-precision]]), so the float total drifts to **99.999046**. Whole cents in an integer are exact.',
         code: `#include <stdio.h>
 
 int main(void)

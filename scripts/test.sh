@@ -1,0 +1,11 @@
+#!/bin/bash
+# Unit tests: compiles the content and pure logic in lib/ to CommonJS, then runs tests/unit/*.test.cjs with node:test.
+#   npm test
+set -euo pipefail
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+cd "$ROOT"
+OUT=$(mktemp -d)
+trap 'rm -rf "$OUT"' EXIT
+npx tsc lib/lessons.ts lib/catalog/index.ts lib/parts.ts lib/course.ts lib/slug.ts lib/expected.ts lib/conceptIndex.ts lib/typeIndex.ts lib/convert.ts lib/progressModel.ts lib/search.ts lib/searchIndex.ts \
+  --outDir "$OUT" --module commonjs --target es2020 --skipLibCheck --esModuleInterop
+LIB="$OUT" node --test tests/unit/

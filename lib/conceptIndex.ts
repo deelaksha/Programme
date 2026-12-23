@@ -36,9 +36,9 @@ export const CONCEPTS: Record<string, Concept> = {
   "href": "/learn/main",
   "kind": "lesson"
  },
- "main-function": {
-  "title": "Who calls main?",
-  "href": "/learn/main/who-calls-main",
+ "statement-order": {
+  "title": "Statements run top to bottom",
+  "href": "/learn/main/statements-run-top-to-bottom",
   "kind": "concept"
  },
  "exit-status": {
@@ -46,9 +46,9 @@ export const CONCEPTS: Record<string, Concept> = {
   "href": "/learn/main/the-return-value-exit-status",
   "kind": "concept"
  },
- "statement-order": {
-  "title": "Statements run top to bottom",
-  "href": "/learn/main/statements-run-top-to-bottom",
+ "main-function": {
+  "title": "Who calls main?",
+  "href": "/learn/main/who-calls-main",
   "kind": "concept"
  },
  "command-line-args": {
@@ -161,30 +161,20 @@ export const CONCEPTS: Record<string, Concept> = {
   "href": "/learn/char",
   "kind": "lesson"
  },
- "ascii": {
-  "title": "ASCII: a number for every character",
-  "href": "/learn/char/ascii-a-number-for-every-character",
-  "kind": "concept"
+ "type:char": {
+  "title": "char",
+  "href": "/learn/char/char",
+  "kind": "type"
  },
  "char-is-a-number": {
   "title": "A char is a number",
   "href": "/learn/char/a-char-is-a-number",
   "kind": "concept"
  },
- "char-signedness": {
-  "title": "Is plain char signed or unsigned?",
-  "href": "/learn/char/is-plain-char-signed-or-unsigned",
+ "ascii": {
+  "title": "ASCII: a number for every character",
+  "href": "/learn/char/ascii-a-number-for-every-character",
   "kind": "concept"
- },
- "eof": {
-  "title": "EOF: why getchar returns int",
-  "href": "/learn/char/eof-why-getchar-returns-int",
-  "kind": "concept"
- },
- "type:char": {
-  "title": "char",
-  "href": "/learn/char/char",
-  "kind": "type"
  },
  "type:signed-char": {
   "title": "signed char",
@@ -196,10 +186,40 @@ export const CONCEPTS: Record<string, Concept> = {
   "href": "/learn/char/unsigned-char",
   "kind": "type"
  },
+ "char-signedness": {
+  "title": "Is plain char signed or unsigned?",
+  "href": "/learn/char/is-plain-char-signed-or-unsigned",
+  "kind": "concept"
+ },
+ "eof": {
+  "title": "EOF: why getchar returns int",
+  "href": "/learn/char/eof-why-getchar-returns-int",
+  "kind": "concept"
+ },
  "lesson:int": {
   "title": "Integers: short, int, long, long long",
   "href": "/learn/int",
   "kind": "lesson"
+ },
+ "type:int": {
+  "title": "int",
+  "href": "/learn/int/int",
+  "kind": "type"
+ },
+ "type:short": {
+  "title": "short",
+  "href": "/learn/int/short",
+  "kind": "type"
+ },
+ "type:long": {
+  "title": "long",
+  "href": "/learn/int/long",
+  "kind": "type"
+ },
+ "type:long-long": {
+  "title": "long long",
+  "href": "/learn/int/long-long",
+  "kind": "type"
  },
  "twos-complement": {
   "title": "How negative numbers are stored",
@@ -221,26 +241,6 @@ export const CONCEPTS: Record<string, Concept> = {
   "href": "/learn/int/division-by-zero",
   "kind": "concept"
  },
- "type:short": {
-  "title": "short",
-  "href": "/learn/int/short",
-  "kind": "type"
- },
- "type:int": {
-  "title": "int",
-  "href": "/learn/int/int",
-  "kind": "type"
- },
- "type:long": {
-  "title": "long",
-  "href": "/learn/int/long",
-  "kind": "type"
- },
- "type:long-long": {
-  "title": "long long",
-  "href": "/learn/int/long-long",
-  "kind": "type"
- },
  "lesson:unsigned": {
   "title": "signed, unsigned and overflow",
   "href": "/learn/unsigned",
@@ -249,16 +249,6 @@ export const CONCEPTS: Record<string, Concept> = {
  "unsigned-representation": {
   "title": "How unsigned numbers are stored",
   "href": "/learn/unsigned/how-unsigned-numbers-are-stored",
-  "kind": "concept"
- },
- "unsigned-wraparound": {
-  "title": "Unsigned wrap-around",
-  "href": "/learn/unsigned/unsigned-wrap-around",
-  "kind": "concept"
- },
- "signed-unsigned-compare": {
-  "title": "The signed/unsigned comparison trap",
-  "href": "/learn/unsigned/the-signed-unsigned-comparison-trap",
   "kind": "concept"
  },
  "type:unsigned-short": {
@@ -281,6 +271,16 @@ export const CONCEPTS: Record<string, Concept> = {
   "href": "/learn/unsigned/unsigned-long-long",
   "kind": "type"
  },
+ "unsigned-wraparound": {
+  "title": "Unsigned wrap-around",
+  "href": "/learn/unsigned/unsigned-wrap-around",
+  "kind": "concept"
+ },
+ "signed-unsigned-compare": {
+  "title": "The signed/unsigned comparison trap",
+  "href": "/learn/unsigned/the-signed-unsigned-comparison-trap",
+  "kind": "concept"
+ },
  "lesson:stdint": {
   "title": "Exact-width types and size_t",
   "href": "/learn/stdint",
@@ -289,11 +289,6 @@ export const CONCEPTS: Record<string, Concept> = {
  "exact-width-types": {
   "title": "Why exact-width types exist",
   "href": "/learn/stdint/why-exact-width-types-exist",
-  "kind": "concept"
- },
- "size-t": {
-  "title": "size_t: the type of sizes",
-  "href": "/learn/stdint/size-t-the-type-of-sizes",
   "kind": "concept"
  },
  "type:int8-t-uint8-t": {
@@ -316,10 +311,35 @@ export const CONCEPTS: Record<string, Concept> = {
   "href": "/learn/stdint/int64-t-and-uint64-t",
   "kind": "type"
  },
+ "size-t": {
+  "title": "size_t: the type of sizes",
+  "href": "/learn/stdint/size-t-the-type-of-sizes",
+  "kind": "concept"
+ },
+ "vlan-packet": {
+  "title": "One packet, byte by byte: 0x81 0x00 becomes 0x8100",
+  "href": "/learn/stdint/real-world-use#one-packet-byte-by-byte-0x81-0x00-becomes-0x8100",
+  "kind": "concept"
+ },
  "lesson:float": {
   "title": "float, double, long double",
   "href": "/learn/float",
   "kind": "lesson"
+ },
+ "type:float": {
+  "title": "float",
+  "href": "/learn/float/float",
+  "kind": "type"
+ },
+ "type:double": {
+  "title": "double",
+  "href": "/learn/float/double",
+  "kind": "type"
+ },
+ "type:long-double": {
+  "title": "long double",
+  "href": "/learn/float/long-double",
+  "kind": "type"
  },
  "ieee754": {
   "title": "How a floating-point number is stored (IEEE 754)",
@@ -341,35 +361,10 @@ export const CONCEPTS: Record<string, Concept> = {
   "href": "/learn/float/infinity-and-nan",
   "kind": "concept"
  },
- "type:float": {
-  "title": "float",
-  "href": "/learn/float/float",
-  "kind": "type"
- },
- "type:double": {
-  "title": "double",
-  "href": "/learn/float/double",
-  "kind": "type"
- },
- "type:long-double": {
-  "title": "long double",
-  "href": "/learn/float/long-double",
-  "kind": "type"
- },
  "lesson:bool": {
   "title": "_Bool and bool",
   "href": "/learn/bool",
   "kind": "lesson"
- },
- "truthiness": {
-  "title": "How if tests a condition",
-  "href": "/learn/bool/how-if-tests-a-condition",
-  "kind": "concept"
- },
- "comparison-results": {
-  "title": "Comparisons produce 0 or 1",
-  "href": "/learn/bool/comparisons-produce-0-or-1",
-  "kind": "concept"
  },
  "type:_bool": {
   "title": "_Bool",
@@ -380,6 +375,16 @@ export const CONCEPTS: Record<string, Concept> = {
   "title": "bool",
   "href": "/learn/bool/bool-from-stdbool-h",
   "kind": "type"
+ },
+ "truthiness": {
+  "title": "How if tests a condition",
+  "href": "/learn/bool/how-if-tests-a-condition",
+  "kind": "concept"
+ },
+ "comparison-results": {
+  "title": "Comparisons produce 0 or 1",
+  "href": "/learn/bool/comparisons-produce-0-or-1",
+  "kind": "concept"
  },
  "lesson:void": {
   "title": "void: the empty type",
@@ -416,6 +421,11 @@ export const CONCEPTS: Record<string, Concept> = {
   "href": "/learn/conversions/the-usual-arithmetic-conversions",
   "kind": "concept"
  },
+ "casting": {
+  "title": "Casting: converting on purpose",
+  "href": "/learn/conversions/casting-converting-on-purpose",
+  "kind": "concept"
+ },
  "widening": {
   "title": "Widening: sign extension and zero extension",
   "href": "/learn/conversions/widening-sign-extension-and-zero-extension",
@@ -424,11 +434,6 @@ export const CONCEPTS: Record<string, Concept> = {
  "narrowing": {
   "title": "Narrowing: keeping the low bits",
   "href": "/learn/conversions/narrowing-keeping-the-low-bits",
-  "kind": "concept"
- },
- "casting": {
-  "title": "Casting: converting on purpose",
-  "href": "/learn/conversions/casting-converting-on-purpose",
   "kind": "concept"
  },
  "float-to-int": {
@@ -721,6 +726,11 @@ export const CONCEPTS: Record<string, Concept> = {
   "href": "/ref/format-specifiers/zu",
   "kind": "fmt"
  },
+ "fmt:td-jd": {
+  "title": "%td / %jd / %zd",
+  "href": "/ref/format-specifiers/td-jd",
+  "kind": "fmt"
+ },
  "fmt:x": {
   "title": "%x / %X",
   "href": "/ref/format-specifiers/x",
@@ -764,6 +774,11 @@ export const CONCEPTS: Record<string, Concept> = {
  "fmt:a": {
   "title": "%a",
   "href": "/ref/format-specifiers/a",
+  "kind": "fmt"
+ },
+ "fmt:scanf-only": {
+  "title": "scanf: %lf, %i, %*, %[ ] and %n",
+  "href": "/ref/format-specifiers/scanf-only",
   "kind": "fmt"
  },
  "fmt:p": {
