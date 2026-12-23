@@ -271,7 +271,7 @@ clean:
     /* ───────────────────────── practice ───────────────────────── */
     { t: 'h', slug: 'preprocessor-practice-and-assessment', text: 'Practice and assessment' },
     { t: 'exercise', id: 'pp-ex-macro', kind: 'fix', title: 'A macro that computes the wrong thing',
-      task: 'The program should print `area 50, perimeter 30, 3 cm = 1.18 in` for a 10 × 5 rectangle. The macros are missing parentheses. Fix the macro definitions only, not `main`.',
+      task: 'The program reads a width, a height and a length in centimetres, and prints the rectangle\'s area and perimeter and the length in inches, as `area A, perimeter P, C cm = I in` (inches with 2 decimals). For `10 5 3` it must print `area 50, perimeter 30, 3 cm = 1.18 in`. The macros are missing parentheses, so the arguments `w + 0`, `h` and `cm + 0` combine wrongly. Fix the macro definitions only, not `main`. If the input is not three numbers, the program prints `invalid input`.',
       starter: `#include <stdio.h>
 
 #define AREA(w, h) w * h
@@ -280,8 +280,12 @@ clean:
 
 int main(void)
 {
-    int w = 10, h = 5;
-    printf("area %d, perimeter %d, 3 cm = %.2f in\\n", AREA(w, h - 0), PERIMETER(w, h), CM_TO_IN(1 + 2));
+    int w, h, cm;
+    if (scanf("%d %d %d", &w, &h, &cm) != 3) {
+        printf("invalid input\\n");
+        return 1;
+    }
+    printf("area %d, perimeter %d, %d cm = %.2f in\\n", AREA(w + 0, h), PERIMETER(w, h), cm, CM_TO_IN(cm + 0));
     return 0;
 }`,
       solution: `#include <stdio.h>
@@ -292,14 +296,18 @@ int main(void)
 
 int main(void)
 {
-    int w = 10, h = 5;
-    printf("area %d, perimeter %d, 3 cm = %.2f in\\n", AREA(w, h - 0), PERIMETER(w, h), CM_TO_IN(1 + 2));
+    int w, h, cm;
+    if (scanf("%d %d %d", &w, &h, &cm) != 3) {
+        printf("invalid input\\n");
+        return 1;
+    }
+    printf("area %d, perimeter %d, %d cm = %.2f in\\n", AREA(w + 0, h), PERIMETER(w, h), cm, CM_TO_IN(cm + 0));
     return 0;
 }`,
-      tests: [{}],
-      hints: ['Write out what `CM_TO_IN(1 + 2)` becomes.', 'Parenthesise each parameter and the whole body.'] },
+      tests: [{ stdin: '10 5 3\n' }, { stdin: '1 1 0\n', label: 'smallest rectangle, zero length' }, { stdin: '7 0 254\n', label: 'zero height' }, { stdin: '-2 3 -5\n', label: 'negative values' }, { stdin: 'ten 5 3\n', label: 'not a number' }],
+      hints: ['Write out what `AREA(w + 0, h)` and `CM_TO_IN(cm + 0)` become after replacement.', 'Parenthesise each parameter and the whole body.'] },
     { t: 'exercise', id: 'pp-ex-debug', kind: 'complete', title: 'A debug macro you can switch off',
-      task: 'Complete the `#ifdef VERBOSE` block so that `TRACE(x)` prints `trace: x = VALUE` (using `#x` and `%d`) when `VERBOSE` is defined, and does nothing otherwise. The program defines `VERBOSE` at the top; it should print `trace: total = 15` and then `done`.',
+      task: 'The program reads a whole number n (0 to 1000) and prints the sum 1 + 2 + … + n. Complete the `#ifdef VERBOSE` block so that `TRACE(x)` prints `trace: x = VALUE` (using `#x` and `%ld`) when `VERBOSE` is defined, and does nothing otherwise. `VERBOSE` is defined at the top, so for input `5` the output is `trace: n = 5`, `trace: total = 15` and then `sum 15`. Invalid or out-of-range input prints `invalid input`.',
       starter: `#include <stdio.h>
 
 #define VERBOSE
@@ -312,11 +320,17 @@ int main(void)
 
 int main(void)
 {
-    int total = 0;
-    for (int i = 1; i <= 5; i++)
+    long n;
+    if (scanf("%ld", &n) != 1 || n < 0 || n > 1000) {
+        printf("invalid input\\n");
+        return 1;
+    }
+    TRACE(n);
+    long total = 0;
+    for (long i = 1; i <= n; i++)
         total += i;
     TRACE(total);
-    printf("done\\n");
+    printf("sum %ld\\n", total);
     return 0;
 }`,
       solution: `#include <stdio.h>
@@ -324,22 +338,28 @@ int main(void)
 #define VERBOSE
 
 #ifdef VERBOSE
-#define TRACE(x) printf("trace: %s = %d\\n", #x, (x))
+#define TRACE(x) printf("trace: %s = %ld\\n", #x, (long)(x))
 #else
 #define TRACE(x) ((void)0)
 #endif
 
 int main(void)
 {
-    int total = 0;
-    for (int i = 1; i <= 5; i++)
+    long n;
+    if (scanf("%ld", &n) != 1 || n < 0 || n > 1000) {
+        printf("invalid input\\n");
+        return 1;
+    }
+    TRACE(n);
+    long total = 0;
+    for (long i = 1; i <= n; i++)
         total += i;
     TRACE(total);
-    printf("done\\n");
+    printf("sum %ld\\n", total);
     return 0;
 }`,
-      tests: [{}],
-      hints: ['`#x` turns the argument text into a string literal.'] },
+      tests: [{ stdin: '5\n' }, { stdin: '0\n', label: 'zero' }, { stdin: '1000\n', label: 'largest allowed' }, { stdin: '1001\n', label: 'out of range' }, { stdin: '\n', label: 'empty input' }],
+      hints: ['`#x` turns the argument text into a string literal.', 'Cast the value to `long` so `%ld` is right for any integer argument.'] },
     { t: 'quiz', id: 'pp-assessment', title: 'Preprocessor and multiple files: end-of-module assessment', questions: [
       { q: 'What does this print?', output: true, code: `#include <stdio.h>
 #define TWICE(x) x + x

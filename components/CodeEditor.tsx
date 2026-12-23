@@ -69,8 +69,10 @@ export function endedAsIntended(r: RunResult, want: ExpectedOutcome = {}) {
   return !r.signal && r.exitCode === (want.status ?? 0);
 }
 
-export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArgs, expected, outcome, showHint }: {
+export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArgs, expected, outcome, showHint, track = true }: {
   id: string; lessonId: string; initialCode: string; initialStdin?: string; initialArgs?: string; expected?: string; outcome?: ExpectedOutcome; showHint?: boolean;
+  /** false: runs are never recorded as progress (a reference solution, the playground). */
+  track?: boolean;
 }) {
   // Saved edits are tied to the original code, so changing an example's code never loads stale edits into it.
   const storeKey = `clearn:code:${id}:${hash(initialCode)}`;
@@ -160,7 +162,12 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
     setRunning(false);
     // Practice counts only when the run ends the way this example is meant to (usually exit 0; some exit
     // non-zero or crash on purpose). Compile errors, unexpected crashes, timeouts and service errors never count.
-    if (endedAsIntended(next, outcome)) progress.exampleSucceeded(id);
+    // It must also be this example's program: with the original input and arguments, the output has to be the
+    // recorded one (unless the output legitimately varies between runs). An unrelated program that just returns 0
+    // does not count; edits that keep the behaviour do.
+    const sameInput = snapshot.stdin === (initialStdin ?? '') && snapshot.args === (initialArgs ?? '');
+    const sameOutput = expected === undefined || outcome?.varies || (next.stage === 'run' && next.stdout === expected);
+    if (track && endedAsIntended(next, outcome) && sameInput && sameOutput) progress.exampleSucceeded(id);
   }
 
   function cancel() {

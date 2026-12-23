@@ -61,7 +61,8 @@ export type Block =
   /** A real tool session recorded by `npm run gen`: a gdb transcript, a sanitizer report or compiler warnings. */
   | { t: 'tool'; id: string; title: string; tool: 'gdb' | 'asan' | 'ubsan' | 'warnings'; code: string; stdin?: string; gdb?: string[]; flags?: string; explain?: string }
   | { t: 'exercise'; id: string; kind: 'complete' | 'fix' | 'modify' | 'write'; title: string; task: string; starter: string; solution: string;
-      tests: { stdin?: string; args?: string; label?: string }[]; hints?: string[]; explain?: string; level?: 'easy' | 'medium' | 'hard' }
+      tests: { stdin?: string; args?: string; label?: string }[]; hints?: string[]; explain?: string; level?: 'easy' | 'medium' | 'hard';
+      /** input used when the reference solution is run in its own editor */ solutionStdin?: string }
   /**
    * Questions with explanations. A question with `code` and `output: true` asks for the program's output: generate.sh
    * compiles it and fails unless options[answer] is exactly what it prints.

@@ -277,7 +277,7 @@ int main(void)
     /* ───────────────────────── practice ───────────────────────── */
     { t: 'h', slug: 'debugging-practice-and-assessment', text: 'Practice and assessment' },
     { t: 'exercise', id: 'debug-ex-off-by-one', kind: 'fix', title: 'Find the bug a sanitizer would report',
-      task: 'The function should return the largest value in the array. It reads one element past the end (AddressSanitizer reports it as a stack-buffer-overflow), and the answer depends on whatever lies there. Fix the loop so the program prints `max 91` and `max -3`.',
+      task: 'The program reads n (1 to 20) and then n integers, and prints `max M`, the largest value. `max_of` reads one element past the end of the array (AddressSanitizer reports it as a stack-buffer-overflow), so the answer depends on whatever lies after the array: here the program deliberately keeps a large value there. Fix the loop. Invalid input (n out of range, too few values) prints `invalid input`.',
       starter: `#include <stdio.h>
 
 static int max_of(const int *a, int n)
@@ -291,10 +291,22 @@ static int max_of(const int *a, int n)
 
 int main(void)
 {
-    struct { int a[4]; int after; } s = { { 12, 91, 40, 7 }, 999 };
-    int neg[3] = { -8, -3, -20 };
-    printf("max %d\\n", max_of(s.a, 4));
-    printf("max %d\\n", max_of(neg, 3));
+    struct { int a[20]; int after; } s = { { 0 }, 999 };
+    int n;
+    if (scanf("%d", &n) != 1 || n < 1 || n > 20) {
+        printf("invalid input\\n");
+        return 1;
+    }
+    for (int i = 0; i < n; i++)
+        if (scanf("%d", &s.a[i]) != 1) {
+            printf("invalid input\\n");
+            return 1;
+        }
+    if (n == 20)
+        s.after = 999;           /* the value just past the array */
+    else
+        s.a[n] = 999;
+    printf("max %d\\n", max_of(s.a, n));
     return 0;
 }`,
       solution: `#include <stdio.h>
@@ -310,14 +322,26 @@ static int max_of(const int *a, int n)
 
 int main(void)
 {
-    struct { int a[4]; int after; } s = { { 12, 91, 40, 7 }, 999 };
-    int neg[3] = { -8, -3, -20 };
-    printf("max %d\\n", max_of(s.a, 4));
-    printf("max %d\\n", max_of(neg, 3));
+    struct { int a[20]; int after; } s = { { 0 }, 999 };
+    int n;
+    if (scanf("%d", &n) != 1 || n < 1 || n > 20) {
+        printf("invalid input\\n");
+        return 1;
+    }
+    for (int i = 0; i < n; i++)
+        if (scanf("%d", &s.a[i]) != 1) {
+            printf("invalid input\\n");
+            return 1;
+        }
+    if (n == 20)
+        s.after = 999;           /* the value just past the array */
+    else
+        s.a[n] = 999;
+    printf("max %d\\n", max_of(s.a, n));
     return 0;
 }`,
-      tests: [{}],
-      hints: ['How many times does the loop run for n = 4? Which indices does it read?'] },
+      tests: [{ stdin: '4\n12 91 40 7\n' }, { stdin: '3\n-8 -3 -20\n', label: 'all negative' }, { stdin: '1\n42\n', label: 'one element' }, { stdin: '5\n1 2 3 4 50\n', label: 'largest is last' }, { stdin: '0\n', label: 'n out of range' }, { stdin: '3\n1 2\n', label: 'too few values' }],
+      hints: ['How many times does the loop run for n = 4? Which indices does it read?', 'Valid indices are 0 to n - 1.'] },
     { t: 'quiz', id: 'debug-assessment', title: 'Debugging: end-of-module assessment', questions: [
       { q: 'In gdb, what is the difference between `next` and `step`?', options: ['`next` runs a function call as one line; `step` enters the called function', '`step` skips breakpoints', '`next` runs to the next breakpoint', 'none: they are synonyms'], answer: 0, why: '`step` goes into calls; `finish` comes back out.' },
       { q: 'A program crashes with a segmentation fault. Which gdb command shows how execution got there?', options: ['`backtrace`', '`list`', '`info breakpoints`', '`display`'], answer: 0, why: 'It lists the call stack, innermost frame first.' },

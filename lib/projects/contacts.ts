@@ -274,7 +274,7 @@ while (pos > 0 && strcmp(b->items[pos - 1].name, c.name) > 0) {
 }
 b->items[pos] = c;
 b->count++;` },
-  { t: 'exercise', id: 'project-contacts-ex', kind: 'complete', level: 'medium', title: 'Build the address book',
+  { t: 'exercise', id: 'project-contacts-ex', solutionStdin: 'add Ben +441632960123 ben@example.org\nadd Ana 5551234 ana@mail.example.com\nadd Dan 12345 d@x.com\nadd Dan 1234567 dx.com\nfind a\nupdate Ana phone +15550001111\nlist\nquit\n', kind: 'complete', level: 'medium', title: 'Build the address book',
     task: 'Complete `valid_phone`, `valid_email`, the insertion in `cmd_add`, and `cmd_find`, so that every test passes. The other commands are written. The tests cover normal use, every kind of invalid phone number and e-mail address, unknown names and a full address book.',
     starter: `#include <ctype.h>
 #include <stdio.h>
@@ -493,6 +493,5 @@ int main(void)
     'Save the address book to a file and load it at start-up, as in Project 5.',
   ] },
   { t: 'sub', text: 'Complete working solution' },
-  { t: 'example', id: 'project-contacts-run', title: 'The finished address book', stdin: 'add Ben +441632960123 ben@example.org\nadd Ana 5551234 ana@mail.example.com\nadd Dan 12345 d@x.com\nadd Dan 1234567 dx.com\nfind a\nupdate Ana phone +15550001111\nlist\nquit\n',
-    explain: 'Edit the input below the code and run it again to try your own commands.', code: SOLUTION },
+  { t: 'p', text: 'The exercise above holds the one reference solution. **Show a solution** reveals it, runs it in a separate editor with a sample input, or loads it into your own editor (your code is kept and can be restored). Seeing or running the solution does not complete the project: your own program passing every test does.' },
 ];

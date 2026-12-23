@@ -318,7 +318,7 @@ vlan add 20 servers
 port add Ethernet0 10 untagged
 port add Ethernet4 10 tagged
 port add Ethernet4 20 untagged` },
-  { t: 'exercise', id: 'project-vlan-manager-ex', kind: 'complete', level: 'hard', title: 'Build the VLAN manager',
+  { t: 'exercise', id: 'project-vlan-manager-ex', solutionStdin: 'vlan add 10 users\nvlan add 20 servers\nport add Ethernet0 10 untagged\nport add Ethernet0 20 untagged\nport add Ethernet0 20 tagged\nshow\nsave vlans.cfg\nvlan del 10\nload vlans.cfg\nshow\nload missing.cfg\nquit\n', kind: 'complete', level: 'hard', title: 'Build the VLAN manager',
     task: 'Complete `vlan del` and `port add` in `execute`, then `save` and `load`. Parsing IDs, `vlan add`, `port del`, `show` and the command loop are already written. The tests cover normal use, every rule violation, saving and loading again in the same run, and loading a file that does not exist.',
     starter: `#include <ctype.h>
 #include <stdio.h>
@@ -545,6 +545,5 @@ int main(void)
     'Allocate the member lists with `malloc` and `realloc` so that there is no limit of 16 ports ([[calloc-realloc]]).',
   ] },
   { t: 'sub', text: 'Complete working solution' },
-  { t: 'example', id: 'project-vlan-manager-run', title: 'The finished VLAN manager', stdin: 'vlan add 10 users\nvlan add 20 servers\nport add Ethernet0 10 untagged\nport add Ethernet0 20 untagged\nport add Ethernet0 20 tagged\nshow\nsave vlans.cfg\nvlan del 10\nload vlans.cfg\nshow\nload missing.cfg\nquit\n',
-    explain: 'Edit the commands below the code and run it again. `save` writes the file in the folder where the program runs.', code: SOLUTION },
+  { t: 'p', text: 'The exercise above holds the one reference solution. **Show a solution** reveals it, runs it in a separate editor with a sample input, or loads it into your own editor (your code is kept and can be restored). Seeing or running the solution does not complete the project: your own program passing every test does.' },
 ];

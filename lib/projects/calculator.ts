@@ -92,7 +92,7 @@ export const calculator: Block[] = [
     '**Compute in a function.** `int apply(double a, char op, double b, double *result)` uses a `switch` on `op`, stores the result through the pointer and returns 0, or an error code: 1 for an unknown operator, 2 for division by zero. Keeping the calculation separate from input and output makes it easy to test and extend.',
     '**Report.** Print the result with `%g`, or the message for the error code, then continue with the next line.',
   ] },
-  { t: 'exercise', id: 'project-calculator-ex', kind: 'complete', level: 'medium', title: 'Build the calculator',
+  { t: 'exercise', id: 'project-calculator-ex', solutionStdin: '2 + 3\n7/2\n1 / 0\n5 % 3\nhello\nquit\n', kind: 'complete', level: 'medium', title: 'Build the calculator',
     task: 'Complete `apply` and the parsing in `main` so that every test passes. The test inputs include correct calculations, the error cases from the table, and the end of input without `quit`.',
     starter: `#include <stdio.h>
 #include <string.h>
@@ -146,6 +146,5 @@ int main(void)
     'Detect overlong lines and report them instead of splitting them.',
   ] },
   { t: 'sub', text: 'Complete working solution' },
-  { t: 'example', id: 'project-calculator-run', title: 'The finished calculator', stdin: '2 + 3\n7/2\n1 / 0\n5 % 3\nhello\nquit\n',
-    explain: 'Edit the input below the code and run it again to try your own calculations.', code: SOLUTION },
+  { t: 'p', text: 'The exercise above holds the one reference solution. **Show a solution** reveals it, runs it in a separate editor with a sample input, or loads it into your own editor (your code is kept and can be restored). Seeing or running the solution does not complete the project: your own program passing every test does.' },
 ];

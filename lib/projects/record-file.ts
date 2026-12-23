@@ -504,7 +504,7 @@ if (fclose(f) != 0 && ok) {     /* fclose writes what is still buffered */
     ok = 0;
 }` },
   { t: 'note', tone: 'info', title: 'Why not perror?', text: '`perror("open")` prints `open: No such file or directory` to standard error. That is the right place in a real tool, but here the messages must appear in the same output as everything else, so the program prints the same text, built with `strerror(errno)`, with `printf`. Call `strerror` straight after the failing function, before anything else can change `errno`.' },
-  { t: 'exercise', id: 'project-record-file-ex', kind: 'complete', level: 'hard', title: 'Save and load the records',
+  { t: 'exercise', id: 'project-record-file-ex', solutionStdin: 'add 101 Ana 87.5\nadd 102 Ben 92\nsave class.txt\ndelete 101\nlist\nload class.txt\nlist\nload missing.txt\nquit\n', kind: 'complete', level: 'hard', title: 'Save and load the records',
     task: 'Complete `cmd_save` and `cmd_load` so that every test passes. The record functions and the command loop are written. Each test saves a file and then loads it in the same run; one test loads a file that does not exist.',
     starter: STARTER,
     solution: SOLUTION,
@@ -541,6 +541,5 @@ if (fclose(f) != 0 && ok) {     /* fclose writes what is still buffered */
     'Store the records in a binary file with `fwrite` and `fread`, and compare the size and the effort.',
   ] },
   { t: 'sub', text: 'Complete working solution' },
-  { t: 'example', id: 'project-record-file-run', title: 'The finished record storage program', stdin: 'add 101 Ana 87.5\nadd 102 Ben 92\nsave class.txt\ndelete 101\nlist\nload class.txt\nlist\nload missing.txt\nquit\n',
-    explain: 'Edit the input below the code and run it again. The file is created in the program\'s working directory; save before you load.', code: SOLUTION },
+  { t: 'p', text: 'The exercise above holds the one reference solution. **Show a solution** reveals it, runs it in a separate editor with a sample input, or loads it into your own editor (your code is kept and can be restored). Seeing or running the solution does not complete the project: your own program passing every test does.' },
 ];

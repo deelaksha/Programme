@@ -145,6 +145,11 @@ if (flag !== '--no-run') {
     const bad = sol.runs.find(r => r.signal || r.timeout);
     if (bad) { errors.push(`exercise ${b.id}: the solution crashed or timed out`); continue; }
     exp[b.id] = sol.runs.map(r => ({ stdout: r.stdout, status: r.status }));
+    // A program that does nothing must fail at least one test: otherwise "solved" would mean nothing.
+    const empty = compileRun('int main(void) { return 0; }\n', b.tests);
+    if (empty.runs.every((r, i) => r.stdout === exp[b.id][i].stdout && r.status === exp[b.id][i].status))
+      errors.push(`exercise ${b.id}: an empty program passes every test; add a test with real output`);
+    if (b.tests.length < 2) errors.push(`exercise ${b.id}: needs at least 2 test cases`);
     if (b.kind === 'fix' || b.kind === 'modify') {
       const st = compileRun(b.starter, b.tests);
       if (st.compiled && st.runs.every((r, i) => r.stdout === exp[b.id][i].stdout && r.status === exp[b.id][i].status))

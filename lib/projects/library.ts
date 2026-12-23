@@ -608,7 +608,7 @@ else if (strcmp(key, "year") == 0)
     compare = by_year;
 if (compare != NULL)
     qsort(lib->items, (size_t)lib->count, sizeof lib->items[0], compare);` },
-  { t: 'exercise', id: 'project-library-ex', kind: 'complete', level: 'medium', title: 'Build the library program',
+  { t: 'exercise', id: 'project-library-ex', solutionStdin: 'add 3 1949 Orwell Nineteen Eighty-Four\nadd 1 1813 Austen Pride and Prejudice\nadd 2 1937 Tolkien The Hobbit\nborrow 2\nborrow 2\ndelete 2\nreturn 1\nsort year\nlist\nstats\nquit\n', kind: 'complete', level: 'medium', title: 'Build the library program',
     task: 'Complete `cmd_find`, `cmd_borrow` and `cmd_return` so that every test passes; `cmd_delete` shows how to use `book_for`. The tests cover normal use, every error from the table, titles with extra spaces and a full library.',
     starter: STARTER,
     solution: SOLUTION,
@@ -641,6 +641,5 @@ if (compare != NULL)
     'Save the catalogue to a file, as in Project 5.',
   ] },
   { t: 'sub', text: 'Complete working solution' },
-  { t: 'example', id: 'project-library-run', title: 'The finished library program', stdin: 'add 3 1949 Orwell Nineteen Eighty-Four\nadd 1 1813 Austen Pride and Prejudice\nadd 2 1937 Tolkien The Hobbit\nborrow 2\nborrow 2\ndelete 2\nreturn 1\nsort year\nlist\nstats\nquit\n',
-    explain: 'Edit the input below the code and run it again to try your own commands.', code: SOLUTION },
+  { t: 'p', text: 'The exercise above holds the one reference solution. **Show a solution** reveals it, runs it in a separate editor with a sample input, or loads it into your own editor (your code is kept and can be restored). Seeing or running the solution does not complete the project: your own program passing every test does.' },
 ];

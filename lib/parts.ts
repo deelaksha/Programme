@@ -103,22 +103,39 @@ export function readingMinutes(lesson: Lesson) {
 
 /* ───────── progress rules (pure, shared by every progress display) ───────── */
 
-type ProgressLike = { completed: string[]; incomplete?: string[]; examples: string[] };
+type ProgressLike = { completed: string[]; incomplete?: string[]; examples: string[]; solved?: string[]; quizzes?: string[] };
 
 /** Editor ids of the runnable examples on one page (the same ids CodeEditor records). */
 export const pageExamples = (lesson: Lesson, part: Part) =>
   part.blocks.flatMap(x => (x.b.t === 'example' ? [x.b.id] : []));
+export const pageExercises = (part: Part) => part.blocks.flatMap(x => (x.b.t === 'exercise' ? [x.b.id] : []));
+export const pageQuizzes = (part: Part) => part.blocks.flatMap(x => (x.b.t === 'quiz' ? [x.b.id] : []));
 
 /**
- * A page is complete when the learner marked it complete, or when every example on it ran as intended,
- * unless the learner marked it "not complete": that choice wins until they change it.
+ * What completes a page, by the kind of activity on it:
+ *   practice  (exercises or a quiz)  every exercise solved and every quiz answered fully correctly;
+ *                                    examples on such a page are optional, and marking it complete by hand does not count
+ *   examples  (runnable examples)    every example ran as intended, or the learner marked it complete
+ *   reading   (nothing to run)       the learner marked it complete
+ * "Not complete" chosen by the learner always wins until they change it.
  */
-export function isPageDone(p: ProgressLike, lesson: Lesson, part: Part) {
+export type PageKind = 'practice' | 'examples' | 'reading';
+export function pageStatus(p: ProgressLike, lesson: Lesson, part: Part) {
   const key = partKey(lesson.id, part.slug);
-  if (p.incomplete?.includes(key)) return false;
-  if (p.completed.includes(key)) return true;
-  const ex = pageExamples(lesson, part);
-  return ex.length > 0 && ex.every(id => p.examples.includes(id));
+  const examples = pageExamples(lesson, part), exercises = pageExercises(part), quizzes = pageQuizzes(part);
+  const ran = examples.filter(id => p.examples.includes(id)).length;
+  const solved = exercises.filter(id => (p.solved ?? []).includes(id)).length;
+  const passed = quizzes.filter(id => (p.quizzes ?? []).includes(id)).length;
+  const kind: PageKind = exercises.length || quizzes.length ? 'practice' : examples.length ? 'examples' : 'reading';
+  const optedOut = !!p.incomplete?.includes(key), marked = p.completed.includes(key);
+  const met = kind === 'practice' ? solved === exercises.length && passed === quizzes.length
+    : kind === 'examples' ? ran === examples.length : false;
+  const done = !optedOut && (met || (kind !== 'practice' && marked));
+  return { kind, done, met, marked, optedOut, examples: examples.length, ran, exercises: exercises.length, solved, quizzes: quizzes.length, passed };
+}
+
+export function isPageDone(p: ProgressLike, lesson: Lesson, part: Part) {
+  return pageStatus(p, lesson, part).done;
 }
 
 /** Lesson progress. Optional (advanced) pages are counted separately and never block completion. */
@@ -127,8 +144,10 @@ export function lessonStats(p: ProgressLike, lesson: Lesson) {
   const required = parts.filter(part => !part.advanced), optional = parts.filter(part => part.advanced);
   const done = required.filter(part => isPageDone(p, lesson, part)).length;
   const examples = required.flatMap(part => pageExamples(lesson, part));
+  const exercises = parts.flatMap(part => pageExercises(part));
   return {
     pages: required.length, done, complete: done === required.length,
+    exercises: exercises.length, solved: exercises.filter(id => (p.solved ?? []).includes(id)).length,
     optional: optional.length, optionalDone: optional.filter(part => isPageDone(p, lesson, part)).length,
     examples: examples.length, examplesRun: examples.filter(id => p.examples.includes(id)).length,
   };
@@ -136,9 +155,9 @@ export function lessonStats(p: ProgressLike, lesson: Lesson) {
 
 export function courseStats(p: ProgressLike, lessons: Lesson[]) {
   const per = lessons.map(l => lessonStats(p, l));
-  const sum = (k: 'pages' | 'done' | 'examples' | 'examplesRun' | 'optional' | 'optionalDone') => per.reduce((n, s) => n + s[k], 0);
+  const sum = (k: 'pages' | 'done' | 'examples' | 'examplesRun' | 'optional' | 'optionalDone' | 'exercises' | 'solved') => per.reduce((n, s) => n + s[k], 0);
   return {
     lessons: lessons.length, lessonsDone: per.filter(s => s.complete).length, pages: sum('pages'), pagesDone: sum('done'),
-    optional: sum('optional'), optionalDone: sum('optionalDone'), examples: sum('examples'), examplesRun: sum('examplesRun'), complete: per.every(s => s.complete),
+    optional: sum('optional'), optionalDone: sum('optionalDone'), examples: sum('examples'), examplesRun: sum('examplesRun'), exercises: sum('exercises'), solved: sum('solved'), complete: per.every(s => s.complete),
   };
 }

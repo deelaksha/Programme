@@ -80,10 +80,36 @@ test('optional lab pages never block course completion', () => {
   const { LESSONS } = require(`${process.env.LIB}/lessons.js`);
   const { lessonParts, courseStats, partKey } = require(`${process.env.LIB}/parts.js`);
   const required = LESSONS.flatMap(l => lessonParts(l).filter(p => !p.advanced).map(p => partKey(l.id, p.slug)));
-  const p = { visited: [], completed: required, incomplete: [], examples: [], visuals: [] };
+  // reading and example pages by marking them; practice pages only by solving every exercise and passing every quiz
+  const all = LESSONS.flatMap(l => l.blocks);
+  const p = { visited: [], completed: required, incomplete: [], examples: [], visuals: [], solved: all.filter(b => b.t === 'exercise').map(b => b.id), quizzes: all.filter(b => b.t === 'quiz').map(b => b.id) };
   const c = courseStats(p, LESSONS);
   assert.ok(c.optional >= 3, 'memory has optional labs');
   assert.equal(c.optionalDone, 0);
   assert.equal(c.pagesDone, c.pages);
   assert.equal(c.complete, true);
+});
+
+test('practice pages: marking or running a solution does not complete them; solving every exercise does', () => {
+  const { LESSONS } = require(`${process.env.LIB}/lessons.js`);
+  const { lessonParts, pageStatus, partKey } = require(`${process.env.LIB}/parts.js`);
+  const projects = LESSONS.find(l => l.id === 'projects');
+  const page = lessonParts(projects).find(p => p.slug === 'vlan-manager');
+  const ex = page.blocks.map(x => x.b).filter(b => b.t === 'exercise');
+  assert.equal(page.blocks.filter(x => x.b.t === 'example').length, 0, 'one authoritative solution: no duplicate example');
+  let p = { ...M.EMPTY, completed: [partKey('projects', 'vlan-manager')], examples: ['project-vlan-manager-ex:solution'] };
+  assert.equal(pageStatus(p, projects, page).done, false, 'marked complete / ran solution must not complete a project');
+  p = M.exerciseAttempted(p, ex[0].id);
+  assert.equal(pageStatus(p, projects, page).done, false);
+  p = M.exerciseSolved(p, ex[0].id);
+  const s = pageStatus(p, projects, page);
+  assert.equal(s.done, true); assert.equal(s.kind, 'practice'); assert.equal(s.solved, s.exercises);
+  // an exercise-only page in a lesson completes from its exercises
+  const nums = LESSONS.find(l => l.id === 'practice-numbers'), easy = lessonParts(nums).find(x => x.slug === 'easy');
+  let q = M.EMPTY;
+  for (const x of easy.blocks) if (x.b.t === 'exercise') q = M.exerciseSolved(q, x.b.id);
+  assert.equal(pageStatus(q, nums, easy).done, true);
+  // a reading page still completes by marking it
+  const intro = lessonParts(nums)[0];
+  assert.equal(pageStatus({ ...M.EMPTY, completed: [partKey('practice-numbers', intro.slug)] }, nums, intro).done, true);
 });

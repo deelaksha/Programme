@@ -800,17 +800,69 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     {
       "stdout": "area 50, perimeter 30, 3 cm = 1.18 in\n",
       "status": 0
+    },
+    {
+      "stdout": "area 1, perimeter 4, 0 cm = 0.00 in\n",
+      "status": 0
+    },
+    {
+      "stdout": "area 0, perimeter 14, 254 cm = 100.00 in\n",
+      "status": 0
+    },
+    {
+      "stdout": "area -6, perimeter 2, -5 cm = -1.97 in\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
     }
   ],
   "pp-ex-debug": [
     {
-      "stdout": "trace: total = 15\ndone\n",
+      "stdout": "trace: n = 5\ntrace: total = 15\nsum 15\n",
       "status": 0
+    },
+    {
+      "stdout": "trace: n = 0\ntrace: total = 0\nsum 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "trace: n = 1000\ntrace: total = 500500\nsum 500500\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
     }
   ],
   "files-ex-feof": [
     {
-      "stdout": "sum 60\n3 numbers\n",
+      "stdout": "sum 60\nnumbers read: 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "sum 0\nnumbers read: 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "sum 7\nnumbers read: 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "sum 15\nnumbers read: 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "sum 3\nnumbers read: 2\n",
+      "status": 0
+    },
+    {
+      "stdout": "sum 0\nnumbers read: 2\n",
       "status": 0
     }
   ],
@@ -826,8 +878,28 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
   ],
   "debug-ex-off-by-one": [
     {
-      "stdout": "max 91\nmax -3\n",
+      "stdout": "max 91\n",
       "status": 0
+    },
+    {
+      "stdout": "max -3\n",
+      "status": 0
+    },
+    {
+      "stdout": "max 42\n",
+      "status": 0
+    },
+    {
+      "stdout": "max 50\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
     }
   ],
   "pn-even-odd": [

@@ -324,7 +324,7 @@ export const studentRecords: Block[] = [
     return c != 0 ? c : by_id(a, b);
 }` },
   { t: 'p', text: '`(x->id > y->id) - (x->id < y->id)` gives -1, 0 or 1 without subtracting the two ids, which could overflow for large values. `qsort` does not keep equal elements in their original order, so each comparison falls back to the id: that makes the result the same on every system.' },
-  { t: 'exercise', id: 'project-student-records-ex', kind: 'complete', level: 'medium', title: 'Build the student records program',
+  { t: 'exercise', id: 'project-student-records-ex', solutionStdin: 'add 101 Ana 87.5\nadd 102 Ben 92\nadd 103 Cara 78.5\nadd 103 Dev 60\nlist\nstats\nsort score\nlist\nquit\n', kind: 'complete', level: 'medium', title: 'Build the student records program',
     task: 'Complete the functions marked TODO so that every test passes. Parsing of numbers, `list`, `find`, `update`, the command loop and `sort` by id are already written; use them as models. The tests cover normal use, every error message, an empty list and a full list.',
     starter: `#include <stdio.h>
 #include <stdlib.h>
@@ -554,6 +554,5 @@ int main(void)
     'Save the list to a file and load it again: that is Project 5.',
   ] },
   { t: 'sub', text: 'Complete working solution' },
-  { t: 'example', id: 'project-student-records-run', title: 'The finished student records program', stdin: 'add 101 Ana 87.5\nadd 102 Ben 92\nadd 103 Cara 78.5\nadd 103 Dev 60\nlist\nstats\nsort score\nlist\nquit\n',
-    explain: 'Edit the input below the code and run it again to try your own commands.', code: SOLUTION },
+  { t: 'p', text: 'The exercise above holds the one reference solution. **Show a solution** reveals it, runs it in a separate editor with a sample input, or loads it into your own editor (your code is kept and can be restored). Seeing or running the solution does not complete the project: your own program passing every test does.' },
 ];

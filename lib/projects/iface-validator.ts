@@ -354,7 +354,7 @@ end` },
 /* addr        = 0xC0A801FF  (192.168.1.255)
    addr & ~mask = 0x000000FF  -> not 0, so not the network address
    addr | mask  = 0xFFFFFFFF  -> all ones: the broadcast address */` },
-  { t: 'exercise', id: 'project-iface-validator-ex', kind: 'complete', level: 'hard', title: 'Build the interface validator',
+  { t: 'exercise', id: 'project-iface-validator-ex', solutionStdin: 'interface Ethernet0\n  ip 10.0.0.1/24\n  mtu 9100\n  mac 00:11:22:33:44:55\n  vlan 100\n  admin up\nend\ninterface Ethernet4\n  ip 10.0.0.255/24\n  mtu 9217\n  mac 01:80:c2:00:00:0e\n  vlan 4095\nend\ninterface Ethernet8\n  ip 10.0.0.1/24\n  admin up\nend\n', kind: 'complete', level: 'hard', title: 'Build the interface validator',
     task: 'Complete `parse_ipv4`, the network and broadcast checks in `check_ip`, and `check_mac`. Line reading, the block structure and the other fields are already written. The tests cover valid blocks (including /31 and /32), wrong values for every field, address syntax errors, and structural errors such as a missing `end`.',
     starter: `#include <ctype.h>
 #include <stdint.h>
@@ -631,6 +631,5 @@ int main(void)
     'Exit with status 1 when any interface is invalid, so that a script can stop before applying the file ([[exit-status]]).',
   ] },
   { t: 'sub', text: 'Complete working solution' },
-  { t: 'example', id: 'project-iface-validator-run', title: 'The finished interface validator', stdin: 'interface Ethernet0\n  ip 10.0.0.1/24\n  mtu 9100\n  mac 00:11:22:33:44:55\n  vlan 100\n  admin up\nend\ninterface Ethernet4\n  ip 10.0.0.255/24\n  mtu 9217\n  mac 01:80:c2:00:00:0e\n  vlan 4095\nend\ninterface Ethernet8\n  ip 10.0.0.1/24\n  admin up\nend\n',
-    explain: 'Edit the input below the code and run it again to validate your own interface blocks.', code: SOLUTION },
+  { t: 'p', text: 'The exercise above holds the one reference solution. **Show a solution** reveals it, runs it in a separate editor with a sample input, or loads it into your own editor (your code is kept and can be restored). Seeing or running the solution does not complete the project: your own program passing every test does.' },
 ];

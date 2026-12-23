@@ -6,7 +6,7 @@ import type { QuizQuestion } from '@/lib/lessons';
 import { EXERCISE_EXPECTED } from '@/lib/exercises';
 import { progress, useProgress } from '@/lib/progress';
 import type { RunResult } from '@/lib/runner/types';
-import { Highlighted } from './CodeEditor';
+import { CodeEditor, Highlighted } from './CodeEditor';
 import { Inline } from './Inline';
 
 const KIND_LABEL = { complete: 'Fill in the missing code', fix: 'Correct the program', modify: 'Modify the program', write: 'Write the program' } as const;
@@ -27,7 +27,9 @@ async function runOnce(code: string, stdin: string, args: string, signal: AbortS
 }
 
 /** A coding exercise: edit, then check against every test case with the real compiler. */
-export function ExerciseBlock({ id, kind, title, task, starter, solution, tests, hints = [], explain, level }: {
+export function ExerciseBlock({ id, kind, title, task, starter, solution, tests, hints = [], explain, level, solutionStdin }: {
+  /** input for running the reference solution in its own editor (defaults to the first test's) */
+  solutionStdin?: string;
   id: string; kind: keyof typeof KIND_LABEL; title: string; task: string; starter: string; solution: string;
   tests: { stdin?: string; args?: string; label?: string }[]; hints?: string[]; explain?: string; level?: 'easy' | 'medium' | 'hard';
 }) {
@@ -39,6 +41,10 @@ export function ExerciseBlock({ id, kind, title, task, starter, solution, tests,
   const [checkedCode, setCheckedCode] = useState<string | null>(null);
   const [shownHints, setShownHints] = useState(0);
   const [showSolution, setShowSolution] = useState(false);
+  const [runSolution, setRunSolution] = useState(false);
+  const backupKey = `clearn:exercise-backup:${id}`;
+  const [backup, setBackup] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
   const abort = useRef<AbortController | null>(null);
   const prog = useProgress();
   const solved = prog.solved.includes(id), attempted = prog.attempted.includes(id);
@@ -47,6 +53,18 @@ export function ExerciseBlock({ id, kind, title, task, starter, solution, tests,
   useEffect(() => { const s = localStorage.getItem(storeKey); if (s !== null) setCode(s); }, [storeKey]);
   useEffect(() => { if (code === starter) localStorage.removeItem(storeKey); else localStorage.setItem(storeKey, code); }, [code, starter, storeKey]);
   useEffect(() => () => abort.current?.abort(), []);
+  useEffect(() => { setBackup(localStorage.getItem(backupKey)); }, [backupKey]);
+  const same = (a: string, b: string) => a.replace(/\s+/g, '') === b.replace(/\s+/g, '');
+  function loadSolution() {
+    if (code !== starter && !window.confirm('Replace the code in your editor with the reference solution? Your current code is kept, and "Restore my code" brings it back.')) return;
+    if (code !== starter && !same(code, solution)) { localStorage.setItem(backupKey, code); setBackup(code); }
+    setCode(solution); setResults(null); setCompileError(null); setCheckedCode(null);
+  }
+  function restoreDraft() {
+    if (backup === null) return;
+    if (!window.confirm('Put your own code back in the editor?')) return;
+    setCode(backup); localStorage.removeItem(backupKey); setBackup(null); setResults(null); setCompileError(null); setCheckedCode(null);
+  }
 
   async function check() {
     if (checking || !expected) return;
@@ -70,7 +88,10 @@ export function ExerciseBlock({ id, kind, title, task, starter, solution, tests,
       setResults([...out]);
     }
     setResults(out); setChecking(false); setCheckedCode(code);
-    if (out.length === tests.length && out.every(r => r.pass)) progress.exerciseSolved(id); else progress.exerciseAttempted(id);
+    const allPass = out.length === tests.length && out.every(r => r.pass);
+    // The reference solution itself passes every test, but checking it is not solving the exercise.
+    setCopied(allPass && same(code, solution));
+    if (allPass && !same(code, solution)) progress.exerciseSolved(id); else progress.exerciseAttempted(id);
   }
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -116,6 +137,7 @@ export function ExerciseBlock({ id, kind, title, task, starter, solution, tests,
           {results && <div className="ex-results">
             {stale && <p className="ex-stale">These results are for an earlier version of your code. Check again.</p>}
             <p className={passed === tests.length ? 'ex-pass' : 'ex-fail'}>{passed === tests.length ? <Check size={14} /> : <X size={14} />} {passed} of {tests.length} test{tests.length === 1 ? '' : 's'} passed</p>
+            {copied && !stale && <p className="ex-stale">This is the reference solution unchanged, so it is not counted as solved. Write or adapt the program yourself to count it.</p>}
             {results.map((r, i) => (
               <details key={i} className={`ex-test ${r.pass ? 'pass' : 'fail'}`} open={!r.pass}>
                 <summary>{r.pass ? '✓' : '✗'} {r.label}: {r.why}</summary>
@@ -131,11 +153,19 @@ export function ExerciseBlock({ id, kind, title, task, starter, solution, tests,
       <div className="exercise-help">
         {hints.length > 0 && <button className="ghost" onClick={() => setShownHints(h => Math.min(h + 1, hints.length))} disabled={shownHints === hints.length}><Lightbulb size={14} /> {shownHints === 0 ? 'Hint' : shownHints < hints.length ? 'Another hint' : 'No more hints'}</button>}
         <button className="ghost" onClick={() => setShowSolution(s => !s)} aria-expanded={showSolution}><Eye size={14} /> {showSolution ? 'Hide the solution' : 'Show a solution'}</button>
+        {backup !== null && <button className="ghost" onClick={restoreDraft}><RotateCcw size={14} /> Restore my code</button>}
       </div>
       {hints.slice(0, shownHints).map((h, i) => <p key={i} className="exercise-hint"><b>Hint {i + 1}:</b> <Inline text={h} /></p>)}
       {showSolution && <div className="exercise-solution">
-        <pre className="codeblock-pre"><Highlighted code={solution} /></pre>
-        {explain && <p><Inline text={explain} /></p>}
+        <p className="small muted">The reference solution. Seeing or running it does not solve the exercise: only your own program passing every test does.</p>
+        {explain && <p><b>How it works.</b> <Inline text={explain} /></p>}
+        <div className="exercise-help">
+          <button className="ghost" onClick={() => setRunSolution(r => !r)} aria-expanded={runSolution}><Play size={14} /> {runSolution ? 'Close the solution editor' : 'Run it in a separate editor'}</button>
+          <button className="ghost" onClick={loadSolution} disabled={same(code, solution)}>Load it into my editor</button>
+        </div>
+        {runSolution
+          ? <CodeEditor id={`${id}:solution`} lessonId="solution" initialCode={solution} initialStdin={solutionStdin ?? tests[0]?.stdin ?? ''} initialArgs={tests[0]?.args ?? ''} track={false} />
+          : <pre className="codeblock-pre"><Highlighted code={solution} /></pre>}
       </div>}
     </section>
   );

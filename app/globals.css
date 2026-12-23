@@ -925,9 +925,9 @@ html[data-theme='dark'] .stats b, html[data-theme='dark'] .hero h1 em { backgrou
   .predict-text { font-size: 12.5px; }
   .keypoints { padding: 18px; }
 
-  .shell { grid-template-columns: 1fr; }
+  .shell { grid-template-columns: minmax(0, 1fr); }
   .topbar { display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; background: rgba(247,246,242,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); padding: 10px 16px; }
-  .menu-btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 5px 12px; font-size: 14px; max-width: 55vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .menu-btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 5px 12px; font-size: 14px; max-width: 55vw; min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sidebar { display: none; position: fixed; top: 53px; left: 0; right: 0; bottom: 0; height: auto; z-index: 19; }
   .sidebar.open { display: flex; }
   .brand.desk { display: none; }
@@ -1015,8 +1015,8 @@ html[data-theme='dark'] .stats b, html[data-theme='dark'] .hero h1 em { backgrou
 @media (max-width: 600px) { .search-backdrop { padding: 8px; } .search-dialog { max-height: calc(100vh - 16px); } .search-foot { display: none; } .home-top .search-btn kbd { display: none; } .home-top .search-btn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 .topbar .search-btn { margin-left: auto; margin-right: 8px; }
 .bit-ask { margin: 0 0 12px; font-size: 14px; color: var(--ink-2); } .bit-ask b { color: var(--ink); }
-.back-to-lesson { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 14px; padding: 6px 12px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); font-size: 13.5px; }
-.back-to-lesson b { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 46ch; }
+.back-to-lesson { max-width: 100%; display: inline-flex; align-items: center; gap: 7px; margin-bottom: 14px; padding: 6px 12px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); font-size: 13.5px; }
+.back-to-lesson b { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 46ch; min-width: 0; }
 .back-to-lesson:hover { text-decoration: underline; }
 
 /* accessibility: visible keyboard focus everywhere, and no motion for people who ask for none */

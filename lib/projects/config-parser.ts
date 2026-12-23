@@ -236,7 +236,7 @@ export const configParser: Block[] = [
 *eq = '\\0';                      /* s is now "  port " */
 char *key = trim(s);             /* "port" */
 char *value = trim(eq + 1);      /* "8080" */` },
-  { t: 'exercise', id: 'project-config-parser-ex', kind: 'complete', level: 'hard', title: 'Build the configuration parser',
+  { t: 'exercise', id: 'project-config-parser-ex', solutionStdin: '# web server\n[server]\nhost = example.org\nport = 8080\nport = 9090\n\n[log]\nlevel = "debug "\nfile\n---\nget server.port\nget log.level\nget log.file\n', kind: 'complete', level: 'hard', title: 'Build the configuration parser',
     task: 'Complete `parse_line` so that it handles section headers and `key = value` lines with all the checks from the requirements. Line reading, trimming, the table, the summary and the queries are already written. The tests cover a correct file with queries, every kind of error, overlong lines, and a file without queries.',
     starter: `#include <ctype.h>
 #include <stdio.h>
@@ -394,6 +394,5 @@ int main(void)
     'Store the settings in memory obtained with `malloc`, so that there is no fixed limit ([[malloc-free-usage]]).',
   ] },
   { t: 'sub', text: 'Complete working solution' },
-  { t: 'example', id: 'project-config-parser-run', title: 'The finished configuration parser', stdin: '# web server\n[server]\nhost = example.org\nport = 8080\nport = 9090\n\n[log]\nlevel = "debug "\nfile\n---\nget server.port\nget log.level\nget log.file\n',
-    explain: 'Edit the input below the code and run it again: change the configuration above `---` or the queries below it.', code: SOLUTION },
+  { t: 'p', text: 'The exercise above holds the one reference solution. **Show a solution** reveals it, runs it in a separate editor with a sample input, or loads it into your own editor (your code is kept and can be restored). Seeing or running the solution does not complete the project: your own program passing every test does.' },
 ];

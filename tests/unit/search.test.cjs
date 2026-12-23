@@ -68,3 +68,24 @@ test('results are grouped and every link points somewhere real', () => {
   assert.ok(g.length > 1);
   for (const e of index) assert.match(e.h, /^\/(learn|ref)\//);
 });
+
+test('every exercise title finds that exercise among the first results', () => {
+  const { LESSONS } = require(`${process.env.LIB}/lessons.js`);
+  const missing = [];
+  for (const l of LESSONS) for (const b of l.blocks) if (b.t === 'exercise') {
+    const hit = search(index, b.title).slice(0, 5).find(r => r.e.k === 'Exercise' && r.e.h.endsWith(`#ex-${b.id.replace(/[^a-z0-9]+/gi, '-')}`));
+    if (!hit) missing.push(`${b.id} "${b.title}"`);
+  }
+  assert.deepEqual(missing, []);
+});
+
+test('projects, quizzes, labs and every data-type card are searchable', () => {
+  assert.match(top('Build the VLAN manager', 5).join('\n'), /Exercise: Build the VLAN manager/);
+  assert.match(top('VLAN configuration manager', 5).join('\n'), /Project: VLAN configuration manager/);
+  assert.match(top('Pointers: end-of-module assessment', 5).join('\n'), /Quiz: /);
+  assert.match(top('Bitwise operator lab', 5).join('\n'), /Lab: Bitwise operator lab/);
+  for (const t of ['void', 'size_t', 'double _Complex']) assert.ok(search(index, t).slice(0, 5).some(r => r.e.k === 'Data type' && r.e.t === t), `${t} type card`);
+  for (const q of ['Validate IPv4 addresses', 'Leading-zero rules for an octet', 'Read the TPID from two bytes', 'VLAN ID from the TCI', 'Parse an Ethernet header'])
+    assert.match(top(q, 3).join('\n'), new RegExp(`Exercise: ${q}`), q);
+  assert.match(top('1 | 2', 5).join('\n'), /bitwise|\|/i);
+});

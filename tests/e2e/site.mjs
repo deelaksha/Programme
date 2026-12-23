@@ -334,7 +334,8 @@ await check('search: Ctrl+K, punctuation queries, keyboard selection, Escape', a
 
 await check('accessibility: axe finds no serious or critical WCAG 2.2 AA issues on the main views, light and dark', async () => {
   const axe = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-  const views = ['/', '/learn/headers', '/learn/memory/byte-order-endianness', '/learn/main/the-return-value-exit-status', '/ref/functions', '/ref/functions/printf', '/learn/types-overview/complete-reference-table', '/learn/conversions/conversion-lab', '/types'];
+  const views = ['/', '/learn/headers', '/learn/memory/byte-order-endianness', '/learn/main/the-return-value-exit-status', '/ref/functions', '/ref/functions/printf', '/learn/types-overview/complete-reference-table', '/learn/conversions/conversion-lab', '/types',
+    '/learn/operators/arithmetic-operators', '/learn/io/mixing-scanf-and-fgets', '/learn/structs/memory-layout-and-padding', '/learn/pointers/pointer-arithmetic', '/learn/preprocessor/splitting-a-program-into-files', '/learn/debugging/finding-a-crash', '/practice', '/projects', '/learn/projects/subnet-calc', '/ref/tools/backtrace'];
   const bad = [];
   for (const theme of ['light', 'dark']) {
     const p = await page({ theme });
@@ -360,6 +361,74 @@ await check('keyboard: the mobile menu opens and closes, focus is visible', asyn
   await p.keyboard.press('Tab');
   const outline = await p.evaluate(() => getComputedStyle(document.activeElement).outlineStyle);
   assert(outline !== 'none', 'focused element has no visible outline');
+  await p.close();
+});
+
+await check('trace player: next and previous move the highlighted line and change variables; play reaches the end', async () => {
+  const p = await page();
+  await go(p, '/learn/pointers/pointers-as-function-parameters');
+  await p.waitForSelector('.codetrace .ct-line.on');
+  const state = () => p.$eval('.codetrace', e => ({ line: e.querySelector('.ct-line.on .ct-n')?.textContent, vars: e.querySelector('.ct-frame.on')?.innerText, count: e.querySelector('.stepbar-count')?.textContent }));
+  const s0 = await state();
+  await p.click('.codetrace button[aria-label="Next step"]'); await p.click('.codetrace button[aria-label="Next step"]'); await p.click('.codetrace button[aria-label="Next step"]');
+  const s1 = await state();
+  assert(s1.line !== s0.line || s1.vars !== s0.vars, 'stepping changed nothing');
+  await p.click('.codetrace button[aria-label="Previous step"]');
+  assert((await state()).count !== s1.count, 'Previous did not move back');
+  const last = await p.$eval('.codetrace input[type=range]', e => e.max);
+  await p.$eval('.codetrace input[type=range]', (e, v) => { const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(e, v); e.dispatchEvent(new Event('input', { bubbles: true })); }, last);
+  const out = await p.$eval('.codetrace .ct-out', e => e.innerText);
+  assert(out.trim().length > 0, 'no program output at the last step');
+  assert(!p.errors.length, p.errors.join('\n'));
+  await p.close();
+  return `${s0.count} → end, output ${JSON.stringify(out.trim().slice(0, 40))}`;
+});
+
+await check('recorded views: preprocessor before/after, multi-file tabs and a gdb session load their real output', async () => {
+  const p = await page();
+  await go(p, '/learn/preprocessor/function-like-macros');
+  await p.waitForFunction(() => [...document.querySelectorAll('.buildview pre')].some(e => /\(\(a \+ 1\) \* \(a \+ 1\)\)/.test(e.innerText)), { timeout: 15000 });
+  await go(p, '/learn/preprocessor/splitting-a-program-into-files');
+  await p.waitForFunction(() => /distance 5\.0/.test(document.querySelector('.buildview .ct-out')?.innerText ?? ''), { timeout: 15000 });
+  const tabs = await p.$$('.bv-tabs [role=tab]');
+  assert(tabs.length === 3, `expected 3 file tabs, got ${tabs.length}`);
+  await tabs[2].click();
+  assert(/points_measured/.test(await text(p, '.buildview [role=tabpanel]')), 'third tab did not show geometry.c');
+  await go(p, '/learn/debugging/finding-a-crash');
+  await p.waitForFunction(() => /SIGSEGV[\s\S]*\(gdb\) backtrace[\s\S]*name_length \(name=0x0\)/.test(document.querySelector('.bv-term')?.innerText ?? ''), { timeout: 15000 });
+  assert(!p.errors.length, p.errors.join('\n'));
+  await p.close();
+});
+
+await check('exercise: a practice program fails as started, passes with the reference solution, and is marked solved', async () => {
+  const p = await page();
+  await go(p, '/learn/practice-matrices/easy');
+  const sel = '#ex-pm-transpose';
+  await p.click(`${sel} button.run`);
+  await p.waitForSelector(`${sel} .ex-fail`, { timeout: 60000 });
+  const sol = await p.evaluate(s => { const b = [...document.querySelectorAll(`${s} button`)].find(x => /solution/i.test(x.innerText)); b?.click(); return !!b; }, sel);
+  assert(sol, 'no Show solution button');
+  await sleep(300);
+  const code = await p.$eval(`${sel} pre.codeblock-pre, ${sel} .ex-solution pre`, e => e.innerText).catch(() => null);
+  assert(code && /m\[i\]\[j\]/.test(code), 'solution not shown');
+  const type = v => p.$eval(`${sel} textarea`, (e, v) => { const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(e, v); e.dispatchEvent(new Event('input', { bubbles: true })); }, v);
+  // the reference solution unchanged passes the tests but is not counted as solved
+  await type(code);
+  await p.click(`${sel} button.run`);
+  await p.waitForFunction(s => /3 of 3 tests passed/.test(document.querySelector(`${s} .ex-pass`)?.innerText ?? ''), { timeout: 60000 }, sel);
+  assert(!(await progressOf(p))?.solved?.includes('pm-transpose'), 'the unchanged reference solution was counted as solved');
+  // the learner's own program (here: the same algorithm, written differently) is
+  await type(code.replace('for (int j = 0; j < c; j++) {', 'for (int col = 0; col < c; col++) {\n        int j = col;'));
+  await p.click(`${sel} button.run`);
+  await p.waitForFunction(s => /3 of 3 tests passed/.test(document.querySelector(`${s} .ex-pass`)?.innerText ?? ''), { timeout: 60000 }, sel);
+  const prog = await progressOf(p);
+  assert(prog.solved.includes('pm-transpose'), 'not recorded as solved');
+  await go(p, '/practice');
+  await p.waitForFunction(() => /1 of \d+ solved/.test(document.body.innerText));
+  await p.evaluate(() => [...document.querySelectorAll('.px-filter button')].find(b => /^Hard/.test(b.innerText)).click());
+  const shown = await p.$$eval('.px-item .ex-level', es => [...new Set(es.map(e => e.innerText))]);
+  assert(shown.length === 1 && shown[0] === 'Hard', `filter shows ${shown}`);
+  assert(!p.errors.length, p.errors.join('\n'));
   await p.close();
 });
 

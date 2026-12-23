@@ -5,7 +5,7 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, Clock, Code2, FlaskConical, Info, Layers, Lightbulb, ListChecks, MousePointerClick, Play, Table2, Target, TriangleAlert, Trophy, Zap } from 'lucide-react';
 import { EXPECTED, EXPECTED_META } from '@/lib/expected';
 import { LESSONS, type Block, type Lesson } from '@/lib/lessons';
-import { courseStats, exampleNumbers, isPageDone, lessonParts, lessonStats, pageExamples, partHref, partKey, readingMinutes, sectionsOf, type Part } from '@/lib/parts';
+import { courseStats, exampleNumbers, isPageDone, lessonParts, lessonStats, pageStatus, partHref, partKey, readingMinutes, sectionsOf, type Part } from '@/lib/parts';
 import { progress, useProgress } from '@/lib/progress';
 import { plainText, slug } from '@/lib/slug';
 import { CodeBlock, CodeEditor } from './CodeEditor';
@@ -53,7 +53,7 @@ export function LessonHub({ lesson }: { lesson: Lesson }) {
             </Link>
             <div className="hub-progress" aria-label={`${stats.done} of ${stats.pages} pages complete`}>
               <div className="progress"><span style={{ width: `${(stats.done / stats.pages) * 100}%` }} /></div>
-              <small>{stats.done} of {stats.pages} pages complete · {stats.examplesRun} of {stats.examples} examples run successfully{stats.optional ? ` · optional labs: ${stats.optionalDone} of ${stats.optional}` : ''}</small>
+              <small>{stats.done} of {stats.pages} pages complete{stats.examples ? ` · ${stats.examplesRun} of ${stats.examples} examples run successfully` : ''}{stats.exercises ? ` · ${stats.solved} of ${stats.exercises} exercises solved` : ''}{stats.optional ? ` · optional labs: ${stats.optionalDone} of ${stats.optional}` : ''}</small>
             </div>
           </div>
         </header>
@@ -236,7 +236,7 @@ export function PartView({ lesson, partSlug }: { lesson: Lesson; partSlug: strin
             n={b.t === 'example' ? exampleNo.get(b.id) ?? 0 : 0} showHint={idx === firstExampleOnPage} />
         ))}
 
-        <PageComplete lessonId={lesson.id} slug={part.slug} examples={pageExamples(lesson, part)} prog={prog} done={isPageDone(prog, lesson, part)} />
+        <PageComplete lesson={lesson} part={part} prog={prog} />
 
         <nav className="pager">
           {prev ? (
@@ -301,28 +301,32 @@ function AdvancedNote({ lesson, parts, pi }: { lesson: Lesson; parts: Part[]; pi
   );
 }
 
-/** Completion control at the end of every page. Opening a page never completes it. */
-function PageComplete({ lessonId, slug: partSlug, examples, prog, done }: { lessonId: string; slug: string; examples: string[]; prog: ReturnType<typeof useProgress>; done: boolean }) {
-  const key = partKey(lessonId, partSlug);
-  const ran = examples.filter(id => prog.examples.includes(id)).length;
-  const optedOut = prog.incomplete.includes(key);
-  const runs = examples.length
-    ? `${ran} of ${examples.length} example${examples.length === 1 ? '' : 's'} on this page ran as intended.`
-    : 'This page has no examples to run.';
-  const why = done
-    ? (prog.completed.includes(key) ? 'You marked this page complete.' : 'Completed automatically: you ran every example on it.')
-    : optedOut ? 'You marked this page not complete; it stays that way until you change it.'
-    : examples.length ? 'Running every example completes the page, or mark it complete yourself.' : 'Mark it complete when you have read it.';
+const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+/** Completion control at the end of every page. Opening a page never completes it; what does depends on the page's activities. */
+function PageComplete({ lesson, part, prog }: { lesson: Lesson; part: Part; prog: ReturnType<typeof useProgress> }) {
+  const key = partKey(lesson.id, part.slug);
+  const s = pageStatus(prog, lesson, part);
+  const counts = [
+    s.exercises ? `${s.solved} of ${plural(s.exercises, 'exercise')} solved.` : '',
+    s.quizzes ? `${s.passed} of ${plural(s.quizzes, 'assessment')} passed with every answer correct.` : '',
+    s.examples ? `${s.ran} of ${plural(s.examples, 'example')} ran as intended${s.kind === 'practice' ? ' (optional here)' : ''}.` : '',
+  ].filter(Boolean).join(' ');
+  const why = s.optedOut ? 'You marked this page not complete; it stays that way until you change it.'
+    : s.done ? (s.met ? (s.kind === 'practice' ? 'Completed: every exercise on it passes its tests.' : 'Completed automatically: you ran every example on it.') : 'You marked this page complete.')
+    : s.kind === 'practice' ? 'Solve every exercise (all tests passing) to complete this page. Viewing or running a solution does not count.'
+    : s.kind === 'examples' ? 'Running every example completes the page, or mark it complete yourself.' : 'Mark it complete when you have read it.';
+  const canToggle = s.kind !== 'practice' || s.optedOut || s.done;
   return (
-    <div className={`page-complete ${done ? 'done' : ''}`}>
-      <span className="pc-icon">{done ? <Check size={18} strokeWidth={3} /> : <ListChecks size={18} />}</span>
+    <div className={`page-complete ${s.done ? 'done' : ''}`}>
+      <span className="pc-icon">{s.done ? <Check size={18} strokeWidth={3} /> : <ListChecks size={18} />}</span>
       <div className="pc-text" aria-live="polite">
-        <b>{done ? 'Page complete' : 'Finished this page?'}</b>
-        <small>{runs} {why}</small>
+        <b>{s.done ? 'Page complete' : s.kind === 'practice' ? 'Practice on this page' : 'Finished this page?'}</b>
+        <small>{counts} {why}</small>
       </div>
-      <button className={done ? 'pc-btn undo' : 'pc-btn'} onClick={() => progress.setComplete(key, !done)} aria-pressed={done}>
-        {done ? 'Mark as not complete' : 'Mark as complete'}
-      </button>
+      {canToggle && <button className={s.done ? 'pc-btn undo' : 'pc-btn'} onClick={() => progress.setComplete(key, !s.done)} aria-pressed={s.done}>
+        {s.done ? 'Mark as not complete' : s.optedOut && s.kind === 'practice' ? 'Count it again' : 'Mark as complete'}
+      </button>}
     </div>
   );
 }

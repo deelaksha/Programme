@@ -223,7 +223,7 @@ export const subnetCalc: Block[] = [
 mask      11111111.11111111.11111111.11000000   255.255.255.192  (26 ones)
 network   11000000.10101000.00001010.00000000   192.168.10.0     address & mask
 broadcast 11000000.10101000.00001010.00111111   192.168.10.63    address | ~mask` },
-  { t: 'exercise', id: 'project-subnet-calc-ex', kind: 'complete', level: 'medium', title: 'Build the subnet calculator',
+  { t: 'exercise', id: 'project-subnet-calc-ex', solutionStdin: '192.168.10.37/26\n10.1.2.3/31\nsame 192.168.10.37/26 192.168.10.90\n10.0.0.1/33\n', kind: 'complete', level: 'medium', title: 'Build the subnet calculator',
     task: 'Complete `make_mask`, `print_binary`, the rest of `report` and the comparison for `same`. Parsing and line handling are already written. The tests cover ordinary subnets, the special prefixes /0, /31 and /32, the `same` command, and invalid input.',
     starter: `#include <ctype.h>
 #include <stdint.h>
@@ -398,6 +398,5 @@ int main(void)
     'Find the smallest subnet that contains two given addresses: count the leading bits on which they agree with `a ^ b`.',
   ] },
   { t: 'sub', text: 'Complete working solution' },
-  { t: 'example', id: 'project-subnet-calc-run', title: 'The finished subnet calculator', stdin: '192.168.10.37/26\n10.1.2.3/31\nsame 192.168.10.37/26 192.168.10.90\n10.0.0.1/33\n',
-    explain: 'Edit the input below the code and run it again to calculate your own subnets.', code: SOLUTION },
+  { t: 'p', text: 'The exercise above holds the one reference solution. **Show a solution** reveals it, runs it in a separate editor with a sample input, or loads it into your own editor (your code is kept and can be restored). Seeing or running the solution does not complete the project: your own program passing every test does.' },
 ];

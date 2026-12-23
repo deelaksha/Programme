@@ -115,7 +115,7 @@ int main(void)
     return 0;
 }` },
     { t: 'exercise', id: 'files-ex-feof', kind: 'fix', title: 'The last line counts twice',
-      task: 'The program writes the numbers 10, 20 and 30 to a temporary file, then sums them. It prints `sum 90` because of the loop condition. Fix the reading loop so it prints `sum 60` and `3 numbers`.',
+      task: 'The program copies standard input into a temporary file, then reads whole numbers back from the file and prints `sum S` and `numbers read: N`. It stops at the end of the file or at the first thing that is not a number. With `while (!feof(f))` the last number is counted twice (and an empty file counts one number). Fix the reading loop so that `10 20 30` gives `sum 60` and `numbers read: 3`.',
       starter: `#include <stdio.h>
 
 int main(void)
@@ -123,7 +123,9 @@ int main(void)
     FILE *f = tmpfile();
     if (f == NULL)
         return 1;
-    fprintf(f, "10\\n20\\n30\\n");
+    int ch;
+    while ((ch = getchar()) != EOF)
+        fputc(ch, f);
     rewind(f);
     int x = 0, sum = 0, count = 0;
     while (!feof(f)) {
@@ -131,7 +133,7 @@ int main(void)
         sum += x;
         count++;
     }
-    printf("sum %d\\n%d numbers\\n", sum, count);
+    printf("sum %d\\nnumbers read: %d\\n", sum, count);
     fclose(f);
     return 0;
 }`,
@@ -142,19 +144,21 @@ int main(void)
     FILE *f = tmpfile();
     if (f == NULL)
         return 1;
-    fprintf(f, "10\\n20\\n30\\n");
+    int ch;
+    while ((ch = getchar()) != EOF)
+        fputc(ch, f);
     rewind(f);
     int x = 0, sum = 0, count = 0;
     while (fscanf(f, "%d", &x) == 1) {
         sum += x;
         count++;
     }
-    printf("sum %d\\n%d numbers\\n", sum, count);
+    printf("sum %d\\nnumbers read: %d\\n", sum, count);
     fclose(f);
     return 0;
 }`,
-      tests: [{}],
-      hints: ['After reading 30, the newline is still unread, so `feof` is false and the loop runs again; `fscanf` fails and `x` keeps 30.', 'Use the return value of `fscanf` as the loop condition.'] },
+      tests: [{ stdin: '10\n20\n30\n' }, { stdin: '', label: 'empty file' }, { stdin: '7', label: 'no newline at the end' }, { stdin: '  4   5\n\n6  \n', label: 'extra whitespace' }, { stdin: '1 2 x 3\n', label: 'stops at a non-number' }, { stdin: '-5 5\n', label: 'negative numbers' }],
+      hints: ['After reading the last number, `feof` is still false until a read actually fails: the loop runs once more and `x` keeps its old value.', 'Use the return value of `fscanf` as the loop condition.'] },
 
     /* ───────────────────────── position ───────────────────────── */
     { t: 'h', slug: 'the-file-position', text: 'The file position: ftell, fseek and rewind', id: 'file-position' },

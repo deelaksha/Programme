@@ -177,7 +177,7 @@ export const textStats: Block[] = [
         return a->count < b->count ? 1 : -1;   /* higher count first */
     return strcmp(a->word, b->word);           /* tie: alphabetical */
 }` },
-  { t: 'exercise', id: 'project-text-stats-ex', kind: 'complete', level: 'medium', title: 'Build the text analyser',
+  { t: 'exercise', id: 'project-text-stats-ex', solutionStdin: 'The cat sat on the mat. The dog sat too!\nIs it 2024? Yes, it is.\n', kind: 'complete', level: 'medium', title: 'Build the text analyser',
     task: 'Complete `count_word`, `by_count` and the character loop in `main`, then print the longest word and the average word length, so that every test passes. The tests cover ordinary text, ties and mixed case, punctuation and numbers, and empty input.',
     starter: `#include <ctype.h>
 #include <stdio.h>
@@ -276,6 +276,5 @@ int main(void)
     'Read file names as arguments and print the statistics per file and in total, like `wc`.',
   ] },
   { t: 'sub', text: 'Complete working solution' },
-  { t: 'example', id: 'project-text-stats-run', title: 'The finished text analyser', stdin: 'The cat sat on the mat. The dog sat too!\nIs it 2024? Yes, it is.\n',
-    explain: 'Edit the input below the code and run it again to analyse your own text.', code: SOLUTION },
+  { t: 'p', text: 'The exercise above holds the one reference solution. **Show a solution** reveals it, runs it in a separate editor with a sample input, or loads it into your own editor (your code is kept and can be restored). Seeing or running the solution does not complete the project: your own program passing every test does.' },
 ];
