@@ -304,7 +304,7 @@ export function BlockView({ b, id, lessonId, n, showHint }: { b: Block; id: stri
     case 'table': return (
       <div className="table-wrap">
         <table>
-          <thead><tr>{b.head.map(h => <th key={h}>{h}</th>)}</tr></thead>
+          <thead><tr>{b.head.map((h, i) => <th key={i}>{h}</th>)}</tr></thead>
           <tbody>{b.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} data-label={b.head[j]}><span><Inline text={c} /></span></td>)}</tr>)}</tbody>
         </table>
       </div>
