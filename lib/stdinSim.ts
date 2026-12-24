@@ -118,7 +118,10 @@ export function simulate(input: string, calls: Call[]): CallResult[] {
       if (!sp.suppress) { stored.push({ conv: `%${sp.len}${sp.conv === '[' ? '[…]' : sp.conv}`, text: numeric ? formatNumber(text, sp) : text }); assigned++; }
       count++;
     }
-    const ret = inputFailure && assigned === 0 && count === 0 ? -1 : assigned;
+    // C17 7.21.6.2p16 asks for EOF only when the input fails before the first conversion completes; glibc returns EOF
+    // whenever nothing was assigned, even after a completed %*c. The model follows glibc and says so.
+    const ret = inputFailure && assigned === 0 ? -1 : assigned;
+    if (inputFailure && assigned === 0 && count > 0) stop = `${stop ? stop + '. ' : ''}glibc returns EOF because nothing was stored; C17 would return 0 here, since a suppressed conversion completed. Test for != the expected count, which works with both`;
     results.push({ call, from, to: pos, skipped, ret, stored, stop });
   }
   return results;

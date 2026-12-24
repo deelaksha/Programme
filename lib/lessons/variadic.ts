@@ -387,6 +387,7 @@ int main(void)
       ['`%x`', '`unsigned int`', 'hexadecimal shows the bits of an unsigned value', '`print_hex`: digits by repeated `% 16`'],
       ['`%%`', 'none', 'prints a literal `%`', '`putchar(\'%\')`'],
     ] },
+    { t: 'note', tone: 'info', title: 'What this printf leaves out', text: '`mini_printf` is a teaching model of the argument walk, not a replacement for `printf`. It handles only `%d`, `%c`, `%s`, `%x` and `%%`, with **no** flags, field width, precision or length modifiers (`%5d`, `%-8s`, `%.2f`, `%ld` and `%zu` are not understood), no floating-point conversions, no `%p`, `%u` or `%o`, and no output-error reporting. An unknown conversion is printed as text, where the real `printf` has undefined behaviour. Every piece of the full syntax is shown step by step in the format-string walkthrough on [[printf-output]].' },
     { t: 'example', id: 'variadic-mini-printf', title: 'mini_printf with %d %c %s %x and %%',
       explain: 'In the first call the format asks for `%s`, `%d`, `%x` and `%c`, so the arguments are fetched as `char *` ("Ann"), `int` (42), `unsigned int` (42, printed as `2a`) and `int` (`A`, promoted from `char`). `%%` prints `%` without using an argument. The call writes 31 characters including the newline, and returns 31. `INT_MIN` prints correctly because `print_int` negates in `unsigned` arithmetic, where -(-2147483648) does not overflow. `%f` is not supported, so it is printed as the two characters `%f`.',
       code: `${MINI_PRINTF}

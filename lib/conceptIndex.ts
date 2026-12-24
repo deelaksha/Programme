@@ -1386,6 +1386,416 @@ export const CONCEPTS: Record<string, Concept> = {
   "href": "/learn/language-extras/historical-features",
   "kind": "concept"
  },
+ "lesson:modular-c": {
+  "title": "Modular C: building and testing a real program",
+  "href": "/learn/modular-c",
+  "kind": "lesson"
+ },
+ "modular-c-separate-compilation": {
+  "title": "Separate compilation and object files",
+  "href": "/learn/modular-c/separate-compilation-and-object-files",
+  "kind": "concept"
+ },
+ "modular-c-link-errors": {
+  "title": "Link errors: undefined reference and multiple definition",
+  "href": "/learn/modular-c/link-errors",
+  "kind": "concept"
+ },
+ "modular-c-undefined-reference": {
+  "title": "undefined reference: nobody defines it",
+  "href": "/learn/modular-c/link-errors#undefined-reference-nobody-defines-it",
+  "kind": "concept"
+ },
+ "modular-c-multiple-definition": {
+  "title": "multiple definition: a function defined in a header",
+  "href": "/learn/modular-c/link-errors#multiple-definition-a-function-defined-in-a-header",
+  "kind": "concept"
+ },
+ "modular-c-fno-common": {
+  "title": "multiple definition: a global in two files, and -fno-common",
+  "href": "/learn/modular-c/link-errors#multiple-definition-a-global-in-two-files-and-fno-common",
+  "kind": "concept"
+ },
+ "modular-c-makefiles": {
+  "title": "make and Makefiles",
+  "href": "/learn/modular-c/make-and-makefiles",
+  "kind": "concept"
+ },
+ "modular-c-make-tabs": {
+  "title": "Tabs are required: \"missing separator\"",
+  "href": "/learn/modular-c/make-and-makefiles#tabs-are-required-missing-separator",
+  "kind": "concept"
+ },
+ "modular-c-make-dependencies": {
+  "title": "A dependency bug: the header is missing",
+  "href": "/learn/modular-c/make-and-makefiles#a-dependency-bug-the-header-is-missing",
+  "kind": "concept"
+ },
+ "modular-c-tests": {
+  "title": "Assertions and test fixtures",
+  "href": "/learn/modular-c/assertions-and-test-fixtures",
+  "kind": "concept"
+ },
+ "modular-c-assert": {
+  "title": "assert is for bugs, not for bad input",
+  "href": "/learn/modular-c/assertions-and-test-fixtures#assert-is-for-bugs-not-for-bad-input",
+  "kind": "concept"
+ },
+ "modular-c-test-runner": {
+  "title": "A test program with CHECK and a fixture",
+  "href": "/learn/modular-c/assertions-and-test-fixtures#a-test-program-with-check-and-a-fixture",
+  "kind": "concept"
+ },
+ "modular-c-debugging": {
+  "title": "Debugging a multi-file build",
+  "href": "/learn/modular-c/debugging-a-multi-file-build",
+  "kind": "concept"
+ },
+ "lesson:complexity": {
+  "title": "Measuring cost: Big O, searching and recursion",
+  "href": "/learn/complexity",
+  "kind": "lesson"
+ },
+ "big-o": {
+  "title": "Big O from measured counts",
+  "href": "/learn/complexity/big-o-from-measured-counts",
+  "kind": "concept"
+ },
+ "best-worst-average": {
+  "title": "Best, worst and average case",
+  "href": "/learn/complexity/big-o-from-measured-counts#best-worst-and-average-case",
+  "kind": "concept"
+ },
+ "growth-strategy": {
+  "title": "Counting allocations: growing an array",
+  "href": "/learn/complexity/allocation-counts",
+  "kind": "concept"
+ },
+ "linear-search": {
+  "title": "Linear search",
+  "href": "/learn/complexity/linear-search",
+  "kind": "concept"
+ },
+ "binary-search-bounds": {
+  "title": "Binary search and its boundaries",
+  "href": "/learn/complexity/binary-search-and-its-boundaries",
+  "kind": "concept"
+ },
+ "binary-search-edge-cases": {
+  "title": "The boundary cases",
+  "href": "/learn/complexity/binary-search-and-its-boundaries#the-boundary-cases",
+  "kind": "concept"
+ },
+ "midpoint-overflow": {
+  "title": "The midpoint: lo + (hi - lo) / 2",
+  "href": "/learn/complexity/binary-search-and-its-boundaries#the-midpoint-lo-hi-lo-2",
+  "kind": "concept"
+ },
+ "recursion-depth": {
+  "title": "Recursion and call depth",
+  "href": "/learn/complexity/recursion-and-call-depth",
+  "kind": "concept"
+ },
+ "base-case-mistakes": {
+  "title": "Base case mistakes",
+  "href": "/learn/complexity/recursion-and-call-depth#base-case-mistakes",
+  "kind": "concept"
+ },
+ "two-pointers": {
+  "title": "Two pointers",
+  "href": "/learn/complexity/two-pointers",
+  "kind": "concept"
+ },
+ "sliding-window": {
+  "title": "Sliding windows",
+  "href": "/learn/complexity/sliding-windows",
+  "kind": "concept"
+ },
+ "variable-window": {
+  "title": "Windows that grow and shrink",
+  "href": "/learn/complexity/sliding-windows#windows-that-grow-and-shrink",
+  "kind": "concept"
+ },
+ "lesson:linear-structures": {
+  "title": "Vectors, lists, stacks and queues",
+  "href": "/learn/linear-structures",
+  "kind": "lesson"
+ },
+ "ds-vector": {
+  "title": "A dynamic vector: size, capacity and doubling",
+  "href": "/learn/linear-structures/dynamic-vector",
+  "kind": "concept"
+ },
+ "ds-singly-linked-list": {
+  "title": "Singly linked lists: the pointer-to-pointer technique",
+  "href": "/learn/linear-structures/singly-linked-lists",
+  "kind": "concept"
+ },
+ "ds-doubly-linked-list": {
+  "title": "Doubly linked and circular lists",
+  "href": "/learn/linear-structures/doubly-linked-and-circular-lists",
+  "kind": "concept"
+ },
+ "ds-circular-list": {
+  "title": "Circular lists",
+  "href": "/learn/linear-structures/doubly-linked-and-circular-lists#circular-lists",
+  "kind": "concept"
+ },
+ "ds-stack": {
+  "title": "Stacks: last in, first out",
+  "href": "/learn/linear-structures/stacks",
+  "kind": "concept"
+ },
+ "ds-queue": {
+  "title": "Queues: first in, first out",
+  "href": "/learn/linear-structures/queues",
+  "kind": "concept"
+ },
+ "ds-ring-buffer": {
+  "title": "Ring buffers: a fixed array used in a circle",
+  "href": "/learn/linear-structures/ring-buffers",
+  "kind": "concept"
+ },
+ "ds-deque": {
+  "title": "Deques: both ends",
+  "href": "/learn/linear-structures/deques",
+  "kind": "concept"
+ },
+ "ds-linear-costs": {
+  "title": "Measuring the costs",
+  "href": "/learn/linear-structures/measuring-the-costs",
+  "kind": "concept"
+ },
+ "lesson:hash-tables": {
+  "title": "Hash tables",
+  "href": "/learn/hash-tables",
+  "kind": "lesson"
+ },
+ "hash-function": {
+  "title": "Hash functions: from a key to an index",
+  "href": "/learn/hash-tables/hash-functions",
+  "kind": "concept"
+ },
+ "hash-unsigned": {
+  "title": "Why unsigned arithmetic",
+  "href": "/learn/hash-tables/hash-functions#why-unsigned-arithmetic",
+  "kind": "concept"
+ },
+ "hash-index": {
+  "title": "From hash to index: % and the power-of-two mask",
+  "href": "/learn/hash-tables/hash-functions#from-hash-to-index-and-the-power-of-two-mask",
+  "kind": "concept"
+ },
+ "hash-unsigned-char": {
+  "title": "Bytes, not chars",
+  "href": "/learn/hash-tables/hash-functions#bytes-not-chars",
+  "kind": "concept"
+ },
+ "hash-collision": {
+  "title": "Collisions",
+  "href": "/learn/hash-tables/collisions",
+  "kind": "concept"
+ },
+ "separate-chaining": {
+  "title": "Separate chaining",
+  "href": "/learn/hash-tables/separate-chaining",
+  "kind": "concept"
+ },
+ "hash-table-cleanup": {
+  "title": "Cleanup: every key, every entry, then the array",
+  "href": "/learn/hash-tables/separate-chaining#cleanup-every-key-every-entry-then-the-array",
+  "kind": "concept"
+ },
+ "open-addressing": {
+  "title": "Open addressing and linear probing",
+  "href": "/learn/hash-tables/open-addressing",
+  "kind": "concept"
+ },
+ "hash-tombstone": {
+  "title": "Deleting with tombstones",
+  "href": "/learn/hash-tables/deleting-with-tombstones",
+  "kind": "concept"
+ },
+ "hash-load-factor": {
+  "title": "Load factor and resizing",
+  "href": "/learn/hash-tables/load-factor-and-resizing",
+  "kind": "concept"
+ },
+ "hash-amortised": {
+  "title": "Amortised cost, measured",
+  "href": "/learn/hash-tables/load-factor-and-resizing#amortised-cost-measured",
+  "kind": "concept"
+ },
+ "bad-hash-function": {
+  "title": "A bad hash function, measured",
+  "href": "/learn/hash-tables/bad-hash-functions",
+  "kind": "concept"
+ },
+ "hash-table-applications": {
+  "title": "Applications: word counts and a student directory",
+  "href": "/learn/hash-tables/word-counts-and-student-records",
+  "kind": "concept"
+ },
+ "lesson:trees": {
+  "title": "Trees, heaps and tries",
+  "href": "/learn/trees",
+  "kind": "lesson"
+ },
+ "binary-tree": {
+  "title": "Binary trees and recursion",
+  "href": "/learn/trees/binary-trees-and-recursion",
+  "kind": "concept"
+ },
+ "tree-traversal": {
+  "title": "Traversals: preorder, inorder, postorder and level order",
+  "href": "/learn/trees/tree-traversals",
+  "kind": "concept"
+ },
+ "binary-search-tree": {
+  "title": "Binary search trees: insert, find, min and max",
+  "href": "/learn/trees/binary-search-trees",
+  "kind": "concept"
+ },
+ "bst-delete": {
+  "title": "Deleting from a binary search tree",
+  "href": "/learn/trees/deleting-from-a-binary-search-tree",
+  "kind": "concept"
+ },
+ "bst-balance": {
+  "title": "Degenerate trees: when a BST becomes a list",
+  "href": "/learn/trees/degenerate-trees-and-balance",
+  "kind": "concept"
+ },
+ "binary-heap": {
+  "title": "Binary heaps: a tree in an array",
+  "href": "/learn/trees/binary-heaps",
+  "kind": "concept"
+ },
+ "priority-queue": {
+  "title": "Priority queues: schedulers and top-k",
+  "href": "/learn/trees/priority-queues",
+  "kind": "concept"
+ },
+ "trie": {
+  "title": "Tries: lookup by prefix",
+  "href": "/learn/trees/tries",
+  "kind": "concept"
+ },
+ "lesson:sorting": {
+  "title": "Sorting algorithms",
+  "href": "/learn/sorting",
+  "kind": "lesson"
+ },
+ "sorting-elementary": {
+  "title": "Bubble, selection and insertion sort, counted",
+  "href": "/learn/sorting/elementary-sorts",
+  "kind": "concept"
+ },
+ "sorting-stability": {
+  "title": "Stability: equal keys keep their order",
+  "href": "/learn/sorting/stability",
+  "kind": "concept"
+ },
+ "sorting-merge-sort": {
+  "title": "Merge sort: split, sort the halves, merge",
+  "href": "/learn/sorting/merge-sort",
+  "kind": "concept"
+ },
+ "sorting-quicksort": {
+  "title": "Quicksort: partition around a pivot",
+  "href": "/learn/sorting/quicksort",
+  "kind": "concept"
+ },
+ "sorting-median-of-three": {
+  "title": "Choosing a better pivot: median of three",
+  "href": "/learn/sorting/quicksort#choosing-a-better-pivot-median-of-three",
+  "kind": "concept"
+ },
+ "sorting-heap-sort": {
+  "title": "Heap sort: in place, n log n every time",
+  "href": "/learn/sorting/heap-sort",
+  "kind": "concept"
+ },
+ "sorting-compare": {
+  "title": "Comparing all six on four kinds of input",
+  "href": "/learn/sorting/comparing-sorts",
+  "kind": "concept"
+ },
+ "sorting-qsort-comparators": {
+  "title": "qsort and comparators that do not overflow",
+  "href": "/learn/sorting/qsort-and-comparators",
+  "kind": "concept"
+ },
+ "sorting-cmp-overflow": {
+  "title": "The a - b comparator bug",
+  "href": "/learn/sorting/qsort-and-comparators#the-a-b-comparator-bug",
+  "kind": "concept"
+ },
+ "sorting-choosing": {
+  "title": "Choosing a sort, and where sorting is used",
+  "href": "/learn/sorting/choosing-a-sort",
+  "kind": "concept"
+ },
+ "lesson:graphs": {
+  "title": "Graphs: BFS, DFS and shortest paths",
+  "href": "/learn/graphs",
+  "kind": "lesson"
+ },
+ "graph-representations": {
+  "title": "Representing a graph: matrix or lists",
+  "href": "/learn/graphs/representing-a-graph",
+  "kind": "concept"
+ },
+ "graph-matrix-vs-lists": {
+  "title": "Measured: matrix or lists for a sparse graph",
+  "href": "/learn/graphs/representing-a-graph#measured-matrix-or-lists-for-a-sparse-graph",
+  "kind": "concept"
+ },
+ "graph-bfs": {
+  "title": "Breadth-first search: fewest edges",
+  "href": "/learn/graphs/breadth-first-search",
+  "kind": "concept"
+ },
+ "graph-dfs": {
+  "title": "Depth-first search: as deep as possible first",
+  "href": "/learn/graphs/depth-first-search",
+  "kind": "concept"
+ },
+ "graph-dfs-stack": {
+  "title": "With an explicit stack instead of recursion",
+  "href": "/learn/graphs/depth-first-search#with-an-explicit-stack-instead-of-recursion",
+  "kind": "concept"
+ },
+ "graph-cycles-components": {
+  "title": "Cycles and connected components",
+  "href": "/learn/graphs/cycles-and-components",
+  "kind": "concept"
+ },
+ "graph-cycle-detection": {
+  "title": "Cycle detection in a directed graph",
+  "href": "/learn/graphs/cycles-and-components#cycle-detection-in-a-directed-graph",
+  "kind": "concept"
+ },
+ "graph-components": {
+  "title": "Connected components",
+  "href": "/learn/graphs/cycles-and-components#connected-components",
+  "kind": "concept"
+ },
+ "graph-dijkstra": {
+  "title": "Shortest paths with weights: Dijkstra",
+  "href": "/learn/graphs/dijkstra-shortest-paths",
+  "kind": "concept"
+ },
+ "graph-negative-weights": {
+  "title": "Negative weights break Dijkstra",
+  "href": "/learn/graphs/negative-weights",
+  "kind": "concept"
+ },
+ "graph-topological-sort": {
+  "title": "Topological sort: an order that respects prerequisites",
+  "href": "/learn/graphs/topological-sort",
+  "kind": "concept"
+ },
  "lesson:practice-numbers": {
   "title": "Practice: number programs",
   "href": "/learn/practice-numbers",
@@ -1554,6 +1964,96 @@ export const CONCEPTS: Record<string, Concept> = {
  "project-vlan-manager": {
   "title": "Project 10: VLAN configuration manager",
   "href": "/learn/projects/vlan-manager",
+  "kind": "concept"
+ },
+ "project-record-parser": {
+  "title": "Project 11: A robust record parser",
+  "href": "/learn/projects/record-parser",
+  "kind": "concept"
+ },
+ "record-parser-what": {
+  "title": "What you build",
+  "href": "/learn/projects/record-parser#what-you-build",
+  "kind": "concept"
+ },
+ "record-parser-concepts": {
+  "title": "Concepts you need",
+  "href": "/learn/projects/record-parser#concepts-you-need",
+  "kind": "concept"
+ },
+ "record-parser-steps": {
+  "title": "Step by step",
+  "href": "/learn/projects/record-parser#step-by-step",
+  "kind": "concept"
+ },
+ "record-parser-errors": {
+  "title": "Error scenarios",
+  "href": "/learn/projects/record-parser#error-scenarios",
+  "kind": "concept"
+ },
+ "record-parser-asan": {
+  "title": "Checking for leaks with AddressSanitizer",
+  "href": "/learn/projects/record-parser#checking-for-leaks-with-addresssanitizer",
+  "kind": "concept"
+ },
+ "record-parser-reflection": {
+  "title": "Reflection",
+  "href": "/learn/projects/record-parser#reflection",
+  "kind": "concept"
+ },
+ "project-routing-table": {
+  "title": "Project 12: A routing table over a prefix trie",
+  "href": "/learn/projects/routing-table",
+  "kind": "concept"
+ },
+ "routing-table-prefixes": {
+  "title": "IPv4 prefixes in a few sentences",
+  "href": "/learn/projects/routing-table#ipv4-prefixes-in-a-few-sentences",
+  "kind": "concept"
+ },
+ "routing-table-trie": {
+  "title": "The trie",
+  "href": "/learn/projects/routing-table#the-trie",
+  "kind": "concept"
+ },
+ "routing-table-what": {
+  "title": "What you build",
+  "href": "/learn/projects/routing-table#what-you-build",
+  "kind": "concept"
+ },
+ "routing-table-concepts": {
+  "title": "Concepts you need",
+  "href": "/learn/projects/routing-table#concepts-you-need",
+  "kind": "concept"
+ },
+ "routing-table-steps": {
+  "title": "Step by step",
+  "href": "/learn/projects/routing-table#step-by-step",
+  "kind": "concept"
+ },
+ "routing-table-pruning": {
+  "title": "Deleting and pruning, step by step",
+  "href": "/learn/projects/routing-table#deleting-and-pruning-step-by-step",
+  "kind": "concept"
+ },
+ "routing-table-errors": {
+  "title": "Error scenarios",
+  "href": "/learn/projects/routing-table#error-scenarios",
+  "kind": "concept"
+ },
+ "routing-table-asan": {
+  "title": "Checking for leaks with AddressSanitizer",
+  "href": "/learn/projects/routing-table#checking-for-leaks-with-addresssanitizer",
+  "kind": "concept"
+ },
+ "routing-table-uses": {
+  "title": "Where tries are used",
+  "href": "/learn/projects/routing-table#where-tries-are-used",
+  "kind": "concept"
+ },
+ "routing-table-reflection": {
+  "title": "Reflection",
+  "href": "/learn/projects/routing-table#reflection",
   "kind": "concept"
  },
  "fn:printf": {
@@ -1796,6 +2296,16 @@ export const CONCEPTS: Record<string, Concept> = {
   "href": "/ref/functions/atol-atoll",
   "kind": "fn"
  },
+ "fn:inttypes-format-macros": {
+  "title": "PRId32, PRIu64, PRIx32, SCNd32",
+  "href": "/ref/functions/inttypes-format-macros",
+  "kind": "fn"
+ },
+ "fn:intmax-functions": {
+  "title": "imaxdiv_t, imaxabs, imaxdiv, strtoimax, strtoumax, wcstoimax, wcstoumax",
+  "href": "/ref/functions/intmax-functions",
+  "kind": "fn"
+ },
  "fn:abs-llabs": {
   "title": "abs, llabs",
   "href": "/ref/functions/abs-llabs",
@@ -1854,6 +2364,106 @@ export const CONCEPTS: Record<string, Concept> = {
  "fn:fenv-functions": {
   "title": "feclearexcept, fetestexcept, fegetround, fesetround",
   "href": "/ref/functions/fenv-functions",
+  "kind": "fn"
+ },
+ "fn:fp-classify": {
+  "title": "fpclassify, isfinite, isinf, isnormal, signbit, HUGE_VAL, INFINITY, NAN",
+  "href": "/ref/functions/fp-classify",
+  "kind": "fn"
+ },
+ "math-errhandling": {
+  "title": "How errors are reported: math_errhandling",
+  "href": "/ref/functions/fp-classify#how-errors-are-reported-math-errhandling",
+  "kind": "concept"
+ },
+ "fn:inverse-trig": {
+  "title": "tan, asin, acos, atan, atan2",
+  "href": "/ref/functions/inverse-trig",
+  "kind": "fn"
+ },
+ "fn:hyperbolic": {
+  "title": "sinh, cosh, tanh, asinh, acosh, atanh",
+  "href": "/ref/functions/hyperbolic",
+  "kind": "fn"
+ },
+ "fn:exp-log-family": {
+  "title": "exp, exp2, expm1, log10, log2, log1p, logb, ilogb",
+  "href": "/ref/functions/exp-log-family",
+  "kind": "fn"
+ },
+ "math-expm1-log1p": {
+  "title": "Why expm1 and log1p exist",
+  "href": "/ref/functions/exp-log-family#why-expm1-and-log1p-exist",
+  "kind": "concept"
+ },
+ "fn:frexp-ldexp-modf": {
+  "title": "frexp, ldexp, scalbn, scalbln, modf",
+  "href": "/ref/functions/frexp-ldexp-modf",
+  "kind": "fn"
+ },
+ "fn:rint-nearbyint": {
+  "title": "nearbyint, rint, lrint, llrint, llround",
+  "href": "/ref/functions/rint-nearbyint",
+  "kind": "fn"
+ },
+ "fn:remainder-remquo": {
+  "title": "remainder, remquo",
+  "href": "/ref/functions/remainder-remquo",
+  "kind": "fn"
+ },
+ "fn:copysign-nextafter": {
+  "title": "copysign, nan, nextafter, nexttoward",
+  "href": "/ref/functions/copysign-nextafter",
+  "kind": "fn"
+ },
+ "math-negative-zero": {
+  "title": "Negative zero",
+  "href": "/ref/functions/copysign-nextafter#negative-zero",
+  "kind": "concept"
+ },
+ "fn:fdim-fmin-fma": {
+  "title": "fdim, fmin, fma",
+  "href": "/ref/functions/fdim-fmin-fma",
+  "kind": "fn"
+ },
+ "math-fma-single-rounding": {
+  "title": "Why fma exists",
+  "href": "/ref/functions/fdim-fmin-fma#why-fma-exists",
+  "kind": "concept"
+ },
+ "fn:gamma-erf-cbrt": {
+  "title": "cbrt, erf, erfc, lgamma, tgamma",
+  "href": "/ref/functions/gamma-erf-cbrt",
+  "kind": "fn"
+ },
+ "fn:complex-construction": {
+  "title": "complex, I, CMPLX, carg, conj, cproj",
+  "href": "/ref/functions/complex-construction",
+  "kind": "fn"
+ },
+ "fn:complex-exp-log": {
+  "title": "cexp, clog, cpow",
+  "href": "/ref/functions/complex-exp-log",
+  "kind": "fn"
+ },
+ "fn:complex-trig": {
+  "title": "csin, ccos, ctan, casin, cacos, catan, csinh, ccosh, ctanh, casinh, cacosh, catanh",
+  "href": "/ref/functions/complex-trig",
+  "kind": "fn"
+ },
+ "fn:fenv-environment": {
+  "title": "fenv_t, fexcept_t, feraiseexcept, fegetexceptflag, fesetexceptflag, fegetenv, feholdexcept, fesetenv, feupdateenv, FE_DIVBYZERO, FE_OVERFLOW, FE_TONEAREST",
+  "href": "/ref/functions/fenv-environment",
+  "kind": "fn"
+ },
+ "fn:float-limits": {
+  "title": "FLT_RADIX, FLT_MANT_DIG, DBL_MANT_DIG, FLT_DIG, DBL_DIG, FLT_EPSILON, DBL_EPSILON, FLT_MAX, DBL_MAX, FLT_MIN, DBL_MIN, LDBL_MAX, FLT_EVAL_METHOD, DECIMAL_DIG",
+  "href": "/ref/functions/float-limits",
+  "kind": "fn"
+ },
+ "fn:integer-limits": {
+  "title": "CHAR_BIT, CHAR_MIN, CHAR_MAX, SCHAR_MIN, SCHAR_MAX, UCHAR_MAX, SHRT_MIN, SHRT_MAX, USHRT_MAX, INT_MIN, INT_MAX, UINT_MAX, LONG_MIN, LONG_MAX, ULONG_MAX, LLONG_MIN, LLONG_MAX, ULLONG_MAX, MB_LEN_MAX",
+  "href": "/ref/functions/integer-limits",
   "kind": "fn"
  },
  "fn:exit-atexit": {
@@ -1951,6 +2561,11 @@ export const CONCEPTS: Record<string, Concept> = {
   "href": "/ref/functions/setjmp-longjmp",
   "kind": "fn"
  },
+ "fn:errno-macros": {
+  "title": "errno, EDOM, EILSEQ, ERANGE",
+  "href": "/ref/functions/errno-macros",
+  "kind": "fn"
+ },
  "fn:time-functions": {
   "title": "mktime, gmtime, strftime",
   "href": "/ref/functions/time-functions",
@@ -1996,6 +2611,41 @@ export const CONCEPTS: Record<string, Concept> = {
   "href": "/ref/functions/uchar-conversions",
   "kind": "fn"
  },
+ "fn:wide-char-types": {
+  "title": "wchar_t, wint_t, WEOF, char16_t, char32_t, btowc, wctob",
+  "href": "/ref/functions/wide-char-types",
+  "kind": "fn"
+ },
+ "fn:wide-formatted-io": {
+  "title": "fwprintf, swprintf, wscanf, fwscanf, swscanf",
+  "href": "/ref/functions/wide-formatted-io",
+  "kind": "fn"
+ },
+ "fn:wide-char-io": {
+  "title": "fgetwc, getwc, getwchar, fputwc, putwc, putwchar, fputws, ungetwc",
+  "href": "/ref/functions/wide-char-io",
+  "kind": "fn"
+ },
+ "fn:wide-string-memory": {
+  "title": "wcsncpy, wcscat, wcstok, wmemset",
+  "href": "/ref/functions/wide-string-memory",
+  "kind": "fn"
+ },
+ "fn:wide-number-time": {
+  "title": "wcstod, wcsftime",
+  "href": "/ref/functions/wide-number-time",
+  "kind": "fn"
+ },
+ "fn:restartable-conversions": {
+  "title": "mbstate_t, mbsinit, mbrlen, mbrtowc, wcrtomb, mbsrtowcs, wcsrtombs",
+  "href": "/ref/functions/restartable-conversions",
+  "kind": "fn"
+ },
+ "fn:wide-classification-more": {
+  "title": "iswalnum, iswblank, iswcntrl, iswgraph, iswlower, iswprint, iswpunct, iswupper, iswxdigit, wctype_t, wctrans_t, wctrans, towctrans",
+  "href": "/ref/functions/wide-classification-more",
+  "kind": "fn"
+ },
  "fn:thread-functions": {
   "title": "thrd_create, thrd_join, thrd_detach, thrd_current, thrd_sleep, thrd_yield, thrd_exit, call_once, tss_*",
   "href": "/ref/functions/thread-functions",
@@ -2014,6 +2664,21 @@ export const CONCEPTS: Record<string, Concept> = {
  "fn:atomic-operations": {
   "title": "atomic_load, atomic_store, atomic_fetch_add, atomic_compare_exchange_strong, atomic_flag",
   "href": "/ref/functions/atomic-operations",
+  "kind": "fn"
+ },
+ "fn:atomic-exchange-cas": {
+  "title": "atomic_int, atomic_bool, ATOMIC_VAR_INIT, atomic_init, atomic_exchange, atomic_compare_exchange_weak",
+  "href": "/ref/functions/atomic-exchange-cas",
+  "kind": "fn"
+ },
+ "fn:atomic-fetch-ops": {
+  "title": "atomic_fetch_sub, atomic_fetch_or, atomic_fetch_and",
+  "href": "/ref/functions/atomic-fetch-ops",
+  "kind": "fn"
+ },
+ "fn:atomic-flags-fences": {
+  "title": "atomic_flag_test_and_set, atomic_flag_clear, atomic_thread_fence, memory_order_relaxed, memory_order_seq_cst",
+  "href": "/ref/functions/atomic-flags-fences",
   "kind": "fn"
  },
  "hdr:stdio-h": {
@@ -2883,4 +3548,4 @@ export const CONCEPTS: Record<string, Concept> = {
  }
 };
 /** [regex source, concept id], longest first: finds concepts used in example code. */
-export const CODE_MATCH: [string, string][] = [["\\bunsigned\\b(?!\\s+(?:char|short|long|int)\\b)","type:unsigned-int"],["\\batomic_compare_exchange_strong\\s*\\(","fn:atomic-operations"],["#\\s*include\\s*<stdnoreturn\\.h>","hdr:stdnoreturn-h"],["#\\s*include\\s*<stdatomic\\.h>","hdr:stdatomic-h"],["#\\s*include\\s*<inttypes\\.h>","hdr:inttypes-h"],["#\\s*include\\s*<stdalign\\.h>","hdr:stdalign-h"],["\\bunsigned\\s+long\\s+long\\b","type:unsigned-long-long"],["#\\s*include\\s*<complex\\.h>","hdr:complex-h"],["#\\s*include\\s*<stdbool\\.h>","hdr:stdbool-h"],["#\\s*include\\s*<threads\\.h>","hdr:threads-h"],["#\\s*include\\s*<string\\.h>","hdr:string-h"],["#\\s*include\\s*<stdint\\.h>","hdr:stdint-h"],["#\\s*include\\s*<limits\\.h>","hdr:limits-h"],["#\\s*include\\s*<stddef\\.h>","hdr:stddef-h"],["#\\s*include\\s*<stdlib\\.h>","hdr:stdlib-h"],["#\\s*include\\s*<assert\\.h>","hdr:assert-h"],["#\\s*include\\s*<stdarg\\.h>","hdr:stdarg-h"],["#\\s*include\\s*<iso646\\.h>","hdr:iso646-h"],["#\\s*include\\s*<tgmath\\.h>","hdr:tgmath-h"],["#\\s*include\\s*<setjmp\\.h>","hdr:setjmp-h"],["#\\s*include\\s*<signal\\.h>","hdr:signal-h"],["#\\s*include\\s*<locale\\.h>","hdr:locale-h"],["#\\s*include\\s*<wctype\\.h>","hdr:wctype-h"],["#\\s*include\\s*<stdio\\.h>","hdr:stdio-h"],["#\\s*include\\s*<ctype\\.h>","hdr:ctype-h"],["#\\s*include\\s*<float\\.h>","hdr:float-h"],["#\\s*include\\s*<errno\\.h>","hdr:errno-h"],["#\\s*include\\s*<wchar\\.h>","hdr:wchar-h"],["#\\s*include\\s*<uchar\\.h>","hdr:uchar-h"],["\\batomic_fetch_add\\s*\\(","fn:atomic-operations"],["#\\s*include\\s*<math\\.h>","hdr:math-h"],["#\\s*include\\s*<time\\.h>","hdr:time-h"],["#\\s*include\\s*<fenv\\.h>","hdr:fenv-h"],["\\bunsigned\\s+short\\b","type:unsigned-short"],["\\bfeclearexcept\\s*\\(","fn:fenv-functions"],["\\baligned_alloc\\s*\\(","fn:aligned-alloc"],["\\bat_quick_exit\\s*\\(","fn:quick-exit"],["\\bmtx_timedlock\\s*\\(","fn:mutex-functions"],["\\bcnd_timedwait\\s*\\(","fn:condition-variables"],["\\bcnd_broadcast\\s*\\(","fn:condition-variables"],["\\bunsigned\\s+char\\b","type:unsigned-char"],["\\bunsigned\\s+long\\b","type:unsigned-long"],["\\bfetestexcept\\s*\\(","fn:fenv-functions"],["\\btimespec_get\\s*\\(","fn:timespec-get"],["\\bthrd_current\\s*\\(","fn:thread-functions"],["\\batomic_store\\s*\\(","fn:atomic-operations"],["\\bunsigned\\s+int\\b","type:unsigned-int"],["\\bthrd_create\\s*\\(","fn:thread-functions"],["\\bthrd_detach\\s*\\(","fn:thread-functions"],["\\bmtx_trylock\\s*\\(","fn:mutex-functions"],["\\bmtx_destroy\\s*\\(","fn:mutex-functions"],["\\bcnd_destroy\\s*\\(","fn:condition-variables"],["\\batomic_load\\s*\\(","fn:atomic-operations"],["\\batomic_flag\\s*\\(","fn:atomic-operations"],["\\b_Static_assert\\b","kw:static-assert"],["\\bsigned\\s+char\\b","type:signed-char"],["\\blong\\s+double\\b","type:long-double"],["\\bfegetround\\s*\\(","fn:fenv-functions"],["\\bfesetround\\s*\\(","fn:fenv-functions"],["\\bquick_exit\\s*\\(","fn:quick-exit"],["\\blocaleconv\\s*\\(","fn:setlocale-localeconv"],["\\bthrd_sleep\\s*\\(","fn:thread-functions"],["\\bthrd_yield\\s*\\(","fn:thread-functions"],["\\bmtx_unlock\\s*\\(","fn:mutex-functions"],["\\bcnd_signal\\s*\\(","fn:condition-variables"],["\\b_Thread_local\\b","kw:thread-local"],["\\bvsnprintf\\s*\\(","fn:vprintf-family"],["\\blocaltime\\s*\\(","fn:localtime-ctime"],["\\bsetlocale\\s*\\(","fn:setlocale-localeconv"],["\\bthrd_join\\s*\\(","fn:thread-functions"],["\\bthrd_exit\\s*\\(","fn:thread-functions"],["\\bcall_once\\s*\\(","fn:thread-functions"],["\\blong\\s+long\\b","type:long-long"],["\\bsnprintf\\s*\\(","fn:snprintf"],["\\bvfprintf\\s*\\(","fn:vprintf-family"],["\\bvsprintf\\s*\\(","fn:vprintf-family"],["\\bclearerr\\s*\\(","fn:feof-ferror-clearerr"],["\\bstrtoull\\s*\\(","fn:strtoul-strtoll-strtoull"],["\\bstrerror\\s*\\(","fn:perror-strerror"],["\\bstrftime\\s*\\(","fn:time-functions"],["\\bdifftime\\s*\\(","fn:clock-difftime"],["\\bmbstowcs\\s*\\(","fn:multibyte-conversions"],["\\bwcstombs\\s*\\(","fn:multibyte-conversions"],["\\biswalpha\\s*\\(","fn:wide-classification"],["\\biswdigit\\s*\\(","fn:wide-classification"],["\\biswspace\\s*\\(","fn:wide-classification"],["\\btowupper\\s*\\(","fn:wide-classification"],["\\btowlower\\s*\\(","fn:wide-classification"],["\\biswctype\\s*\\(","fn:wide-classification"],["\\bmbrtoc16\\s*\\(","fn:uchar-conversions"],["\\bc16rtomb\\s*\\(","fn:uchar-conversions"],["\\bmbrtoc32\\s*\\(","fn:uchar-conversions"],["\\bc32rtomb\\s*\\(","fn:uchar-conversions"],["\\bmtx_init\\s*\\(","fn:mutex-functions"],["\\bmtx_lock\\s*\\(","fn:mutex-functions"],["\\bcnd_init\\s*\\(","fn:condition-variables"],["\\bcnd_wait\\s*\\(","fn:condition-variables"],["\\bgetchar\\s*\\(","fn:getchar"],["\\bputchar\\s*\\(","fn:putchar"],["\\bsprintf\\s*\\(","fn:snprintf"],["\\bfprintf\\s*\\(","fn:fprintf"],["\\bvprintf\\s*\\(","fn:vprintf-family"],["\\bvfscanf\\s*\\(","fn:vscanf-family"],["\\bvsscanf\\s*\\(","fn:vscanf-family"],["\\btmpfile\\s*\\(","fn:tmpfile"],["\\bsetvbuf\\s*\\(","fn:setbuf-setvbuf"],["\\bfreopen\\s*\\(","fn:freopen"],["\\bfgetpos\\s*\\(","fn:fgetpos-fsetpos"],["\\bfsetpos\\s*\\(","fn:fgetpos-fsetpos"],["\\bstrncpy\\s*\\(","fn:strcpy-strncpy"],["\\bstrcspn\\s*\\(","fn:strcspn"],["\\bmemmove\\s*\\(","fn:memcpy-memmove"],["\\bstrncat\\s*\\(","fn:strcat-strncat"],["\\bstrncmp\\s*\\(","fn:strncmp"],["\\bstrrchr\\s*\\(","fn:strrchr"],["\\bstrpbrk\\s*\\(","fn:strspn-strpbrk"],["\\bstrcoll\\s*\\(","fn:strcoll-strxfrm"],["\\bstrxfrm\\s*\\(","fn:strcoll-strxfrm"],["\\bisdigit\\s*\\(","fn:ctype-tests"],["\\bisalpha\\s*\\(","fn:ctype-tests"],["\\bisupper\\s*\\(","fn:ctype-tests"],["\\bislower\\s*\\(","fn:ctype-tests"],["\\bisspace\\s*\\(","fn:ctype-tests"],["\\bispunct\\s*\\(","fn:ctype-tests"],["\\biscntrl\\s*\\(","fn:ctype-tests"],["\\btoupper\\s*\\(","fn:toupper-tolower"],["\\btolower\\s*\\(","fn:toupper-tolower"],["\\bstrtoul\\s*\\(","fn:strtoul-strtoll-strtoull"],["\\bstrtoll\\s*\\(","fn:strtoul-strtoll-strtoull"],["\\bstrtold\\s*\\(","fn:strtold"],["\\brealloc\\s*\\(","fn:realloc"],["\\bbsearch\\s*\\(","fn:bsearch"],["\\blongjmp\\s*\\(","fn:setjmp-longjmp"],["\\basctime\\s*\\(","fn:localtime-ctime"],["\\bwprintf\\s*\\(","fn:wide-strings"],["\\bwmemcpy\\s*\\(","fn:wide-strings"],["\\bprintf\\s*\\(","fn:printf"],["\\bsscanf\\s*\\(","fn:sscanf"],["\\bfflush\\s*\\(","fn:fflush"],["\\bvscanf\\s*\\(","fn:vscanf-family"],["\\bfclose\\s*\\(","fn:fopen-fclose"],["\\bungetc\\s*\\(","fn:ungetc"],["\\bfwrite\\s*\\(","fn:fread-fwrite"],["\\brewind\\s*\\(","fn:fseek-ftell-rewind"],["\\bferror\\s*\\(","fn:feof-ferror-clearerr"],["\\bremove\\s*\\(","fn:remove-rename"],["\\brename\\s*\\(","fn:remove-rename"],["\\bsetbuf\\s*\\(","fn:setbuf-setvbuf"],["\\bstrlen\\s*\\(","fn:strlen"],["\\bstrcmp\\s*\\(","fn:strcmp"],["\\bstrcpy\\s*\\(","fn:strcpy-strncpy"],["\\bstrchr\\s*\\(","fn:strchr"],["\\bmemcpy\\s*\\(","fn:memcpy-memmove"],["\\bstrcat\\s*\\(","fn:strcat-strncat"],["\\bstrstr\\s*\\(","fn:strstr"],["\\bstrtok\\s*\\(","fn:strtok"],["\\bstrspn\\s*\\(","fn:strspn-strpbrk"],["\\bstrtol\\s*\\(","fn:strtol-strtod"],["\\bstrtod\\s*\\(","fn:strtol-strtod"],["\\bstrtof\\s*\\(","fn:strtof"],["\\blround\\s*\\(","fn:floor-ceil-round-trunc"],["\\batexit\\s*\\(","fn:exit-atexit"],["\\bassert\\s*\\(","fn:assert"],["\\bmalloc\\s*\\(","fn:malloc-free"],["\\bcalloc\\s*\\(","fn:calloc"],["\\bmemset\\s*\\(","fn:memset"],["\\bmemcmp\\s*\\(","fn:memcmp"],["\\bmemchr\\s*\\(","fn:memchr"],["\\bperror\\s*\\(","fn:perror-strerror"],["\\bgetenv\\s*\\(","fn:getenv"],["\\bsystem\\s*\\(","fn:system"],["\\bsignal\\s*\\(","fn:signal-raise"],["\\bsetjmp\\s*\\(","fn:setjmp-longjmp"],["\\bmktime\\s*\\(","fn:time-functions"],["\\bgmtime\\s*\\(","fn:time-functions"],["\\bmbtowc\\s*\\(","fn:multibyte-conversions"],["\\bwctomb\\s*\\(","fn:multibyte-conversions"],["\\bfgetws\\s*\\(","fn:wide-strings"],["\\bwcslen\\s*\\(","fn:wide-strings"],["\\bwcscpy\\s*\\(","fn:wide-strings"],["\\bwcscmp\\s*\\(","fn:wide-strings"],["\\bwcschr\\s*\\(","fn:wide-strings"],["\\bwcsstr\\s*\\(","fn:wide-strings"],["\\bwcstol\\s*\\(","fn:wide-strings"],["\\bwctype\\s*\\(","fn:wide-classification"],["\\b_Noreturn\\b","kw:noreturn"],["\\buint16_t\\b","type:int16-t-uint16-t"],["\\buint32_t\\b","type:int32-t-uint32-t"],["\\buint64_t\\b","type:int64-t-uint64-t"],["\\bscanf\\s*\\(","fn:scanf"],["\\bfgets\\s*\\(","fn:fgets"],["\\bfopen\\s*\\(","fn:fopen-fclose"],["\\bfgetc\\s*\\(","fn:fgetc-fputc"],["\\bfputc\\s*\\(","fn:fgetc-fputc"],["\\bfputs\\s*\\(","fn:fputs"],["\\bfread\\s*\\(","fn:fread-fwrite"],["\\bfseek\\s*\\(","fn:fseek-ftell-rewind"],["\\bftell\\s*\\(","fn:fseek-ftell-rewind"],["\\batoll\\s*\\(","fn:atol-atoll"],["\\bllabs\\s*\\(","fn:abs-llabs"],["\\bfloor\\s*\\(","fn:floor-ceil-round-trunc"],["\\bround\\s*\\(","fn:floor-ceil-round-trunc"],["\\btrunc\\s*\\(","fn:floor-ceil-round-trunc"],["\\bisnan\\s*\\(","fn:isnan"],["\\bhypot\\s*\\(","fn:math-misc"],["\\bcreal\\s*\\(","fn:complex-functions"],["\\bcimag\\s*\\(","fn:complex-functions"],["\\bcsqrt\\s*\\(","fn:complex-functions"],["\\blldiv\\s*\\(","fn:div-ldiv-lldiv"],["\\bsrand\\s*\\(","fn:rand-srand"],["\\bqsort\\s*\\(","fn:qsort"],["\\babort\\s*\\(","fn:abort"],["\\b_Exit\\s*\\(","fn:underscore-exit"],["\\braise\\s*\\(","fn:signal-raise"],["\\bclock\\s*\\(","fn:clock-difftime"],["\\bctime\\s*\\(","fn:localtime-ctime"],["\\bmblen\\s*\\(","fn:multibyte-conversions"],["\\bfwide\\s*\\(","fn:wide-strings"],["\\bvolatile\\b","kw:volatile"],["\\brestrict\\b","kw:restrict"],["\\bregister\\b","kw:register"],["\\bcontinue\\b","kw:continue"],["\\b_Alignas\\b","kw:alignas"],["\\b_Alignof\\b","kw:alignof"],["\\b_Generic\\b","kw:generic"],["\\buint8_t\\b","type:int8-t-uint8-t"],["\\bint16_t\\b","type:int16-t-uint16-t"],["\\bint32_t\\b","type:int32-t-uint32-t"],["\\bint64_t\\b","type:int64-t-uint64-t"],["\\bputs\\s*\\(","fn:puts"],["\\bgetc\\s*\\(","fn:getc-putc"],["\\bputc\\s*\\(","fn:getc-putc"],["\\bfeof\\s*\\(","fn:feof-ferror-clearerr"],["\\batoi\\s*\\(","fn:atoi-atof"],["\\batof\\s*\\(","fn:atoi-atof"],["\\batol\\s*\\(","fn:atol-atoll"],["\\bfabs\\s*\\(","fn:fabs"],["\\bsqrt\\s*\\(","fn:sqrt"],["\\bceil\\s*\\(","fn:floor-ceil-round-trunc"],["\\bfmod\\s*\\(","fn:fmod"],["\\bfmax\\s*\\(","fn:math-misc"],["\\bcabs\\s*\\(","fn:complex-functions"],["\\bldiv\\s*\\(","fn:div-ldiv-lldiv"],["\\blabs\\s*\\(","fn:div-ldiv-lldiv"],["\\brand\\s*\\(","fn:rand-srand"],["\\bexit\\s*\\(","fn:exit-atexit"],["\\bfree\\s*\\(","fn:malloc-free"],["\\btss_\\s*\\(","fn:thread-functions"],["\\b_Atomic\\b","kw:atomic"],["\\btypedef\\b","kw:typedef"],["\\bint8_t\\b","type:int8-t-uint8-t"],["\\bdouble\\b","type:double"],["\\babs\\s*\\(","fn:abs-llabs"],["\\bpow\\s*\\(","fn:pow"],["\\bsin\\s*\\(","fn:math-misc"],["\\bcos\\s*\\(","fn:math-misc"],["\\blog\\s*\\(","fn:math-misc"],["\\bdiv\\s*\\(","fn:div-ldiv-lldiv"],["\\bstatic\\b","kw:static"],["\\bextern\\b","kw:extern"],["\\bswitch\\b","kw:switch"],["\\bstruct\\b","kw:struct"],["\\bsizeof\\b","kw:sizeof"],["\\binline\\b","kw:inline"],["\\bshort\\b","type:short"],["\\bfloat\\b","type:float"],["\\b_Bool\\b","type:_bool"],["\\bconst\\b","kw:const"],["\\bbreak\\b","kw:break"],["\\bunion\\b","kw:union"],["\\bchar\\b","type:char"],["\\blong\\b","type:long"],["\\bbool\\b","type:bool"],["\\bauto\\b","kw:auto"],["\\bgoto\\b","kw:goto"],["\\benum\\b","kw:enum"],["\\bint\\b","type:int"],["\\bdo\\b","kw:do"]];
+export const CODE_MATCH: [string, string][] = [["\\bunsigned\\b(?!\\s+(?:char|short|long|int)\\b)","type:unsigned-int"],["\\batomic_compare_exchange_strong\\s*\\(","fn:atomic-operations"],["\\batomic_compare_exchange_weak\\s*\\(","fn:atomic-exchange-cas"],["\\batomic_flag_test_and_set\\s*\\(","fn:atomic-flags-fences"],["#\\s*include\\s*<stdnoreturn\\.h>","hdr:stdnoreturn-h"],["#\\s*include\\s*<stdatomic\\.h>","hdr:stdatomic-h"],["\\bmemory_order_relaxed\\s*\\(","fn:atomic-flags-fences"],["\\bmemory_order_seq_cst\\s*\\(","fn:atomic-flags-fences"],["#\\s*include\\s*<inttypes\\.h>","hdr:inttypes-h"],["#\\s*include\\s*<stdalign\\.h>","hdr:stdalign-h"],["\\bunsigned\\s+long\\s+long\\b","type:unsigned-long-long"],["\\batomic_thread_fence\\s*\\(","fn:atomic-flags-fences"],["#\\s*include\\s*<complex\\.h>","hdr:complex-h"],["#\\s*include\\s*<stdbool\\.h>","hdr:stdbool-h"],["#\\s*include\\s*<threads\\.h>","hdr:threads-h"],["#\\s*include\\s*<string\\.h>","hdr:string-h"],["#\\s*include\\s*<stdint\\.h>","hdr:stdint-h"],["#\\s*include\\s*<limits\\.h>","hdr:limits-h"],["#\\s*include\\s*<stddef\\.h>","hdr:stddef-h"],["#\\s*include\\s*<stdlib\\.h>","hdr:stdlib-h"],["#\\s*include\\s*<assert\\.h>","hdr:assert-h"],["#\\s*include\\s*<stdarg\\.h>","hdr:stdarg-h"],["#\\s*include\\s*<iso646\\.h>","hdr:iso646-h"],["#\\s*include\\s*<tgmath\\.h>","hdr:tgmath-h"],["#\\s*include\\s*<setjmp\\.h>","hdr:setjmp-h"],["#\\s*include\\s*<signal\\.h>","hdr:signal-h"],["#\\s*include\\s*<locale\\.h>","hdr:locale-h"],["#\\s*include\\s*<wctype\\.h>","hdr:wctype-h"],["\\batomic_flag_clear\\s*\\(","fn:atomic-flags-fences"],["#\\s*include\\s*<stdio\\.h>","hdr:stdio-h"],["#\\s*include\\s*<ctype\\.h>","hdr:ctype-h"],["#\\s*include\\s*<float\\.h>","hdr:float-h"],["#\\s*include\\s*<errno\\.h>","hdr:errno-h"],["#\\s*include\\s*<wchar\\.h>","hdr:wchar-h"],["#\\s*include\\s*<uchar\\.h>","hdr:uchar-h"],["\\batomic_fetch_add\\s*\\(","fn:atomic-operations"],["\\batomic_fetch_sub\\s*\\(","fn:atomic-fetch-ops"],["\\batomic_fetch_and\\s*\\(","fn:atomic-fetch-ops"],["#\\s*include\\s*<math\\.h>","hdr:math-h"],["#\\s*include\\s*<time\\.h>","hdr:time-h"],["#\\s*include\\s*<fenv\\.h>","hdr:fenv-h"],["\\bfegetexceptflag\\s*\\(","fn:fenv-environment"],["\\bfesetexceptflag\\s*\\(","fn:fenv-environment"],["\\bFLT_EVAL_METHOD\\s*\\(","fn:float-limits"],["\\bATOMIC_VAR_INIT\\s*\\(","fn:atomic-exchange-cas"],["\\batomic_exchange\\s*\\(","fn:atomic-exchange-cas"],["\\batomic_fetch_or\\s*\\(","fn:atomic-fetch-ops"],["\\bunsigned\\s+short\\b","type:unsigned-short"],["\\bfeclearexcept\\s*\\(","fn:fenv-functions"],["\\bferaiseexcept\\s*\\(","fn:fenv-environment"],["\\baligned_alloc\\s*\\(","fn:aligned-alloc"],["\\bat_quick_exit\\s*\\(","fn:quick-exit"],["\\bmtx_timedlock\\s*\\(","fn:mutex-functions"],["\\bcnd_timedwait\\s*\\(","fn:condition-variables"],["\\bcnd_broadcast\\s*\\(","fn:condition-variables"],["\\bunsigned\\s+char\\b","type:unsigned-char"],["\\bunsigned\\s+long\\b","type:unsigned-long"],["\\bfetestexcept\\s*\\(","fn:fenv-functions"],["\\bfeholdexcept\\s*\\(","fn:fenv-environment"],["\\bFE_DIVBYZERO\\s*\\(","fn:fenv-environment"],["\\bFE_TONEAREST\\s*\\(","fn:fenv-environment"],["\\bFLT_MANT_DIG\\s*\\(","fn:float-limits"],["\\bDBL_MANT_DIG\\s*\\(","fn:float-limits"],["\\btimespec_get\\s*\\(","fn:timespec-get"],["\\bthrd_current\\s*\\(","fn:thread-functions"],["\\batomic_store\\s*\\(","fn:atomic-operations"],["\\bunsigned\\s+int\\b","type:unsigned-int"],["\\bfeupdateenv\\s*\\(","fn:fenv-environment"],["\\bFE_OVERFLOW\\s*\\(","fn:fenv-environment"],["\\bFLT_EPSILON\\s*\\(","fn:float-limits"],["\\bDBL_EPSILON\\s*\\(","fn:float-limits"],["\\bDECIMAL_DIG\\s*\\(","fn:float-limits"],["\\bthrd_create\\s*\\(","fn:thread-functions"],["\\bthrd_detach\\s*\\(","fn:thread-functions"],["\\bmtx_trylock\\s*\\(","fn:mutex-functions"],["\\bmtx_destroy\\s*\\(","fn:mutex-functions"],["\\bcnd_destroy\\s*\\(","fn:condition-variables"],["\\batomic_load\\s*\\(","fn:atomic-operations"],["\\batomic_flag\\s*\\(","fn:atomic-operations"],["\\batomic_bool\\s*\\(","fn:atomic-exchange-cas"],["\\batomic_init\\s*\\(","fn:atomic-exchange-cas"],["\\b_Static_assert\\b","kw:static-assert"],["\\bsigned\\s+char\\b","type:signed-char"],["\\blong\\s+double\\b","type:long-double"],["\\bfegetround\\s*\\(","fn:fenv-functions"],["\\bfesetround\\s*\\(","fn:fenv-functions"],["\\bfpclassify\\s*\\(","fn:fp-classify"],["\\bnexttoward\\s*\\(","fn:copysign-nextafter"],["\\bULLONG_MAX\\s*\\(","fn:integer-limits"],["\\bMB_LEN_MAX\\s*\\(","fn:integer-limits"],["\\bquick_exit\\s*\\(","fn:quick-exit"],["\\blocaleconv\\s*\\(","fn:setlocale-localeconv"],["\\bthrd_sleep\\s*\\(","fn:thread-functions"],["\\bthrd_yield\\s*\\(","fn:thread-functions"],["\\bmtx_unlock\\s*\\(","fn:mutex-functions"],["\\bcnd_signal\\s*\\(","fn:condition-variables"],["\\batomic_int\\s*\\(","fn:atomic-exchange-cas"],["\\b_Thread_local\\b","kw:thread-local"],["\\bvsnprintf\\s*\\(","fn:vprintf-family"],["\\bimaxdiv_t\\s*\\(","fn:intmax-functions"],["\\bstrtoimax\\s*\\(","fn:intmax-functions"],["\\bstrtoumax\\s*\\(","fn:intmax-functions"],["\\bwcstoimax\\s*\\(","fn:intmax-functions"],["\\bwcstoumax\\s*\\(","fn:intmax-functions"],["\\bnearbyint\\s*\\(","fn:rint-nearbyint"],["\\bremainder\\s*\\(","fn:remainder-remquo"],["\\bnextafter\\s*\\(","fn:copysign-nextafter"],["\\bfexcept_t\\s*\\(","fn:fenv-environment"],["\\bFLT_RADIX\\s*\\(","fn:float-limits"],["\\bSCHAR_MIN\\s*\\(","fn:integer-limits"],["\\bSCHAR_MAX\\s*\\(","fn:integer-limits"],["\\bUCHAR_MAX\\s*\\(","fn:integer-limits"],["\\bUSHRT_MAX\\s*\\(","fn:integer-limits"],["\\bULONG_MAX\\s*\\(","fn:integer-limits"],["\\bLLONG_MIN\\s*\\(","fn:integer-limits"],["\\bLLONG_MAX\\s*\\(","fn:integer-limits"],["\\blocaltime\\s*\\(","fn:localtime-ctime"],["\\bsetlocale\\s*\\(","fn:setlocale-localeconv"],["\\bmbstate_t\\s*\\(","fn:restartable-conversions"],["\\bmbsrtowcs\\s*\\(","fn:restartable-conversions"],["\\bwcsrtombs\\s*\\(","fn:restartable-conversions"],["\\biswxdigit\\s*\\(","fn:wide-classification-more"],["\\bwctrans_t\\s*\\(","fn:wide-classification-more"],["\\btowctrans\\s*\\(","fn:wide-classification-more"],["\\bthrd_join\\s*\\(","fn:thread-functions"],["\\bthrd_exit\\s*\\(","fn:thread-functions"],["\\bcall_once\\s*\\(","fn:thread-functions"],["\\blong\\s+long\\b","type:long-long"],["\\bsnprintf\\s*\\(","fn:snprintf"],["\\bvfprintf\\s*\\(","fn:vprintf-family"],["\\bvsprintf\\s*\\(","fn:vprintf-family"],["\\bclearerr\\s*\\(","fn:feof-ferror-clearerr"],["\\bstrtoull\\s*\\(","fn:strtoul-strtoll-strtoull"],["\\bisfinite\\s*\\(","fn:fp-classify"],["\\bisnormal\\s*\\(","fn:fp-classify"],["\\bHUGE_VAL\\s*\\(","fn:fp-classify"],["\\bINFINITY\\s*\\(","fn:fp-classify"],["\\bcopysign\\s*\\(","fn:copysign-nextafter"],["\\bfegetenv\\s*\\(","fn:fenv-environment"],["\\bfesetenv\\s*\\(","fn:fenv-environment"],["\\bLDBL_MAX\\s*\\(","fn:float-limits"],["\\bCHAR_BIT\\s*\\(","fn:integer-limits"],["\\bCHAR_MIN\\s*\\(","fn:integer-limits"],["\\bCHAR_MAX\\s*\\(","fn:integer-limits"],["\\bSHRT_MIN\\s*\\(","fn:integer-limits"],["\\bSHRT_MAX\\s*\\(","fn:integer-limits"],["\\bUINT_MAX\\s*\\(","fn:integer-limits"],["\\bLONG_MIN\\s*\\(","fn:integer-limits"],["\\bLONG_MAX\\s*\\(","fn:integer-limits"],["\\bstrerror\\s*\\(","fn:perror-strerror"],["\\bstrftime\\s*\\(","fn:time-functions"],["\\bdifftime\\s*\\(","fn:clock-difftime"],["\\bmbstowcs\\s*\\(","fn:multibyte-conversions"],["\\bwcstombs\\s*\\(","fn:multibyte-conversions"],["\\biswalpha\\s*\\(","fn:wide-classification"],["\\biswdigit\\s*\\(","fn:wide-classification"],["\\biswspace\\s*\\(","fn:wide-classification"],["\\btowupper\\s*\\(","fn:wide-classification"],["\\btowlower\\s*\\(","fn:wide-classification"],["\\biswctype\\s*\\(","fn:wide-classification"],["\\bmbrtoc16\\s*\\(","fn:uchar-conversions"],["\\bc16rtomb\\s*\\(","fn:uchar-conversions"],["\\bmbrtoc32\\s*\\(","fn:uchar-conversions"],["\\bc32rtomb\\s*\\(","fn:uchar-conversions"],["\\bchar16_t\\s*\\(","fn:wide-char-types"],["\\bchar32_t\\s*\\(","fn:wide-char-types"],["\\bfwprintf\\s*\\(","fn:wide-formatted-io"],["\\bswprintf\\s*\\(","fn:wide-formatted-io"],["\\bgetwchar\\s*\\(","fn:wide-char-io"],["\\bputwchar\\s*\\(","fn:wide-char-io"],["\\bwcsftime\\s*\\(","fn:wide-number-time"],["\\biswalnum\\s*\\(","fn:wide-classification-more"],["\\biswblank\\s*\\(","fn:wide-classification-more"],["\\biswcntrl\\s*\\(","fn:wide-classification-more"],["\\biswgraph\\s*\\(","fn:wide-classification-more"],["\\biswlower\\s*\\(","fn:wide-classification-more"],["\\biswprint\\s*\\(","fn:wide-classification-more"],["\\biswpunct\\s*\\(","fn:wide-classification-more"],["\\biswupper\\s*\\(","fn:wide-classification-more"],["\\bwctype_t\\s*\\(","fn:wide-classification-more"],["\\bmtx_init\\s*\\(","fn:mutex-functions"],["\\bmtx_lock\\s*\\(","fn:mutex-functions"],["\\bcnd_init\\s*\\(","fn:condition-variables"],["\\bcnd_wait\\s*\\(","fn:condition-variables"],["\\bgetchar\\s*\\(","fn:getchar"],["\\bputchar\\s*\\(","fn:putchar"],["\\bsprintf\\s*\\(","fn:snprintf"],["\\bfprintf\\s*\\(","fn:fprintf"],["\\bvprintf\\s*\\(","fn:vprintf-family"],["\\bvfscanf\\s*\\(","fn:vscanf-family"],["\\bvsscanf\\s*\\(","fn:vscanf-family"],["\\btmpfile\\s*\\(","fn:tmpfile"],["\\bsetvbuf\\s*\\(","fn:setbuf-setvbuf"],["\\bfreopen\\s*\\(","fn:freopen"],["\\bfgetpos\\s*\\(","fn:fgetpos-fsetpos"],["\\bfsetpos\\s*\\(","fn:fgetpos-fsetpos"],["\\bstrncpy\\s*\\(","fn:strcpy-strncpy"],["\\bstrcspn\\s*\\(","fn:strcspn"],["\\bmemmove\\s*\\(","fn:memcpy-memmove"],["\\bstrncat\\s*\\(","fn:strcat-strncat"],["\\bstrncmp\\s*\\(","fn:strncmp"],["\\bstrrchr\\s*\\(","fn:strrchr"],["\\bstrpbrk\\s*\\(","fn:strspn-strpbrk"],["\\bstrcoll\\s*\\(","fn:strcoll-strxfrm"],["\\bstrxfrm\\s*\\(","fn:strcoll-strxfrm"],["\\bisdigit\\s*\\(","fn:ctype-tests"],["\\bisalpha\\s*\\(","fn:ctype-tests"],["\\bisupper\\s*\\(","fn:ctype-tests"],["\\bislower\\s*\\(","fn:ctype-tests"],["\\bisspace\\s*\\(","fn:ctype-tests"],["\\bispunct\\s*\\(","fn:ctype-tests"],["\\biscntrl\\s*\\(","fn:ctype-tests"],["\\btoupper\\s*\\(","fn:toupper-tolower"],["\\btolower\\s*\\(","fn:toupper-tolower"],["\\bstrtoul\\s*\\(","fn:strtoul-strtoll-strtoull"],["\\bstrtoll\\s*\\(","fn:strtoul-strtoll-strtoull"],["\\bstrtold\\s*\\(","fn:strtold"],["\\bimaxabs\\s*\\(","fn:intmax-functions"],["\\bimaxdiv\\s*\\(","fn:intmax-functions"],["\\bsignbit\\s*\\(","fn:fp-classify"],["\\bscalbln\\s*\\(","fn:frexp-ldexp-modf"],["\\bllround\\s*\\(","fn:rint-nearbyint"],["\\bcomplex\\s*\\(","fn:complex-construction"],["\\bFLT_DIG\\s*\\(","fn:float-limits"],["\\bDBL_DIG\\s*\\(","fn:float-limits"],["\\bFLT_MAX\\s*\\(","fn:float-limits"],["\\bDBL_MAX\\s*\\(","fn:float-limits"],["\\bFLT_MIN\\s*\\(","fn:float-limits"],["\\bDBL_MIN\\s*\\(","fn:float-limits"],["\\bINT_MIN\\s*\\(","fn:integer-limits"],["\\bINT_MAX\\s*\\(","fn:integer-limits"],["\\brealloc\\s*\\(","fn:realloc"],["\\bbsearch\\s*\\(","fn:bsearch"],["\\blongjmp\\s*\\(","fn:setjmp-longjmp"],["\\basctime\\s*\\(","fn:localtime-ctime"],["\\bwprintf\\s*\\(","fn:wide-strings"],["\\bwmemcpy\\s*\\(","fn:wide-strings"],["\\bwchar_t\\s*\\(","fn:wide-char-types"],["\\bfwscanf\\s*\\(","fn:wide-formatted-io"],["\\bswscanf\\s*\\(","fn:wide-formatted-io"],["\\bungetwc\\s*\\(","fn:wide-char-io"],["\\bwcsncpy\\s*\\(","fn:wide-string-memory"],["\\bwmemset\\s*\\(","fn:wide-string-memory"],["\\bmbsinit\\s*\\(","fn:restartable-conversions"],["\\bmbrtowc\\s*\\(","fn:restartable-conversions"],["\\bwcrtomb\\s*\\(","fn:restartable-conversions"],["\\bwctrans\\s*\\(","fn:wide-classification-more"],["\\bprintf\\s*\\(","fn:printf"],["\\bsscanf\\s*\\(","fn:sscanf"],["\\bfflush\\s*\\(","fn:fflush"],["\\bvscanf\\s*\\(","fn:vscanf-family"],["\\bfclose\\s*\\(","fn:fopen-fclose"],["\\bungetc\\s*\\(","fn:ungetc"],["\\bfwrite\\s*\\(","fn:fread-fwrite"],["\\brewind\\s*\\(","fn:fseek-ftell-rewind"],["\\bferror\\s*\\(","fn:feof-ferror-clearerr"],["\\bremove\\s*\\(","fn:remove-rename"],["\\brename\\s*\\(","fn:remove-rename"],["\\bsetbuf\\s*\\(","fn:setbuf-setvbuf"],["\\bstrlen\\s*\\(","fn:strlen"],["\\bstrcmp\\s*\\(","fn:strcmp"],["\\bstrcpy\\s*\\(","fn:strcpy-strncpy"],["\\bstrchr\\s*\\(","fn:strchr"],["\\bmemcpy\\s*\\(","fn:memcpy-memmove"],["\\bstrcat\\s*\\(","fn:strcat-strncat"],["\\bstrstr\\s*\\(","fn:strstr"],["\\bstrtok\\s*\\(","fn:strtok"],["\\bstrspn\\s*\\(","fn:strspn-strpbrk"],["\\bstrtol\\s*\\(","fn:strtol-strtod"],["\\bstrtod\\s*\\(","fn:strtol-strtod"],["\\bstrtof\\s*\\(","fn:strtof"],["\\bPRId32\\s*\\(","fn:inttypes-format-macros"],["\\bPRIu64\\s*\\(","fn:inttypes-format-macros"],["\\bPRIx32\\s*\\(","fn:inttypes-format-macros"],["\\bSCNd32\\s*\\(","fn:inttypes-format-macros"],["\\blround\\s*\\(","fn:floor-ceil-round-trunc"],["\\bscalbn\\s*\\(","fn:frexp-ldexp-modf"],["\\bllrint\\s*\\(","fn:rint-nearbyint"],["\\bremquo\\s*\\(","fn:remainder-remquo"],["\\blgamma\\s*\\(","fn:gamma-erf-cbrt"],["\\btgamma\\s*\\(","fn:gamma-erf-cbrt"],["\\bcasinh\\s*\\(","fn:complex-trig"],["\\bcacosh\\s*\\(","fn:complex-trig"],["\\bcatanh\\s*\\(","fn:complex-trig"],["\\bfenv_t\\s*\\(","fn:fenv-environment"],["\\batexit\\s*\\(","fn:exit-atexit"],["\\bassert\\s*\\(","fn:assert"],["\\bmalloc\\s*\\(","fn:malloc-free"],["\\bcalloc\\s*\\(","fn:calloc"],["\\bmemset\\s*\\(","fn:memset"],["\\bmemcmp\\s*\\(","fn:memcmp"],["\\bmemchr\\s*\\(","fn:memchr"],["\\bperror\\s*\\(","fn:perror-strerror"],["\\bgetenv\\s*\\(","fn:getenv"],["\\bsystem\\s*\\(","fn:system"],["\\bsignal\\s*\\(","fn:signal-raise"],["\\bsetjmp\\s*\\(","fn:setjmp-longjmp"],["\\bEILSEQ\\s*\\(","fn:errno-macros"],["\\bERANGE\\s*\\(","fn:errno-macros"],["\\bmktime\\s*\\(","fn:time-functions"],["\\bgmtime\\s*\\(","fn:time-functions"],["\\bmbtowc\\s*\\(","fn:multibyte-conversions"],["\\bwctomb\\s*\\(","fn:multibyte-conversions"],["\\bfgetws\\s*\\(","fn:wide-strings"],["\\bwcslen\\s*\\(","fn:wide-strings"],["\\bwcscpy\\s*\\(","fn:wide-strings"],["\\bwcscmp\\s*\\(","fn:wide-strings"],["\\bwcschr\\s*\\(","fn:wide-strings"],["\\bwcsstr\\s*\\(","fn:wide-strings"],["\\bwcstol\\s*\\(","fn:wide-strings"],["\\bwctype\\s*\\(","fn:wide-classification"],["\\bwint_t\\s*\\(","fn:wide-char-types"],["\\bwscanf\\s*\\(","fn:wide-formatted-io"],["\\bfgetwc\\s*\\(","fn:wide-char-io"],["\\bfputwc\\s*\\(","fn:wide-char-io"],["\\bfputws\\s*\\(","fn:wide-char-io"],["\\bwcscat\\s*\\(","fn:wide-string-memory"],["\\bwcstok\\s*\\(","fn:wide-string-memory"],["\\bwcstod\\s*\\(","fn:wide-number-time"],["\\bmbrlen\\s*\\(","fn:restartable-conversions"],["\\b_Noreturn\\b","kw:noreturn"],["\\buint16_t\\b","type:int16-t-uint16-t"],["\\buint32_t\\b","type:int32-t-uint32-t"],["\\buint64_t\\b","type:int64-t-uint64-t"],["\\bscanf\\s*\\(","fn:scanf"],["\\bfgets\\s*\\(","fn:fgets"],["\\bfopen\\s*\\(","fn:fopen-fclose"],["\\bfgetc\\s*\\(","fn:fgetc-fputc"],["\\bfputc\\s*\\(","fn:fgetc-fputc"],["\\bfputs\\s*\\(","fn:fputs"],["\\bfread\\s*\\(","fn:fread-fwrite"],["\\bfseek\\s*\\(","fn:fseek-ftell-rewind"],["\\bftell\\s*\\(","fn:fseek-ftell-rewind"],["\\batoll\\s*\\(","fn:atol-atoll"],["\\bllabs\\s*\\(","fn:abs-llabs"],["\\bfloor\\s*\\(","fn:floor-ceil-round-trunc"],["\\bround\\s*\\(","fn:floor-ceil-round-trunc"],["\\btrunc\\s*\\(","fn:floor-ceil-round-trunc"],["\\bisnan\\s*\\(","fn:isnan"],["\\bhypot\\s*\\(","fn:math-misc"],["\\bcreal\\s*\\(","fn:complex-functions"],["\\bcimag\\s*\\(","fn:complex-functions"],["\\bcsqrt\\s*\\(","fn:complex-functions"],["\\blldiv\\s*\\(","fn:div-ldiv-lldiv"],["\\bsrand\\s*\\(","fn:rand-srand"],["\\bisinf\\s*\\(","fn:fp-classify"],["\\batan2\\s*\\(","fn:inverse-trig"],["\\basinh\\s*\\(","fn:hyperbolic"],["\\bacosh\\s*\\(","fn:hyperbolic"],["\\batanh\\s*\\(","fn:hyperbolic"],["\\bexpm1\\s*\\(","fn:exp-log-family"],["\\blog10\\s*\\(","fn:exp-log-family"],["\\blog1p\\s*\\(","fn:exp-log-family"],["\\bilogb\\s*\\(","fn:exp-log-family"],["\\bfrexp\\s*\\(","fn:frexp-ldexp-modf"],["\\bldexp\\s*\\(","fn:frexp-ldexp-modf"],["\\blrint\\s*\\(","fn:rint-nearbyint"],["\\bCMPLX\\s*\\(","fn:complex-construction"],["\\bcproj\\s*\\(","fn:complex-construction"],["\\bcasin\\s*\\(","fn:complex-trig"],["\\bcacos\\s*\\(","fn:complex-trig"],["\\bcatan\\s*\\(","fn:complex-trig"],["\\bcsinh\\s*\\(","fn:complex-trig"],["\\bccosh\\s*\\(","fn:complex-trig"],["\\bctanh\\s*\\(","fn:complex-trig"],["\\bqsort\\s*\\(","fn:qsort"],["\\babort\\s*\\(","fn:abort"],["\\b_Exit\\s*\\(","fn:underscore-exit"],["\\braise\\s*\\(","fn:signal-raise"],["\\berrno\\s*\\(","fn:errno-macros"],["\\bclock\\s*\\(","fn:clock-difftime"],["\\bctime\\s*\\(","fn:localtime-ctime"],["\\bmblen\\s*\\(","fn:multibyte-conversions"],["\\bfwide\\s*\\(","fn:wide-strings"],["\\bbtowc\\s*\\(","fn:wide-char-types"],["\\bwctob\\s*\\(","fn:wide-char-types"],["\\bgetwc\\s*\\(","fn:wide-char-io"],["\\bputwc\\s*\\(","fn:wide-char-io"],["\\bvolatile\\b","kw:volatile"],["\\brestrict\\b","kw:restrict"],["\\bregister\\b","kw:register"],["\\bcontinue\\b","kw:continue"],["\\b_Alignas\\b","kw:alignas"],["\\b_Alignof\\b","kw:alignof"],["\\b_Generic\\b","kw:generic"],["\\buint8_t\\b","type:int8-t-uint8-t"],["\\bint16_t\\b","type:int16-t-uint16-t"],["\\bint32_t\\b","type:int32-t-uint32-t"],["\\bint64_t\\b","type:int64-t-uint64-t"],["\\bputs\\s*\\(","fn:puts"],["\\bgetc\\s*\\(","fn:getc-putc"],["\\bputc\\s*\\(","fn:getc-putc"],["\\bfeof\\s*\\(","fn:feof-ferror-clearerr"],["\\batoi\\s*\\(","fn:atoi-atof"],["\\batof\\s*\\(","fn:atoi-atof"],["\\batol\\s*\\(","fn:atol-atoll"],["\\bfabs\\s*\\(","fn:fabs"],["\\bsqrt\\s*\\(","fn:sqrt"],["\\bceil\\s*\\(","fn:floor-ceil-round-trunc"],["\\bfmod\\s*\\(","fn:fmod"],["\\bfmax\\s*\\(","fn:math-misc"],["\\bcabs\\s*\\(","fn:complex-functions"],["\\bldiv\\s*\\(","fn:div-ldiv-lldiv"],["\\blabs\\s*\\(","fn:div-ldiv-lldiv"],["\\brand\\s*\\(","fn:rand-srand"],["\\basin\\s*\\(","fn:inverse-trig"],["\\bacos\\s*\\(","fn:inverse-trig"],["\\batan\\s*\\(","fn:inverse-trig"],["\\bsinh\\s*\\(","fn:hyperbolic"],["\\bcosh\\s*\\(","fn:hyperbolic"],["\\btanh\\s*\\(","fn:hyperbolic"],["\\bexp2\\s*\\(","fn:exp-log-family"],["\\blog2\\s*\\(","fn:exp-log-family"],["\\blogb\\s*\\(","fn:exp-log-family"],["\\bmodf\\s*\\(","fn:frexp-ldexp-modf"],["\\brint\\s*\\(","fn:rint-nearbyint"],["\\bfdim\\s*\\(","fn:fdim-fmin-fma"],["\\bfmin\\s*\\(","fn:fdim-fmin-fma"],["\\bcbrt\\s*\\(","fn:gamma-erf-cbrt"],["\\berfc\\s*\\(","fn:gamma-erf-cbrt"],["\\bcarg\\s*\\(","fn:complex-construction"],["\\bconj\\s*\\(","fn:complex-construction"],["\\bcexp\\s*\\(","fn:complex-exp-log"],["\\bclog\\s*\\(","fn:complex-exp-log"],["\\bcpow\\s*\\(","fn:complex-exp-log"],["\\bcsin\\s*\\(","fn:complex-trig"],["\\bccos\\s*\\(","fn:complex-trig"],["\\bctan\\s*\\(","fn:complex-trig"],["\\bexit\\s*\\(","fn:exit-atexit"],["\\bfree\\s*\\(","fn:malloc-free"],["\\bEDOM\\s*\\(","fn:errno-macros"],["\\bWEOF\\s*\\(","fn:wide-char-types"],["\\btss_\\s*\\(","fn:thread-functions"],["\\b_Atomic\\b","kw:atomic"],["\\btypedef\\b","kw:typedef"],["\\bint8_t\\b","type:int8-t-uint8-t"],["\\bdouble\\b","type:double"],["\\babs\\s*\\(","fn:abs-llabs"],["\\bpow\\s*\\(","fn:pow"],["\\bsin\\s*\\(","fn:math-misc"],["\\bcos\\s*\\(","fn:math-misc"],["\\blog\\s*\\(","fn:math-misc"],["\\bdiv\\s*\\(","fn:div-ldiv-lldiv"],["\\bNAN\\s*\\(","fn:fp-classify"],["\\btan\\s*\\(","fn:inverse-trig"],["\\bexp\\s*\\(","fn:exp-log-family"],["\\bnan\\s*\\(","fn:copysign-nextafter"],["\\bfma\\s*\\(","fn:fdim-fmin-fma"],["\\berf\\s*\\(","fn:gamma-erf-cbrt"],["\\bstatic\\b","kw:static"],["\\bextern\\b","kw:extern"],["\\bswitch\\b","kw:switch"],["\\bstruct\\b","kw:struct"],["\\bsizeof\\b","kw:sizeof"],["\\binline\\b","kw:inline"],["\\bshort\\b","type:short"],["\\bfloat\\b","type:float"],["\\b_Bool\\b","type:_bool"],["\\bconst\\b","kw:const"],["\\bbreak\\b","kw:break"],["\\bunion\\b","kw:union"],["\\bchar\\b","type:char"],["\\blong\\b","type:long"],["\\bbool\\b","type:bool"],["\\bI\\s*\\(","fn:complex-construction"],["\\bauto\\b","kw:auto"],["\\bgoto\\b","kw:goto"],["\\benum\\b","kw:enum"],["\\bint\\b","type:int"],["\\bdo\\b","kw:do"]];

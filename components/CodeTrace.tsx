@@ -141,7 +141,7 @@ export function TraceView({ data, code, note = 'Every state above was recorded b
         <StepControls step={k} count={steps.length} onStep={setK} label="Step" />
         <p className="codetrace-event" aria-live="polite"><Inline text={event(prev, s)} />{visits > 1 && <span className="muted"> (stop {visits} on this line)</span>}</p>
         <div className="codetrace-grid">
-          <pre className="codetrace-code" aria-label="Source code; the highlighted line runs next">
+          <pre className="codetrace-code" aria-label="Source code; the highlighted line runs next" tabIndex={0}>
             {lines.map((l, i) => {
               const n = i + 1, on = n === s.line, inCaller = !on && s.frames.slice(1).some(f => f.line === n);
               return <div key={i} className={`ct-line ${on ? 'on' : ''} ${inCaller ? 'caller' : ''}`} aria-current={on ? 'step' : undefined}>

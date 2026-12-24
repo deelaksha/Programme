@@ -1,0 +1,33 @@
+.chips button { min-height: 28px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 8px 0; }
+.row label { display: grid; gap: 2px; font-size: 13px; color: var(--ink-2); min-width: 0; }
+.row input { font-family: var(--mono); font-size: 14px; padding: 4px 6px; min-height: 28px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); max-width: 100%; box-sizing: border-box; }
+.row input[aria-invalid='true'] { border-color: #c92a2a; }
+.wide { flex: 1 1 260px; }
+.wide input { width: 100%; }
+.boxes { display: flex; gap: 4px; overflow-x: auto; padding: 6px 2px 4px; margin: 6px 0; }
+.boxes:focus-visible, .tablewrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cell { flex: 0 0 auto; min-width: 44px; display: grid; justify-items: center; gap: 2px; font-family: var(--mono); }
+.idx { font-size: 11px; color: var(--muted); }
+.val { display: block; min-width: 40px; padding: 6px 4px; text-align: center; border: 1.5px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); font-size: 14px; box-sizing: border-box; }
+.ptr { min-height: 18px; font-size: 12px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.out .val { background: var(--surface-2); color: var(--muted); border-style: dashed; }
+.hot .val { border: 2.5px solid var(--accent); font-weight: 700; color: var(--ink); background: color-mix(in oklab, var(--accent) 10%, var(--surface)); }
+.end .val { color: var(--muted); border-style: dotted; font-size: 12px; }
+.sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 720px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.vars { border-collapse: collapse; font-size: 14px; width: 100%; }
+.vars th, .vars td { padding: 3px 8px; border-bottom: 1px solid var(--line); text-align: left; font-family: var(--mono); text-transform: none; letter-spacing: 0; }
+.vars thead th { font-family: inherit; font-size: 12px; color: var(--muted); background: transparent; }
+.changed td:last-child { font-weight: 700; color: var(--ink); background: color-mix(in oklab, var(--accent) 12%, var(--surface)); }
+.count { font-family: var(--mono); font-size: 20px; font-weight: 700; margin: 2px 0; color: var(--ink); }
+.tablewrap { overflow-x: auto; margin: 6px 0; }
+.table { border-collapse: collapse; font-size: 14px; width: 100%; min-width: 300px; }
+.table th, .table td { padding: 4px 8px; border-bottom: 1px solid var(--line); text-align: right; font-family: var(--mono); text-transform: none; letter-spacing: 0; }
+.table thead th { font-family: inherit; font-size: 12px; color: var(--muted); background: transparent; }
+.table td:last-child { width: 30%; text-align: left; }
+.table tr.on td { background: color-mix(in oklab, var(--accent) 12%, var(--surface)); font-weight: 700; color: var(--ink); }
+.bar { display: block; height: 6px; margin: 2px 0; border-radius: 3px; background: var(--ink-2); }
+.bar2 { background: var(--accent); }
+@media (max-width: 480px) { .cell { min-width: 38px; } .val { min-width: 36px; font-size: 13px; padding: 5px 2px; } }

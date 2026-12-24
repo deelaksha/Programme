@@ -25,6 +25,14 @@ const DeclLab = dynamic(() => import('./DeclLab').then(m => m.DeclLab), { loadin
 const InitLab = dynamic(() => import('./InitLab').then(m => m.InitLab), { loading });
 const LvalueLab = dynamic(() => import('./LvalueLab').then(m => m.LvalueLab), { loading });
 const FnPtrLab = dynamic(() => import('./FnPtrLab').then(m => m.FnPtrLab), { loading });
+const FormatLab = dynamic(() => import('./FormatLab').then(m => m.FormatLab), { loading });
+const SearchLab = dynamic(() => import('./SearchLab').then(m => m.SearchLab), { loading });
+const ListLab = dynamic(() => import('./ListLab').then(m => m.ListLab), { loading });
+const HashLab = dynamic(() => import('./HashLab').then(m => m.HashLab), { loading });
+const TreeLab = dynamic(() => import('./TreeLab').then(m => m.TreeLab), { loading });
+const SortLab = dynamic(() => import('./SortLab').then(m => m.SortLab), { loading });
+const RouteLab = dynamic(() => import('./RouteLab').then(m => m.RouteLab), { loading });
+const GraphLab = dynamic(() => import('./GraphLab').then(m => m.GraphLab), { loading });
 const VarargLab = dynamic(() => import('./VarargLab').then(m => m.VarargLab), { loading });
 const FamLab = dynamic(() => import('./FamLab').then(m => m.FamLab), { loading });
 const ImplLab = dynamic(() => import('./ImplLab').then(m => m.ImplLab), { loading });
@@ -43,6 +51,14 @@ const VIZ_TITLE: Record<string, string> = {
   lvalueLab: 'Lvalue lab: which object changes and what value is produced',
   fnPtrLab: 'Function pointer lab: choosing the function at run time',
   varargLab: 'Variable argument lab: walking the extra arguments',
+  formatLab: 'Format-string walkthrough: printf, one conversion at a time',
+  searchLab: 'Search lab: pointers, windows and comparison counts',
+  listLab: 'Linear structures lab: vectors, lists, stacks, queues and rings, step by step',
+  hashLab: 'Hash table lab: hashes, buckets, probes and resizing, step by step',
+  treeLab: 'Tree lab: search trees, heaps and tries, step by step',
+  sortLab: 'Sorting lab: six sorts step by step, counted',
+  routeLab: 'Routing table: longest-prefix match in a binary trie, bit by bit',
+  graphLab: 'Graph lab: matrix, lists, BFS, DFS and Dijkstra, step by step',
   famLab: 'Flexible array member lab: size and layout of the allocation',
   implLab: 'Build-it-yourself lab: pointers and bytes, step by step',
 };
@@ -83,6 +99,14 @@ export function Visual({ name, preset }: { name: string; preset?: string }) {
       case 'lvalueLab': return <LvalueLab preset={preset} />;
       case 'fnPtrLab': return <FnPtrLab preset={preset} />;
       case 'varargLab': return <VarargLab preset={preset} />;
+      case 'formatLab': return <FormatLab preset={preset} />;
+      case 'searchLab': return <SearchLab preset={preset} />;
+      case 'listLab': return <ListLab preset={preset} />;
+      case 'hashLab': return <HashLab preset={preset} />;
+      case 'treeLab': return <TreeLab preset={preset} />;
+      case 'sortLab': return <SortLab preset={preset} />;
+      case 'routeLab': return <RouteLab preset={preset} />;
+      case 'graphLab': return <GraphLab preset={preset} />;
       case 'famLab': return <FamLab preset={preset} />;
       case 'implLab': return <ImplLab preset={preset} />;
       default: return null;

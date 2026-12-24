@@ -70,11 +70,10 @@ export function LessonHub({ lesson }: { lesson: Lesson }) {
                   const next = p.slug === firstUnseen.slug && !stats.complete;
                   return (
                     <li key={p.slug}>
-                      <Link href={partHref(lesson.id, p.slug)} className={`hub-row ${done ? 'done' : ''} ${next ? 'next' : ''}`}
-                        aria-label={`Page ${n}: ${p.title}${done ? ', complete' : open ? ', in progress' : ''}`}>
+                      <Link href={partHref(lesson.id, p.slug)} className={`hub-row ${done ? 'done' : ''} ${next ? 'next' : ''}`}>
                         <span className="hub-n" aria-hidden>{done ? <Check size={14} strokeWidth={3} /> : n}</span>
                         <span className="hub-row-text">
-                          <b>{p.title}</b>
+                          <span className="sr-only">Page {n}: </span><b>{p.title}</b>{(done || open) && <span className="sr-only">{done ? ', complete' : ', in progress'}</span>}
                           {preview(p, lesson) && <span className="hub-row-sub">{preview(p, lesson)}</span>}
                         </span>
                         <ActivityTags part={p} />
@@ -370,7 +369,7 @@ export function BlockView({ b, id, lessonId, n, showHint }: { b: Block; id: stri
       );
     }
     case 'table': return (
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0} role="region" aria-label={`Table: ${b.head.map(h => h.replace(/[`*[\]]/g, '')).join(', ')}`.slice(0, 120)}>
         <table>
           <thead><tr>{b.head.map((h, i) => <th key={i}>{h}</th>)}</tr></thead>
           <tbody>{b.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} data-label={b.head[j]}><span><Inline text={c} /></span></td>)}</tr>)}</tbody>

@@ -45,7 +45,7 @@ export function CodeBlock({ code, caption }: { code: string; caption?: string })
   return (
     <figure className="codeblock">
       {caption && <figcaption>{caption}</figcaption>}
-      <pre><Highlighted code={code} /></pre>
+      <pre tabIndex={0} aria-label={caption ?? 'Code'}><Highlighted code={code} /></pre>
     </figure>
   );
 }
@@ -98,6 +98,7 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
   const [ranWith, setRanWith] = useState<{ code: string; stdin: string; args: string } | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
+  const tabLeaves = useRef(false);
   const info = useRunnerInfo();
 
   useEffect(() => () => abortRef.current?.abort('unmount'), []);
@@ -109,12 +110,17 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
     return () => { document.removeEventListener('keydown', onKey); document.body.classList.remove('editor-open'); };
   }, [full]);
 
+  // While a saved draft is being restored, the editor still shows the original code: that must not be taken as
+  // "edits undone" and delete the draft (it was, whenever the editor unmounted right after mounting).
+  const restoring = useRef(false);
   useEffect(() => {
     const saved = localStorage.getItem(storeKey);
-    if (saved !== null && saved !== initialCode) setCode(saved);
+    restoring.current = saved !== null && saved !== initialCode;
+    if (restoring.current) setCode(saved!);
   }, [storeKey, initialCode]);
 
   useEffect(() => {
+    if (restoring.current) { if (code === initialCode) return; restoring.current = false; }
     if (code === initialCode) localStorage.removeItem(storeKey);
     else localStorage.setItem(storeKey, code);
   }, [code, initialCode, storeKey]);
@@ -220,6 +226,10 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
 
   function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); return; }
+    // Tab indents. Escape first lets the next Tab move focus on, so the keyboard is never trapped in the editor.
+    if (e.key === 'Escape') { tabLeaves.current = true; return; }
+    if (e.key === 'Tab' && tabLeaves.current) { tabLeaves.current = false; return; }
+    tabLeaves.current = false;
     if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); insert('    '); return; }
     const ta = e.currentTarget;
     const nextChar = code[ta.selectionEnd] ?? '';
@@ -300,7 +310,7 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
               autoComplete="off"
               autoCorrect="off"
               wrap="off"
-              aria-label="C source code editor"
+              aria-label="C source code editor. Tab indents; press Escape, then Tab, to leave the editor."
             />
           </div>
         </div>

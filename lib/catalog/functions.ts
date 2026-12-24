@@ -2,12 +2,17 @@ import { MORE_FAMILIES } from './functions-more';
 import { EXTRA_CONVERSION_ITEMS, EXTRA_ERROR_ITEMS, EXTRA_MEMORY_ITEMS, EXTRA_STRING_ITEMS } from './functions-extra';
 import { FILE_FAMILY } from './functions-files';
 import { ADV_CONTROL_ITEMS, ADV_CONVERSION_ITEMS, ADV_FILE_ITEMS, ADV_IO_ITEMS, ADV_MATH_ITEMS, ADV_STRING_ITEMS, ADV_TIME_ITEMS, LOCALE_FAMILY, THREADS_FAMILY } from './functions-advanced';
+import { MATH_GROUP_ITEMS } from './functions-math';
+import { NUMERIC_GROUP_ITEMS } from './functions-numeric';
+import { WIDE_GROUP_ITEMS } from './functions-wide';
 import type { Catalog, CatalogFamily, CatalogItem } from './types';
 
 /** Cards from lib/catalog/functions-advanced*.ts, by the family they join. */
+const numeric = (...slugs: string[]) => NUMERIC_GROUP_ITEMS.filter(i => slugs.includes(i.slug));
+const ATOMIC_ITEMS = numeric('atomic-exchange-cas', 'atomic-fetch-ops', 'atomic-flags-fences');
 const ADVANCED: Record<string, CatalogItem[]> = {
-  'Input and output': ADV_IO_ITEMS, Files: ADV_FILE_ITEMS, Strings: ADV_STRING_ITEMS, 'Text to numbers': ADV_CONVERSION_ITEMS,
-  Maths: ADV_MATH_ITEMS, 'Program control': ADV_CONTROL_ITEMS, Time: ADV_TIME_ITEMS,
+  'Input and output': ADV_IO_ITEMS, Files: ADV_FILE_ITEMS, Strings: ADV_STRING_ITEMS, 'Text to numbers': [...ADV_CONVERSION_ITEMS, ...numeric('inttypes-format-macros', 'intmax-functions')],
+  Maths: [...ADV_MATH_ITEMS, ...MATH_GROUP_ITEMS, ...numeric('complex-construction', 'complex-exp-log', 'complex-trig', 'fenv-environment', 'float-limits', 'integer-limits')], 'Program control': [...ADV_CONTROL_ITEMS, ...numeric('errno-macros')], Time: ADV_TIME_ITEMS,
 };
 
 /** A closing "see also" sentence on existing cards, pointing to the related cards added later. */
@@ -981,5 +986,5 @@ int main(void)
       ...f,
       items: [...f.items, ...({ Strings: EXTRA_STRING_ITEMS, 'Text to numbers': EXTRA_CONVERSION_ITEMS, 'Program control': [...EXTRA_MEMORY_ITEMS, ...EXTRA_ERROR_ITEMS] } as Record<string, typeof f.items>)[f.title] ?? []],
     })).flatMap((f, i) => (i === 0 ? [FILE_FAMILY, f] : [f])),
-  ] as CatalogFamily[]).map(withAdvanced).concat([LOCALE_FAMILY, THREADS_FAMILY]),
+  ] as CatalogFamily[]).map(withAdvanced).concat([{ ...LOCALE_FAMILY, items: [...LOCALE_FAMILY.items, ...WIDE_GROUP_ITEMS] }, { ...THREADS_FAMILY, items: [...THREADS_FAMILY.items, ...ATOMIC_ITEMS] }]),
 };

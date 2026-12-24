@@ -69,7 +69,7 @@ export function ProgressDashboard() {
       <section className="pd-continue">
         {prog.lastLesson
           ? <Link className="btn" href={prog.lastLesson.href}>Continue learning: {prog.lastLesson.title}</Link>
-          : <Link className="btn" href="/learn">Start learning</Link>}
+          : <Link className="btn" href={`/learn/${LESSONS[0].id}`}>Start learning</Link>}
         <span className="pd-overall"><b>{pct(c.pagesDone, c.pages)}%</b> of the required course complete
           <span className="progress" aria-hidden><span style={{ width: `${pct(c.pagesDone, c.pages)}%` }} /></span></span>
       </section>

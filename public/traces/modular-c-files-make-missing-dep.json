@@ -1,0 +1,1 @@
+{"transcript":"$ make\ngcc -std=c17 -Wall -Wextra -g -c main.c\ngcc -std=c17 -Wall -Wextra -g -c grades.c\ngcc -std=c17 -Wall -Wextra -g main.o grades.o -o prog\n$ sed -i 's/PASS_MARK 60/PASS_MARK 50/' grades.h\n$ make\nmake: 'prog' is up to date.\n$ ./prog\n72 -> C\n95 -> A\n58 -> F\n81 -> B\nbest: 95\n","env":"gcc 13.3.0, GNU Make 4.3"}

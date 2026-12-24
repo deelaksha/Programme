@@ -118,3 +118,65 @@ test('review queries: the first result is the intended destination', () => {
   assert.match(find(idx, 'IPv4 validation', 1)[0].e.t, /Validate IPv4/);
   assert.ok(['/ref/format-specifiers/scanf-only', '/ref/format-specifiers/f'].includes(first('%lf')), '%lf');
 });
+
+// Review of 2026-12-23: the new C modules must be found first, and symbols must lead to their own card.
+// Each destination is also checked to exist, so a renamed page or card fails here instead of in production.
+test('review queries for the new C modules lead to the right page, section or card', () => {
+  const { buildSearchIndex } = require(`${process.env.LIB}/searchIndex.js`);
+  const { search: find } = require(`${process.env.LIB}/search.js`);
+  const idx = buildSearchIndex();
+  const hrefs = new Set(idx.map(e => e.h));
+  const first = q => find(idx, q, 1)[0]?.e.h ?? '';
+  const want = {
+    'va_start': '/learn/variadic/va-list-va-start-va-arg-va-end', 'va_copy': '/learn/variadic/va-copy-walking-the-arguments-twice',
+    '<stdarg.h>': '/ref/headers/stdarg-h', 'flexible array member': '/learn/advanced-structs/flexible-array-members',
+    'function pointer': '/learn/function-pointers/function-addresses-and-pointer-declarations', 'compound literal': '/learn/initialization/compound-literals',
+    'bsearch': '/ref/functions/bsearch', '_Generic': '/ref/keywords/generic', '%Lf': '/ref/format-specifiers/lf-long-double',
+    ',': '/ref/operators/comma', '++': '/ref/operators/increment-decrement', '->': '/ref/operators/member', '?:': '/ref/operators/conditional',
+    '[]': '/ref/operators/subscript-call', '<<=': '/ref/operators/compound-assignment', '...': '/learn/variadic/fixed-and-variable-arguments',
+  };
+  for (const [q, h] of Object.entries(want)) { assert.ok(hrefs.has(h), `destination ${h} exists`); assert.equal(first(q), h, q); }
+  assert.match(first('stdarg.h'), /^\/(learn\/variadic\/|ref\/headers\/stdarg-h)/, 'stdarg.h');
+  // %lf: in printf it means the same as %f; in scanf it reads a double. Either card answers the question; %Lf must not.
+  assert.ok(['/ref/format-specifiers/scanf-only', '/ref/format-specifiers/f'].includes(first('%lf')), '%lf');
+  assert.notEqual(first('%lf'), first('%Lf'));
+});
+
+test('Stage 2 queries reach the new cards, the modular C lesson and the record parser', () => {
+  const { buildSearchIndex } = require(`${process.env.LIB}/searchIndex.js`);
+  const { search: find } = require(`${process.env.LIB}/search.js`);
+  const idx = buildSearchIndex();
+  const first = q => (find(idx, q, 1)[0]?.e.h ?? '').replace(/#.*/, '');
+  const want = {
+    fgetwc: '/ref/functions/wide-char-io', mbrtowc: '/ref/functions/restartable-conversions', wcsftime: '/ref/functions/wide-number-time',
+    fma: '/ref/functions/fdim-fmin-fma', expm1: '/ref/functions/exp-log-family', nextafter: '/ref/functions/copysign-nextafter', fpclassify: '/ref/functions/fp-classify',
+    PRId32: '/ref/functions/inttypes-format-macros', strtoimax: '/ref/functions/intmax-functions', INT_MAX: '/ref/functions/integer-limits', FLT_EPSILON: '/ref/functions/float-limits',
+    cpow: '/ref/functions/complex-exp-log', atomic_exchange: '/ref/functions/atomic-exchange-cas',
+    Makefile: '/learn/modular-c/make-and-makefiles', 'missing separator': '/learn/modular-c/make-and-makefiles',
+    'undefined reference': '/learn/modular-c/link-errors', 'multiple definition': '/learn/modular-c/link-errors', '-fno-common': '/learn/modular-c/link-errors',
+    'record parser': '/learn/projects/record-parser',
+  };
+  for (const [q, h] of Object.entries(want)) assert.equal(first(q), h, q);
+});
+
+test('every exercise title typed exactly finds that exercise first', () => {
+  const { buildSearchIndex } = require(`${process.env.LIB}/searchIndex.js`);
+  const { search: find } = require(`${process.env.LIB}/search.js`);
+  const idx = buildSearchIndex();
+  const exercises = idx.filter(e => e.k === 'Exercise');
+  const titles = new Map();
+  for (const e of exercises) titles.set(e.t, (titles.get(e.t) ?? 0) + 1);
+  // Another destination with exactly the same title (a lesson page "Binary search") may come first; anything else may not.
+  const wrong = exercises.filter(e => {
+    if (titles.get(e.t) !== 1) return false;
+    const top = find(idx, e.t, 1)[0]?.e;
+    return top?.h !== e.h && top?.t.toLowerCase() !== e.t.toLowerCase();
+  }).map(e => `${e.t} -> ${find(idx, e.t, 1)[0]?.e.h}`);
+  assert.deepEqual(wrong, []);
+});
+
+test('source links [text](https://…) index as their text, not their URL', () => {
+  const { plainText } = require(`${process.env.LIB}/slug.js`);
+  assert.equal(plainText('See the [kernel docs](https://www.kernel.org/doc/html/latest/core-api/list.html) and [[fn:qsort|qsort]].'), 'See the kernel docs and qsort.');
+  assert.ok(!search(index, 'kernel.org').some(r => /kernel\.org/.test(r.e.x ?? '')));
+});

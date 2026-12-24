@@ -242,6 +242,20 @@ if (flag !== '--no-run') {
       keep.add(b.id + '.json');
       const md = fs.mkdtempSync(path.join(os.tmpdir(), 'mf-'));
       for (const f of b.files) fs.writeFileSync(path.join(md, f.name), f.code);
+      if (b.commands) {
+        // A recorded terminal session. Make prints recipes with tabs; output is kept byte for byte, only the
+        // temporary folder is shortened. Commands run one after another, like a learner typing them.
+        let transcript = '';
+        for (const cmd of b.commands) {
+          const r = cp.spawnSync('sh', ['-c', `exec 2>&1; ${cmd}`], { cwd: md, input: b.stdin || '', encoding: 'utf8', timeout: 60000, env: FIXED_ENV });
+          transcript += `$ ${cmd}\n${r.stdout || ''}${r.status ? `(exit status ${r.status})\n` : ''}`;
+        }
+        transcript = transcript.split(md + '/').join('').split(md).join('.');
+        const mk = cp.spawnSync('make', ['--version'], { encoding: 'utf8' }).stdout.split('\n')[0];
+        fs.writeFileSync(`public/traces/${b.id}.json`, JSON.stringify({ transcript, env: `gcc ${gccVersion}, ${mk}` }));
+        fs.rmSync(md, { recursive: true });
+        continue;
+      }
       const srcs = b.files.map(f => f.name).filter(n => n.endsWith('.c'));
       const c = cp.spawnSync('gcc', [...FLAGS, ...srcs, '-o', 'prog', '-lm'], { cwd: md, encoding: 'utf8' });
       if (c.status) { errors.push(`files ${b.id} does not build\n${c.stderr}`); continue; }

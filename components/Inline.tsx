@@ -29,17 +29,18 @@ export function XRef({ id, label }: { id: string; label?: string }) {
   );
 }
 
-/** Renders a tiny markdown subset: `code`, **bold**, *italic*, and concept links [[id]] / [[id|label]]. */
+/** Renders a tiny markdown subset: `code`, **bold**, *italic*, concept links [[id]] / [[id|label]] and source links [text](https://…). */
 export function Inline({ text }: { text: string }) {
   const out: ReactNode[] = [];
-  const re = /`([^`]+)`|\[\[([^\]|]+)(?:\|([^\]]*))?\]\]|\*\*([^*]+)\*\*|(?<![\w)\]])\*(?=[^\s*])([^*`]*?[^\s*`])\*(?!\w)/g;
+  const re = /`([^`]+)`|\[([^\]]+)\]\((https:\/\/[^\s)]+)\)|\[\[([^\]|]+)(?:\|([^\]]*))?\]\]|\*\*([^*]+)\*\*|(?<![\w)\]])\*(?=[^\s*])([^*`]*?[^\s*`])\*(?!\w)/g;
   let last = 0, m: RegExpExecArray | null, k = 0;
   while ((m = re.exec(text))) {
     if (m.index > last) out.push(<Fragment key={k++}>{text.slice(last, m.index)}</Fragment>);
     if (m[1] !== undefined) out.push(<code key={k++} className={`ic ${KIND.find(([re]) => re.test(m![1]))?.[1] ?? ''}`}>{m[1]}</code>);
-    else if (m[2] !== undefined) out.push(<XRef key={k++} id={m[2]} label={m[3]} />);
-    else if (m[4] !== undefined) out.push(<strong key={k++}>{m[4]}</strong>);
-    else out.push(<em key={k++}>{m[5]}</em>);
+    else if (m[2] !== undefined) out.push(<a key={k++} href={m[3]} className="xref" rel="noreferrer" target="_blank">{m[2]}<span className="xref-arrow" aria-hidden>↗</span></a>);
+    else if (m[4] !== undefined) out.push(<XRef key={k++} id={m[4]} label={m[5]} />);
+    else if (m[6] !== undefined) out.push(<strong key={k++}>{m[6]}</strong>);
+    else out.push(<em key={k++}>{m[7]}</em>);
     last = re.lastIndex;
   }
   if (last < text.length) out.push(<Fragment key={k++}>{text.slice(last)}</Fragment>);

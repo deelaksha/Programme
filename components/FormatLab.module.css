@@ -1,0 +1,16 @@
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 8px 0; }
+.row label { display: grid; gap: 2px; font-size: 13px; }
+.row input { font-family: var(--mono); padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.row input[aria-invalid='true'] { border-color: #c92a2a; }
+.arg span { display: flex; align-items: center; gap: 2px; }
+.x { border: 0; background: transparent; color: var(--muted); font-size: 15px; padding: 0; min-width: 24px; min-height: 24px; cursor: pointer; }
+.fmt { font-family: var(--mono); display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: 10px 0 4px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.lit { white-space: pre; color: var(--muted); }
+.spec { font-family: var(--mono); font-size: 14px; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.spec.past { opacity: .6; }
+.spec.on { border: 2px solid var(--accent); background: color-mix(in oklab, var(--accent) 10%, var(--surface)); font-weight: 700; }
+.state { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; font-size: 14px; margin: 6px 0; }
+.state dt { color: var(--muted); }
+.state dd { margin: 0; }
+.out { white-space: pre; }
+.so { font-family: var(--mono); white-space: pre-wrap; word-break: break-all; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); margin: 4px 0; }

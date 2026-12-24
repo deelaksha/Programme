@@ -72,7 +72,9 @@ export function buildSearchIndex(): Entry[] {
     for (const it of flatItems(c)) {
       const href = itemHref(c.id, it.slug);
       // names: "%d / %i" → "%d %i"; "<stdio.h>" stays; "printf, fprintf" → both
-      const names = [...it.name.split(/\s*[/,]\s*|\s+/).filter(n => n && n !== '/'), ...(ALIASES[`${c.id}/${it.slug}`] ?? [])].join(' ');
+      // a name that is itself a separator (the comma operator `,`) is kept as it is
+      const split = it.name.split(/\s*[/,]\s*|\s+/).filter(n => n && n !== '/');
+      const names = [...(split.length ? split : [it.name.trim()]), ...(ALIASES[`${c.id}/${it.slug}`] ?? [])].join(' ');
       out.push({ k: KIND[c.id], t: it.name, s: plainText(it.summary), h: href, n: names, x: (it.facts.map(f => f.join(' ')).join('\n') + '\n' + textOf(it.body)).toLowerCase() });
       for (const b of it.body) if (b.t === 'example') out.push({ k: 'Example', t: b.title, s: `${it.name} · ${c.title}`, h: `${href}#ex-${slug(b.id)}`, x: '' });
     }

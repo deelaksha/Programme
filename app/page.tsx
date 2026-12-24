@@ -9,7 +9,7 @@ import { ViewControls } from '@/components/ViewControls';
 import { GROUPS, LESSONS } from '@/lib/lessons';
 import { CATALOGS, catalogHref, flatItems } from '@/lib/catalog';
 import { typeFamilies } from '@/lib/typeIndex';
-import { lessonParts, readingMinutes } from '@/lib/parts';
+import { courseTotals, readingMinutes } from '@/lib/parts';
 import { plainText } from '@/lib/slug';
 import { allExercises, practiceTopics, projectEntries } from '@/lib/practiceIndex';
 import { labsIndex } from '@/lib/labs';
@@ -31,9 +31,8 @@ export default function Home() {
   // Counted from the content itself: lessons plus every reference page.
   const refBlocks = CATALOGS.flatMap(c => flatItems(c).flatMap(it => it.body));
   const lessonBlocks = LESSONS.flatMap(l => l.blocks);
-  const nLessonEx = lessonBlocks.filter(b => b.t === 'example').length;
   const nRefEx = refBlocks.filter(b => b.t === 'example').length;
-  const nPages = LESSONS.reduce((n, l) => n + lessonParts(l).length, 0);
+  const totals = courseTotals(LESSONS);   // the same counting as the progress summary, so the two always agree
   const nPractice = practiceTopics().reduce((n, t) => n + t.items.length, 0), nProjects = projectEntries().length;
   const nExercises = allExercises().length, nLabs = labsIndex().length;
   const nQuiz = lessonBlocks.reduce((n, b) => n + (b.t === 'quiz' ? b.questions.length : 0), 0);
@@ -56,8 +55,8 @@ export default function Home() {
             <Link href="#reference" className="btn-secondary">Browse the reference</Link>
           </div>
           <div className="stats">
-            <div><b>{LESSONS.length}</b><span>lessons, {nPages} pages</span></div>
-            <div><b>{nLessonEx}</b><span>lesson examples</span></div>
+            <div><b>{LESSONS.length}</b><span>lessons, {totals.pages} pages ({totals.requiredPages} required, {totals.optionalPages} optional)</span></div>
+            <div><b>{totals.examples}</b><span>lesson examples ({totals.requiredExamples} on required pages, {totals.optionalExamples} on optional labs)</span></div>
             <div><b>{nRefEx}</b><span>reference examples</span></div>
             <div><b>{nLabs}</b><span>labs and traces</span></div>
             <div><b>{nExercises}</b><span>graded exercises</span></div>

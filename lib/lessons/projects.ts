@@ -9,6 +9,8 @@ import { configParser } from '../projects/config-parser';
 import { ifaceValidator } from '../projects/iface-validator';
 import { subnetCalc } from '../projects/subnet-calc';
 import { vlanManager } from '../projects/vlan-manager';
+import { recordParser } from '../projects/record-parser';
+import { routingTable } from '../projects/routing-table';
 
 export const lesson: Lesson = {
   id: 'projects',
@@ -16,7 +18,7 @@ export const lesson: Lesson = {
   title: 'Guided projects',
   icon: 'Hammer',
   color: '#364fc7',
-  tagline: 'Ten complete programs built step by step: records, files, text processing, configuration parsing and network addressing.',
+  tagline: 'Twelve complete programs built step by step: records, files, text processing, configuration parsing, network addressing, a robust record parser and a routing table on a prefix trie.',
   minutes: 300,
   keyPoints: [
     'Split a program into small functions: input, validation, processing and output.',
@@ -37,5 +39,7 @@ export const lesson: Lesson = {
     ...ifaceValidator,
     ...subnetCalc,
     ...vlanManager,
+    ...recordParser,
+    ...routingTable,
   ],
 };

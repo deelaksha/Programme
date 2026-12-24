@@ -9,39 +9,39 @@ not ISO C17 and are not counted.
 
 | | Identifiers | Card | Used in code | Mentioned | Missing |
 |---|---|---|---|---|---|
-| **Total** | 481 | 99 | 112 | 66 | 204 |
+| **Total** | 481 | 395 | 63 | 22 | 1 |
 
 | Header | Header card | Conditional? | Identifiers | Card | Used | Mentioned | Missing |
 |---|---|---|---|---|---|---|---|
 | `<assert.h>` | yes |  | 3 | 1 | 1 | 1 | 0 |
-| `<complex.h>` | yes | Conditional: __STDC_NO_COMPLEX__ | 25 | 4 | 5 | 3 | 13 |
+| `<complex.h>` | yes | Conditional: __STDC_NO_COMPLEX__ | 25 | 25 | 0 | 0 | 0 |
 | `<ctype.h>` | yes |  | 14 | 9 | 3 | 2 | 0 |
-| `<errno.h>` | yes |  | 4 | 0 | 4 | 0 | 0 |
-| `<fenv.h>` | no |  | 16 | 0 | 0 | 0 | 16 |
-| `<float.h>` | yes |  | 14 | 0 | 9 | 3 | 2 |
-| `<inttypes.h>` | yes |  | 11 | 0 | 4 | 7 | 0 |
-| `<iso646.h>` | no |  | 11 | 0 | 4 | 0 | 7 |
-| `<limits.h>` | yes |  | 19 | 0 | 18 | 1 | 0 |
-| `<locale.h>` | no |  | 9 | 0 | 0 | 1 | 8 |
-| `<math.h>` | yes |  | 63 | 15 | 12 | 8 | 28 |
-| `<setjmp.h>` | no |  | 3 | 0 | 3 | 0 | 0 |
-| `<signal.h>` | no |  | 11 | 0 | 5 | 3 | 3 |
-| `<stdalign.h>` | no |  | 2 | 0 | 0 | 2 | 0 |
-| `<stdarg.h>` | no |  | 5 | 0 | 0 | 2 | 3 |
-| `<stdatomic.h>` | no | Conditional: __STDC_NO_ATOMICS__ | 19 | 0 | 4 | 2 | 13 |
-| `<stdbool.h>` | yes |  | 3 | 0 | 3 | 0 | 0 |
-| `<stddef.h>` | yes |  | 6 | 0 | 4 | 2 | 0 |
-| `<stdint.h>` | yes |  | 18 | 0 | 15 | 2 | 1 |
-| `<stdio.h>` | yes |  | 52 | 29 | 8 | 6 | 9 |
-| `<stdlib.h>` | yes |  | 42 | 18 | 3 | 9 | 12 |
-| `<stdnoreturn.h>` | no |  | 1 | 0 | 0 | 1 | 0 |
-| `<string.h>` | yes |  | 22 | 20 | 0 | 0 | 2 |
-| `<tgmath.h>` | no |  | 1 | 0 | 0 | 0 | 1 |
-| `<threads.h>` | no | Conditional: __STDC_NO_THREADS__ (glibc ≥ 2.28 provides it) | 25 | 0 | 3 | 2 | 20 |
-| `<time.h>` | yes |  | 15 | 3 | 4 | 5 | 3 |
-| `<uchar.h>` | no |  | 6 | 0 | 0 | 2 | 4 |
-| `<wchar.h>` | no |  | 41 | 0 | 0 | 2 | 39 |
-| `<wctype.h>` | no |  | 20 | 0 | 0 | 0 | 20 |
+| `<errno.h>` | yes |  | 4 | 4 | 0 | 0 | 0 |
+| `<fenv.h>` | yes |  | 16 | 16 | 0 | 0 | 0 |
+| `<float.h>` | yes |  | 14 | 14 | 0 | 0 | 0 |
+| `<inttypes.h>` | yes |  | 11 | 11 | 0 | 0 | 0 |
+| `<iso646.h>` | yes |  | 11 | 0 | 7 | 4 | 0 |
+| `<limits.h>` | yes |  | 19 | 19 | 0 | 0 | 0 |
+| `<locale.h>` | yes |  | 9 | 2 | 4 | 3 | 0 |
+| `<math.h>` | yes |  | 63 | 63 | 0 | 0 | 0 |
+| `<setjmp.h>` | yes |  | 3 | 2 | 1 | 0 | 0 |
+| `<signal.h>` | yes |  | 11 | 2 | 5 | 4 | 0 |
+| `<stdalign.h>` | yes |  | 2 | 0 | 2 | 0 | 0 |
+| `<stdarg.h>` | yes |  | 5 | 0 | 5 | 0 | 0 |
+| `<stdatomic.h>` | yes | Conditional: __STDC_NO_ATOMICS__ | 19 | 19 | 0 | 0 | 0 |
+| `<stdbool.h>` | yes |  | 3 | 1 | 2 | 0 | 0 |
+| `<stddef.h>` | yes |  | 6 | 1 | 5 | 0 | 0 |
+| `<stdint.h>` | yes |  | 18 | 8 | 7 | 2 | 1 |
+| `<stdio.h>` | yes |  | 52 | 43 | 8 | 1 | 0 |
+| `<stdlib.h>` | yes |  | 42 | 39 | 3 | 0 | 0 |
+| `<stdnoreturn.h>` | yes |  | 1 | 0 | 0 | 1 | 0 |
+| `<string.h>` | yes |  | 22 | 22 | 0 | 0 | 0 |
+| `<tgmath.h>` | yes |  | 1 | 0 | 1 | 0 | 0 |
+| `<threads.h>` | yes | Conditional: __STDC_NO_THREADS__ (glibc ≥ 2.28 provides it) | 25 | 18 | 3 | 4 | 0 |
+| `<time.h>` | yes |  | 15 | 9 | 6 | 0 | 0 |
+| `<uchar.h>` | yes |  | 6 | 6 | 0 | 0 | 0 |
+| `<wchar.h>` | yes |  | 41 | 41 | 0 | 0 | 0 |
+| `<wctype.h>` | yes |  | 20 | 20 | 0 | 0 | 0 |
 
 ## `<assert.h>` (C17 7.2)
 
@@ -55,10 +55,7 @@ not ISO C17 and are not counted.
 
 *Conditional: __STDC_NO_COMPLEX__.* 
 
-- **card** (4): `cabs`, `cimag`, `creal`, `csqrt`
-- **used in code** (5): `complex`, `I`, `CMPLX`, `carg`, `conj`
-- **mentioned** (3): `cexp`, `clog`, `cpow`
-- **missing** (13): `cproj`, `csin`, `ccos`, `ctan`, `casin`, `cacos`, `catan`, `csinh`, `ccosh`, `ctanh`, `casinh`, `cacosh`, `catanh`
+- **card** (25): `complex`, `I`, `CMPLX`, `cabs`, `carg`, `cimag`, `creal`, `conj`, `cproj`, `csqrt`, `cexp`, `clog`, `cpow`, `csin`, `ccos`, `ctan`, `casin`, `cacos`, `catan`, `csinh`, `ccosh`, `ctanh`, `casinh`, `cacosh`, `catanh`
 
 ## `<ctype.h>` (C17 7.4)
 
@@ -72,112 +69,106 @@ not ISO C17 and are not counted.
 
 
 
-- **used in code** (4): `errno`, `EDOM`, `EILSEQ`, `ERANGE`
+- **card** (4): `errno`, `EDOM`, `EILSEQ`, `ERANGE`
 
 ## `<fenv.h>` (C17 7.6)
 
-No header card yet. 
 
-- **missing** (16): `fenv_t`, `fexcept_t`, `feclearexcept`, `fegetexceptflag`, `feraiseexcept`, `fesetexceptflag`, `fetestexcept`, `fegetround`, `fesetround`, `fegetenv`, `feholdexcept`, `fesetenv`, `feupdateenv`, `FE_DIVBYZERO`, `FE_OVERFLOW`, `FE_TONEAREST`
+
+- **card** (16): `fenv_t`, `fexcept_t`, `feclearexcept`, `fegetexceptflag`, `feraiseexcept`, `fesetexceptflag`, `fetestexcept`, `fegetround`, `fesetround`, `fegetenv`, `feholdexcept`, `fesetenv`, `feupdateenv`, `FE_DIVBYZERO`, `FE_OVERFLOW`, `FE_TONEAREST`
 
 ## `<float.h>` (C17 7.7)
 
 
 
-- **used in code** (9): `FLT_MANT_DIG`, `DBL_MANT_DIG`, `FLT_DIG`, `DBL_DIG`, `FLT_EPSILON`, `DBL_EPSILON`, `FLT_MAX`, `DBL_MAX`, `DBL_MIN`
-- **mentioned** (3): `FLT_RADIX`, `FLT_MIN`, `FLT_EVAL_METHOD`
-- **missing** (2): `LDBL_MAX`, `DECIMAL_DIG`
+- **card** (14): `FLT_RADIX`, `FLT_MANT_DIG`, `DBL_MANT_DIG`, `FLT_DIG`, `DBL_DIG`, `FLT_EPSILON`, `DBL_EPSILON`, `FLT_MAX`, `DBL_MAX`, `FLT_MIN`, `DBL_MIN`, `LDBL_MAX`, `FLT_EVAL_METHOD`, `DECIMAL_DIG`
 
 ## `<inttypes.h>` (C17 7.8)
 
 
 
-- **used in code** (4): `PRId32`, `PRIu64`, `PRIx32`, `strtoumax`
-- **mentioned** (7): `SCNd32`, `imaxdiv_t`, `imaxabs`, `imaxdiv`, `strtoimax`, `wcstoimax`, `wcstoumax`
+- **card** (11): `PRId32`, `PRIu64`, `PRIx32`, `SCNd32`, `imaxdiv_t`, `imaxabs`, `imaxdiv`, `strtoimax`, `strtoumax`, `wcstoimax`, `wcstoumax`
 
 ## `<iso646.h>` (C17 7.9)
 
-No header card yet. 
 
-- **used in code** (4): `and`, `not`, `or`, `xor`
-- **missing** (7): `and_eq`, `bitand`, `bitor`, `compl`, `not_eq`, `or_eq`, `xor_eq`
+
+- **used in code** (7): `and`, `bitor`, `compl`, `not`, `or`, `xor`, `xor_eq`
+- **mentioned** (4): `and_eq`, `bitand`, `not_eq`, `or_eq`
 
 ## `<limits.h>` (C17 7.10)
 
 
 
-- **used in code** (18): `CHAR_BIT`, `CHAR_MIN`, `CHAR_MAX`, `SCHAR_MIN`, `SCHAR_MAX`, `UCHAR_MAX`, `SHRT_MIN`, `SHRT_MAX`, `USHRT_MAX`, `INT_MIN`, `INT_MAX`, `UINT_MAX`, `LONG_MIN`, `LONG_MAX`, `ULONG_MAX`, `LLONG_MIN`, `LLONG_MAX`, `ULLONG_MAX`
-- **mentioned** (1): `MB_LEN_MAX`
+- **card** (19): `CHAR_BIT`, `CHAR_MIN`, `CHAR_MAX`, `SCHAR_MIN`, `SCHAR_MAX`, `UCHAR_MAX`, `SHRT_MIN`, `SHRT_MAX`, `USHRT_MAX`, `INT_MIN`, `INT_MAX`, `UINT_MAX`, `LONG_MIN`, `LONG_MAX`, `ULONG_MAX`, `LLONG_MIN`, `LLONG_MAX`, `ULLONG_MAX`, `MB_LEN_MAX`
 
 ## `<locale.h>` (C17 7.11)
 
-No header card yet. 
 
-- **mentioned** (1): `setlocale`
-- **missing** (8): `localeconv`, `lconv`, `LC_ALL`, `LC_COLLATE`, `LC_CTYPE`, `LC_MONETARY`, `LC_NUMERIC`, `LC_TIME`
+
+- **card** (2): `setlocale`, `localeconv`
+- **used in code** (4): `lconv`, `LC_ALL`, `LC_CTYPE`, `LC_NUMERIC`
+- **mentioned** (3): `LC_COLLATE`, `LC_MONETARY`, `LC_TIME`
 
 ## `<math.h>` (C17 7.12)
 
 
 
-- **card** (15): `isnan`, `cos`, `sin`, `log`, `fabs`, `hypot`, `pow`, `sqrt`, `ceil`, `floor`, `round`, `lround`, `trunc`, `fmod`, `fmax`
-- **used in code** (12): `isinf`, `signbit`, `acos`, `asin`, `exp`, `log10`, `log2`, `remainder`, `nan`, `nextafter`, `INFINITY`, `NAN`
-- **mentioned** (8): `fpclassify`, `isfinite`, `atan2`, `tan`, `cbrt`, `llround`, `fmin`, `HUGE_VAL`
-- **missing** (28): `isnormal`, `atan`, `acosh`, `asinh`, `atanh`, `cosh`, `sinh`, `tanh`, `exp2`, `expm1`, `frexp`, `ilogb`, `ldexp`, `log1p`, `logb`, `modf`, `scalbn`, `erf`, `erfc`, `lgamma`, `tgamma`, `nearbyint`, `rint`, `lrint`, `remquo`, `copysign`, `fdim`, `fma`
+- **card** (63): `fpclassify`, `isfinite`, `isinf`, `isnan`, `isnormal`, `signbit`, `acos`, `asin`, `atan`, `atan2`, `cos`, `sin`, `tan`, `acosh`, `asinh`, `atanh`, `cosh`, `sinh`, `tanh`, `exp`, `exp2`, `expm1`, `frexp`, `ilogb`, `ldexp`, `log`, `log10`, `log1p`, `log2`, `logb`, `modf`, `scalbn`, `cbrt`, `fabs`, `hypot`, `pow`, `sqrt`, `erf`, `erfc`, `lgamma`, `tgamma`, `ceil`, `floor`, `nearbyint`, `rint`, `lrint`, `round`, `lround`, `llround`, `trunc`, `fmod`, `remainder`, `remquo`, `copysign`, `nan`, `nextafter`, `fdim`, `fmax`, `fmin`, `fma`, `HUGE_VAL`, `INFINITY`, `NAN`
 
 ## `<setjmp.h>` (C17 7.13)
 
-No header card yet. 
 
-- **used in code** (3): `jmp_buf`, `setjmp`, `longjmp`
+
+- **card** (2): `setjmp`, `longjmp`
+- **used in code** (1): `jmp_buf`
 
 ## `<signal.h>` (C17 7.14)
 
-No header card yet. 
 
-- **used in code** (5): `sig_atomic_t`, `signal`, `raise`, `SIGABRT`, `SIGINT`
-- **mentioned** (3): `SIGFPE`, `SIGSEGV`, `SIGTERM`
-- **missing** (3): `SIG_DFL`, `SIG_IGN`, `SIGILL`
+
+- **card** (2): `signal`, `raise`
+- **used in code** (5): `sig_atomic_t`, `SIG_DFL`, `SIG_IGN`, `SIGABRT`, `SIGINT`
+- **mentioned** (4): `SIGFPE`, `SIGILL`, `SIGSEGV`, `SIGTERM`
 
 ## `<stdalign.h>` (C17 7.15)
 
-No header card yet. 
 
-- **mentioned** (2): `alignas`, `alignof`
+
+- **used in code** (2): `alignas`, `alignof`
 
 ## `<stdarg.h>` (C17 7.16)
 
-No header card yet. 
 
-- **mentioned** (2): `va_list`, `va_arg`
-- **missing** (3): `va_start`, `va_copy`, `va_end`
+
+- **used in code** (5): `va_list`, `va_start`, `va_arg`, `va_copy`, `va_end`
 
 ## `<stdatomic.h>` (C17 7.17)
 
-*Conditional: __STDC_NO_ATOMICS__.* No header card yet. 
+*Conditional: __STDC_NO_ATOMICS__.* 
 
-- **used in code** (4): `atomic_int`, `atomic_load`, `atomic_compare_exchange_strong`, `atomic_fetch_add`
-- **mentioned** (2): `atomic_exchange`, `atomic_fetch_sub`
-- **missing** (13): `atomic_bool`, `atomic_flag`, `ATOMIC_VAR_INIT`, `atomic_init`, `atomic_store`, `atomic_compare_exchange_weak`, `atomic_fetch_or`, `atomic_fetch_and`, `atomic_flag_test_and_set`, `atomic_flag_clear`, `atomic_thread_fence`, `memory_order_relaxed`, `memory_order_seq_cst`
+- **card** (19): `atomic_int`, `atomic_bool`, `atomic_flag`, `ATOMIC_VAR_INIT`, `atomic_init`, `atomic_load`, `atomic_store`, `atomic_exchange`, `atomic_compare_exchange_strong`, `atomic_compare_exchange_weak`, `atomic_fetch_add`, `atomic_fetch_sub`, `atomic_fetch_or`, `atomic_fetch_and`, `atomic_flag_test_and_set`, `atomic_flag_clear`, `atomic_thread_fence`, `memory_order_relaxed`, `memory_order_seq_cst`
 
 ## `<stdbool.h>` (C17 7.18)
 
 
 
-- **used in code** (3): `bool`, `true`, `false`
+- **card** (1): `bool`
+- **used in code** (2): `true`, `false`
 
 ## `<stddef.h>` (C17 7.19)
 
 
 
-- **used in code** (4): `ptrdiff_t`, `size_t`, `NULL`, `offsetof`
-- **mentioned** (2): `max_align_t`, `wchar_t`
+- **card** (1): `wchar_t`
+- **used in code** (5): `ptrdiff_t`, `size_t`, `max_align_t`, `NULL`, `offsetof`
 
 ## `<stdint.h>` (C17 7.20)
 
 
 
-- **used in code** (15): `int8_t`, `uint8_t`, `int16_t`, `uint16_t`, `int32_t`, `uint32_t`, `int64_t`, `uint64_t`, `uintptr_t`, `intmax_t`, `uintmax_t`, `INT32_MAX`, `UINT8_MAX`, `SIZE_MAX`, `INT64_C`
+- **card** (8): `int8_t`, `uint8_t`, `int16_t`, `uint16_t`, `int32_t`, `uint32_t`, `int64_t`, `uint64_t`
+- **used in code** (7): `uintptr_t`, `intmax_t`, `uintmax_t`, `INT32_MAX`, `UINT8_MAX`, `SIZE_MAX`, `INT64_C`
 - **mentioned** (2): `int_fast32_t`, `intptr_t`
 - **missing** (1): `int_least8_t`
 
@@ -185,23 +176,20 @@ No header card yet.
 
 
 
-- **card** (29): `remove`, `rename`, `tmpfile`, `fclose`, `fflush`, `fopen`, `fprintf`, `printf`, `scanf`, `snprintf`, `sprintf`, `sscanf`, `fgetc`, `fgets`, `fputc`, `fputs`, `getchar`, `putchar`, `puts`, `ungetc`, `fread`, `fwrite`, `fseek`, `ftell`, `rewind`, `clearerr`, `feof`, `ferror`, `perror`
+- **card** (43): `remove`, `rename`, `tmpfile`, `fclose`, `fflush`, `fopen`, `freopen`, `setbuf`, `setvbuf`, `fprintf`, `printf`, `scanf`, `snprintf`, `sprintf`, `sscanf`, `vfprintf`, `vfscanf`, `vprintf`, `vscanf`, `vsnprintf`, `vsprintf`, `vsscanf`, `fgetc`, `fgets`, `fputc`, `fputs`, `getc`, `getchar`, `putc`, `putchar`, `puts`, `ungetc`, `fread`, `fwrite`, `fgetpos`, `fseek`, `fsetpos`, `ftell`, `rewind`, `clearerr`, `feof`, `ferror`, `perror`
 - **used in code** (8): `FILE`, `fpos_t`, `EOF`, `BUFSIZ`, `stdin`, `stdout`, `stderr`, `fscanf`
-- **mentioned** (6): `tmpnam`, `freopen`, `setvbuf`, `getc`, `putc`, `fsetpos`
-- **missing** (9): `setbuf`, `vfprintf`, `vfscanf`, `vprintf`, `vscanf`, `vsnprintf`, `vsprintf`, `vsscanf`, `fgetpos`
+- **mentioned** (1): `tmpnam`
 
 ## `<stdlib.h>` (C17 7.22)
 
 
 
-- **card** (18): `atof`, `atoi`, `strtod`, `strtof`, `strtol`, `strtoll`, `strtoul`, `strtoull`, `calloc`, `free`, `malloc`, `realloc`, `abort`, `atexit`, `exit`, `qsort`, `abs`, `llabs`
-- **used in code** (3): `_Exit`, `EXIT_SUCCESS`, `EXIT_FAILURE`
-- **mentioned** (9): `strtold`, `rand`, `srand`, `RAND_MAX`, `getenv`, `quick_exit`, `bsearch`, `labs`, `div`
-- **missing** (12): `atol`, `atoll`, `aligned_alloc`, `at_quick_exit`, `system`, `ldiv`, `lldiv`, `mblen`, `mbtowc`, `wctomb`, `mbstowcs`, `wcstombs`
+- **card** (39): `atof`, `atoi`, `atol`, `atoll`, `strtod`, `strtof`, `strtold`, `strtol`, `strtoll`, `strtoul`, `strtoull`, `rand`, `srand`, `aligned_alloc`, `calloc`, `free`, `malloc`, `realloc`, `abort`, `atexit`, `at_quick_exit`, `exit`, `_Exit`, `getenv`, `quick_exit`, `system`, `bsearch`, `qsort`, `abs`, `labs`, `llabs`, `div`, `ldiv`, `lldiv`, `mblen`, `mbtowc`, `wctomb`, `mbstowcs`, `wcstombs`
+- **used in code** (3): `RAND_MAX`, `EXIT_SUCCESS`, `EXIT_FAILURE`
 
 ## `<stdnoreturn.h>` (C17 7.23)
 
-No header card yet. 
+
 
 - **mentioned** (1): `noreturn`
 
@@ -209,49 +197,44 @@ No header card yet.
 
 
 
-- **card** (20): `memcpy`, `memmove`, `strcpy`, `strncpy`, `strcat`, `strncat`, `memcmp`, `strcmp`, `strncmp`, `memchr`, `strchr`, `strcspn`, `strpbrk`, `strrchr`, `strspn`, `strstr`, `strtok`, `memset`, `strerror`, `strlen`
-- **missing** (2): `strcoll`, `strxfrm`
+- **card** (22): `memcpy`, `memmove`, `strcpy`, `strncpy`, `strcat`, `strncat`, `memcmp`, `strcmp`, `strcoll`, `strncmp`, `strxfrm`, `memchr`, `strchr`, `strcspn`, `strpbrk`, `strrchr`, `strspn`, `strstr`, `strtok`, `memset`, `strerror`, `strlen`
 
 ## `<tgmath.h>` (C17 7.25)
 
-No header card yet. 
 
-- **missing** (1): `tgmath`
+
+- **used in code** (1): `tgmath`
 
 ## `<threads.h>` (C17 7.26)
 
-*Conditional: __STDC_NO_THREADS__ (glibc ≥ 2.28 provides it).* No header card yet. 
+*Conditional: __STDC_NO_THREADS__ (glibc ≥ 2.28 provides it).* 
 
-- **used in code** (3): `thrd_t`, `thrd_create`, `thrd_join`
-- **mentioned** (2): `thrd_exit`, `thread_local`
-- **missing** (20): `thrd_detach`, `thrd_current`, `thrd_sleep`, `thrd_yield`, `mtx_t`, `mtx_init`, `mtx_lock`, `mtx_unlock`, `mtx_trylock`, `mtx_destroy`, `cnd_t`, `cnd_init`, `cnd_wait`, `cnd_signal`, `cnd_broadcast`, `cnd_destroy`, `tss_create`, `tss_get`, `tss_set`, `call_once`
+- **card** (18): `thrd_create`, `thrd_join`, `thrd_detach`, `thrd_current`, `thrd_sleep`, `thrd_yield`, `thrd_exit`, `mtx_init`, `mtx_lock`, `mtx_unlock`, `mtx_trylock`, `mtx_destroy`, `cnd_init`, `cnd_wait`, `cnd_signal`, `cnd_broadcast`, `cnd_destroy`, `call_once`
+- **used in code** (3): `thrd_t`, `mtx_t`, `cnd_t`
+- **mentioned** (4): `tss_create`, `tss_get`, `tss_set`, `thread_local`
 
 ## `<time.h>` (C17 7.27)
 
 
 
-- **card** (3): `mktime`, `gmtime`, `strftime`
-- **used in code** (4): `time_t`, `struct tm`, `clock`, `time`
-- **mentioned** (5): `clock_t`, `CLOCKS_PER_SEC`, `difftime`, `asctime`, `localtime`
-- **missing** (3): `timespec`, `timespec_get`, `ctime`
+- **card** (9): `clock`, `difftime`, `mktime`, `timespec_get`, `asctime`, `ctime`, `gmtime`, `localtime`, `strftime`
+- **used in code** (6): `clock_t`, `time_t`, `struct tm`, `timespec`, `CLOCKS_PER_SEC`, `time`
 
 ## `<uchar.h>` (C17 7.28)
 
-No header card yet. 
 
-- **mentioned** (2): `char16_t`, `char32_t`
-- **missing** (4): `mbrtoc16`, `c16rtomb`, `mbrtoc32`, `c32rtomb`
+
+- **card** (6): `char16_t`, `char32_t`, `mbrtoc16`, `c16rtomb`, `mbrtoc32`, `c32rtomb`
 
 ## `<wchar.h>` (C17 7.29)
 
-No header card yet. 
 
-- **mentioned** (2): `wchar_t`, `mbrtowc`
-- **missing** (39): `wint_t`, `mbstate_t`, `WEOF`, `fwprintf`, `fwscanf`, `swprintf`, `swscanf`, `wprintf`, `wscanf`, `fgetwc`, `fgetws`, `fputwc`, `fputws`, `fwide`, `getwc`, `getwchar`, `putwc`, `putwchar`, `ungetwc`, `wcstod`, `wcstol`, `wcscpy`, `wcsncpy`, `wcscat`, `wcscmp`, `wcslen`, `wcschr`, `wcsstr`, `wcstok`, `wmemcpy`, `wmemset`, `wcsftime`, `btowc`, `wctob`, `mbsinit`, `mbrlen`, `wcrtomb`, `mbsrtowcs`, `wcsrtombs`
+
+- **card** (41): `wchar_t`, `wint_t`, `mbstate_t`, `WEOF`, `fwprintf`, `fwscanf`, `swprintf`, `swscanf`, `wprintf`, `wscanf`, `fgetwc`, `fgetws`, `fputwc`, `fputws`, `fwide`, `getwc`, `getwchar`, `putwc`, `putwchar`, `ungetwc`, `wcstod`, `wcstol`, `wcscpy`, `wcsncpy`, `wcscat`, `wcscmp`, `wcslen`, `wcschr`, `wcsstr`, `wcstok`, `wmemcpy`, `wmemset`, `wcsftime`, `btowc`, `wctob`, `mbsinit`, `mbrlen`, `mbrtowc`, `wcrtomb`, `mbsrtowcs`, `wcsrtombs`
 
 ## `<wctype.h>` (C17 7.30)
 
-No header card yet. 
 
-- **missing** (20): `wctrans_t`, `wctype_t`, `iswalnum`, `iswalpha`, `iswblank`, `iswcntrl`, `iswdigit`, `iswgraph`, `iswlower`, `iswprint`, `iswpunct`, `iswspace`, `iswupper`, `iswxdigit`, `iswctype`, `wctype`, `towlower`, `towupper`, `towctrans`, `wctrans`
+
+- **card** (20): `wctrans_t`, `wctype_t`, `iswalnum`, `iswalpha`, `iswblank`, `iswcntrl`, `iswdigit`, `iswgraph`, `iswlower`, `iswprint`, `iswpunct`, `iswspace`, `iswupper`, `iswxdigit`, `iswctype`, `wctype`, `towlower`, `towupper`, `towctrans`, `wctrans`
 

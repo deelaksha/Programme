@@ -3,6 +3,56 @@
 The living tracker for the "Complete core C programming course" request. Update it after every phase.
 **Status values:** Pending · In progress · Implemented (code and content written) · Tested (unit and build pass) · Verified (checked in a browser) · Blocked
 
+## Checkpoint (end-to-end brief, stages 0–9)
+
+- **Last verified stage:** Stage 2, finish ISO C17. Stage 0 (repair and verify) is complete.
+- **Working routes:** 1195 sitemap routes of the production build, with 1508 internal links and 314 anchors, are all valid. Checked with `tests/e2e/links.mjs`.
+- **Checks run (2026-12-24):**
+  - `npm test`: 241/241 pass, and the coverage check passes.
+  - `tsc` is clean.
+  - The production build has 1201 pages and no warnings.
+  - `npm run gen`: 945 examples, 0 failed; 305 exercises; 16 recorded Make/gcc sessions.
+  - Browser: every check in `site.mjs` passes except the two that were not run (below). That includes navigation (540 pages each way), axe WCAG 2.2 AA in light and dark, progress, playground, search, and the new regression and format-lab checks.
+- **Not run:**
+  - The `routes` and `links` checks of `site.mjs`: more than 40 minutes on this machine. `links.mjs` covers the same ground from the built pages.
+  - Firefox.
+- **Stage 0 fixes:**
+  - The playground lost a draft when opened in another mode by link.
+  - Editors trapped Tab.
+  - The code editor had no focus indicator.
+  - A number of contrast failures: ghost buttons, the current trace line, error marks, progress table links, the danger button.
+  - Scroll regions could not be reached by keyboard.
+  - The page list's accessible names did not include their visible text.
+  - A non-tab button sat inside the playground tablist.
+  - The phone top bar wrapped.
+  - The playground claimed modes before checking the runner.
+  - `/learn` was a 404.
+  - Search: exact titles were outranked, and the comma operator could not be found.
+  - Coverage counted unrelated items as assessment.
+  - The stdin model differed from glibc after `%*c`, where glibc returns EOF.
+- **Test fixes (the site was right):**
+  - The search check pressed Enter on stale results.
+  - The navigation check raced client-side navigation and stopped at 400 of 540 pages.
+  - The progress check hard-coded 11 pages; there are 12.
+  - The gdb check assumed `break main` stops after the prologue; Ubuntu gcc stops at the brace.
+  - The variadic check read stale output.
+- **Stage 2 added:**
+  - The format-string walkthrough lab, checked against glibc `snprintf` on more than 600 cases.
+  - 29 grouped reference cards: math, complex, fenv, limits, inttypes, errno, atomics, wide and multibyte text.
+  - The "Modular C" lesson: separate compilation, link errors, Make, assertions and fixtures, sanitizers, with 16 recorded sessions and 3 exercises.
+  - Project 11, a robust record parser: partial lines, validation, growth, sort and search, simulated allocation failure.
+  - A harness that checks all 18 hand-written library functions against glibc.
+  - An explicit scope note for `mini_printf`.
+  - Library coverage went from 99 identifiers with a card (204 missing) at the last commit to 395 with a card and 1 missing.
+- **Known failing (not fixed):** React hydration error #418 on some first visits to `/learn/*` and `/practice/*`. React reports the mismatch at `body > div.shell` in Next's layout router; the content is identical and React recovers. The `routes` check fails when it occurs.
+- **Remaining C17 gaps:**
+  - Explained but never practised: identifiers and naming, reserved identifiers, trigraphs, type specifiers.
+  - Library identifiers that are only mentioned: `int_least8_t` (missing), `tss_*`, `thread_local`, `SIG*` constants, `LC_*` categories, `isblank`/`isgraph`, the `<iso646.h>` names.
+- **How to verify:**
+  - Build in a scratch copy, never here: a `next dev` in this folder shares `.next`.
+  - Run `links.mjs` for routes and links, and `ONLY=` for the interactive checks.
+- **Next action:** Stage 3 (DSA: prefix-trie routing project).
+
 ## How the curriculum maps onto the site
 
 - **Lessons.** Each phase becomes one lesson (`lib/lessons/<id>.ts`). The request's numbered "lessons" (14–147) become **pages** of that lesson. The page order comes from `lib/course.ts` and is checked in `tests/unit/course.test.cjs`.

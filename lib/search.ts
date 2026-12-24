@@ -61,6 +61,8 @@ export function search(index: Entry[], query: string, limit = 60) {
       score += s;
     }
     if (all && phrase && unArticle(e.t.toLowerCase()).includes(phrase)) score += 120;
+    // The whole query is the whole title: that destination beats longer titles that merely contain it.
+    if (all && terms.length > 1 && e.t.toLowerCase().replace(/\s+/g, ' ') === terms.join(' ')) score += 150;
     if (all) out.push({ e, score: score + (e.k === 'Example' ? -5 : 0) });
   }
   return out.sort((a, b) => b.score - a.score).slice(0, limit);

@@ -487,7 +487,7 @@ int main(void)
       hints: ['A parameter declared `const int a[10]` is adjusted to `const int *a`: `sizeof a` is the size of a pointer (8).', 'The function cannot find out the length; the caller must pass it.'],
       explain: 'Parameter adjustment turns an array parameter into a pointer, and the `10` is ignored ([[compatible-types]]). `sizeof a / sizeof a[0]` was 8 / 4 = 2 whatever the input. Passing the count is the standard C idiom.' },
 
-    { t: 'exercise', id: 'declarations-ex-pointer-sort', kind: 'modify', level: 'medium', title: 'Sort words through an array of pointers',
+    { t: 'exercise', id: 'declarations-ex-pointer-sort', kind: 'modify', level: 'medium', title: 'Sort words by swapping string pointers',
       task: 'The program reads up to 6 words (each at most 15 characters) into `char words[6][16]` and prints them as `input: w1 w2 …`. Modify it so that it also prints a second line `sorted: …` with the words in alphabetical order (by `strcmp`), **without moving the words themselves**: declare an array of pointers `char *order[6]`, point each element at a word, and sort the pointers (a simple insertion or bubble sort). The `input:` line must still show the original order. For `pear apple fig`:\n\n```\ninput: pear apple fig\nsorted: apple fig pear\n```',
       starter: `#include <stdio.h>
 

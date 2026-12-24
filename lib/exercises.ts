@@ -4234,6 +4234,684 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
       "status": 0
     }
   ],
+  "modular-c-ex-fixture": [
+    {
+      "stdout": "correct version: passes\n",
+      "status": 0
+    },
+    {
+      "stdout": "A only from 91: caught\nB only from 81: caught\n",
+      "status": 0
+    },
+    {
+      "stdout": "B already at 79: caught\nD only from 61: caught\n",
+      "status": 0
+    },
+    {
+      "stdout": "D already at 59: caught\nF for 100: caught\n",
+      "status": 0
+    }
+  ],
+  "modular-c-ex-linkage": [
+    {
+      "stdout": "id 101\nid 102\nid 103\n",
+      "status": 0
+    },
+    {
+      "stdout": "id 1\nid 2\nid 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "id -1\nid 0\nid 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
+    }
+  ],
+  "modular-c-ex-boundary": [
+    {
+      "stdout": "7 checks, 0 failed\n",
+      "status": 0
+    },
+    {
+      "stdout": "count_in_range(n=5, 1..5) = 5\ncount_in_range(n=3, -5..-1) = 2\n",
+      "status": 0
+    },
+    {
+      "stdout": "count_in_range(n=4, 2..2) = 2\ncount_in_range(n=1, 0..0) = 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "count_in_range(n=0, 0..9) = 0\ncount_in_range(n=3, 9..1) = 0\n",
+      "status": 0
+    }
+  ],
+  "complexity-ex-last-index": [
+    {
+      "stdout": "n=7 key=95: 5 after 2 comparisons\nn=7 key=70: 6 after 1 comparisons\nn=7 key=72: 0 after 7 comparisons\nn=7 key=100: -1 after 7 comparisons\n",
+      "status": 0
+    },
+    {
+      "stdout": "n=1 key=5: 0 after 1 comparisons\nn=1 key=6: -1 after 1 comparisons\nn=0 key=5: -1 after 0 comparisons\n",
+      "status": 0
+    },
+    {
+      "stdout": "n=5 key=3: 4 after 1 comparisons\nn=5 key=4: -1 after 5 comparisons\n",
+      "status": 0
+    }
+  ],
+  "complexity-ex-closed-window": [
+    {
+      "stdout": "1013 -> 2\n1000 -> 0\n1021 -> 3\n1022 -> 4\n2000 -> 4\na million values: at most 20 comparisons\n",
+      "status": 0
+    },
+    {
+      "stdout": "5 -> 0\n40 -> 0\n50 -> 0\n60 -> 1\na million values: at most 20 comparisons\n",
+      "status": 0
+    },
+    {
+      "stdout": "7 -> 0\n8 -> 3\n9 -> 3\n10 -> 6\n6 -> 0\na million values: at most 20 comparisons\n",
+      "status": 0
+    }
+  ],
+  "complexity-ex-recursive-sum": [
+    {
+      "stdout": "n=3: 225\nn=1: 40\n",
+      "status": 0
+    },
+    {
+      "stdout": "n=0: 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "n=5: 150\nn=0: 0\nn=2: 0\n",
+      "status": 0
+    }
+  ],
+  "complexity-ex-unique": [
+    {
+      "stdout": "n=8 -> 5: 1002 1009 1013 1021 1034\n400000 ids: correct\n",
+      "status": 0
+    },
+    {
+      "stdout": "n=0 -> 0:\nn=1 -> 1: 7\n400000 ids: correct\n",
+      "status": 0
+    },
+    {
+      "stdout": "n=4 -> 1: 5\nn=3 -> 3: 1 2 3\nn=4 -> 2: 1 2\n400000 ids: correct\n",
+      "status": 0
+    }
+  ],
+  "complexity-ex-longest-window": [
+    {
+      "stdout": "n=7 limit=100: 3\nn=7 limit=60: 3\nn=7 limit=10: 1\nn=7 limit=9: 0\nn=7 limit=500: 7\n200000 days, limit 60000: 59001\n200000 days, limit 999: 999\n",
+      "status": 0
+    },
+    {
+      "stdout": "n=0 limit=100: 0\nn=1 limit=4: 0\nn=1 limit=5: 1\nn=3 limit=0: 3\n200000 days, limit 60000: 59001\n200000 days, limit 999: 999\n",
+      "status": 0
+    },
+    {
+      "stdout": "n=4 limit=2: 2\nn=4 limit=199: 2\n200000 days, limit 60000: 59001\n200000 days, limit 999: 999\n",
+      "status": 0
+    }
+  ],
+  "complexity-ex-doubling": [
+    {
+      "stdout": "sum 55, 5 reallocs\n",
+      "status": 0
+    },
+    {
+      "stdout": "sum 500500, 11 reallocs\n",
+      "status": 0
+    },
+    {
+      "stdout": "sum 1, 1 reallocs\n",
+      "status": 0
+    },
+    {
+      "stdout": "sum 0, 0 reallocs\n",
+      "status": 0
+    },
+    {
+      "stdout": "sum 525825, 12 reallocs\n",
+      "status": 0
+    }
+  ],
+  "complexity-ex-count-between": [
+    {
+      "stdout": "60..80: 4\n0..100: 9\n61..66: 0\n90..90: 1\na million scores: total 7839970000\n",
+      "status": 0
+    },
+    {
+      "stdout": "0..34: 0\n91..200: 0\n35..35: 1\na million scores: total 7839970000\n",
+      "status": 0
+    },
+    {
+      "stdout": "1..5: 0\n50..50: 1\n0..49: 0\na million scores: total 7839970000\n",
+      "status": 0
+    }
+  ],
+  "linear-structures-ex-vec-push": [
+    {
+      "stdout": "size 5, capacity 8: 1 2 3 4 5\n",
+      "status": 0
+    },
+    {
+      "stdout": "size 0, capacity 0:\n",
+      "status": 0
+    },
+    {
+      "stdout": "size 4, capacity 4: 7 7 7 7\n",
+      "status": 0
+    },
+    {
+      "stdout": "n = 0: size 0, values intact\nn = 1: cap 4 at size 1; size 1, values intact\nn = 4: cap 4 at size 1; size 4, values intact\nn = 5: cap 4 at size 1; cap 8 at size 5; size 5, values intact\n",
+      "status": 0
+    },
+    {
+      "stdout": "n = 17: cap 4 at size 1; cap 8 at size 5; cap 16 at size 9; cap 32 at size 17; size 17, values intact\nn = 33: cap 4 at size 1; cap 8 at size 5; cap 16 at size 9; cap 32 at size 17; cap 64 at size 33; size 33, values intact\n",
+      "status": 0
+    }
+  ],
+  "linear-structures-ex-delete-all": [
+    {
+      "stdout": "removed 4: 1 -> 3 -> NULL\n",
+      "status": 0
+    },
+    {
+      "stdout": "removed 0: 1 -> 2 -> 3 -> NULL\n",
+      "status": 0
+    },
+    {
+      "stdout": "removed 1: 1 -> 2 -> NULL\n",
+      "status": 0
+    },
+    {
+      "stdout": "delete_all(4): removed 3, left: 1 2\n",
+      "status": 0
+    },
+    {
+      "stdout": "delete_all(5): removed 2, left:\ndelete_all(1): removed 0, left:\ndelete_all(7): removed 1, left:\n",
+      "status": 0
+    }
+  ],
+  "linear-structures-ex-rpn": [
+    {
+      "stdout": "7\n14\n",
+      "status": 0
+    },
+    {
+      "stdout": "2\n7\n",
+      "status": 0
+    },
+    {
+      "stdout": "\"2 3\" -> error (-1)\n\"+\" -> error (-1)\n\"\" -> error (-1)\n",
+      "status": 0
+    },
+    {
+      "stdout": "\"1 2 x\" -> error (-1)\n\"1 +\" -> error (-1)\n\"2 3 4 * -\" -> -10\n\"10 2 - 3 -\" -> 5\n",
+      "status": 0
+    }
+  ],
+  "linear-structures-ex-tail": [
+    {
+      "stdout": "1 -> 2 -> 4 -> NULL\n",
+      "status": 0
+    },
+    {
+      "stdout": "8 -> NULL\n",
+      "status": 0
+    },
+    {
+      "stdout": "list: 1 2 3 4 5 6 7 8\ntail correct\nnodes passed by push_back: 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "del 3: ok\nlist: 1 2 4\ntail correct\nnodes passed by push_back: 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "del 1: ok\ndel 9: missing\nlist: 2 3\ntail correct\nnodes passed by push_back: 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "del 5: ok\ndel 4: ok\nlist: 6 7\ntail correct\nnodes passed by push_back: 0\n",
+      "status": 0
+    }
+  ],
+  "linear-structures-ex-josephus": [
+    {
+      "stdout": "out: 3 1 5 2\nsurvivor: 4\n",
+      "status": 0
+    },
+    {
+      "stdout": "out: 2 4 6 1 5 3\nsurvivor: 7\n",
+      "status": 0
+    },
+    {
+      "stdout": "out:\nsurvivor: 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "out: 1 2 3 4 5\nsurvivor: 6\n",
+      "status": 0
+    },
+    {
+      "stdout": "out: 2 3 1\nsurvivor: 4\n",
+      "status": 0
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
+    },
+    {
+      "stdout": "invalid input\n",
+      "status": 1
+    }
+  ],
+  "hash-tables-ex-djb2": [
+    {
+      "stdout": "apple 253337143\napples 4065158538\n",
+      "status": 0
+    },
+    {
+      "stdout": "177670\n177671\n5863208\n5863240\n",
+      "status": 0
+    },
+    {
+      "stdout": "4294023296\n",
+      "status": 0
+    },
+    {
+      "stdout": "255161979\n264218817\n",
+      "status": 0
+    },
+    {
+      "stdout": "2090233046\n2182947524\n2449759777\n",
+      "status": 0
+    }
+  ],
+  "hash-tables-ex-get": [
+    {
+      "stdout": "put alice: hash 2267157479 % 8 = 7, added, compares 0\nput bob: hash 2261164244 % 8 = 4, added, compares 0\nput dave: hash 3496789471 % 8 = 7, added, compares 1\nput judy: hash 2588971191 % 8 = 7, added, compares 2\nget alice: hash 2267157479 % 8 = 7, found 90, compares 3\nput bob: hash 2261164244 % 8 = 4, updated, compares 1\ndel dave: hash 3496789471 % 8 = 7, deleted, compares 2\nget dave: hash 3496789471 % 8 = 7, not found, compares 2\ndel zed: hash 3079373044 % 8 = 4, not found, compares 1\n  [0]\n  [1]\n  [2]\n  [3]\n  [4] -> bob=75\n  [5]\n  [6]\n  [7] -> judy=88 -> alice=90\ncount 3, load 3/8, compares 12, allocs 9\nafter table_free: allocs 9, frees 9\n",
+      "status": 0
+    },
+    {
+      "stdout": "alice: found 0, compares 3\ndave: found 1, compares 2\njudy: found 2, compares 1\nbob: found 3, compares 1\nzed: missing, compares 1\ncount 4\n",
+      "status": 0
+    },
+    {
+      "stdout": "alice: found 2, compares 1\ncount 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "alice: missing, compares 0\ncount 0\n",
+      "status": 0
+    }
+  ],
+  "hash-tables-ex-tombstone-search": [
+    {
+      "stdout": "del dave: deleted\nget judy: 88\nget judy: 1\ndel judy: deleted\nget judy: not found\nget alice: 90\nallocs 4, frees 4\n",
+      "status": 0
+    },
+    {
+      "stdout": "del alice: deleted\nget dave: 64\nget judy: 88\nget eli: 70\nget judy: 88\nallocs 5, frees 5\n",
+      "status": 0
+    },
+    {
+      "stdout": "del a: deleted\ndel b: deleted\nget c: 3\nget c: 30\nget c: 30\nget e: 5\nallocs 7, frees 7\n",
+      "status": 0
+    },
+    {
+      "stdout": "del a: deleted\ndel b: deleted\ndel c: deleted\ndel d: deleted\ndel e: deleted\nget zz: not found\nget e: not found\nallocs 7, frees 7\n",
+      "status": 0
+    },
+    {
+      "stdout": "get x: 1\nget y: not found\nallocs 2, frees 2\n",
+      "status": 0
+    }
+  ],
+  "hash-tables-ex-grow-chain": [
+    {
+      "stdout": "get alice: 90\nget ivan: 81\nget zed: not found\nget alice: 91\ncount 9, entries found 9, buckets 16, longest chain 1\nallocs 23, frees 23\n",
+      "status": 0
+    },
+    {
+      "stdout": "get a: 1\nget c: not found\nget e: 5\ncount 4, entries found 4, buckets 8, longest chain 1\nallocs 12, frees 12\n",
+      "status": 0
+    },
+    {
+      "stdout": "get a: 1\ncount 1, entries found 1, buckets 8, longest chain 1\nallocs 3, frees 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "get k1: 1\nget k13: 13\ncount 13, entries found 13, buckets 16, longest chain 2\nallocs 30, frees 30\n",
+      "status": 0
+    }
+  ],
+  "hash-tables-ex-words": [
+    {
+      "stdout": "words: 12\ndifferent: 7\nmost frequent: the 4\n",
+      "status": 0
+    },
+    {
+      "stdout": "words: 4\ndifferent: 2\nmost frequent: a 2\n",
+      "status": 0
+    },
+    {
+      "stdout": "words: 5\ndifferent: 3\nmost frequent: alpha 2\n",
+      "status": 0
+    },
+    {
+      "stdout": "words: 4\ndifferent: 2\nmost frequent: hello 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "words: 0\ndifferent: 0\nmost frequent: (none)\n",
+      "status": 0
+    },
+    {
+      "stdout": "words: 0\ndifferent: 0\nmost frequent: (none)\n",
+      "status": 0
+    }
+  ],
+  "trees-ex-count-leaves": [
+    {
+      "stdout": "leaves: 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "[]: 0 leaves\n[7]: 1 leaves\n[1 2 3 4 5]: 1 leaves\n",
+      "status": 0
+    },
+    {
+      "stdout": "[50 30 70 20 40 60 80]: 4 leaves\n[50 30 20]: 1 leaves\n[7 7 7]: 1 leaves\n",
+      "status": 0
+    }
+  ],
+  "trees-ex-heap-check": [
+    {
+      "stdout": "a min-heap\n",
+      "status": 0
+    },
+    {
+      "stdout": "not a min-heap\n",
+      "status": 0
+    },
+    {
+      "stdout": "n=0: 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "n=1: 1\nn=2: 1\nn=2: 0\nn=4: 1\nn=7: 1\nn=6: 0\n",
+      "status": 0
+    }
+  ],
+  "trees-ex-fix-delete": [
+    {
+      "stdout": "left: 30 50 80\n",
+      "status": 0
+    },
+    {
+      "stdout": "left: 20 50 70\n",
+      "status": 0
+    },
+    {
+      "stdout": "after delete 8: 1 3 4 5 6 7 9\nafter delete 3: 1 4 5 6 7 9\nafter delete 5: 1 4 6 7 9\nafter delete 99: 1 4 6 7 9\n",
+      "status": 0
+    },
+    {
+      "stdout": "after delete 1: 2 3 4 5\nafter delete 1: 2 3 4 5\nafter delete 3: 2 4 5\n",
+      "status": 0
+    }
+  ],
+  "trees-ex-range": [
+    {
+      "stdout": "ids in 30..60: 4\n",
+      "status": 0
+    },
+    {
+      "stdout": "ids in 41..49: 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "0..100, ids 50 30 70: 3\n-5..5, ids -5 0 5 9 -6: 3\n9..1, ids 5: 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "3..3, ids 1 2 3 4 5: 1\n1..5, ids: 0\n6..9, ids 1 2 3 4 5: 0\n",
+      "status": 0
+    }
+  ],
+  "trees-ex-lowest-k": [
+    {
+      "stdout": "lowest 3 of 12: 58 64 70\ncomparisons: 18\n",
+      "status": 0
+    },
+    {
+      "stdout": "lowest 2 of 2: 40 50\ncomparisons: 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "lowest 3 of 5: 1 5 5\ncomparisons: 7\n",
+      "status": 0
+    },
+    {
+      "stdout": "lowest 3 of 6: -8 -3 -1\ncomparisons: 10\n",
+      "status": 0
+    },
+    {
+      "stdout": "lowest 0 of 0:\ncomparisons: 0\n",
+      "status": 0
+    }
+  ],
+  "trees-ex-count-prefix": [
+    {
+      "stdout": "count ca: 3\ncount car: 2\ncount d: 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "\"\" -> 3\n\"a\" -> 3\n\"abcd\" -> 0\n\"b\" -> 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "\"x\" -> 0\n\"zeb\" -> 1\n\"zebra\" -> 1\n",
+      "status": 0
+    }
+  ],
+  "sorting-ex-early-exit": [
+    {
+      "stdout": "1 2 3 4 5 6 \n5 comparisons\n",
+      "status": 0
+    },
+    {
+      "stdout": "1 2 3 4 5 6 \n9 comparisons\n",
+      "status": 0
+    },
+    {
+      "stdout": "1 2 3 4 5 6 \n15 comparisons\n",
+      "status": 0
+    },
+    {
+      "stdout": "1 4 4 9 9 \n10 comparisons\n",
+      "status": 0
+    },
+    {
+      "stdout": "\n0 comparisons\n",
+      "status": 0
+    }
+  ],
+  "sorting-ex-stable": [
+    {
+      "stdout": "Bob 70\nDee 70\nAnn 80\nCid 80\nFay 80\nEve 90\n",
+      "status": 0
+    },
+    {
+      "stdout": "Zed 50\nYan 50\nXia 50\n",
+      "status": 0
+    },
+    {
+      "stdout": "Mo 1\nLee 2\nKim 3\n",
+      "status": 0
+    },
+    {
+      "stdout": "Al 7\n",
+      "status": 0
+    }
+  ],
+  "sorting-ex-merge": [
+    {
+      "stdout": "3 9 10 27 38 43 82 \n",
+      "status": 0
+    },
+    {
+      "stdout": "1 2 3 4 5 6 \n1 2 3 4 5 6 \n",
+      "status": 0
+    },
+    {
+      "stdout": "99 98 1 1 5 5 \n",
+      "status": 0
+    },
+    {
+      "stdout": "7 8 9 \n7 8 9 \n",
+      "status": 0
+    },
+    {
+      "stdout": "5 -4 -4 \n",
+      "status": 0
+    }
+  ],
+  "sorting-ex-comparator": [
+    {
+      "stdout": "al 50\nbo 30\nkim 30\n",
+      "status": 0
+    },
+    {
+      "stdout": "max 2000000000\nzero 0\nmin -2000000000\n",
+      "status": 0
+    },
+    {
+      "stdout": "b 2147483647\nc 1\nd -1\na -2147483648\n",
+      "status": 0
+    },
+    {
+      "stdout": "cal 7\ndan 7\neve 7\n",
+      "status": 0
+    }
+  ],
+  "sorting-ex-sift-down": [
+    {
+      "stdout": "9 6 8 5 1 7 4 \n",
+      "status": 0
+    },
+    {
+      "stdout": "9 6 8 5 2 7 \n",
+      "status": 0
+    },
+    {
+      "stdout": "5 3 \n4 \n",
+      "status": 0
+    },
+    {
+      "stdout": "1 2 3 3 5 6 7 8 9 \n",
+      "status": 0
+    },
+    {
+      "stdout": "1 2 3 4 5 6 \n\n",
+      "status": 0
+    }
+  ],
+  "graphs-ex-degree": [
+    {
+      "stdout": "A: 3\nB: 2\nC: 2\nD: 1\nE: 0\nmost connected: A\n",
+      "status": 0
+    },
+    {
+      "stdout": "A: 1\nB: 1\nC: 1\nD: 2\nmost connected: D\n",
+      "status": 0
+    },
+    {
+      "stdout": "out_degree(A) = 3\nout_degree(B) = 0\nout_degree(C) = 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "out_degree(A) = 0\n",
+      "status": 0
+    },
+    {
+      "stdout": "out_degree(A) = 2\nout_degree(B) = 1\nout_degree(C) = 1\nout_degree(D) = 1\nout_degree(E) = 1\nout_degree(F) = 2\n",
+      "status": 0
+    }
+  ],
+  "graphs-ex-hops": [
+    {
+      "stdout": "A to F: 4 hops\n",
+      "status": 0
+    },
+    {
+      "stdout": "A to D: unreachable\n",
+      "status": 0
+    },
+    {
+      "stdout": "hops(C, A) = 1\nhops(C, B) = 2\nhops(C, C) = 0\nhops(C, D) = 3\nhops(C, E) = -1\n",
+      "status": 0
+    },
+    {
+      "stdout": "hops(A, A) = 0\nhops(A, B) = 1\nhops(A, C) = 2\nhops(A, D) = 3\nhops(A, E) = 2\nhops(A, F) = 1\n",
+      "status": 0
+    },
+    {
+      "stdout": "hops(B, A) = -1\nhops(B, B) = 0\nhops(B, C) = -1\n",
+      "status": 0
+    }
+  ],
+  "graphs-ex-cycle": [
+    {
+      "stdout": "no cycle\n",
+      "status": 0
+    },
+    {
+      "stdout": "cycle: the edge C -> A goes back to A\n",
+      "status": 0
+    },
+    {
+      "stdout": "cycle: the edge E -> C goes back to C\n",
+      "status": 0
+    },
+    {
+      "stdout": "no cycle\n",
+      "status": 0
+    },
+    {
+      "stdout": "no cycle\n",
+      "status": 0
+    }
+  ],
+  "graphs-ex-topo": [
+    {
+      "stdout": "order: A B C D\n",
+      "status": 0
+    },
+    {
+      "stdout": "order: A B C D E F\n",
+      "status": 0
+    },
+    {
+      "stdout": "topo_sort placed 6: A B C D E F\n",
+      "status": 0
+    },
+    {
+      "stdout": "topo_sort placed 5: C D B E A\n",
+      "status": 0
+    },
+    {
+      "stdout": "topo_sort placed 1: A\n",
+      "status": 0
+    }
+  ],
   "pn-even-odd": [
     {
       "stdout": "4 is even\n",
@@ -7675,6 +8353,118 @@ export const EXERCISE_EXPECTED: Record<string, { stdout: string; status: number 
     },
     {
       "stdout": "VLAN 7 (seven) added\ncannot open 'missing.cfg'; configuration unchanged\nline 3: file name: 1 to 63 letters, digits, '.', '_' or '-', not starting with '.'\nline 4: file name: 1 to 63 letters, digits, '.', '_' or '-', not starting with '.'\nline 5: file name: 1 to 63 letters, digits, '.', '_' or '-', not starting with '.'\nline 6: usage: load FILE\nline 7: usage: save FILE\nVLAN 7 seven: no ports\nbye\n",
+      "status": 0
+    }
+  ],
+  "project-record-parser-ex": [
+    {
+      "stdout": "read 7 lines: 5 records, 0 rejected\nsummary: mean 88.45, min 70.25, max 99.00\ntop 5 by score:\n  1.     8 Dennis        99.00\n  2.    17 Ada           92.50\n  3.    42 Linus         92.50\n  4.     3 Grace         88.00\n  5.     5 Ken           70.25\nfind 42: Linus 92.50\nfind 7: not found\nsaved:\nid,name,score\n3,Grace,88.00\n5,Ken,70.25\n8,Dennis,99.00\n17,Ada,92.50\n42,Linus,92.50\n",
+      "status": 0
+    },
+    {
+      "stdout": "line 2: bad id '1x' (whole number 1..99999)\nline 3: expected 3 fields, found 1\nline 4: expected 3 fields, found 4\nline 5: bad score '101' (number 0..100)\nline 6: empty name\nline 7: expected 3 fields, found 2\nline 8: bad score 'abc' (number 0..100)\nline 9: bad id '' (whole number 1..99999)\nread 10 lines: 2 records, 8 rejected\nsummary: mean 84.75, min 77.00, max 92.50\ntop 2 by score:\n  1.    17 Ada           92.50\n  2.    24 Ivy           77.00\nsaved:\nid,name,score\n17,Ada,92.50\n24,Ivy,77.00\n",
+      "status": 0
+    },
+    {
+      "stdout": "line 3: name longer than 31 characters\nread 4 lines: 3 records, 1 rejected\nsummary: mean 51.25, min 1.00, max 88.25\ntop 3 by score:\n  1.   101 Maximilianus Augustus  88.25\n  2.   100 Bartholomew   64.50\n  3.   103 Al             1.00\nsaved:\nid,name,score\n100,Bartholomew,64.50\n101,Maximilianus Augustus,88.25\n103,Al,1.00\n",
+      "status": 0
+    },
+    {
+      "stdout": "line 3: no newline at end of input (processed anyway)\nline 3: expected 3 fields, found 2\nread 3 lines: 2 records, 1 rejected\nsummary: mean 90.25, min 88.00, max 92.50\ntop 2 by score:\n  1.    17 Ada           92.50\n  2.     3 Grace         88.00\nsaved:\nid,name,score\n3,Grace,88.00\n17,Ada,92.50\n",
+      "status": 0
+    },
+    {
+      "stdout": "line 3: duplicate id 17 ignored (first one kept)\nline 4: duplicate id 3 ignored (first one kept)\nline 5: duplicate id 17 ignored (first one kept)\nread 5 lines: 2 records, 3 rejected\nsummary: mean 90.25, min 88.00, max 92.50\ntop 2 by score:\n  1.    17 Ada           92.50\n  2.     3 Grace         88.00\nsaved:\nid,name,score\n3,Grace,88.00\n17,Ada,92.50\n",
+      "status": 0
+    },
+    {
+      "stdout": "read 0 lines: 0 records, 0 rejected\nno records\n",
+      "status": 0
+    },
+    {
+      "stdout": "out of memory (allocation 1 failed); everything freed, exiting\n",
+      "status": 1
+    },
+    {
+      "stdout": "out of memory (allocation 3 failed); everything freed, exiting\n",
+      "status": 1
+    },
+    {
+      "stdout": "read 7 lines: 5 records, 0 rejected\nout of memory (allocation 5 failed); everything freed, exiting\n",
+      "status": 1
+    },
+    {
+      "stdout": "read 202 lines: 200 records, 0 rejected\nsummary: mean 50.18, min 0.00, max 100.00\ntop 10 by score:\n  1.    30 n30          100.00\n  2.   131 n131         100.00\n  3.    60 n60           99.00\n  4.   161 n161          99.00\n  5.    90 n90           98.00\n  6.   191 n191          98.00\n  7.    19 n19           97.00\n  8.   120 n120          97.00\n  9.    49 n49           96.00\n 10.   150 n150          96.00\nfind 150: n150 96.00\nfind 201: not found\nsaved:\nid,name,score\n1,n1,37.00\n2,n2,74.00\n3,n3,10.00\n4,n4,47.00\n5,n5,84.00\n6,n6,20.00\n7,n7,57.00\n8,n8,94.00\n9,n9,30.00\n10,n10,67.00\n11,n11,3.00\n12,n12,40.00\n13,n13,77.00\n14,n14,13.00\n15,n15,50.00\n16,n16,87.00\n17,n17,23.00\n18,n18,60.00\n19,n19,97.00\n20,n20,33.00\n21,n21,70.00\n22,n22,6.00\n23,n23,43.00\n24,n24,80.00\n25,n25,16.00\n26,n26,53.00\n27,n27,90.00\n28,n28,26.00\n29,n29,63.00\n30,n30,100.00\n31,n31,36.00\n32,n32,73.00\n33,n33,9.00\n34,n34,46.00\n35,n35,83.00\n36,n36,19.00\n37,n37,56.00\n38,n38,93.00\n39,n39,29.00\n40,n40,66.00\n41,n41,2.00\n42,n42,39.00\n43,n43,76.00\n44,n44,12.00\n45,n45,49.00\n46,n46,86.00\n47,n47,22.00\n48,n48,59.00\n49,n49,96.00\n50,n50,32.00\n51,n51,69.00\n52,n52,5.00\n53,n53,42.00\n54,n54,79.00\n55,n55,15.00\n56,n56,52.00\n57,n57,89.00\n58,n58,25.00\n59,n59,62.00\n60,n60,99.00\n61,n61,35.00\n62,n62,72.00\n63,n63,8.00\n64,n64,45.00\n65,n65,82.00\n66,n66,18.00\n67,n67,55.00\n68,n68,92.00\n69,n69,28.00\n70,n70,65.00\n71,n71,1.00\n72,n72,38.00\n73,n73,75.00\n74,n74,11.00\n75,n75,48.00\n76,n76,85.00\n77,n77,21.00\n78,n78,58.00\n79,n79,95.00\n80,n80,31.00\n81,n81,68.00\n82,n82,4.00\n83,n83,41.00\n84,n84,78.00\n85,n85,14.00\n86,n86,51.00\n87,n87,88.00\n88,n88,24.00\n89,n89,61.00\n90,n90,98.00\n91,n91,34.00\n92,n92,71.00\n93,n93,7.00\n94,n94,44.00\n95,n95,81.00\n96,n96,17.00\n97,n97,54.00\n98,n98,91.00\n99,n99,27.00\n100,n100,64.00\n101,n101,0.00\n102,n102,37.00\n103,n103,74.00\n104,n104,10.00\n105,n105,47.00\n106,n106,84.00\n107,n107,20.00\n108,n108,57.00\n109,n109,94.00\n110,n110,30.00\n111,n111,67.00\n112,n112,3.00\n113,n113,40.00\n114,n114,77.00\n115,n115,13.00\n116,n116,50.00\n117,n117,87.00\n118,n118,23.00\n119,n119,60.00\n120,n120,97.00\n121,n121,33.00\n122,n122,70.00\n123,n123,6.00\n124,n124,43.00\n125,n125,80.00\n126,n126,16.00\n127,n127,53.00\n128,n128,90.00\n129,n129,26.00\n130,n130,63.00\n131,n131,100.00\n132,n132,36.00\n133,n133,73.00\n134,n134,9.00\n135,n135,46.00\n136,n136,83.00\n137,n137,19.00\n138,n138,56.00\n139,n139,93.00\n140,n140,29.00\n141,n141,66.00\n142,n142,2.00\n143,n143,39.00\n144,n144,76.00\n145,n145,12.00\n146,n146,49.00\n147,n147,86.00\n148,n148,22.00\n149,n149,59.00\n150,n150,96.00\n151,n151,32.00\n152,n152,69.00\n153,n153,5.00\n154,n154,42.00\n155,n155,79.00\n156,n156,15.00\n157,n157,52.00\n158,n158,89.00\n159,n159,25.00\n160,n160,62.00\n161,n161,99.00\n162,n162,35.00\n163,n163,72.00\n164,n164,8.00\n165,n165,45.00\n166,n166,82.00\n167,n167,18.00\n168,n168,55.00\n169,n169,92.00\n170,n170,28.00\n171,n171,65.00\n172,n172,1.00\n173,n173,38.00\n174,n174,75.00\n175,n175,11.00\n176,n176,48.00\n177,n177,85.00\n178,n178,21.00\n179,n179,58.00\n180,n180,95.00\n181,n181,31.00\n182,n182,68.00\n183,n183,4.00\n184,n184,41.00\n185,n185,78.00\n186,n186,14.00\n187,n187,51.00\n188,n188,88.00\n189,n189,24.00\n190,n190,61.00\n191,n191,98.00\n192,n192,34.00\n193,n193,71.00\n194,n194,7.00\n195,n195,44.00\n196,n196,81.00\n197,n197,17.00\n198,n198,54.00\n199,n199,91.00\n200,n200,27.00\n",
+      "status": 0
+    },
+    {
+      "stdout": "line 2: bad id '100000' (whole number 1..99999)\nline 3: bad id '0' (whole number 1..99999)\nline 4: bad id '99999999999999999999' (whole number 1..99999)\nline 5: bad id '-5' (whole number 1..99999)\nline 6: bad id '+5' (whole number 1..99999)\nline 7: bad id ' 6' (whole number 1..99999)\nline 9: bad score '1e999' (number 0..100)\nline 10: bad score 'nan' (number 0..100)\nline 11: bad score 'inf' (number 0..100)\nline 12: bad score '0x10' (number 0..100)\nline 13: bad score '-0.5' (number 0..100)\nline 17: bad score '5.5.5' (number 0..100)\nread 17 lines: 5 records, 12 rejected\nsummary: mean 23.10, min 0.00, max 100.00\ntop 5 by score:\n  1. 99999 Max          100.00\n  2.     7 Exp           10.00\n  3.    15 Trail          5.00\n  4.    14 Dot            0.50\n  5.    13 Zero           0.00\nsaved:\nid,name,score\n7,Exp,10.00\n13,Zero,0.00\n14,Dot,0.50\n15,Trail,5.00\n99999,Max,100.00\n",
+      "status": 0
+    },
+    {
+      "stdout": "line 6: bad query '?abc'\nline 7: bad query '?0'\nline 8: bad query '?'\nread 8 lines: 2 records, 3 rejected\nsummary: mean 90.25, min 88.00, max 92.50\ntop 2 by score:\n  1.    17 Ada           92.50\n  2.     3 Grace         88.00\nfind 3: Grace 88.00\nfind 17: Ada 92.50\nfind 99: not found\nsaved:\nid,name,score\n3,Grace,88.00\n17,Ada,92.50\n",
+      "status": 0
+    },
+    {
+      "stdout": "line 6: name longer than 31 characters\nread 7 lines: 4 records, 1 rejected\nsummary: mean 72.88, min 50.00, max 92.50\ntop 4 by score:\n  1.    17 Ada           92.50\n  2.     3 Grace         88.00\n  3.     6 Ann Lee       61.00\n  4.     4 NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN  50.00\nsaved:\nid,name,score\n3,Grace,88.00\n4,NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN,50.00\n6,Ann Lee,61.00\n17,Ada,92.50\n",
+      "status": 0
+    },
+    {
+      "stdout": "line 2: no newline at end of input (processed anyway)\nread 2 lines: 2 records, 0 rejected\nsummary: mean 84.50, min 70.00, max 99.00\ntop 2 by score:\n  1.     8 Dennis        99.00\n  2.     5 Ken           70.00\nsaved:\nid,name,score\n5,Ken,70.00\n8,Dennis,99.00\n",
+      "status": 0
+    }
+  ],
+  "project-routing-table-ex": [
+    {
+      "stdout": "10.0.0.0/8 via A added (8 new nodes)\n10.1.0.0/16 via B added (8 new nodes)\n10.1.2.0/24 via C added (8 new nodes)\n0.0.0.0/0 via D added (0 new nodes)\n192.0.2.1/32 via E added (32 new nodes)\ntable: 5 routes, 57 nodes\n  0.0.0.0/0 via D\n  10.0.0.0/8 via A\n  10.1.0.0/16 via B\n  10.1.2.0/24 via C\n  192.0.2.1/32 via E\n10.1.2.3 -> 10.1.2.0/24 via C\n10.1.3.3 -> 10.1.0.0/16 via B\n10.2.0.0 -> 10.0.0.0/8 via A\n203.0.113.9 -> 0.0.0.0/0 via D\n192.0.2.1 -> 192.0.2.1/32 via E\n192.0.2.2 -> 0.0.0.0/0 via D\nwhy 10.1.2.3 = 00001010.00000001.00000010.00000011\n  /0 holds 0.0.0.0/0 via D: best so far\n  bit 0 = 0 -> left\n  bit 1 = 0 -> left\n  bit 2 = 0 -> left\n  bit 3 = 0 -> left\n  bit 4 = 1 -> right\n  bit 5 = 0 -> left\n  bit 6 = 1 -> right\n  bit 7 = 0 -> left\n  /8 holds 10.0.0.0/8 via A: best so far\n  bit 8 = 0 -> left\n  bit 9 = 0 -> left\n  bit 10 = 0 -> left\n  bit 11 = 0 -> left\n  bit 12 = 0 -> left\n  bit 13 = 0 -> left\n  bit 14 = 0 -> left\n  bit 15 = 1 -> right\n  /16 holds 10.1.0.0/16 via B: best so far\n  bit 16 = 0 -> left\n  bit 17 = 0 -> left\n  bit 18 = 0 -> left\n  bit 19 = 0 -> left\n  bit 20 = 0 -> left\n  bit 21 = 0 -> left\n  bit 22 = 1 -> right\n  bit 23 = 0 -> left\n  /24 holds 10.1.2.0/24 via C: best so far\n  bit 24 = 0 -> left: no node, stop\n  result: 10.1.2.0/24 via C (25 nodes visited)\n10.1.2.0/24 deleted (8 nodes pruned)\n10.1.2.3 -> 10.1.0.0/16 via B\ncheck: 1016 addresses, trie and linear search agree on all\nfreed 49 nodes\n",
+      "status": 0
+    },
+    {
+      "stdout": "line 1: 10.0.0.1/8 has host bits set (the network is 10.0.0.0/8)\nline 2: bad address in '256.1.1.1/8' (four numbers 0-255)\nline 3: bad prefix '10.0.0.0/33' (ADDRESS/LEN, LEN 0 to 32)\nline 4: bad prefix '10.0.0.0' (ADDRESS/LEN, LEN 0 to 32)\nline 5: bad address in '010.0.0.0/8' (four numbers 0-255)\nline 6: usage: add PREFIX/LEN [via] NEXTHOP\nline 7: usage: add PREFIX/LEN [via] NEXTHOP\nline 8: usage: del PREFIX/LEN\nline 9: bad address '10.1.2' (four numbers 0-255)\nline 10: bad address '10.1.2.3.4' (four numbers 0-255)\nline 11: usage: why ADDRESS\nline 12: unknown command 'route'\nline 13: next hop longer than 31 characters\nline 14: 172.16.5.0/12 has host bits set (the network is 172.16.0.0/12)\n172.16.0.0/12 via B added (12 new nodes)\n192.168.1.128/25 via C added (24 new nodes)\nline 17: 192.168.1.64/25 has host bits set (the network is 192.168.1.0/25)\n0.0.0.0/0 via D added (0 new nodes)\nline 19: 0.0.0.1/0 has host bits set (the network is 0.0.0.0/0)\nline 20: bad prefix '10.0.0.0/-1' (ADDRESS/LEN, LEN 0 to 32)\nline 21: bad prefix '10.0.0.0/' (ADDRESS/LEN, LEN 0 to 32)\nline 22: bad prefix '10.0.0.0/123' (ADDRESS/LEN, LEN 0 to 32)\ntable: 3 routes, 37 nodes\n  0.0.0.0/0 via D\n  172.16.0.0/12 via B\n  192.168.1.128/25 via C\nfreed 37 nodes\n",
+      "status": 0
+    },
+    {
+      "stdout": "192.168.1.0/24 via R1 added (24 new nodes)\n10.0.0.0/8 via R2 added (8 new nodes)\n192.168.0.0/16 via R3 added (0 new nodes)\n172.16.0.0/12 via R4 added (11 new nodes)\n192.168.1.0/24: replaced via R1 with via R5\n10.0.0.0/9 via R6 added (1 new node)\n10.128.0.0/9 via R7 added (1 new node)\ntable: 6 routes, 46 nodes\n  10.0.0.0/8 via R2\n  10.0.0.0/9 via R6\n  10.128.0.0/9 via R7\n  172.16.0.0/12 via R4\n  192.168.0.0/16 via R3\n  192.168.1.0/24 via R5\n192.168.1.0 -> 192.168.1.0/24 via R5\n192.168.0.0 -> 192.168.0.0/16 via R3\n10.0.0.0 -> 10.0.0.0/9 via R6\n10.128.0.0 -> 10.128.0.0/9 via R7\n172.16.0.0 -> 172.16.0.0/12 via R4\nfreed 46 nodes\n",
+      "status": 0
+    },
+    {
+      "stdout": "10.0.0.0/8 via A added (8 new nodes)\n10.1.0.0/16 via B added (8 new nodes)\n10.1.2.0/24 via C added (8 new nodes)\n10.1.2.3/32 via H added (8 new nodes)\n10.1.2.3 -> 10.1.2.3/32 via H\n10.1.2.4 -> 10.1.2.0/24 via C\n10.1.2.255 -> 10.1.2.0/24 via C\n10.1.3.0 -> 10.1.0.0/16 via B\n10.1.255.255 -> 10.1.0.0/16 via B\n10.2.0.0 -> 10.0.0.0/8 via A\n10.255.255.255 -> 10.0.0.0/8 via A\n10.0.0.0 -> 10.0.0.0/8 via A\n192.168.0.1 -> no route\nwhy 10.1.2.200 = 00001010.00000001.00000010.11001000\n  /0 root holds no route\n  bit 0 = 0 -> left\n  bit 1 = 0 -> left\n  bit 2 = 0 -> left\n  bit 3 = 0 -> left\n  bit 4 = 1 -> right\n  bit 5 = 0 -> left\n  bit 6 = 1 -> right\n  bit 7 = 0 -> left\n  /8 holds 10.0.0.0/8 via A: best so far\n  bit 8 = 0 -> left\n  bit 9 = 0 -> left\n  bit 10 = 0 -> left\n  bit 11 = 0 -> left\n  bit 12 = 0 -> left\n  bit 13 = 0 -> left\n  bit 14 = 0 -> left\n  bit 15 = 1 -> right\n  /16 holds 10.1.0.0/16 via B: best so far\n  bit 16 = 0 -> left\n  bit 17 = 0 -> left\n  bit 18 = 0 -> left\n  bit 19 = 0 -> left\n  bit 20 = 0 -> left\n  bit 21 = 0 -> left\n  bit 22 = 1 -> right\n  bit 23 = 0 -> left\n  /24 holds 10.1.2.0/24 via C: best so far\n  bit 24 = 1 -> right: no node, stop\n  result: 10.1.2.0/24 via C (25 nodes visited)\nfreed 33 nodes\n",
+      "status": 0
+    },
+    {
+      "stdout": "0.0.0.0/0 via ISP added (0 new nodes)\n198.51.100.7/32 via H1 added (32 new nodes)\n198.51.100.6/32 via H2 added (1 new node)\n198.51.100.0/24 via LAN added (0 new nodes)\n198.51.100.7 -> 198.51.100.7/32 via H1\n198.51.100.6 -> 198.51.100.6/32 via H2\n198.51.100.5 -> 198.51.100.0/24 via LAN\n203.0.113.1 -> 0.0.0.0/0 via ISP\n0.0.0.0 -> 0.0.0.0/0 via ISP\n255.255.255.255 -> 0.0.0.0/0 via ISP\nwhy 198.51.100.7 = 11000110.00110011.01100100.00000111\n  /0 holds 0.0.0.0/0 via ISP: best so far\n  bit 0 = 1 -> right\n  bit 1 = 1 -> right\n  bit 2 = 0 -> left\n  bit 3 = 0 -> left\n  bit 4 = 0 -> left\n  bit 5 = 1 -> right\n  bit 6 = 1 -> right\n  bit 7 = 0 -> left\n  bit 8 = 0 -> left\n  bit 9 = 0 -> left\n  bit 10 = 1 -> right\n  bit 11 = 1 -> right\n  bit 12 = 0 -> left\n  bit 13 = 0 -> left\n  bit 14 = 1 -> right\n  bit 15 = 1 -> right\n  bit 16 = 0 -> left\n  bit 17 = 1 -> right\n  bit 18 = 1 -> right\n  bit 19 = 0 -> left\n  bit 20 = 0 -> left\n  bit 21 = 1 -> right\n  bit 22 = 0 -> left\n  bit 23 = 0 -> left\n  /24 holds 198.51.100.0/24 via LAN: best so far\n  bit 24 = 0 -> left\n  bit 25 = 0 -> left\n  bit 26 = 0 -> left\n  bit 27 = 0 -> left\n  bit 28 = 0 -> left\n  bit 29 = 1 -> right\n  bit 30 = 1 -> right\n  bit 31 = 1 -> right\n  /32 holds 198.51.100.7/32 via H1: best so far\n  all 32 bits used: stop\n  result: 198.51.100.7/32 via H1 (33 nodes visited)\ntable: 4 routes, 34 nodes\n  0.0.0.0/0 via ISP\n  198.51.100.0/24 via LAN\n  198.51.100.6/32 via H2\n  198.51.100.7/32 via H1\nfreed 34 nodes\n",
+      "status": 0
+    },
+    {
+      "stdout": "10.0.0.1 -> no route\nwhy 192.0.2.1 = 11000000.00000000.00000010.00000001\n  /0 root holds no route\n  bit 0 = 1 -> right: no node, stop\n  result: no route (1 node visited)\ntable: 0 routes, 1 node\n192.168.0.0/16 via LAN added (16 new nodes)\n192.168.255.255 -> 192.168.0.0/16 via LAN\n192.169.0.0 -> no route\n172.16.0.1 -> no route\nwhy 172.16.0.1 = 10101100.00010000.00000000.00000001\n  /0 root holds no route\n  bit 0 = 1 -> right\n  bit 1 = 0 -> left: no node, stop\n  result: no route (2 nodes visited)\nfreed 17 nodes\n",
+      "status": 0
+    },
+    {
+      "stdout": "10.0.0.0/8 via A added (8 new nodes)\n10.1.0.0/16 via B added (8 new nodes)\n10.1.2.0/24 via C added (8 new nodes)\ntable: 3 routes, 25 nodes\n  10.0.0.0/8 via A\n  10.1.0.0/16 via B\n  10.1.2.0/24 via C\n10.1.2.0/24 deleted (8 nodes pruned)\n10.1.2.3 -> 10.1.0.0/16 via B\ntable: 2 routes, 17 nodes\n  10.0.0.0/8 via A\n  10.1.0.0/16 via B\n10.1.2.0/24: no such route\n10.1.0.0/17: no such route\n10.0.0.0/8 deleted (0 nodes pruned)\n10.1.2.3 -> 10.1.0.0/16 via B\n10.2.0.0 -> no route\ntable: 1 route, 17 nodes\n  10.1.0.0/16 via B\n10.1.0.0/16 deleted (16 nodes pruned)\ntable: 0 routes, 1 node\nfreed 1 node\n",
+      "status": 0
+    },
+    {
+      "stdout": "0.0.0.0/0 via D added (0 new nodes)\n192.0.2.1/32 via H added (32 new nodes)\n192.0.2.0/31 via P added (0 new nodes)\n203.0.113.0/24 via T added (20 new nodes)\n0.0.0.0/0 deleted (0 nodes pruned)\n198.51.100.1 -> no route\n0.0.0.0/0: no such route\n192.0.2.0/31 deleted (0 nodes pruned)\n192.0.2.0 -> no route\n192.0.2.1 -> 192.0.2.1/32 via H\n192.0.2.1/32 deleted (28 nodes pruned)\n203.0.113.0/24 deleted (24 nodes pruned)\ntable: 0 routes, 1 node\n10.0.0.0/8 via A added (8 new nodes)\ntable: 1 route, 9 nodes\n  10.0.0.0/8 via A\nfreed 9 nodes\n",
+      "status": 0
+    },
+    {
+      "stdout": "172.23.4.32/27 via h0 added (27 new nodes)\n10.13.168.0/21 via h1 added (21 new nodes)\n172.24.0.0/13 via h2 added (1 new node)\n10.175.64.0/19 via h3 added (11 new nodes)\n172.31.229.0/24 via h4 added (11 new nodes)\n10.150.0.0/16 via h5 added (6 new nodes)\n172.18.0.0/15 via h6 added (2 new nodes)\n10.120.0.0/13 via h7 added (4 new nodes)\n172.27.108.0/24 via h8 added (11 new nodes)\n10.208.16.38/31 via h9 added (22 new nodes)\n172.26.25.0/26 via h10 added (11 new nodes)\n10.125.96.212/30 via h11 added (17 new nodes)\n172.25.4.192/27 via h12 added (13 new nodes)\n10.94.128.0/18 via h13 added (8 new nodes)\n172.16.0.0/13 via h14 added (0 new nodes)\n10.5.0.0/17 via h15 added (5 new nodes)\n172.31.112.0/21 via h16 added (5 new nodes)\n10.193.224.0/19 via h17 added (8 new nodes)\n172.16.0.0/13: replaced via h14 with via h18\n10.88.0.0/14 via h19 added (1 new node)\n172.28.88.0/21 via h20 added (7 new nodes)\n10.177.238.136/31 via h21 added (20 new nodes)\n172.16.16.0/22 via h22 added (8 new nodes)\n10.70.64.0/19 via h23 added (8 new nodes)\n172.19.128.0/17 via h24 added (2 new nodes)\n10.96.0.0/11 via h25 added (0 new nodes)\n172.18.17.0/25 via h26 added (10 new nodes)\n10.142.6.0/25 via h27 added (14 new nodes)\n172.28.0.0/14 via h28 added (0 new nodes)\n10.230.223.174/32 via h29 added (22 new nodes)\n172.26.249.0/28 via h30 added (12 new nodes)\n10.114.252.0/23 via h31 added (11 new nodes)\n172.16.0.0/12 via h32 added (0 new nodes)\n10.12.200.0/21 via h33 added (6 new nodes)\n172.23.124.0/25 via h34 added (8 new nodes)\n10.15.179.160/27 via h35 added (13 new nodes)\n172.21.94.0/25 via h36 added (11 new nodes)\n10.128.0.0/9 via h37 added (0 new nodes)\n172.26.232.0/21 via h38 added (2 new nodes)\n10.160.0.0/12 via h39 added (0 new nodes)\n172.28.0.0/15 via h40 added (0 new nodes)\n10.16.0.0/12 via h41 added (1 new node)\n172.22.0.0/16 via h42 added (1 new node)\n10.0.0.0/12 via h43 added (0 new nodes)\n172.31.76.0/28 via h44 added (10 new nodes)\n10.5.4.111/32 via h45 added (15 new nodes)\n172.17.210.224/27 via h46 added (12 new nodes)\n10.116.93.0/24 via h47 added (11 new nodes)\n172.30.96.0/21 via h48 added (6 new nodes)\n10.148.232.0/22 via h49 added (8 new nodes)\n172.16.121.0/25 via h50 added (8 new nodes)\n10.37.134.144/28 via h51 added (18 new nodes)\n172.27.224.0/19 via h52 added (3 new nodes)\n10.159.38.0/26 via h53 added (14 new nodes)\n172.16.0.0/12: replaced via h32 with via h54\n10.26.212.0/22 via h55 added (10 new nodes)\n172.24.0.0/13: replaced via h2 with via h56\n10.155.119.52/30 via h57 added (17 new nodes)\n172.22.0.0/15 via h58 added (0 new nodes)\n10.55.0.0/18 via h59 added (7 new nodes)\n172.23.186.90/32 via h60 added (16 new nodes)\n10.92.216.0/22 via h61 added (8 new nodes)\n172.29.8.0/25 via h62 added (10 new nodes)\n10.48.158.8/30 via h63 added (17 new nodes)\n172.20.206.0/25 via h64 added (10 new nodes)\n10.188.0.0/14 via h65 added (2 new nodes)\n172.30.0.0/15 via h66 added (0 new nodes)\n10.112.0.0/14 via h67 added (0 new nodes)\n172.28.224.0/19 via h68 added (3 new nodes)\n10.55.192.0/18 via h69 added (2 new nodes)\n172.21.224.0/19 via h70 added (3 new nodes)\n10.245.252.85/32 via h71 added (21 new nodes)\n172.25.132.0/22 via h72 added (6 new nodes)\n10.119.92.24/30 via h73 added (16 new nodes)\n172.31.128.0/17 via h74 added (0 new nodes)\n10.252.56.128/30 via h75 added (18 new nodes)\n172.19.128.0/18 via h76 added (1 new node)\n10.206.27.192/26 via h77 added (14 new nodes)\n172.16.0.0/12: replaced via h54 with via h78\n10.0.0.0/8 via h79 added (0 new nodes)\n172.19.208.0/21 via h80 added (4 new nodes)\n10.163.192.0/18 via h81 added (6 new nodes)\n172.30.192.0/18 via h82 added (2 new nodes)\n10.75.145.0/24 via h83 added (12 new nodes)\n172.17.126.160/28 via h84 added (12 new nodes)\n10.192.0.0/10 via h85 added (0 new nodes)\n172.27.18.0/25 via h86 added (8 new nodes)\n10.0.0.0/8: replaced via h79 with via h87\n172.16.0.0/12: replaced via h78 with via h88\n10.231.212.0/22 via h89 added (7 new nodes)\n172.23.24.0/23 via h90 added (4 new nodes)\n10.163.25.192/29 via h91 added (13 new nodes)\n172.26.4.64/29 via h92 added (10 new nodes)\n10.116.0.0/15 via h93 added (0 new nodes)\n172.22.101.28/30 via h94 added (14 new nodes)\n10.98.160.0/22 via h95 added (11 new nodes)\n172.25.112.0/22 via h96 added (5 new nodes)\n10.36.42.80/28 via h97 added (13 new nodes)\n172.19.104.0/22 via h98 added (6 new nodes)\n10.124.56.128/25 via h99 added (10 new nodes)\n172.30.117.7/32 via h100 added (13 new nodes)\n10.226.173.212/32 via h101 added (19 new nodes)\n172.23.56.0/23 via h102 added (5 new nodes)\n10.116.0.0/18 via h103 added (1 new node)\n172.19.59.194/32 via h104 added (15 new nodes)\n10.224.0.0/11 via h105 added (0 new nodes)\n172.16.0.0/15 via h106 added (0 new nodes)\n10.248.21.128/25 via h107 added (12 new nodes)\n172.29.207.228/32 via h108 added (16 new nodes)\n10.167.128.0/18 via h109 added (5 new nodes)\n172.16.0.0/12: replaced via h88 with via h110\n10.18.208.0/21 via h111 added (9 new nodes)\n172.31.144.0/21 via h112 added (4 new nodes)\n10.212.0.0/16 via h113 added (3 new nodes)\n172.28.0.0/14: replaced via h28 with via h114\n10.72.0.0/13 via h115 added (0 new nodes)\n172.20.211.220/31 via h116 added (12 new nodes)\n10.35.252.64/27 via h117 added (14 new nodes)\n172.18.192.0/18 via h118 added (2 new nodes)\n10.205.140.240/28 via h119 added (14 new nodes)\n172.20.35.64/26 via h120 added (10 new nodes)\n10.37.0.0/16 via h121 added (0 new nodes)\n172.28.208.0/20 via h122 added (2 new nodes)\n10.67.101.0/27 via h123 added (14 new nodes)\n172.29.254.0/23 via h124 added (5 new nodes)\n10.251.136.0/21 via h125 added (7 new nodes)\n172.26.207.196/30 via h126 added (12 new nodes)\n10.242.200.0/21 via h127 added (8 new nodes)\n172.28.63.0/26 via h128 added (9 new nodes)\n10.0.0.0/13 via h129 added (0 new nodes)\n172.30.10.96/29 via h130 added (12 new nodes)\n10.128.0.0/9: replaced via h37 with via h131\n172.17.147.34/31 via h132 added (14 new nodes)\n10.134.56.128/26 via h133 added (14 new nodes)\n172.18.125.20/31 via h134 added (14 new nodes)\n10.0.215.16/28 via h135 added (15 new nodes)\n172.25.0.0/19 via h136 added (0 new nodes)\n10.22.0.0/15 via h137 added (2 new nodes)\n172.22.51.160/27 via h138 added (10 new nodes)\n10.72.0.0/15 via h139 added (1 new node)\n172.21.140.104/29 via h140 added (12 new nodes)\n10.48.0.0/12 via h141 added (0 new nodes)\n172.16.208.0/20 via h142 added (4 new nodes)\n10.21.184.118/31 via h143 added (17 new nodes)\n172.17.97.128/25 via h144 added (6 new nodes)\n10.204.209.0/24 via h145 added (9 new nodes)\n172.27.0.0/18 via h146 added (0 new nodes)\n10.115.0.0/17 via h147 added (2 new nodes)\n172.29.170.0/23 via h148 added (6 new nodes)\n10.55.27.0/27 via h149 added (9 new nodes)\n172.16.0.0/12: replaced via h110 with via h150\n10.95.54.0/25 via h151 added (10 new nodes)\n172.17.230.38/31 via h152 added (13 new nodes)\n10.0.0.0/8: replaced via h87 with via h153\n172.20.119.128/25 via h154 added (8 new nodes)\n10.72.0.0/14 via h155 added (0 new nodes)\n172.27.64.0/18 via h156 added (0 new nodes)\n10.127.187.245/32 via h157 added (18 new nodes)\n172.30.0.0/17 via h158 added (0 new nodes)\n10.128.0.0/10 via h159 added (0 new nodes)\n172.28.246.0/25 via h160 added (6 new nodes)\n10.238.8.0/23 via h161 added (11 new nodes)\n172.27.112.0/23 via h162 added (4 new nodes)\n10.196.0.0/17 via h163 added (4 new nodes)\n172.30.18.252/30 via h164 added (11 new nodes)\n10.160.91.64/26 via h165 added (12 new nodes)\n172.27.126.224/27 via h166 added (7 new nodes)\n10.53.128.0/17 via h167 added (3 new nodes)\n172.26.176.0/22 via h168 added (5 new nodes)\n10.132.0.0/17 via h169 added (3 new nodes)\n172.27.32.204/30 via h170 added (12 new nodes)\n10.0.0.0/15 via h171 added (0 new nodes)\n172.16.0.0/12: replaced via h150 with via h172\n10.3.144.32/27 via h173 added (13 new nodes)\n172.28.221.136/29 via h174 added (9 new nodes)\n10.93.94.96/30 via h175 added (15 new nodes)\n172.24.245.128/27 via h176 added (12 new nodes)\n10.224.0.0/11: replaced via h105 with via h177\n172.16.88.0/22 via h178 added (4 new nodes)\n10.128.0.0/10: replaced via h159 with via h179\n172.19.192.0/18 via h180 added (0 new nodes)\n10.103.177.144/30 via h181 added (17 new nodes)\n172.24.0.0/13: replaced via h56 with via h182\n10.0.0.0/8: replaced via h153 with via h183\n172.27.98.152/30 via h184 added (10 new nodes)\n10.128.0.0/10: replaced via h179 with via h185\n172.25.128.0/18 via h186 added (0 new nodes)\n10.128.0.0/10: replaced via h185 with via h187\n172.26.0.0/19 via h188 added (0 new nodes)\n10.78.214.0/23 via h189 added (10 new nodes)\n172.19.206.85/32 via h190 added (13 new nodes)\n10.148.134.0/23 via h191 added (6 new nodes)\n172.27.87.62/32 via h192 added (14 new nodes)\n10.28.71.192/27 via h193 added (14 new nodes)\n172.23.64.0/19 via h194 added (1 new node)\n10.6.128.0/17 via h195 added (3 new nodes)\n172.27.180.128/26 via h196 added (9 new nodes)\n10.110.0.0/15 via h197 added (3 new nodes)\n172.21.248.0/21 via h198 added (2 new nodes)\n10.96.0.0/12 via h199 added (0 new nodes)\n172.23.242.96/27 via h200 added (10 new nodes)\n10.64.0.0/10 via h201 added (0 new nodes)\n172.27.131.152/29 via h202 added (11 new nodes)\n10.0.0.0/8: replaced via h183 with via h203\n172.24.0.0/13: replaced via h182 with via h204\n10.0.0.0/9 via h205 added (0 new nodes)\n172.21.64.0/19 via h206 added (0 new nodes)\n10.48.0.0/12: replaced via h141 with via h207\n172.22.0.0/19 via h208 added (1 new node)\n10.106.0.0/16 via h209 added (3 new nodes)\n172.25.224.0/19 via h210 added (2 new nodes)\n10.225.17.90/31 via h211 added (17 new nodes)\n172.30.192.0/18: replaced via h82 with via h212\n10.208.0.0/12 via h213 added (0 new nodes)\n172.16.0.0/12: replaced via h172 with via h214\n10.83.227.128/26 via h215 added (14 new nodes)\n172.16.88.192/27 via h216 added (5 new nodes)\n10.30.0.0/15 via h217 added (1 new node)\n172.24.45.32/27 via h218 added (11 new nodes)\n10.16.76.0/23 via h219 added (9 new nodes)\n172.17.128.0/19 via h220 added (0 new nodes)\n10.118.152.144/28 via h221 added (13 new nodes)\n172.28.0.0/14: replaced via h114 with via h222\n10.57.154.64/26 via h223 added (14 new nodes)\n172.23.33.0/24 via h224 added (5 new nodes)\n10.152.96.0/19 via h225 added (5 new nodes)\n172.24.0.0/13: replaced via h204 with via h226\n10.224.0.0/11: replaced via h177 with via h227\n172.18.55.128/25 via h228 added (7 new nodes)\n10.239.0.0/16 via h229 added (1 new node)\n172.21.187.192/26 via h230 added (8 new nodes)\n10.0.0.0/8: replaced via h203 with via h231\n172.16.128.0/20 via h232 added (3 new nodes)\n10.160.173.152/29 via h233 added (13 new nodes)\n172.16.0.0/14 via h234 added (0 new nodes)\n10.160.0.0/12: replaced via h39 with via h235\n172.27.172.144/28 via h236 added (9 new nodes)\n10.0.0.0/8: replaced via h231 with via h237\n172.28.0.0/15: replaced via h40 with via h238\n10.161.240.0/20 via h239 added (5 new nodes)\n172.24.122.0/23 via h240 added (6 new nodes)\n10.27.245.184/32 via h241 added (17 new nodes)\n172.16.0.0/12: replaced via h214 with via h242\n10.110.0.0/16 via h243 added (1 new node)\n172.22.186.64/28 via h244 added (12 new nodes)\n10.88.69.192/26 via h245 added (12 new nodes)\n172.30.61.160/27 via h246 added (9 new nodes)\n10.234.103.240/30 via h247 added (17 new nodes)\n172.16.0.0/15: replaced via h106 with via h248\n10.122.117.192/27 via h249 added (14 new nodes)\n172.27.200.0/21 via h250 added (3 new nodes)\n10.242.0.0/15 via h251 added (0 new nodes)\n172.25.0.0/16 via h252 added (0 new nodes)\n10.196.194.139/32 via h253 added (16 new nodes)\n172.16.0.0/12: replaced via h242 with via h254\n10.99.209.128/25 via h255 added (10 new nodes)\n172.16.22.0/25 via h256 added (4 new nodes)\n10.0.0.0/8: replaced via h237 with via h257\n172.25.195.96/31 via h258 added (13 new nodes)\n10.242.42.0/23 via h259 added (7 new nodes)\n172.24.0.0/14 via h260 added (0 new nodes)\n10.223.209.184/29 via h261 added (17 new nodes)\n172.30.96.0/19 via h262 added (0 new nodes)\n10.8.120.0/22 via h263 added (9 new nodes)\n172.20.64.0/18 via h264 added (0 new nodes)\n10.252.128.0/18 via h265 added (2 new nodes)\n172.29.160.0/20 via h266 added (0 new nodes)\n10.133.217.128/27 via h267 added (12 new nodes)\n172.16.0.0/13: replaced via h18 with via h268\n10.224.0.0/12 via h269 added (0 new nodes)\n172.26.133.224/29 via h270 added (11 new nodes)\n10.114.102.172/31 via h271 added (15 new nodes)\n172.31.236.0/22 via h272 added (2 new nodes)\n10.171.128.0/17 via h273 added (4 new nodes)\n172.25.76.128/25 via h274 added (7 new nodes)\n10.128.0.0/10: replaced via h187 with via h275\n172.19.0.0/18 via h276 added (0 new nodes)\n10.144.0.0/13 via h277 added (0 new nodes)\n172.22.128.0/17 via h278 added (0 new nodes)\n10.75.96.8/29 via h279 added (13 new nodes)\n172.27.178.118/32 via h280 added (11 new nodes)\n10.52.0.0/17 via h281 added (2 new nodes)\n172.16.56.0/22 via h282 added (4 new nodes)\n10.132.96.0/20 via h283 added (3 new nodes)\n172.26.148.140/32 via h284 added (13 new nodes)\n10.192.0.0/11 via h285 added (0 new nodes)\n172.25.192.0/18 via h286 added (0 new nodes)\n10.176.0.0/12 via h287 added (0 new nodes)\n172.21.244.0/23 via h288 added (3 new nodes)\n10.81.66.0/23 via h289 added (9 new nodes)\n172.23.192.0/18 via h290 added (0 new nodes)\n10.30.96.0/22 via h291 added (7 new nodes)\n172.24.227.224/27 via h292 added (8 new nodes)\n10.189.211.92/30 via h293 added (16 new nodes)\n172.19.239.192/27 via h294 added (9 new nodes)\n10.224.0.0/16 via h295 added (1 new node)\n172.18.192.0/18: replaced via h118 with via h296\n10.233.128.0/18 via h297 added (4 new nodes)\n172.22.238.0/24 via h298 added (7 new nodes)\n10.128.0.0/9: replaced via h131 with via h299\n10.1.2.3 -> 10.0.0.0/15 via h171\n172.16.200.1 -> 172.16.0.0/15 via h248\ncheck: 2048 addresses, trie and linear search agree on all\ncheck 10.200.0.1: trie 10.192.0.0/11 via h285, linear 10.192.0.0/11 via h285: agree\n172.23.4.32/27 deleted (8 nodes pruned)\n10.175.64.0/19 deleted (6 nodes pruned)\n172.18.0.0/15 deleted (0 nodes pruned)\n10.208.16.38/31 deleted (18 nodes pruned)\n172.25.4.192/27 deleted (8 nodes pruned)\n10.5.0.0/17 deleted (0 nodes pruned)\n172.16.0.0/13 deleted (0 nodes pruned)\n10.177.238.136/31 deleted (19 nodes pruned)\n172.19.128.0/17 deleted (0 nodes pruned)\n10.142.6.0/25 deleted (13 nodes pruned)\n172.26.249.0/28 deleted (9 nodes pruned)\n10.12.200.0/21 deleted (6 nodes pruned)\n172.21.94.0/25 deleted (6 nodes pruned)\n10.160.0.0/12 deleted (0 nodes pruned)\n172.22.0.0/16 deleted (0 nodes pruned)\n10.5.4.111/32 deleted (18 nodes pruned)\n172.30.96.0/21 deleted (2 nodes pruned)\n10.37.134.144/28 deleted (12 nodes pruned)\n172.16.0.0/12 deleted (0 nodes pruned)\n10.155.119.52/30 deleted (16 nodes pruned)\n172.23.186.90/32 deleted (15 nodes pruned)\n10.48.158.8/30 deleted (17 nodes pruned)\n172.30.0.0/15 deleted (0 nodes pruned)\n10.55.192.0/18 deleted (2 nodes pruned)\n172.25.132.0/22 deleted (4 nodes pruned)\n10.252.56.128/30 deleted (14 nodes pruned)\n172.16.0.0/12: no such route\n10.163.192.0/18 deleted (2 nodes pruned)\n172.17.126.160/28 deleted (9 nodes pruned)\n10.0.0.0/8 deleted (0 nodes pruned)\n172.23.24.0/23 deleted (5 nodes pruned)\n10.116.0.0/15 deleted (0 nodes pruned)\n172.25.112.0/22 deleted (4 nodes pruned)\n10.124.56.128/25 deleted (10 nodes pruned)\n172.23.56.0/23 deleted (4 nodes pruned)\n10.224.0.0/11 deleted (0 nodes pruned)\n172.29.207.228/32 deleted (14 nodes pruned)\n10.18.208.0/21 deleted (7 nodes pruned)\n172.28.0.0/14 deleted (0 nodes pruned)\n10.35.252.64/27 deleted (14 nodes pruned)\n172.20.35.64/26 deleted (9 nodes pruned)\n10.67.101.0/27 deleted (14 nodes pruned)\n172.26.207.196/30 deleted (12 nodes pruned)\n10.0.0.0/13 deleted (0 nodes pruned)\n172.17.147.34/31 deleted (12 nodes pruned)\n10.0.215.16/28 deleted (13 nodes pruned)\n172.22.51.160/27 deleted (9 nodes pruned)\n10.48.0.0/12 deleted (0 nodes pruned)\n172.17.97.128/25 deleted (9 nodes pruned)\n10.115.0.0/17 deleted (2 nodes pruned)\n172.16.0.0/12: no such route\n10.0.0.0/8: no such route\n172.27.64.0/18 deleted (0 nodes pruned)\n10.128.0.0/10 deleted (0 nodes pruned)\n172.27.112.0/23 deleted (3 nodes pruned)\n10.160.91.64/26 deleted (10 nodes pruned)\n172.26.176.0/22 deleted (4 nodes pruned)\n10.0.0.0/15 deleted (1 node pruned)\n172.28.221.136/29 deleted (9 nodes pruned)\n10.224.0.0/11: no such route\n172.19.192.0/18 deleted (0 nodes pruned)\n10.0.0.0/8: no such route\n172.25.128.0/18 deleted (1 node pruned)\n10.78.214.0/23 deleted (10 nodes pruned)\n172.27.87.62/32 deleted (14 nodes pruned)\n10.6.128.0/17 deleted (4 nodes pruned)\n172.21.248.0/21 deleted (1 node pruned)\n10.64.0.0/10 deleted (0 nodes pruned)\n172.24.0.0/13 deleted (0 nodes pruned)\n10.48.0.0/12: no such route\n172.25.224.0/19 deleted (1 node pruned)\n10.208.0.0/12 deleted (0 nodes pruned)\n172.16.88.192/27 deleted (5 nodes pruned)\n10.16.76.0/23 deleted (10 nodes pruned)\n172.28.0.0/14: no such route\n10.152.96.0/19 deleted (6 nodes pruned)\n172.18.55.128/25 deleted (7 nodes pruned)\n10.0.0.0/8: no such route\n172.16.0.0/14 deleted (0 nodes pruned)\n10.0.0.0/8: no such route\n172.24.122.0/23 deleted (6 nodes pruned)\n10.110.0.0/16 deleted (1 node pruned)\n172.30.61.160/27 deleted (9 nodes pruned)\n10.122.117.192/27 deleted (14 nodes pruned)\n172.25.0.0/16 deleted (0 nodes pruned)\n10.99.209.128/25 deleted (10 nodes pruned)\n172.25.195.96/31 deleted (13 nodes pruned)\n10.223.209.184/29 deleted (17 nodes pruned)\n172.20.64.0/18 deleted (0 nodes pruned)\n10.133.217.128/27 deleted (12 nodes pruned)\n172.26.133.224/29 deleted (10 nodes pruned)\n10.171.128.0/17 deleted (5 nodes pruned)\n172.19.0.0/18 deleted (0 nodes pruned)\n10.75.96.8/29 deleted (13 nodes pruned)\n172.16.56.0/22 deleted (4 nodes pruned)\n10.192.0.0/11 deleted (0 nodes pruned)\n172.21.244.0/23 deleted (4 nodes pruned)\n10.30.96.0/22 deleted (7 nodes pruned)\n172.19.239.192/27 deleted (9 nodes pruned)\n10.233.128.0/18 deleted (4 nodes pruned)\ncheck: 1684 addresses, trie and linear search agree on all\ntable: 171 routes, 1335 nodes\n  10.0.0.0/9 via h205\n  10.0.0.0/12 via h43\n  10.3.144.32/27 via h173\n  10.8.120.0/22 via h263\n  10.13.168.0/21 via h1\n  10.15.179.160/27 via h35\n  10.16.0.0/12 via h41\n  10.21.184.118/31 via h143\n  10.22.0.0/15 via h137\n  10.26.212.0/22 via h55\n  10.27.245.184/32 via h241\n  10.28.71.192/27 via h193\n  10.30.0.0/15 via h217\n  10.36.42.80/28 via h97\n  10.37.0.0/16 via h121\n  10.52.0.0/17 via h281\n  10.53.128.0/17 via h167\n  10.55.0.0/18 via h59\n  10.55.27.0/27 via h149\n  10.57.154.64/26 via h223\n  10.70.64.0/19 via h23\n  10.72.0.0/13 via h115\n  10.72.0.0/14 via h155\n  10.72.0.0/15 via h139\n  10.75.145.0/24 via h83\n  10.81.66.0/23 via h289\n  10.83.227.128/26 via h215\n  10.88.0.0/14 via h19\n  10.88.69.192/26 via h245\n  10.92.216.0/22 via h61\n  10.93.94.96/30 via h175\n  10.94.128.0/18 via h13\n  10.95.54.0/25 via h151\n  10.96.0.0/11 via h25\n  10.96.0.0/12 via h199\n  10.98.160.0/22 via h95\n  10.103.177.144/30 via h181\n  10.106.0.0/16 via h209\n  10.110.0.0/15 via h197\n  10.112.0.0/14 via h67\n  10.114.102.172/31 via h271\n  10.114.252.0/23 via h31\n  10.116.0.0/18 via h103\n  10.116.93.0/24 via h47\n  10.118.152.144/28 via h221\n  10.119.92.24/30 via h73\n  10.120.0.0/13 via h7\n  10.125.96.212/30 via h11\n  10.127.187.245/32 via h157\n  10.128.0.0/9 via h299\n  10.132.0.0/17 via h169\n  10.132.96.0/20 via h283\n  10.134.56.128/26 via h133\n  10.144.0.0/13 via h277\n  10.148.134.0/23 via h191\n  10.148.232.0/22 via h49\n  10.150.0.0/16 via h5\n  10.159.38.0/26 via h53\n  10.160.173.152/29 via h233\n  10.161.240.0/20 via h239\n  10.163.25.192/29 via h91\n  10.167.128.0/18 via h109\n  10.176.0.0/12 via h287\n  10.188.0.0/14 via h65\n  10.189.211.92/30 via h293\n  10.192.0.0/10 via h85\n  10.193.224.0/19 via h17\n  10.196.0.0/17 via h163\n  10.196.194.139/32 via h253\n  10.204.209.0/24 via h145\n  10.205.140.240/28 via h119\n  10.206.27.192/26 via h77\n  10.212.0.0/16 via h113\n  10.224.0.0/12 via h269\n  10.224.0.0/16 via h295\n  10.225.17.90/31 via h211\n  10.226.173.212/32 via h101\n  10.230.223.174/32 via h29\n  10.231.212.0/22 via h89\n  10.234.103.240/30 via h247\n  10.238.8.0/23 via h161\n  10.239.0.0/16 via h229\n  10.242.0.0/15 via h251\n  10.242.42.0/23 via h259\n  10.242.200.0/21 via h127\n  10.245.252.85/32 via h71\n  10.248.21.128/25 via h107\n  10.251.136.0/21 via h125\n  10.252.128.0/18 via h265\n  172.16.0.0/15 via h248\n  172.16.16.0/22 via h22\n  172.16.22.0/25 via h256\n  172.16.88.0/22 via h178\n  172.16.121.0/25 via h50\n  172.16.128.0/20 via h232\n  172.16.208.0/20 via h142\n  172.17.128.0/19 via h220\n  172.17.210.224/27 via h46\n  172.17.230.38/31 via h152\n  172.18.17.0/25 via h26\n  172.18.125.20/31 via h134\n  172.18.192.0/18 via h296\n  172.19.59.194/32 via h104\n  172.19.104.0/22 via h98\n  172.19.128.0/18 via h76\n  172.19.206.85/32 via h190\n  172.19.208.0/21 via h80\n  172.20.119.128/25 via h154\n  172.20.206.0/25 via h64\n  172.20.211.220/31 via h116\n  172.21.64.0/19 via h206\n  172.21.140.104/29 via h140\n  172.21.187.192/26 via h230\n  172.21.224.0/19 via h70\n  172.22.0.0/15 via h58\n  172.22.0.0/19 via h208\n  172.22.101.28/30 via h94\n  172.22.128.0/17 via h278\n  172.22.186.64/28 via h244\n  172.22.238.0/24 via h298\n  172.23.33.0/24 via h224\n  172.23.64.0/19 via h194\n  172.23.124.0/25 via h34\n  172.23.192.0/18 via h290\n  172.23.242.96/27 via h200\n  172.24.0.0/14 via h260\n  172.24.45.32/27 via h218\n  172.24.227.224/27 via h292\n  172.24.245.128/27 via h176\n  172.25.0.0/19 via h136\n  172.25.76.128/25 via h274\n  172.25.192.0/18 via h286\n  172.26.0.0/19 via h188\n  172.26.4.64/29 via h92\n  172.26.25.0/26 via h10\n  172.26.148.140/32 via h284\n  172.26.232.0/21 via h38\n  172.27.0.0/18 via h146\n  172.27.18.0/25 via h86\n  172.27.32.204/30 via h170\n  172.27.98.152/30 via h184\n  172.27.108.0/24 via h8\n  172.27.126.224/27 via h166\n  172.27.131.152/29 via h202\n  172.27.172.144/28 via h236\n  172.27.178.118/32 via h280\n  172.27.180.128/26 via h196\n  172.27.200.0/21 via h250\n  172.27.224.0/19 via h52\n  172.28.0.0/15 via h238\n  172.28.63.0/26 via h128\n  172.28.88.0/21 via h20\n  172.28.208.0/20 via h122\n  172.28.224.0/19 via h68\n  172.28.246.0/25 via h160\n  172.29.8.0/25 via h62\n  172.29.160.0/20 via h266\n  172.29.170.0/23 via h148\n  172.29.254.0/23 via h124\n  172.30.0.0/17 via h158\n  172.30.10.96/29 via h130\n  172.30.18.252/30 via h164\n  172.30.96.0/19 via h262\n  172.30.117.7/32 via h100\n  172.30.192.0/18 via h212\n  172.31.76.0/28 via h44\n  172.31.112.0/21 via h16\n  172.31.128.0/17 via h74\n  172.31.144.0/21 via h112\n  172.31.229.0/24 via h4\n  172.31.236.0/22 via h272\nfreed 1335 nodes\n",
+      "status": 0
+    },
+    {
+      "stdout": "seed 7: 133 routes, 22 replaced, insert return values right\nnodes 788, expected 788\n3000 lookups: 0 disagreements\ndeleted 34, 26 missing, delete return values right\nnodes 632, expected 632\n3000 lookups: 0 disagreements\nall deleted: 1 node left (the root)\n",
+      "status": 0
+    },
+    {
+      "stdout": "seed 2024: 131 routes, 24 replaced, insert return values right\nnodes 765, expected 765\n3000 lookups: 0 disagreements\ndeleted 35, 25 missing, delete return values right\nnodes 678, expected 678\n3000 lookups: 0 disagreements\nall deleted: 1 node left (the root)\n",
+      "status": 0
+    },
+    {
+      "stdout": "freed 1 node\n",
+      "status": 0
+    },
+    {
+      "stdout": "10.0.0.0/8 via A added (8 new nodes)\n10.1.1.1 -> 10.0.0.0/8 via A\nline 6: line too long\n10.9.9.9 -> 10.0.0.0/8 via A\nfreed 9 nodes\n",
       "status": 0
     }
   ]

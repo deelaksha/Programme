@@ -1,0 +1,1 @@
+{"transcript":"$ gcc -std=c17 -Wall -Wextra -g -fsanitize=undefined prog.c -o prog -lm\n$ ./prog\nprog.c:8:14: runtime error: signed integer overflow: 2000000000 - -2000000000 cannot be represented in type 'int'\n2000000000 -2000000000 5\n","env":"gcc 13.3.0"}

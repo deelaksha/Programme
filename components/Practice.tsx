@@ -60,8 +60,14 @@ export function ExerciseBlock({ id, kind, title, task, starter, solution, tests,
   const expected = EXERCISE_EXPECTED[id];
   const checking = status.phase === 'running';
 
-  useEffect(() => { const s = localStorage.getItem(storeKey); if (s !== null) setCode(s); }, [storeKey]);
-  useEffect(() => { if (code === starter) localStorage.removeItem(storeKey); else localStorage.setItem(storeKey, code); }, [code, starter, storeKey]);
+  // Until a saved draft is restored the editor shows the starter: not a reason to delete the draft (see CodeEditor).
+  const restoring = useRef(false);
+  const tabLeaves = useRef(false);
+  useEffect(() => { const s = localStorage.getItem(storeKey); restoring.current = s !== null && s !== starter; if (s !== null) setCode(s); }, [storeKey, starter]);
+  useEffect(() => {
+    if (restoring.current) { if (code === starter) return; restoring.current = false; }
+    if (code === starter) localStorage.removeItem(storeKey); else localStorage.setItem(storeKey, code);
+  }, [code, starter, storeKey]);
   useEffect(() => () => abort.current?.abort(), []);
   useEffect(() => { setBackup(localStorage.getItem(backupKey)); }, [backupKey]);
 
@@ -120,6 +126,10 @@ export function ExerciseBlock({ id, kind, title, task, starter, solution, tests,
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); check(); return; }
+    // Tab indents; Escape first lets the next Tab move focus on (no keyboard trap).
+    if (e.key === 'Escape') { tabLeaves.current = true; return; }
+    if (e.key === 'Tab' && tabLeaves.current) { tabLeaves.current = false; return; }
+    tabLeaves.current = false;
     if (e.key === 'Tab' && !e.shiftKey) {
       e.preventDefault();
       const ta = e.currentTarget, a = ta.selectionStart, b = ta.selectionEnd;
@@ -166,7 +176,7 @@ export function ExerciseBlock({ id, kind, title, task, starter, solution, tests,
           <div className="gutter" aria-hidden>{Array.from({ length: lines }, (_, i) => <div key={i}>{i + 1}</div>)}</div>
           <div className="code-scroll"><div className="code-layer">
             <pre aria-hidden><Highlighted code={code} />{'\n'}</pre>
-            <textarea value={code} onChange={e => setCode(e.target.value)} onKeyDown={onKeyDown} spellCheck={false} autoCapitalize="off" autoComplete="off" autoCorrect="off" wrap="off" aria-label={`Code for the exercise: ${title}`} />
+            <textarea value={code} onChange={e => setCode(e.target.value)} onKeyDown={onKeyDown} spellCheck={false} autoCapitalize="off" autoComplete="off" autoCorrect="off" wrap="off" aria-label={`Code for the exercise: ${title}. Tab indents; press Escape, then Tab, to leave the editor.`} />
           </div></div>
         </div>
         <div className="output-region" aria-live="polite" aria-busy={checking}>

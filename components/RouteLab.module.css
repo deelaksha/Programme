@@ -1,0 +1,30 @@
+.inputs { display: grid; gap: 8px; margin: 8px 0; }
+.inputs label { display: grid; gap: 2px; font-size: 13px; }
+.inputs input { font-family: var(--mono); padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); width: 100%; box-sizing: border-box; min-height: 28px; }
+.inputs input[aria-invalid='true'] { border-color: #c92a2a; }
+.cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; margin-top: 8px; }
+@media (max-width: 760px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+.code pre { max-height: 360px; overflow: auto; position: relative; }
+.side { min-width: 0; }
+.bits { display: grid; gap: 2px; font-family: var(--mono); margin: 4px 0 6px; }
+.addr { font-weight: 700; color: var(--ink); }
+.bitRow { display: flex; flex-wrap: wrap; gap: 2px 0.6em; }
+.byte { display: inline-flex; }
+.bit { display: inline-block; min-width: 0.95em; text-align: center; color: var(--ink-2); border-bottom: 2px solid transparent; }
+.host { color: var(--muted); }
+.bitOn { color: var(--ink); font-weight: 700; border-bottom-color: var(--accent); background: color-mix(in oklab, var(--accent) 16%, var(--surface)); }
+.state { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; font-size: 14px; margin: 6px 0; }
+.state dt { color: var(--muted); }
+.state dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.trieBox { overflow: auto; max-height: 420px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); margin: 4px 0; }
+.trieBox svg { display: block; }
+.edge { stroke: var(--muted); stroke-width: 1.5; }
+.edgeOn { stroke: var(--accent); stroke-width: 3; }
+.bitTxt { font: 10px var(--mono); fill: var(--muted); }
+.routeTxt { font: 11px var(--mono); fill: var(--ink); }
+.node { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.5; }
+.route { fill: var(--accent); stroke: var(--accent); }
+.best { fill: #2b8a3e; stroke: #2b8a3e; }
+.cur { stroke: var(--ink); stroke-width: 3; }
+.made { stroke-dasharray: 3 2; stroke: var(--accent); stroke-width: 2.5; }
+.out { font-family: var(--mono); white-space: pre-wrap; word-break: break-all; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); margin: 4px 0; font-size: 13px; }

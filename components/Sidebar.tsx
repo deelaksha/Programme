@@ -69,7 +69,7 @@ export function Sidebar() {
       <div className="topbar">
         <Link href="/" className="brand"><span className="logo">C</span>Learn C</Link>
         <SearchButton compact />
-        <button className="menu-btn" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls="course-nav" aria-label={`${open ? 'Close' : 'Open'} course menu${current ? `, current lesson: ${current.title}` : ''}`}><Menu size={16} aria-hidden /> {current ? current.title : 'Lessons'}</button>
+        <button className="menu-btn" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls="course-nav" aria-label={`${open ? 'Close' : 'Open'} course menu${current ? `, current lesson: ${current.title}` : ''}`}><Menu size={16} aria-hidden /> <span className="menu-label">{current ? current.title : 'Lessons'}</span></button>
       </div>
       <aside ref={asideRef} id="course-nav" className={`sidebar ${open ? 'open' : ''}`} aria-label="Course navigation">
         <Link href="/" className="brand desk"><span className="logo">C</span>Learn C</Link>
@@ -77,7 +77,7 @@ export function Sidebar() {
         <div className="side-progress">
           <span><b>{course.lessonsDone}</b> of {course.lessons} lessons complete</span>
           <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={course.pages} aria-valuenow={course.pagesDone} aria-label="Pages complete"><span style={{ width: `${(course.pagesDone / course.pages) * 100}%` }} /></div>
-          <small>{course.pagesDone} of {course.pages} required pages complete · {course.examplesRun} of {course.examples} examples run</small>
+          <small>{course.pagesDone} of {course.pages} required pages complete · {course.examplesRun} of {course.examples} required examples run</small>
         </div>
         <nav className="side-primary" aria-label="Main sections">
           {PRIMARY.map(x => (

@@ -182,3 +182,17 @@ test('saves from before these fields migrate with empty defaults and keep everyt
   assert.deepEqual([p.visited, p.examples, p.attempted, p.quizzes], [old.visited, old.examples, old.attempted, old.quizzes]);
   assert.deepEqual(M.migrate({ ...old, missed: { q: [1, 1, 'x'] }, bookmarks: [{ href: '/a', title: 'A', at: 1 }, { href: '/a', title: 'A', at: 2 }, 7] }).missed, { q: [1] });
 });
+
+// Homepage totals and the progress summary come from the same split: all = required + optional, and the
+// progress summary's denominators are exactly the required totals (review 2026-12-23: 381 vs 375 examples).
+test('course totals: all = required + optional, and progress uses the required totals', () => {
+  const { courseTotals } = require(`${L}/parts.js`);
+  const t = courseTotals(LESSONS), c = courseStats(M.EMPTY, LESSONS);
+  assert.equal(t.pages, t.requiredPages + t.optionalPages);
+  assert.equal(t.examples, t.requiredExamples + t.optionalExamples);
+  assert.equal(t.requiredPages, c.pages);
+  assert.equal(t.optionalPages, c.optional);
+  assert.equal(t.requiredExamples, c.examples);
+  assert.equal(t.pages, LESSONS.reduce((n, l) => n + lessonParts(l).length, 0));
+  assert.equal(t.examples, LESSONS.flatMap(l => l.blocks).filter(b => b.t === 'example').length);
+});

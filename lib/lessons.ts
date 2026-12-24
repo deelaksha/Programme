@@ -38,6 +38,13 @@ import { lesson as initializationLesson } from './lessons/initialization';
 import { lesson as lvaluesLesson } from './lessons/lvalues';
 import { lesson as functionPointersLesson } from './lessons/function-pointers';
 import { lesson as variadicLesson } from './lessons/variadic';
+import { modularC as modularCLesson } from './lessons/modular-c';
+import { complexity as complexityLesson } from './lessons/complexity';
+import { linearStructures as linearStructuresLesson } from './lessons/linear-structures';
+import { hashTables as hashTablesLesson } from './lessons/hash-tables';
+import { trees as treesLesson } from './lessons/trees';
+import { sorting as sortingLesson } from './lessons/sorting';
+import { graphs as graphsLesson } from './lessons/graphs';
 import { lesson as advancedStructsLesson } from './lessons/advanced-structs';
 import { lesson as advancedMemoryLesson } from './lessons/advanced-memory';
 import { lesson as behaviorLesson } from './lessons/behavior';
@@ -69,7 +76,10 @@ export type Block =
   /** Source and the real output of the preprocessor (`gcc -E -P`), recorded by `npm run gen`. */
   | { t: 'expand'; id: string; title: string; code: string; explain?: string; flags?: string }
   /** A program in several files, built together with gcc by `npm run gen`; its real output is recorded. */
-  | { t: 'files'; id: string; title: string; files: { name: string; code: string }[]; stdin?: string; explain?: string }
+  | { t: 'files'; id: string; title: string; files: { name: string; code: string }[]; stdin?: string; explain?: string;
+      /** instead of one gcc build and run: shell commands (make, gcc -c, ./prog …) run in the files' folder and recorded,
+       *  output and exit status exactly as printed; a command may fail on purpose (a link error, a failing test) */
+      commands?: string[] }
   /** A real tool session recorded by `npm run gen`: a gdb transcript, a sanitizer report or compiler warnings. */
   | { t: 'tool'; id: string; title: string; tool: 'gdb' | 'asan' | 'ubsan' | 'warnings'; code: string; stdin?: string; gdb?: string[]; flags?: string; explain?: string }
   | { t: 'exercise'; id: string; kind: 'complete' | 'fix' | 'modify' | 'write'; title: string; task: string; starter: string; solution: string;
@@ -102,7 +112,8 @@ export type VisualName =
   | 'printfTrace' | 'scanfTrace' | 'fgetsTrace'
   | 'numberBases' | 'memoryBytes' | 'twosComplement' | 'rangeBuilder' | 'intMachine' | 'conversionLab' | 'includeTrace' | 'floatEncode' | 'bitwiseLab' | 'exprLab' | 'inputLab'
   | 'layoutLab' | 'heapLab' | 'loopLab' | 'flowLab' | 'arrayLab' | 'stringLab'
-  | 'storageLab' | 'declLab' | 'initLab' | 'lvalueLab' | 'fnPtrLab' | 'varargLab' | 'famLab' | 'implLab';
+  | 'storageLab' | 'declLab' | 'initLab' | 'lvalueLab' | 'fnPtrLab' | 'varargLab' | 'famLab' | 'implLab' | 'formatLab'
+  | 'searchLab' | 'listLab' | 'hashLab' | 'treeLab' | 'sortLab' | 'graphLab' | 'routeLab';
 
 export type Lesson = {
   id: string;
@@ -134,8 +145,9 @@ export const GROUPS: Record<string, string> = {
   'Files': 'Keeping data after the program ends: reading and writing files.',
   'Debugging': 'Finding and fixing bugs with the compiler, gdb and sanitizers.',
   'C in depth': 'The exact rules behind names, declarations, objects and expressions, and the advanced features real C programs rely on.',
+  'Data structures & algorithms': 'Containers and algorithms built from scratch in C, measured rather than assumed.',
   'Practice': 'Programs to write yourself, by topic and difficulty, each checked with the real compiler.',
 };
 
 /** Lessons in course order. Each lesson lives in lib/lessons/<id>.ts. */
-export const LESSONS: Lesson[] = [headersLesson, mainLesson, memoryLesson, typesOverviewLesson, variablesLesson, charLesson, intLesson, unsignedLesson, stdintLesson, floatLesson, boolLesson, voidLesson, conversionsLesson, operatorsLesson, ioLesson, decisionsLesson, loopsLesson, functionsLesson, arraysLesson, stringsLesson, pointersLesson, structsLesson, dynamicMemoryLesson, preprocessorLesson, filesLesson, debuggingLesson, scopeLinkageLesson, declarationsLesson, initializationLesson, lvaluesLesson, functionPointersLesson, variadicLesson, advancedStructsLesson, advancedMemoryLesson, behaviorLesson, languageExtrasLesson, practiceNumbersLesson, practicePatternsLesson, practiceArraysLesson, practiceStringsLesson, practiceMatricesLesson, practiceBitwiseLesson, practiceNetworkingLesson, buildYourOwnLesson, projectsLesson];
+export const LESSONS: Lesson[] = [headersLesson, mainLesson, memoryLesson, typesOverviewLesson, variablesLesson, charLesson, intLesson, unsignedLesson, stdintLesson, floatLesson, boolLesson, voidLesson, conversionsLesson, operatorsLesson, ioLesson, decisionsLesson, loopsLesson, functionsLesson, arraysLesson, stringsLesson, pointersLesson, structsLesson, dynamicMemoryLesson, preprocessorLesson, filesLesson, debuggingLesson, scopeLinkageLesson, declarationsLesson, initializationLesson, lvaluesLesson, functionPointersLesson, variadicLesson, advancedStructsLesson, advancedMemoryLesson, behaviorLesson, languageExtrasLesson, modularCLesson, complexityLesson, linearStructuresLesson, hashTablesLesson, treesLesson, sortingLesson, graphsLesson, practiceNumbersLesson, practicePatternsLesson, practiceArraysLesson, practiceStringsLesson, practiceMatricesLesson, practiceBitwiseLesson, practiceNetworkingLesson, buildYourOwnLesson, projectsLesson];

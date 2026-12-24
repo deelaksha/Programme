@@ -1,0 +1,1 @@
+{"transcript":"$ gcc -std=c17 -Wall -Wextra -c main.c grades.c\n$ nm main.o grades.o | grep verbose\n                 U verbose\n0000000000000000 B verbose\n$ gcc main.o grades.o -o prog\n$ ./prog\n72 -> C\n95 -> A\n58 -> F\n81 -> B\nbest_score: checking 4 scores\nbest: 95\n","env":"gcc 13.3.0, GNU Make 4.3"}

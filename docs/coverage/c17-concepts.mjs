@@ -6,6 +6,8 @@
 //   clause: the C17 clause (ISO/IEC 9899:2018; numbering as in the N2176 draft)
 //   status: only to state what evidence cannot show: 'Optional or implementation-dependent' or
 //           'Unsupported by current execution environment'. Otherwise the status is computed from the evidence.
+//   assess: regular expressions that identify exercises and quiz questions about the concept (default: terms);
+//           only matching items count towards Assessed.
 //   note: what remains to be done, written by hand after reading the pages.
 // The script fails when a listed page or card no longer exists, so a concept cannot silently lose its home.
 
@@ -15,8 +17,8 @@ export const AREAS = [
       { name: 'Translation phases (source → tokens → preprocessing → translation)', clause: '5.1.1.2', pages: ['language-extras/translation-phases', 'headers/from-source-code-to-a-program', 'headers/watching-the-preprocessor-work'], terms: ['translation phase'] },
       { name: 'Translation units and separate compilation', clause: '5.1.1.1', pages: ['preprocessor/splitting-a-program-into-files', 'preprocessor/building-with-gcc-and-make'], terms: ['translation unit'] },
       { name: 'Line continuation (backslash-newline)', pages: ['language-extras/line-continuation'], clause: '5.1.1.2', terms: ['line continuation', 'backslash-newline', 'backslash at the end of'] },
-      { name: 'Adjacent string literal concatenation', clause: '5.1.1.2, 6.4.5', refs: ['esc:string-concat'], terms: ['adjacent string literals', 'concatenat'] },
-      { name: 'Linking: object files, external references, undefined reference', clause: '5.1.1.2 (phase 8)', pages: ['headers/linking-finding-the-missing-code', 'preprocessor/extern-static-and-linking'] },
+      { name: 'Adjacent string literal concatenation', clause: '5.1.1.2, 6.4.5', refs: ['esc:string-concat'], terms: ['adjacent string literals', 'concatenat'], assess: ['adjacent string literal'] },
+      { name: 'Linking: object files, external references, undefined reference', clause: '5.1.1.2 (phase 8)', pages: ['headers/linking-finding-the-missing-code', 'preprocessor/extern-static-and-linking', 'modular-c/separate-compilation-and-object-files', 'modular-c/link-errors'], assess: ['undefined reference', 'static declaration of', 'multiple definition'] },
       { name: 'Diagnostics (constraint violations must be diagnosed)', clause: '5.1.1.3', pages: ['debugging/reading-compiler-messages', 'debugging/kinds-of-errors'], terms: ['constraint violation'] },
     ],
   },
@@ -37,7 +39,7 @@ export const AREAS = [
       { name: 'Linkage: none, internal, external', clause: '6.2.2', pages: ['scope-linkage/linkage', 'scope-linkage/static-in-every-context', 'preprocessor/extern-static-and-linking'], refs: ['kw:static', 'kw:extern'], terms: ['internal linkage', 'external linkage'] },
       { name: 'Name spaces of identifiers (tags, members, labels, ordinary)', pages: ['declarations/identifier-namespaces'], clause: '6.2.3', terms: ['name space'] },
       { name: 'Storage duration: automatic, static, allocated, thread', clause: '6.2.4', pages: ['scope-linkage/storage-duration', 'dynamic-memory/where-memory-comes-from', 'dynamic-memory/ownership-and-lifetimes', 'functions/local-variables-and-the-call-stack'], terms: ['storage duration', 'lifetime'] },
-      { name: 'Object lifetime and dangling pointers', clause: '6.2.4', pages: ['dynamic-memory/ownership-and-lifetimes', 'pointers/common-pointer-bugs'] },
+      { name: 'Object lifetime and dangling pointers', clause: '6.2.4', pages: ['dynamic-memory/ownership-and-lifetimes', 'pointers/common-pointer-bugs'], assess: ['dangling', 'use after free', 'after (?:it is )?freed', 'lifetime'] },
       { name: 'Types: object, function, incomplete; basic and derived types', clause: '6.2.5', pages: ['types-overview/the-family-tree', 'types-overview/beyond-the-basic-types'], terms: ['incomplete type'] },
       { name: 'Representations of types (object vs value representation, padding bits)', clause: '6.2.6', pages: ['memory/seeing-the-bytes-of-an-int', 'unsigned/how-unsigned-numbers-are-stored', 'int/how-negative-numbers-are-stored'], terms: ['object representation', 'value representation'] },
       { name: 'Compatible and composite types', pages: ['declarations/compatible-and-composite-types'], clause: '6.2.7', terms: ['compatible type', 'composite type'] },
@@ -74,19 +76,19 @@ export const AREAS = [
   },
   {
     area: 'Expressions', concepts: [
-      { name: 'Precedence and associativity', clause: '6.5', pages: ['operators/precedence-and-associativity'], refs: ['op:precedence-table'] },
+      { name: 'Precedence and associativity', clause: '6.5', pages: ['operators/precedence-and-associativity'], refs: ['op:precedence-table'], assess: ['precedence', 'associativ'] },
       { name: 'Evaluation order, unsequenced side effects (i = i++)', clause: '6.5p2', pages: ['operators/expressions-and-evaluation-order'], refs: ['op:evaluation-order'] },
       { name: 'Generic selection (_Generic)', clause: '6.5.1.1', refs: ['kw:generic'] },
       { name: 'Postfix: subscripts, calls, members, ++/--', clause: '6.5.2', refs: ['op:subscript-call', 'op:member', 'op:increment-decrement'] },
       { name: 'Compound literals', pages: ['initialization/compound-literals'], clause: '6.5.2.5', terms: ['compound literal'] },
       { name: 'Unary operators: & * + - ~ ! sizeof _Alignof', clause: '6.5.3', refs: ['op:address-dereference', 'op:sizeof-operator', 'op:bitwise'] },
       { name: 'Cast operators', clause: '6.5.4', pages: ['conversions/casting-converting-on-purpose'], refs: ['op:cast'] },
-      { name: 'Multiplicative and additive (incl. pointer arithmetic)', clause: '6.5.5, 6.5.6', pages: ['operators/arithmetic-operators', 'pointers/pointer-arithmetic', 'int/integer-division'] },
+      { name: 'Multiplicative and additive (incl. pointer arithmetic)', clause: '6.5.5, 6.5.6', pages: ['operators/arithmetic-operators', 'pointers/pointer-arithmetic', 'int/integer-division'], assess: ['integer division', 'remainder', 'pointer arithmetic'] },
       { name: 'Shift operators and their undefined cases', clause: '6.5.7', pages: ['memory/shifts-multiply-and-divide-by-powers-of-2'], refs: ['op:shift'] },
       { name: 'Relational and equality operators', clause: '6.5.8, 6.5.9', pages: ['operators/relational-operators'] },
       { name: 'Bitwise AND, XOR, OR', clause: '6.5.10–6.5.12', pages: ['memory/bitwise-operators'] },
-      { name: 'Logical AND/OR and short-circuit evaluation', clause: '6.5.13, 6.5.14', pages: ['operators/logical-operators'] },
-      { name: 'Conditional operator', clause: '6.5.15', pages: ['operators/the-conditional-operator'] },
+      { name: 'Logical AND/OR and short-circuit evaluation', clause: '6.5.13, 6.5.14', pages: ['operators/logical-operators'], assess: ['short-circuit', '&&', '\\|\\|'] },
+      { name: 'Conditional operator', clause: '6.5.15', pages: ['operators/the-conditional-operator'], assess: ['conditional operator', 'ternary', '\\?:'] },
       { name: 'Assignment and compound assignment', clause: '6.5.16', pages: ['operators/assignment-operators'] },
       { name: 'Comma operator', clause: '6.5.17', pages: ['operators/other-operators'], refs: ['op:comma'] },
       { name: 'Constant expressions, integer constant expressions', pages: ['initialization/constant-expressions'], clause: '6.6', terms: ['constant expression'] },
@@ -105,7 +107,7 @@ export const AREAS = [
       { name: 'Alignment specifier _Alignas', clause: '6.7.5', refs: ['kw:alignas'] },
       { name: 'Declarators: pointers, arrays, functions; reading complex declarations', clause: '6.7.6', pages: ['pointers/reading-pointer-declarations'] },
       { name: 'Variable length arrays', clause: '6.7.6.2', terms: ['variable length array', 'variable-length array', '\\bVLA'], status: 'Optional or implementation-dependent', note: 'Optional since C11 (__STDC_NO_VLA__).' },
-      { name: 'Function declarators and prototypes, parameter adjustment', clause: '6.7.6.3', pages: ['functions/prototypes-and-program-layout', 'void/void-in-a-parameter-list', 'arrays/arrays-and-functions'] },
+      { name: 'Function declarators and prototypes, parameter adjustment', clause: '6.7.6.3', pages: ['functions/prototypes-and-program-layout', 'void/void-in-a-parameter-list', 'arrays/arrays-and-functions'], assess: ['prototype'] },
       { name: 'Type names and abstract declarators', pages: ['declarations/type-names-and-abstract-declarators'], clause: '6.7.7', terms: ['abstract declarator', 'type name'] },
       { name: 'typedef', clause: '6.7.8', pages: ['variables/enum-and-typedef'], refs: ['kw:typedef'] },
       { name: 'Initialization: aggregates, partial, designated, zero, indeterminate', clause: '6.7.9', pages: ['initialization/array-initialization', 'initialization/designated-initializers', 'initialization/indeterminate-values', 'arrays/declaring-and-initialising-arrays', 'variables/initialisation-and-garbage-values'], terms: ['designated initiali'] },
@@ -114,7 +116,7 @@ export const AREAS = [
   },
   {
     area: 'Functions in depth', concepts: [
-      { name: 'Recursion', clause: '6.5.2.2p11', pages: ['functions/recursion'] },
+      { name: 'Recursion', clause: '6.5.2.2p11', pages: ['functions/recursion'], assess: ['recurs'] },
       { name: 'Function pointers, arrays of function pointers, callbacks', pages: ['function-pointers/function-addresses-and-pointer-declarations', 'function-pointers/arrays-of-function-pointers', 'function-pointers/qsort-and-bsearch-comparators'], clause: '6.3.2.1p4, 6.5.2.2, 6.7.6.3', terms: ['function pointer', 'pointer to a function', 'callback'] },
       { name: 'Variadic functions (stdarg.h: va_list, va_start, va_arg, va_copy, va_end)', pages: ['variadic/va-list-va-start-va-arg-va-end', 'variadic/va-copy-walking-the-arguments-twice'], clause: '6.7.6.3, 7.16', terms: ['va_list', 'va_start', 'variadic'] },
       { name: 'Default argument promotions', pages: ['lvalues/default-argument-promotions'], clause: '6.5.2.2p6', terms: ['default argument promotion'] },
@@ -126,16 +128,16 @@ export const AREAS = [
       { name: 'Labeled statements and goto', clause: '6.8.1, 6.8.6.1', refs: ['kw:goto'] },
       { name: 'Compound statements (blocks)', clause: '6.8.2', pages: ['variables/scope-where-a-variable-exists'] },
       { name: 'Expression and null statements', clause: '6.8.3', pages: ['main/statements-run-top-to-bottom'] },
-      { name: 'if / else', clause: '6.8.4.1', pages: ['decisions/the-if-statement', 'decisions/if-else', 'decisions/else-if-chains', 'decisions/nested-decisions'] },
-      { name: 'switch, case, default, fall-through', clause: '6.8.4.2', pages: ['decisions/switch'] },
-      { name: 'while, do-while, for', clause: '6.8.5', pages: ['loops/the-while-loop', 'loops/the-do-while-loop', 'loops/the-for-loop'] },
-      { name: 'break, continue, return', clause: '6.8.6', pages: ['loops/break-and-continue', 'functions/return-values'] },
+      { name: 'if / else', clause: '6.8.4.1', pages: ['decisions/the-if-statement', 'decisions/if-else', 'decisions/else-if-chains', 'decisions/nested-decisions'], assess: ['\\belse\\b'] },
+      { name: 'switch, case, default, fall-through', clause: '6.8.4.2', pages: ['decisions/switch'], assess: ['\\bswitch\\s*\\('] },
+      { name: 'while, do-while, for', clause: '6.8.5', pages: ['loops/the-while-loop', 'loops/the-do-while-loop', 'loops/the-for-loop'], assess: ['\\bwhile\\s*\\(', '\\bfor\\s*\\('] },
+      { name: 'break, continue, return', clause: '6.8.6', pages: ['loops/break-and-continue', 'functions/return-values'], assess: ['\\bbreak;', '\\bcontinue;'] },
     ],
   },
   {
     area: 'External definitions', concepts: [
       { name: 'Function definitions', clause: '6.9.1', pages: ['functions/defining-and-calling-a-function'] },
-      { name: 'External object definitions', clause: '6.9.2', pages: ['preprocessor/extern-static-and-linking'] },
+      { name: 'External object definitions', clause: '6.9.2', pages: ['preprocessor/extern-static-and-linking', 'modular-c/link-errors'], assess: ['-fno-common', 'tentative definition', 'multiple definition'] },
     ],
   },
   {

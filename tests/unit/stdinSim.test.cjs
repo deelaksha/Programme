@@ -9,6 +9,8 @@ const S = require(`${process.env.LIB}/stdinSim.js`);
 
 const sc = fmt => ({ k: 'scanf', fmt }), fg = size => ({ k: 'fgets', size }), gc = { k: 'getchar' };
 const CASES = [
+  ['42\n', [sc('%5s'), sc('%*c%c'), fg(10)]],          // glibc returns EOF after a completed %*c (C17 says 0)
+  ['-\n5\n', [sc('%d'), gc, sc('%d')]],                // a lone sign is consumed by the failed %d
   ['42\nhello world\n', [sc('%d'), fg(32)]],                 // the leftover newline
   ['42\nhello world\n', [sc('%d '), fg(32)]],
   ['42\nhello world\n', [sc('%d'), gc, fg(32)]],

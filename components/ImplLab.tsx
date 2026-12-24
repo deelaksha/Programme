@@ -50,7 +50,7 @@ export function ImplLab({ preset }: { preset?: string }) {
       {s && <div className="exprlab-row sl-row">
         <div>
           <div className="exprlab-h">The implementation</div>
-          <pre className="codetrace-code" aria-label="Source code; the highlighted line runs in this step">
+          <pre className="codetrace-code" aria-label="Source code; the highlighted line runs in this step" tabIndex={0}>
             {p.code.map((line, i) => <div key={i} className={`ct-line ${i === s.line ? 'on' : ''}`} aria-current={i === s.line ? 'step' : undefined}>
               <span className="ct-n">{i + 1}</span><span className="ct-arrow" aria-hidden>{i === s.line ? '▶' : ''}</span><code>{line || ' '}</code>
             </div>)}

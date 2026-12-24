@@ -6,6 +6,7 @@ export function plainText(s: string) {
   return s
     .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2')
     .replace(/\[\[(?:[a-z]+:)?([^\]]+)\]\]/g, (_, id: string) => id.replace(/-/g, ' '))
+    .replace(/\[([^\]]+)\]\(https:\/\/[^\s)]+\)/g, '$1')
     .replace(/\*\*|`/g, '')
     .replace(/(^|\W)\*(\S[^*]*)\*/g, '$1$2');
 }

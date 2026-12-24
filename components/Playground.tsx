@@ -21,6 +21,30 @@ const MODES: { id: Mode; label: string; icon: typeof Play; need?: keyof RunnerIn
   { id: 'debug', label: 'Debugging', icon: Bug, need: 'sanitize', about: 'Runs are compiled with AddressSanitizer and UndefinedBehaviorSanitizer, so out-of-bounds access, use after free and signed overflow are reported with the line number. Below the editor, drive a real gdb session: breakpoints, stepping, printing, backtraces and watchpoints.' },
 ];
 
+/** What a learner can use when a live mode is not available: recorded runs or browser models, and the local command. */
+const ALTERNATIVES: Partial<Record<Mode, { kind: string; links: { href: string; label: string }[]; local: string }>> = {
+  step: { kind: 'recorded gdb traces of real runs, played step by step', local: 'gcc -std=c17 -g -O0 prog.c -o prog && gdb ./prog   (then: break main, run, next, info locals)', links: [
+    { href: '/learn/functions/defining-and-calling-a-function', label: 'A call, step by step' },
+    { href: '/learn/functions/recursion', label: 'Recursion: the stack grows, then unwinds' },
+    { href: '/learn/loops/the-for-loop', label: 'Loop lab: every iteration (interactive model)' },
+    { href: '/labs', label: 'All labs and traces' }] },
+  memory: { kind: 'recorded traces with real addresses, and interactive memory models', local: 'gcc -std=c17 -g -O0 prog.c -o prog && gdb ./prog   (then: print &x, print *p, x/4xw arr)', links: [
+    { href: '/learn/pointers/reading-pointer-declarations', label: 'Pointer lab: two levels of indirection (recorded)' },
+    { href: '/learn/arrays/arrays-in-memory', label: 'Array memory lab (interactive model)' },
+    { href: '/learn/structs/memory-layout-and-padding', label: 'Struct layout builder (interactive model)' },
+    { href: '/learn/dynamic-memory/calloc-and-realloc', label: 'Dynamic memory simulator (interactive model)' }] },
+  files: { kind: 'a recorded multi-file build', local: 'gcc -std=c17 -Wall -Wextra main.c calculator.c -o prog && ./prog', links: [
+    { href: '/learn/preprocessor/splitting-a-program-into-files', label: 'A program in three files (recorded build)' },
+    { href: '/learn/scope-linkage/linkage', label: 'Linkage across files (recorded build)' }] },
+  workspace: { kind: 'a recorded file session', local: 'gcc -std=c17 -Wall -Wextra prog.c -o prog && ./prog && ls -l && cat out.txt', links: [
+    { href: '/learn/files/the-file-position', label: 'File laboratory: position, size, EOF and error state (recorded)' },
+    { href: '/learn/files/reading-and-writing-text', label: 'Reading and writing text files' }] },
+  debug: { kind: 'recorded sanitizer reports and gdb sessions', local: 'gcc -std=c17 -g -fsanitize=address,undefined prog.c -o prog && ./prog', links: [
+    { href: '/learn/debugging/sanitizers', label: 'AddressSanitizer and UBSan reports (recorded)' },
+    { href: '/learn/debugging/stepping-through-with-gdb', label: 'A first gdb session (recorded)' },
+    { href: '/learn/debugging/finding-a-crash', label: 'Finding a crash with a backtrace (recorded)' }] },
+};
+
 type Snapshot = { code: string; stdin: string; args: string };
 type HistoryItem = Snapshot & { at: number; summary: string };
 type Incoming = Snapshot & { title: string; back: string };
@@ -39,7 +63,8 @@ function summarize(r: RunResult) {
 /** /playground: one place to write, run, step through, inspect and debug any C program. */
 export function Playground() {
   const [mode, setMode] = useState<Mode>('run');
-  const [info, setInfo] = useState<RunnerInfo | null>(null);
+  // undefined: still checking; null: the check failed (treated as unknown, never as available)
+  const [info, setInfo] = useState<RunnerInfo | null | undefined>(undefined);
   // `start` seeds the editor; changing editorKey remounts it with a new start (template, history, imported example).
   const [start, setStart] = useState<Snapshot & { id: string }>({ id: 'hello', code: TEMPLATES[1].code, stdin: '', args: '' });
   const [editorKey, setEditorKey] = useState(0);
@@ -83,31 +108,41 @@ export function Playground() {
   }, []);
 
   const m = MODES.find(x => x.id === mode)!;
-  const unavailable = !!(m.need && info && !info.can?.[m.need]);
+  // A mode that needs a capability is offered only once the runner has confirmed it.
+  const state = (x: (typeof MODES)[number]): 'ok' | 'checking' | 'unknown' | 'off' =>
+    !x.need ? 'ok' : info === undefined ? 'checking' : info === null ? 'unknown' : info.can?.[x.need] ? 'ok' : 'off';
+  const modeState = state(m);
 
   return (
     <div className="playground">
       <header className="pg-head">
         <h1><SquareTerminal size={22} /> Playground</h1>
         {incoming && <Link className="pg-back" href={incoming.back}><ArrowLeft size={14} /> Back to {incoming.title}</Link>}
-        <span className="muted small">{info ? <>Code runs on {info.label}{info.reachable ? '' : ' (not answering right now)'}.</> : 'Checking the code runner…'}</span>
+        <span className="muted small" aria-live="polite">{info ? <>Code runs on {info.label}{info.reachable ? '' : ' (not answering right now)'}.</> : info === null ? 'Could not check the code runner.' : 'Checking the code runner…'}</span>
       </header>
+      <div className="pg-modes-bar">
       <div className="pg-modes" role="tablist" aria-label="Playground mode">
         {MODES.map(x => (
           <button key={x.id} role="tab" aria-selected={mode === x.id} className={`chip ${mode === x.id ? 'on' : ''}`} onClick={() => setMode(x.id)}>
-            <x.icon size={14} /> {x.label}{x.need && info && !info.can?.[x.need] ? <span className="muted"> (unavailable here)</span> : null}
+            <x.icon size={14} /> {x.label}{{ ok: null, checking: <span className="muted"> (checking…)</span>, unknown: <span className="muted"> (unknown)</span>, off: <span className="muted"> (unavailable here)</span> }[state(x)]}
           </button>
         ))}
+      </div>
         <button className="ghost small pg-side-toggle" onClick={() => setShowSide(v => !v)} aria-expanded={showSide}>{showSide ? 'Hide' : 'Show'} templates and history</button>
       </div>
-      <p className="small muted pg-about">{m.about}</p>
+      <p className="small muted pg-about">{m.about}{modeState === 'ok' && m.id !== 'expr' ? <> <b>Live:</b> your own code is compiled and run{m.need === 'trace' ? ' and recorded with gdb' : ''} on {info?.label ?? 'the code runner'}.</> : m.id === 'expr' ? <> <b>Model:</b> evaluated in your browser by the course’s C expression model, checked against gcc.</> : null}</p>
 
       <div className={`pg-body ${showSide && mode !== 'expr' && mode !== 'files' ? 'with-side' : ''}`}>
         <div className="pg-main">
-          {unavailable ? (
+          {modeState === 'checking' ? (
+            <p className="muted" role="status">Checking whether this deployment can run {m.label.toLowerCase()}…</p>
+          ) : modeState !== 'ok' ? (
             <div className="bit-warn">
-              <p><b>{m.label} is not available on this deployment.</b> {info?.note ?? `It needs the site’s own runner; this deployment uses ${info?.label}.`}</p>
-              <p>Write and run and Expressions work here. The step-by-step traces, memory views and gdb sessions inside the lessons are real recordings made with gcc and gdb when the site was built, and still play.</p>
+              <p><b>{m.label} {modeState === 'off' ? 'is not available on this deployment.' : 'could not be confirmed: the code runner did not answer.'}</b> {modeState === 'off' ? (info?.note ?? `It needs the site’s own runner; this deployment uses ${info?.label}.`) : 'Reload the page to try again.'}</p>
+              <p>Your code is kept: switch back to <b>Write and run</b> to continue editing it.</p>
+              <p><b>In the browser instead</b> ({ALTERNATIVES[m.id]!.kind}):</p>
+              <ul>{ALTERNATIVES[m.id]!.links.map(l => <li key={l.href}><Link href={l.href}>{l.label}</Link></li>)}</ul>
+              <p><b>On your own machine:</b> <code>{ALTERNATIVES[m.id]!.local}</code></p>
             </div>
           ) : mode === 'expr' ? (
             <ExprLab preset="playground" />

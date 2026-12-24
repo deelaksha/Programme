@@ -127,25 +127,29 @@ await check('navigation: Next from the first page visits every page once, in ord
   const lessonPaths = ROUTES.filter(r => /^\/learn\/[^/]+\/[^/]+$/.test(r));
   const seen = [];
   await go(p, lessonPaths[0]);
-  for (let i = 0; i < 400; i++) {
+  // a client-side navigation changes the URL before the new page renders: wait until the pager belongs to the new
+  // page (its cards point elsewhere than the link just followed) before reading or clicking it
+  const settled = (sel, from) => p.waitForFunction((sel, from) => { const a = document.querySelector(sel); return !a || a.getAttribute('href') !== from; }, { timeout: 30000 }, sel, from);
+  const follow = async (sel, href) => { await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }), p.$eval(sel, a => a.click())]); await settled(sel, href); };
+  for (let i = 0; i < 2000; i++) {
     seen.push(new URL(p.url()).pathname);
     const next = await p.$('.pager .pager-card.next');
     const href = next && await next.evaluate(a => a.getAttribute('href'));
     if (!href || !href.startsWith('/learn/')) break;   // the course-end card links home
     if (/^\/learn\/[^/]+$/.test(href)) { await go(p, href); await p.click('.hub-row'); await p.waitForNavigation({ waitUntil: 'networkidle0' }).catch(() => {}); continue; }
-    await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }), next.click()]);
+    await follow('.pager .pager-card.next', href);
   }
   assert(seen.length === lessonPaths.length, `visited ${seen.length} of ${lessonPaths.length} pages`);
   assert(new Set(seen).size === seen.length, 'a page was visited twice');
   assert(JSON.stringify(seen) === JSON.stringify(lessonPaths), 'order differs from the sitemap (manifest) order');
   const back = [];
-  for (let i = 0; i < 400; i++) {
+  for (let i = 0; i < 2000; i++) {
     back.push(new URL(p.url()).pathname);
     const prev = await p.$('.pager .pager-card:not(.next)[href]');
     const href = prev && await prev.evaluate(a => a.getAttribute('href'));
     if (!href) break;
     if (/^\/learn\/[^/]+$/.test(href)) { await go(p, href); const rows = await p.$$('.hub-row'); await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }), rows.at(-1).click()]); continue; }
-    await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }), prev.click()]);
+    await follow('.pager .pager-card:not(.next)[href]', href);
   }
   assert(JSON.stringify(back) === JSON.stringify([...lessonPaths].reverse()), `backwards walk differs after ${back.findIndex((x, i) => x !== [...lessonPaths].reverse()[i])} pages`);
   await p.close();
@@ -239,7 +243,8 @@ await check('progress: opening is not completing; running every example complete
   assert(/marked this page not complete/.test(await text(p, '.page-complete')), 'state not explained');
   assert((await progressOf(p)).examples.includes('headers-16'), 'successful run forgotten');
   await go(p, '/learn/headers');
-  assert(/0 of 11 pages complete/.test(await text(p, '.hub-progress')), await text(p, '.hub-progress'));
+  const pageCount = await p.$$eval('.hub-row', r => r.length);
+  assert(new RegExp(`0 of ${pageCount} pages complete`).test(await text(p, '.hub-progress')), `${pageCount} pages listed: ${await text(p, '.hub-progress')}`);
   assert(/0 of \d+ required pages complete/.test(await text(p, '.side-progress')), await text(p, '.side-progress'));
   await p.close();
 });
@@ -300,7 +305,8 @@ await check('playground: run, live step-by-step recording, stale after an edit, 
   await p.click('.pg-main .editor .run');
   await p.waitForFunction(() => /out of bounds|stack-buffer-overflow/.test(document.querySelector('.pg-main .output-region, .pg-main .editor')?.innerText ?? ''), { timeout: 60000 });
   // a real gdb session on that code; a shell escape is refused
-  await setValue(p, '.pg-gdb-cmds', 'break main\nrun\nnext\nnext\nprint i');
+  // break on the printf line: where `break main` stops depends on the compiler's prologue (Ubuntu's stack protector stops at the brace)
+  await setValue(p, '.pg-gdb-cmds', 'break 6\nrun\nprint i');
   await p.click('.pg-gdb .run');
   await p.waitForFunction(() => /\(gdb\) print i\s*\n\$1 = 3/.test(document.querySelector('.pg-gdb .terminal')?.innerText ?? ''), { timeout: 60000 });
   await setValue(p, '.pg-gdb-cmds', 'shell id');
@@ -413,7 +419,9 @@ await check('search: Ctrl+K, punctuation queries, keyboard selection, Escape', a
   }
   assert(!bad.length, bad.join('\n'));
   await p.keyboard.down('Control'); await p.keyboard.press('k'); await p.keyboard.up('Control');
-  await p.keyboard.type('fgets'); await p.waitForSelector('.search-item');
+  await p.keyboard.type('fgets');
+  // wait for the results of the whole query, not a list left from a partial one
+  await p.waitForFunction(() => document.querySelector('.search-item[aria-selected="true"] .search-title')?.textContent === 'fgets', { timeout: 15000 });
   await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }), p.keyboard.press('Enter')]);
   assert(p.url().endsWith('/ref/functions/fgets'), p.url());
   await p.close();
@@ -602,6 +610,154 @@ await check(`responsive: ${LAYOUT_VIEWS.length} key views at ${WIDTHS.length} wi
   }
   assert(!bad.length, bad.join('\n'));
   return `${2 * WIDTHS.length * LAYOUT_VIEWS.length} page views`;
+});
+
+
+/* ───────── review of 2026-12-23: regressions ───────── */
+
+await check('variadic: the sum example prints 100, and editing an argument changes the result', async () => {
+  const p = await page();
+  await go(p, '/learn/variadic/va-list-va-start-va-arg-va-end');
+  const sel = await p.evaluate(() => { const ed = [...document.querySelectorAll('.editor')].find(e => e.querySelector('textarea')?.value.includes('sum(4, 10, 20, 30, 40)')); if (!ed) return null; ed.id ||= 'e2e-sum'; return `#${ed.id}`; });
+  assert(sel, 'the sum example is not on the page');
+  const run = async () => { await p.click(`${sel} button.run`); await p.waitForFunction(s => (t => /exit code|did not compile/.test(t) && !/You changed the code/.test(t))(document.querySelector(s)?.parentElement.querySelector('.output-region')?.innerText ?? ''), { timeout: 90000 }, sel); return p.$eval(sel, e => e.parentElement.querySelector('.output-region').innerText); };
+  let out = await run();
+  assert(/(^|\n)100(\n|$)/.test(out) && /exit code 0/.test(out), out.slice(0, 200));
+  await p.$eval(`${sel} textarea`, e => { const i = e.value.indexOf('40)'); e.focus(); e.setSelectionRange(i, i + 2); });
+  await p.keyboard.type('45');
+  out = await run();
+  assert(/(^|\n)105(\n|$)/.test(out), `after changing 40 to 45: ${out.slice(0, 200)}`);
+  await p.close();
+});
+
+await check('project: running the reference solution in its separate editor leaves the VLAN project unsolved', async () => {
+  const p = await page();
+  await go(p, '/learn/projects/vlan-manager');
+  const sel = '#ex-project-vlan-manager-ex';
+  assert(await clickText(p, sel, /Show a solution/), 'no "Show a solution"');
+  assert(await clickText(p, sel, /Run it in a separate editor/), 'no separate editor');
+  await p.waitForSelector(`${sel} .exercise-solution button.run`);
+  await p.click(`${sel} .exercise-solution button.run`);
+  await p.waitForFunction(s => /exit code/.test(document.querySelector(`${s} .exercise-solution`)?.innerText ?? ''), { timeout: 90000 }, sel);
+  const prog = await progressOf(p);
+  assert(!prog?.solved?.includes('project-vlan-manager-ex') && !prog?.assisted?.includes('project-vlan-manager-ex'), 'the project counts as solved or assisted');
+  assert(!(prog?.milestones?.['project-vlan-manager-ex'] ?? []).length, 'milestones were reached by running the reference');
+  await p.close();
+});
+
+const RUNNER_INFO = '/api/run';
+async function playgroundWith(caps, delay = 0, url = '/playground?mode=step') {
+  const p = await page();
+  await p.setRequestInterception(true);
+  p.on('request', async r => {
+    if (r.method() === 'GET' && new URL(r.url()).pathname === RUNNER_INFO) {
+      if (delay) await sleep(delay);
+      if (caps) return r.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(caps) });
+    }
+    r.continue();
+  });
+  await p.goto(BASE + url, { waitUntil: 'domcontentloaded' });
+  await p.waitForSelector('.playground');
+  return p;
+}
+const pgText = p => p.$eval('.playground', e => e.innerText.replace(/\s+/g, ' '));
+
+await check('playground: neutral while the runner is being checked; no mode is offered before it is confirmed', async () => {
+  const p = await playgroundWith(null, 3000);
+  await sleep(400);
+  let t = await pgText(p);
+  assert(/Checking the code runner/.test(t), 'no checking state');
+  assert(/Step by step \(checking…\)/.test(t) && /Checking whether this deployment can run step by step/.test(t), t.slice(0, 300));
+  assert(!(await p.$('.playground .editor textarea')) && !/Live:/.test(t), 'a live editor was offered before detection');
+  await p.waitForFunction(() => /Code runs on /.test(document.querySelector('.playground').innerText), { timeout: 15000 });
+  t = await pgText(p);
+  assert(/Live:/.test(t), 'the execution method is not labelled after detection');
+  await p.close();
+});
+
+await check('playground: a mode this deployment cannot run offers browser alternatives and the local command, and keeps your code', async () => {
+  const caps = { runner: 'godbolt', label: 'Compiler Explorer (godbolt.org)', thirdParty: true, url: 'https://godbolt.org/', can: { trace: false, files: false, sanitize: false, gdb: false, workspace: false }, batch: false, reachable: true };
+  const p = await playgroundWith(caps);
+  await p.waitForFunction(() => /Code runs on Compiler Explorer/.test(document.body.innerText), { timeout: 15000 });
+  const t = await pgText(p);
+  assert(/Step by step \(unavailable here\)/.test(t) && /Debugging \(unavailable here\)/.test(t), 'unavailable modes are not marked');
+  assert(/In the browser instead/.test(t) && /On your own machine:/.test(t), 'no alternatives');
+  const hrefs = await p.$$eval('.playground .bit-warn a', as => as.map(a => a.getAttribute('href')));
+  assert(hrefs.length >= 3, `alternatives: ${hrefs}`);
+  for (const h of hrefs) assert((await fetch(BASE + h)).status === 200, `alternative ${h} is not a page`);
+  await clickText(p, '.pg-modes', /Write and run/);
+  await p.waitForSelector('.playground .editor textarea');
+  await p.$eval('.playground .editor textarea', e => { e.focus(); e.setSelectionRange(e.value.length, e.value.length); });
+  await p.keyboard.type('\n// draft 4711\n');
+  for (const m of [/Expressions/, /Step by step/, /Write and run/]) { await clickText(p, '.pg-modes', m); await sleep(300); }
+  assert((await p.$eval('.playground .editor textarea', e => e.value)).includes('draft 4711'), 'the draft was lost when switching modes');
+  await p.close();
+});
+
+await check('playground: a draft survives opening the playground straight into another mode by link', async () => {
+  const p = await page();
+  await go(p, '/playground');
+  await p.$eval('.playground .editor textarea', e => { e.focus(); e.setSelectionRange(e.value.length, e.value.length); });
+  await p.keyboard.type('\n// draft 9001\n');
+  await sleep(300);
+  for (const m of ['step', 'expr', 'files', 'debug']) await go(p, `/playground?mode=${m}`);
+  const kept = await p.evaluate(() => Object.entries(localStorage).some(([k, v]) => k.startsWith('clearn:code:playground') && v.includes('draft 9001')));
+  assert(kept, 'the saved draft was deleted');
+  await go(p, '/playground');
+  await sleep(300);
+  assert((await p.$eval('.playground .editor textarea', e => e.value)).includes('draft 9001'), 'the draft is not back in the editor');
+  await p.close();
+});
+
+await check('keyboard: Tab indents in a code editor, and Escape then Tab leaves it (lesson editor and exercise editor)', async () => {
+  const p = await page();
+  for (const [url, sel] of [['/learn/variadic/va-list-va-start-va-arg-va-end', '.editor textarea'], ['/practice/headers/asm-headers-ex-missing-prototype', '#ex-asm-headers-ex-missing-prototype textarea']]) {
+    await go(p, url);
+    await p.$eval(sel, e => { e.focus(); e.setSelectionRange(0, 0); });
+    const before = await p.$eval(sel, e => e.value);
+    await p.keyboard.press('Tab');
+    const after = await p.$eval(sel, e => e.value);
+    assert(after === '    ' + before && await p.$eval(sel, e => e === document.activeElement), `${url}: Tab did not indent`);
+    await p.keyboard.press('Escape');
+    await p.keyboard.press('Tab');
+    assert(await p.$eval(sel, e => e !== document.activeElement), `${url}: Escape then Tab stayed in the editor`);
+    assert((await p.$eval(sel, e => e.value)) === after, `${url}: leaving changed the code`);
+  }
+  await p.close();
+});
+
+await check('phone: a long lesson title is shortened in the top bar and the brand stays on one line', async () => {
+  const p = await page({ width: 320, height: 700 });
+  await go(p, '/learn/function-pointers/arrays-of-function-pointers');
+  const m = await p.evaluate(() => { const b = document.querySelector('.topbar .brand').getBoundingClientRect(), l = document.querySelector('.menu-label'), r = document.querySelector('.menu-btn').getBoundingClientRect(); return { brandH: b.height, cut: l.scrollWidth > l.clientWidth, right: r.right, vw: innerWidth }; });
+  assert(m.brandH <= 40, `the brand wraps (${m.brandH}px)`);
+  assert(m.cut && m.right <= m.vw, `the menu label is not shortened inside the screen: ${JSON.stringify(m)}`);
+  await p.close();
+});
+
+/* ───────── Stage 2: format-string walkthrough ───────── */
+
+await check('format lab: steps through a format, shows snprintf truncation, and reports a mismatched argument', async () => {
+  const p = await page({ width: 1280 });
+  await go(p, '/learn/io/printf-in-depth');
+  await p.waitForFunction(() => [...document.querySelectorAll('.viz-label')].some(e => /Format-string walkthrough/.test(e.textContent)), { timeout: 30000 });
+  const lab = () => p.evaluate(() => [...document.querySelectorAll('.viz-frame')].find(f => /Format-string walkthrough/.test(f.textContent)).innerText);
+  const pick = t => p.evaluate(t => { const f = [...document.querySelectorAll('.viz-frame')].find(f => /Format-string walkthrough/.test(f.textContent)); [...f.querySelectorAll('button')].find(b => b.textContent.trim() === t).click(); }, t);
+  let t = await lab();
+  assert(/\[···42\]/.test(t.replace(/\s+/g, '')) || /···42/.test(t), `the first conversion %5d should produce ···42: ${t.slice(0, 300)}`);
+  await pick('snprintf truncation');
+  await sleep(300);
+  t = await lab();
+  assert(/Returns\s*15/.test(t) && /Truncated/.test(t) && /"Etherne"/.test(t), `snprintf(buf, 8): ${t.slice(-500)}`);
+  await pick('A mismatched argument');
+  await sleep(300);
+  // the second conversion (%f with the int 2) is undefined behaviour
+  await p.evaluate(() => { const f = [...document.querySelectorAll('.viz-frame')].find(f => /Format-string walkthrough/.test(f.textContent)); [...f.querySelectorAll('button')].find(b => b.textContent.trim() === '%f').click(); });
+  await sleep(300);
+  t = await lab();
+  assert(/Undefined behaviour/.test(t) && /expects a double/.test(t), t.slice(-400));
+  assert(!p.errors.length, p.errors.join('\n'));
+  await p.close();
 });
 
 fs.mkdirSync(path.dirname(new URL(import.meta.url).pathname), { recursive: true });

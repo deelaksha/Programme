@@ -43,6 +43,13 @@ const TARGET = {
   lvalues: 'introduction lvalues-and-objects which-expressions-are-valid lvalue-conversion function-to-pointer-conversion pointer-increment-expressions default-argument-promotions side-effects-and-sequencing lvalues-practice-and-assessment real-world-use key-points',
   'function-pointers': 'introduction function-addresses-and-pointer-declarations a-calculator-with-function-pointers passing-a-function-to-a-function returning-function-pointers-and-typedef arrays-of-function-pointers qsort-and-bsearch-comparators function-pointers-inside-structures command-dispatch-tables function-pointer-mistakes function-pointers-practice-and-assessment real-world-use key-points',
   variadic: 'introduction fixed-and-variable-arguments va-list-va-start-va-arg-va-end how-the-function-knows-when-to-stop average-and-mismatched-types va-copy-walking-the-arguments-twice forwarding-arguments-a-logging-function a-simplified-printf variadic-mistakes variadic-practice-and-assessment real-world-use key-points',
+  'modular-c': 'introduction separate-compilation-and-object-files link-errors make-and-makefiles assertions-and-test-fixtures debugging-a-multi-file-build modular-c-practice-and-assessment key-points',
+  complexity: 'introduction big-o-from-measured-counts allocation-counts linear-search binary-search-and-its-boundaries recursion-and-call-depth two-pointers sliding-windows where-it-is-used complexity-practice-and-assessment key-points',
+  'linear-structures': 'introduction dynamic-vector singly-linked-lists doubly-linked-and-circular-lists stacks queues ring-buffers deques measuring-the-costs where-linear-structures-are-used linear-structures-practice-and-assessment key-points',
+  'hash-tables': 'introduction hash-functions collisions separate-chaining open-addressing deleting-with-tombstones load-factor-and-resizing bad-hash-functions word-counts-and-student-records where-hash-tables-are-used hash-tables-practice-and-assessment key-points',
+  trees: 'introduction binary-trees-and-recursion tree-traversals binary-search-trees deleting-from-a-binary-search-tree degenerate-trees-and-balance binary-heaps priority-queues tries where-trees-are-used trees-practice-and-assessment key-points',
+  sorting: 'introduction elementary-sorts stability merge-sort quicksort heap-sort comparing-sorts qsort-and-comparators choosing-a-sort sorting-practice-and-assessment key-points',
+  graphs: 'introduction representing-a-graph breadth-first-search depth-first-search cycles-and-components dijkstra-shortest-paths negative-weights topological-sort where-graphs-are-used graphs-practice-and-assessment key-points',
   'advanced-structs': 'introduction self-referential-structures forward-declarations-and-incomplete-types opaque-structures nested-and-anonymous-members structures-containing-function-pointers assignment-shallow-and-deep-copies common-initial-sequence alignment-padding-and-offsetof flexible-array-members flexible-arrays-in-practice advanced-structs-practice-and-assessment real-world-use key-points',
   'advanced-memory': 'introduction alignment-and-aligned-alloc object-representation effective-types strict-aliasing allocation-size-calculations realloc-success-move-failure ownership-aliasing-and-pointer-lifetime growing-arrays-and-strings dynamic-two-dimensional-matrices arrays-of-strings-and-structures deep-copies-and-resizable-records advanced-memory-practice-and-assessment real-world-use key-points',
   behavior: 'introduction the-categories-of-behavior constraint-violations-and-compilation-errors undefined-behavior unspecified-behavior implementation-defined-behavior arithmetic-overflow-wrapping-division-and-shifts uninitialized-variables-and-wrong-printf-arguments out-of-bounds-dangling-pointers-and-double-free pointer-arithmetic-string-literals-and-overlapping-copies unsequenced-modifications predict-the-behavior behavior-practice-and-assessment real-world-use key-points',
@@ -55,7 +62,7 @@ const TARGET = {
   'practice-bitwise': 'introduction easy medium hard key-points',
   'practice-networking': 'introduction easy medium hard key-points',
   'build-your-own': 'introduction my-strlen my-strcpy-and-strncpy my-strcat my-strcmp my-strchr my-strstr my-memcpy-and-memmove my-memset my-memcmp my-atoi integer-to-string string-reversal binary-search character-classification simplified-printf real-world-use key-points',
-  projects: 'introduction calculator student-records contacts library record-file text-stats config-parser iface-validator subnet-calc vlan-manager key-points',
+  projects: 'introduction calculator student-records contacts library record-file text-stats config-parser iface-validator subnet-calc vlan-manager record-parser routing-table key-points',
 };
 
 const allExamples = () => [
@@ -176,6 +183,6 @@ test('every preprocessor view and multi-file program has its recorded gcc result
     const f = `public/traces/${b.id}.json`;
     assert.ok(fs.existsSync(f), `${f} is missing: run npm run gen`);
     const r = JSON.parse(fs.readFileSync(f, 'utf8'));
-    assert.ok(b.t === 'expand' ? r.expanded.length > 0 : b.t === 'tool' ? r.transcript.length > 0 : typeof r.out === 'string', b.id);
+    assert.ok(b.t === 'expand' ? r.expanded.length > 0 : b.t === 'tool' || b.commands ? r.transcript.length > 0 : typeof r.out === 'string', b.id);
   }
 });

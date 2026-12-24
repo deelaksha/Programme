@@ -1,0 +1,1 @@
+{"transcript":"$ gcc -std=c17 -Wall -Wextra -g demo.c -o demo\n$ ./demo\ndemo: demo.c:7: best_score: Assertion `n >= 1' failed.\nAborted (core dumped)\n(exit status 134)\n$ gcc -std=c17 -Wall -Wextra -DNDEBUG demo.c -o demo\n$ ./demo\nbest of 2: 95\nbest of 0: 72\n","env":"gcc 13.3.0, GNU Make 4.3"}

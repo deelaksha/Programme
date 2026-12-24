@@ -74,6 +74,8 @@ int main(void)
       ['length', '`hh` `h` `l` `ll` `z` `t` `j` `L`', 'the argument\'s exact type', '[[fmt:ld-lld]], [[fmt:zu]], [[fmt:hd-hhd]]'],
       ['conversion', '`d` `u` `x` `o` `c` `s` `f` `e` `g` `p` `%`', 'how to print it', '[[fmt:d-i]], [[fmt:x]], [[fmt:f]], [[fmt:s]], [[fmt:p]], [[fmt:percent]]'],
     ] },
+    { t: 'p', text: 'Step through a format below: each specification is split into its parts, matched with its argument and turned into text. Edit the format and the arguments; the last examples show `snprintf` truncation and what happens when an argument does not match its specification.' },
+    { t: 'visual', name: 'formatLab', preset: 'basic' },
     { t: 'example', id: 'io-printf-1', title: 'A formatted table', explain: '`%-10s` left-aligns the name in 10 columns, `%5d` right-aligns the quantity in 5, `%8.2f` gives 8 columns with 2 decimals. The `|` characters make the widths visible.',
       code: `#include <stdio.h>
 

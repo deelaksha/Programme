@@ -153,6 +153,20 @@ export function lessonStats(p: ProgressLike, lesson: Lesson) {
   };
 }
 
+/**
+ * Content totals for the whole course, from the same page split that progress uses. "all" counts optional
+ * (advanced) pages too; "required" is what course completion and the progress summary count.
+ */
+export function courseTotals(lessons: Lesson[]) {
+  let pages = 0, requiredPages = 0, examples = 0, requiredExamples = 0;
+  for (const l of lessons) for (const part of lessonParts(l)) {
+    const n = pageExamples(l, part).length;
+    pages++; examples += n;
+    if (!part.advanced) { requiredPages++; requiredExamples += n; }
+  }
+  return { pages, requiredPages, optionalPages: pages - requiredPages, examples, requiredExamples, optionalExamples: examples - requiredExamples };
+}
+
 export function courseStats(p: ProgressLike, lessons: Lesson[]) {
   const per = lessons.map(l => lessonStats(p, l));
   const sum = (k: 'pages' | 'done' | 'examples' | 'examplesRun' | 'optional' | 'optionalDone' | 'exercises' | 'solved') => per.reduce((n, s) => n + s[k], 0);
