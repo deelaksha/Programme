@@ -8,8 +8,9 @@
 .grid > div { min-width: 0; }
 .code { font-family: var(--mono); font-size: 12.5px; line-height: 1.5; background: var(--chip); border-radius: 8px; padding: 6px 0; margin: 4px 0; max-height: 340px; overflow: auto; position: relative; }
 .code div { padding: 0 10px 0 0; white-space: pre; }
-.code div.on { background: color-mix(in oklab, #fab005 32%, transparent); }
+.code div.on { background: color-mix(in srgb, #fab005 14%, transparent); box-shadow: inset 3px 0 0 #fab005; }
 .ln { display: inline-block; width: 3em; padding-right: 8px; text-align: right; color: var(--muted); user-select: none; }
+.code div.on .ln { color: var(--ink); }
 .diagram { overflow-x: auto; padding: 8px; border: 1px solid var(--line); border-radius: 8px; margin: 4px 0 8px; }
 .cells, .row { display: flex; align-items: flex-end; gap: 4px; width: max-content; }
 .slot { display: grid; justify-items: center; gap: 2px; }

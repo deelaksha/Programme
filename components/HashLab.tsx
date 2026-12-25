@@ -123,7 +123,7 @@ export function HashLab({ preset = 'chain' }: { preset?: string }) {
         {s.view.kind === 'open' && <p className="small muted">· empty · <b>✝</b> tombstone · <i>h</i> the key&apos;s home slot · numbered badges: the order of the probes in this search</p>}
 
         <div className="exprlab-h">Output so far</div>
-        <pre className={st.out} tabIndex={0} aria-label="Program output so far">{s.out || ' '}</pre>
+        <pre className={st.out} tabIndex={0} role="region" aria-label="Program output so far">{s.out || ' '}</pre>
       </>}
       <p className="small muted">A model of the two C programs on this page (FNV-1a hash, % table size). Its hashes, indexes, compares, probes and final table were checked against the real programs built with gcc on more than 100 operation lists.</p>
     </div>

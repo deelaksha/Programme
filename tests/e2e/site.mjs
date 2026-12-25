@@ -433,7 +433,7 @@ await check('search: Ctrl+K, punctuation queries, keyboard selection, Escape', a
 await check('accessibility: axe finds no serious or critical WCAG 2.2 AA issues on the main views, light and dark', async () => {
   const axe = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   const views = ['/', '/learn/headers', '/learn/memory/byte-order-endianness', '/learn/main/the-return-value-exit-status', '/ref/functions', '/ref/functions/printf', '/learn/types-overview/complete-reference-table', '/learn/conversions/conversion-lab', '/types',
-    '/learn/operators/arithmetic-operators', '/learn/io/mixing-scanf-and-fgets', '/learn/structs/memory-layout-and-padding', '/learn/pointers/pointer-arithmetic', '/learn/preprocessor/splitting-a-program-into-files', '/learn/debugging/finding-a-crash', '/practice', '/projects', '/learn/projects/subnet-calc', '/ref/tools/backtrace', '/playground', '/labs', '/ref', '/progress', '/practice/pointers/pointers-ex-minmax', '/learn/structs/memory-layout-and-padding', '/learn/dynamic-memory/memory-bugs', '/learn/arrays/two-dimensional-arrays', '/learn/strings/copying-and-joining-strings'];
+    '/learn/operators/arithmetic-operators', '/learn/io/mixing-scanf-and-fgets', '/learn/structs/memory-layout-and-padding', '/learn/pointers/pointer-arithmetic', '/learn/preprocessor/splitting-a-program-into-files', '/learn/debugging/finding-a-crash', '/practice', '/projects', '/learn/projects/subnet-calc', '/ref/tools/backtrace', '/playground', '/labs', '/ref', '/progress', '/practice/pointers/pointers-ex-minmax', '/learn/structs/memory-layout-and-padding', '/learn/dynamic-memory/memory-bugs', '/learn/arrays/two-dimensional-arrays', '/learn/strings/copying-and-joining-strings', '/learn/sorting/comparing-sorts', '/learn/projects/routing-table'];
   const bad = [];
   for (const theme of ['light', 'dark']) {
     const p = await page({ theme });
@@ -758,6 +758,58 @@ await check('format lab: steps through a format, shows snprintf truncation, and 
   assert(/Undefined behaviour/.test(t) && /expects a double/.test(t), t.slice(-400));
   assert(!p.errors.length, p.errors.join('\n'));
   await p.close();
+});
+
+await check('data structure labs: every Stage 3 lab steps, flags bad input, fits 360 px and passes axe, light and dark', async () => {
+  const axe = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+  const PAGES = ['/learn/complexity/binary-search-and-its-boundaries', '/learn/complexity/big-o-from-measured-counts', '/learn/complexity/sliding-windows',
+    '/learn/linear-structures/doubly-linked-and-circular-lists', '/learn/linear-structures/ring-buffers', '/learn/hash-tables/deleting-with-tombstones',
+    '/learn/hash-tables/load-factor-and-resizing', '/learn/trees/deleting-from-a-binary-search-tree', '/learn/trees/binary-heaps', '/learn/trees/tries',
+    '/learn/sorting/quicksort', '/learn/sorting/merge-sort', '/learn/graphs/representing-a-graph', '/learn/graphs/dijkstra-shortest-paths',
+    '/learn/projects/routing-table'];
+  const bad = [];
+  for (const theme of ['light', 'dark']) {
+    const p = await page({ theme, width: 1280 }), narrow = await page({ theme, width: 360, height: 800 });
+    for (const v of PAGES) {
+      await go(p, v);
+      await p.waitForFunction(() => document.querySelectorAll('.viz-frame .stepbar').length > 0, { timeout: 30000 }).catch(() => bad.push(`${v}: no step bar`));
+      if (theme === 'light') {
+        // every lab on the page: Next changes the step and the lab's text; a nonsense input is flagged
+        const r = await p.evaluate(async () => {
+          const out = [], wait = () => new Promise(r => setTimeout(r, 250));
+          for (const f of document.querySelectorAll('.viz-frame')) {
+            if (!f.querySelector('.stepbar')) continue;
+            const name = f.querySelector('.viz-label')?.textContent ?? '?';
+            const next = f.querySelector('button[aria-label="Next step"]');
+            const count = () => f.querySelector('.stepbar-count')?.textContent;
+            if (next && !next.disabled) {
+              const c0 = count(), t0 = f.innerText; next.click(); await wait();
+              if (count() === c0 || f.innerText === t0) out.push(`${name}: Next did not move (${c0})`);
+            }
+            const box = [...f.querySelectorAll('textarea, input[type="text"], input:not([type])')][0];
+            if (!box) { out.push(`${name}: no editable input`); continue; }
+            const proto = box.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+            Object.getOwnPropertyDescriptor(proto, 'value').set.call(box, '@@ ?? !!'); box.dispatchEvent(new Event('input', { bubbles: true })); await wait();
+            if (!f.querySelector('[aria-invalid="true"]') && !f.querySelector('.bit-warn')) out.push(`${name}: nonsense input was not flagged`);
+          }
+          return out;
+        });
+        for (const x of r) bad.push(`${v}: ${x}`);
+      }
+      await p.reload({ waitUntil: 'networkidle0' });
+      await p.addScriptTag({ content: axe });
+      const r = await p.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] })).violations
+        .filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => `${v.id} (${v.nodes.length}): ${v.nodes[0].target.join(' ')}`));
+      for (const x of r) bad.push(`${theme} ${v}: ${x}`);
+      await go(narrow, v);
+      await narrow.waitForFunction(() => document.querySelectorAll('.viz-frame .stepbar').length > 0, { timeout: 30000 }).catch(() => {});
+      const w = await narrow.evaluate(() => document.documentElement.scrollWidth);
+      if (w > 360) bad.push(`${theme} ${v}: page is ${w}px wide at 360px`);
+    }
+    for (const e of [...p.errors, ...narrow.errors]) if (!/Minified React error #418/.test(e)) bad.push(`${theme}: ${e}`);
+    await p.close(); await narrow.close();
+  }
+  assert(!bad.length, bad.join('\n'));
 });
 
 fs.mkdirSync(path.dirname(new URL(import.meta.url).pathname), { recursive: true });

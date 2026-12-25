@@ -180,3 +180,14 @@ test('source links [text](https://…) index as their text, not their URL', () =
   assert.equal(plainText('See the [kernel docs](https://www.kernel.org/doc/html/latest/core-api/list.html) and [[fn:qsort|qsort]].'), 'See the kernel docs and qsort.');
   assert.ok(!search(index, 'kernel.org').some(r => /kernel\.org/.test(r.e.x ?? '')));
 });
+
+test('Stage 3 queries reach the data structure lessons and the routing project', () => {
+  const want = {
+    'binary search tree': '/learn/trees/binary-search-trees', dijkstra: '/learn/graphs/dijkstra-shortest-paths', 'ring buffer': '/learn/linear-structures/ring-buffers',
+    tombstone: '/learn/hash-tables/deleting-with-tombstones', quicksort: '/learn/sorting/quicksort', 'heap sort': '/learn/sorting/heap-sort',
+    'longest prefix match': '/learn/projects/routing-table', 'routing table': '/learn/projects/routing-table', trie: '/learn/trees/tries',
+    'breadth-first search': '/learn/graphs/breadth-first-search', 'topological sort': '/learn/graphs/topological-sort', deque: '/learn/linear-structures/deques',
+    'big o': '/learn/complexity/big-o-from-measured-counts', 'sliding window': '/learn/complexity/sliding-windows', 'priority queue': '/learn/trees/priority-queues',
+  };
+  for (const [q, h] of Object.entries(want)) assert.equal(search(index, q)[0]?.e.h, h, `first result for "${q}"`);
+});

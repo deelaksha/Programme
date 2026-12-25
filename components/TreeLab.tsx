@@ -145,7 +145,7 @@ export function TreeLab({ preset = 'bst' }: { preset?: string }) {
         </div>
 
         <div className="exprlab-h">Output so far</div>
-        <pre className={st.out} aria-label="Program output so far">{lines.join('\n') || ' '}</pre>
+        <pre className={st.out} tabIndex={0} role="region" aria-label="Program output so far">{lines.join('\n') || ' '}</pre>
         <details className="small">
           <summary>Run the same commands in the real program</summary>
           <p>The lesson&apos;s example program reads one command per line. Give it this input:</p>
