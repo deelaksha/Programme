@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 
 export const lesson: Lesson = {
   id: 'structs',
-  group: 'Structures',
+  group: 'User-defined types and dynamic memory',
   title: 'Structures, unions and enums',
   icon: 'Boxes',
   color: '#e8590c',

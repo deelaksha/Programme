@@ -17,10 +17,12 @@ const WRAP = (...pages: string[]): CourseSection => ({ title: 'Wrap up', pages: 
 
 export const COURSE: Record<string, CourseSection[]> = {
   headers: [
-    { title: 'Start here', pages: ['introduction', 'your-first-program'] },
-    { title: 'From source code to a program', pages: ['from-source-code-to-a-program', 'include-pastes-a-file', 'watching-the-preprocessor-work', 'what-is-inside-stdio-h'] },
-    { title: 'Declarations and linking', pages: ['declarations-telling-the-compiler-the-types', 'linking-finding-the-missing-code', 'the-c-standard-library'] },
+    { title: 'Beginner: using headers', pages: ['introduction', 'your-first-program', 'when-a-header-is-missing', 'using-several-headers', 'header-mistakes'] },
     { title: 'Practice', pages: ['headers-practice-and-assessment'] },
+    { title: 'Intermediate: your own headers', advanced: true, pages: ['the-c-standard-library', 'custom-headers-and-search-paths', 'declarations-telling-the-compiler-the-types', 'include-guards-and-conditional-inclusion', 'headers-intermediate-practice'],
+      note: 'Optional for now. These pages use functions you write yourself and `scanf`: come back after the Functions lesson.' },
+    { title: 'Advanced: from source code to a program', advanced: true, pages: ['from-source-code-to-a-program', 'include-pastes-a-file', 'watching-the-preprocessor-work', 'what-is-inside-stdio-h', 'linking-finding-the-missing-code'],
+      note: 'Optional. What gcc does with your file: preprocessing, compiling, assembling and linking. Try it hands-on in the [Compile and link lab](/labs/build).' },
     WRAP('real-world-use'),
   ],
   main: [

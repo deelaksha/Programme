@@ -3,7 +3,7 @@ import { conversionsAssessment } from '../assessments/conversions';
 
 export const lesson: Lesson = {
     id: 'conversions',
-    group: 'Mixing types',
+    group: 'Data representation',
     title: 'Type conversion and casting',
     icon: 'ArrowLeftRight',
     color: '#e8590c',

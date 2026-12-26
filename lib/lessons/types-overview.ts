@@ -3,7 +3,7 @@ import { typesOverviewAssessment } from '../assessments/types-overview';
 
 export const lesson: Lesson = {
     id: 'types-overview',
-    group: 'Data type foundations',
+    group: 'Data representation',
     title: 'Data types overview',
     icon: 'Boxes',
     color: '#0ca678',
@@ -102,6 +102,7 @@ int main(void)
 
       { t: 'h', slug: 'how-big-is-each-type', text: 'How big is each type?' },
       { t: 'p', text: 'Each square is one byte (8 bits). Sizes are for 64-bit Linux (LP64), which is what runs your code here.' },
+      { t: 'visual', name: 'intInspector' },
       { t: 'visual', name: 'sizes' },
 
       { t: 'h', slug: 'complete-reference-table', text: 'Complete reference table' },

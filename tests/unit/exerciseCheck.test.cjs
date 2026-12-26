@@ -111,3 +111,30 @@ test('every exercise has at least one test that a hard-coded print cannot pass, 
     assert.ok(varies, `${e.id} has a single fixed-output test and no harness or requirements`);
   }
 });
+
+test('serious warnings: a missing header or a wrong printf argument fails a check even when the output matches', () => {
+  // real gcc 13 text, in both the ASCII and the UTF-8 quote styles gcc uses
+  const missing = "main.c:3:5: warning: implicit declaration of function ‘printf’ [-Wimplicit-function-declaration]";
+  const ascii = "main.c:3:5: warning: implicit declaration of function 'puts' [-Wimplicit-function-declaration]";
+  const fmt = "main.c:4:14: warning: format ‘%d’ expects argument of type ‘int’, but argument 2 has type ‘double’ [-Wformat=]";
+  const harmless = "main.c:2:9: warning: unused variable ‘x’ [-Wunused-variable]";
+  assert.match(X.seriousWarnings(missing)[0], /`printf`.*header/);
+  assert.match(X.seriousWarnings(ascii)[0], /`puts`/);
+  assert.equal(X.seriousWarnings(fmt).length, 1);
+  assert.deepEqual(X.seriousWarnings(harmless), []);
+  assert.deepEqual(X.seriousWarnings('main.c:1:1: note: include ‘<stdio.h>’ or provide a declaration of ‘printf’'), []);
+  const pass = { verdict: 'pass', why: 'passed', expected: 'x' };
+  const s = X.summarize([pass], { loaded: false, compileError: false, warnings: missing });
+  assert.equal(s.kind, 'warnings');
+  assert.equal(s.serious.length, 1);
+  // ordinary warnings still only fail exercises that ask for a warning-free build
+  assert.equal(X.summarize([pass], { loaded: false, compileError: false, warnings: harmless }).kind, 'solved');
+  assert.equal(X.summarize([pass], { loaded: false, compileError: false, warnings: harmless, noWarnings: true }).kind, 'warnings');
+});
+
+test('the real compiler: deleting #include <stdio.h> produces a serious warning', () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'sw-'));
+  fs.writeFileSync(path.join(d, 'main.c'), 'int main(void)\n{\n    printf("Hello\\n");\n    return 0;\n}\n');
+  const r = cp.spawnSync('gcc', ['-std=c17', '-Wall', '-Wextra', '-fsyntax-only', 'main.c'], { cwd: d, encoding: 'utf8' });
+  assert.equal(X.seriousWarnings(r.stderr).length >= 1, true, r.stderr);
+});

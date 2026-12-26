@@ -1,4 +1,4 @@
-import { GCC_FLAGS, gdbLocal, probeCapabilities, runBatchLocal, runLocal, traceLocal } from './local.mjs';
+import { buildLabLocal, GCC_FLAGS, gdbLocal, probeCapabilities, runBatchLocal, runLocal, traceLocal, type BuildLabResult } from './local.mjs';
 import type { BatchEvent, GdbResult, RunRequest, RunResult, RunnerInfo, RunnerName, TraceResult } from './types';
 
 /*
@@ -147,6 +147,14 @@ export async function trace(req: RunRequest & { addrs?: boolean }): Promise<Trac
   if (r === 'local') return traceLocal(req);
   if (r === 'godbolt') return { stage: 'error', message: 'Step-by-step recording needs a debugger, which this deployment does not have (it compiles with Compiler Explorer). Run the site with its own runner (runner/README.md) to step through your own code; the recorded traces in the lessons still work.' };
   return postRemote<TraceResult>('/trace', req);
+}
+
+/** The compile-and-link lab: preprocess, compile, assemble, inspect objects, link and run (local gcc or the self-hosted runner only). */
+export async function buildLab(req: { files: Record<string, string>; linkUtils: boolean }): Promise<BuildLabResult> {
+  const r = selectRunner();
+  if (r === 'local') return buildLabLocal(req);
+  if (r === 'godbolt') return { stage: 'error', unavailable: true, message: 'This deployment compiles with Compiler Explorer, which cannot run gcc -E, nm, readelf or objdump on your files. The lab shows real recorded output for each scenario instead; your own edits need the site’s own runner (runner/README.md).' };
+  return postRemote<BuildLabResult>('/build', req);
 }
 
 async function postRemote<T>(p: string, req: unknown): Promise<T> {

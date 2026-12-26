@@ -3,7 +3,7 @@ import { voidAssessment } from '../assessments/void';
 
 export const lesson: Lesson = {
     id: 'void',
-    group: 'Real numbers, bool & void',
+    group: 'Data representation',
     title: 'void: the empty type',
     icon: 'CircleOff',
     color: '#495057',

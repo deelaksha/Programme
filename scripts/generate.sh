@@ -304,3 +304,5 @@ if (flag !== '--no-run') {
 }
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 JS
+# The compile-and-link lab's recorded builds (public/buildlab/recorded.json).
+if [ "${1:-}" != "--no-run" ] && [ "${ONLY:-}" != "exercises" ]; then node scripts/buildlab-record.mjs; fi

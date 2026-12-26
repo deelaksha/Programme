@@ -4,6 +4,8 @@
  *   completed   pages the learner marked complete
  *   incomplete  pages the learner marked NOT complete; wins over automatic completion until changed
  *   examples    examples that ran the way they are meant to (kept even if a page is later marked incomplete)
+ *   experiments examples the learner changed (code, input or arguments) that then compiled without a serious warning
+ *               and ran to a normal end: exploration, whatever the output (also counts the example as practised)
  *   visuals     interactive labs the learner actually used (changed an input or pressed a control)
  *   attempted   exercises the learner checked at least once
  *   solved      exercises whose every test case passed with the learner's own code (stays solved)
@@ -26,6 +28,7 @@ export type Progress = {
   completed: string[];
   incomplete: string[];
   examples: string[];
+  experiments: string[];
   visuals: string[];
   attempted: string[];
   solved: string[];
@@ -40,7 +43,7 @@ export type Progress = {
   lastRef?: Spot;
 };
 
-export const EMPTY: Progress = { v: 3, visited: [], completed: [], incomplete: [], examples: [], visuals: [], attempted: [], solved: [], quizzes: [], loaded: [], assisted: [], milestones: {}, missed: {}, bookmarks: [], recent: [] };
+export const EMPTY: Progress = { v: 3, visited: [], completed: [], incomplete: [], examples: [], experiments: [], visuals: [], attempted: [], solved: [], quizzes: [], loaded: [], assisted: [], milestones: {}, missed: {}, bookmarks: [], recent: [] };
 export const RECENT_MAX = 8;
 
 const strings = (x: unknown) => (Array.isArray(x) ? [...new Set(x.filter((s): s is string => typeof s === 'string'))] : []);
@@ -78,6 +81,7 @@ export function migrate(raw: unknown): Progress {
     completed: strings(o.completed),
     incomplete: o.v === 3 ? strings(o.incomplete) : [],
     examples: strings(o.examples),
+    experiments: strings(o.experiments),
     visuals: strings(o.visuals),
     // added within v3: older v3 saves simply have none yet
     attempted: strings(o.attempted),
@@ -123,6 +127,8 @@ export function quizAnswered(p: Progress, quizId: string, question: number, righ
 }
 export const visitRef = (p: Progress, href: string, title: string, at: number): Progress => ({ ...p, lastRef: { href, title, at } });
 export const exampleSucceeded = (p: Progress, id: string): Progress => (p.examples.includes(id) ? p : { ...p, examples: [...p.examples, id] });
+/** A changed example that compiled cleanly and ran to a normal end: an experiment, whatever it printed. */
+export const exampleModified = (p: Progress, id: string): Progress => (p.experiments.includes(id) ? p : { ...p, experiments: [...p.experiments, id] });
 export const visualUsed = (p: Progress, id: string): Progress => (p.visuals.includes(id) ? p : { ...p, visuals: [...p.visuals, id] });
 export const exerciseAttempted = (p: Progress, id: string): Progress => ({ ...p, attempted: add(p.attempted, id) });
 export const exerciseSolved = (p: Progress, id: string): Progress => ({ ...p, attempted: add(p.attempted, id), solved: add(p.solved, id) });
@@ -156,7 +162,7 @@ export function forgetLesson(p: Progress, lessonId: string, ids: { examples: str
   return {
     ...p,
     visited: p.visited.filter(k => !page(k)), completed: p.completed.filter(k => !page(k)), incomplete: p.incomplete.filter(k => !page(k)),
-    examples: drop(p.examples, ids.examples), visuals: p.visuals.filter(k => !k.startsWith(`${lessonId}:`)),
+    examples: drop(p.examples, ids.examples), experiments: drop(p.experiments, ids.examples), visuals: p.visuals.filter(k => !k.startsWith(`${lessonId}:`)),
     attempted: drop(p.attempted, ids.exercises), solved: drop(p.solved, ids.exercises), quizzes: drop(p.quizzes, ids.quizzes),
     loaded: drop(p.loaded, ids.exercises), assisted: drop(p.assisted, ids.exercises),
     milestones: Object.fromEntries(Object.entries(p.milestones).filter(([k]) => !ids.exercises.includes(k))),

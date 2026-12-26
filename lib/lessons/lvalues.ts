@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 
 export const lesson: Lesson = {
   id: 'lvalues',
-  group: 'C in depth',
+  group: 'Advanced C',
   title: 'Lvalues and expression behavior',
   icon: 'Equal',
   color: '#c2255c',

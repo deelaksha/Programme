@@ -3,7 +3,7 @@ import { intAssessment } from '../assessments/int';
 
 export const lesson: Lesson = {
     id: 'int',
-    group: 'Characters & integers',
+    group: 'Data representation',
     title: 'Integers: short, int, long, long long',
     icon: 'Hash',
     color: '#3b5bdb',

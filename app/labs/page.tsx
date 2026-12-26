@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
-import { FlaskConical, SquareTerminal } from 'lucide-react';
+import { FlaskConical, Hammer, SquareTerminal } from 'lucide-react';
 import { LessonIcon } from '@/components/icons';
 import { labsIndex, type LabKind } from '@/lib/labs';
 
@@ -22,7 +22,7 @@ export default function LabsPage() {
         <span className="types-hero-icon"><FlaskConical size={30} /></span>
         <div>
           <h1>Visual labs</h1>
-          <p>{all.length} labs, traces and recorded sessions, each shown in the lesson that explains it. To step through, inspect or debug <b>your own</b> code, use the <Link href="/playground"><SquareTerminal size={14} /> playground</Link>.</p>
+          <p>{all.length} labs, traces and recorded sessions, each shown in the lesson that explains it. To step through, inspect or debug <b>your own</b> code, use the <Link href="/playground"><SquareTerminal size={14} /> playground</Link>. To take a multi-file project through every build stage, open the <Link href="/labs/build"><Hammer size={14} /> compile and link lab</Link>.</p>
         </div>
       </header>
       {ORDER.map(kind => {

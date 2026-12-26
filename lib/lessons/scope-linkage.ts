@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 
 export const lesson: Lesson = {
   id: 'scope-linkage',
-  group: 'C in depth',
+  group: 'Advanced C',
   title: 'Scope, lifetime and linkage',
   icon: 'Eye',
   color: '#1c7ed6',

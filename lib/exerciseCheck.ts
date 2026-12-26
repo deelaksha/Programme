@@ -96,13 +96,33 @@ export function unmetRequirements(code: string, reqs: Requirement[] = []): strin
   return reqs.filter(r => (src.match(new RegExp(r.pattern, (r.flags ?? '').replace('g', '') + 'g'))?.length ?? 0) < (r.min ?? 1)).map(r => r.message);
 }
 
+/**
+ * Warnings that mean the program is wrong even when its output happens to be right: a function used without its
+ * header (C99 removed implicit declarations; gcc 14 rejects them), an implicit int, a printf/scanf argument of the
+ * wrong type, a non-void function that can end without returning. A graded exercise is never solved with these.
+ */
+const SERIOUS = [
+  { re: /implicit declaration of function ['‘]([^'’]+)['’]|implicitly declaring library function ['‘]([^'’]+)['’]/, why: (m: RegExpExecArray) => `\`${m[1] ?? m[2]}\` is used without its declaration: include the header that declares it` },
+  { re: /type defaults to ['‘]int['’]|\[-Wimplicit-int\]/, why: () => 'a declaration has no type (implicit int is not C99)' },
+  { re: /\[-Wformat(=|-extra-args)\]/, why: () => 'a printf or scanf argument does not match its format specifier' },
+  { re: /\[-Wreturn-type\]/, why: () => 'a function that returns a value can end without returning one' },
+];
+export function seriousWarnings(warnings: string): string[] {
+  const out: string[] = [];
+  for (const line of warnings.split('\n')) {
+    if (!/\bwarning:/.test(line)) continue;
+    for (const s of SERIOUS) { const m = s.re.exec(line); if (m) { const w = s.why(m); if (!out.includes(w)) out.push(w); break; } }
+  }
+  return out;
+}
+
 /** The summary of a whole check. */
 export type CheckSummary =
   | { kind: 'solved' }               // every test passed, own code
   | { kind: 'assisted' }             // every test passed, but with the reference solution loaded
   | { kind: 'failed'; passed: number; total: number }
   | { kind: 'compile' }              // does not compile
-  | { kind: 'warnings' }             // compiles, but this exercise requires a warning-free build
+  | { kind: 'warnings'; serious?: string[] } // compiles, but with warnings this exercise (or any exercise, for serious ones) does not accept
   | { kind: 'requirement'; unmet: string[] } // every test passes, but the code does not do what the task asks
   | { kind: 'unavailable'; message: string } // the runner failed: not an attempt
   | { kind: 'cancelled'; done: number; total: number };
@@ -120,6 +140,8 @@ export function summarize(outcomes: (TestOutcome | null)[], opts: { loaded: bool
   if (done < total) return { kind: 'unavailable', message: 'Not every test ran.' };
   const passed = outcomes.filter(o => o?.verdict === 'pass').length;
   if (passed < total) return { kind: 'failed', passed, total };
+  const serious = seriousWarnings(opts.warnings);
+  if (serious.length) return { kind: 'warnings', serious };
   if (opts.noWarnings && opts.warnings.trim()) return { kind: 'warnings' };
   if (opts.unmet?.length) return { kind: 'requirement', unmet: opts.unmet };
   return opts.loaded ? { kind: 'assisted' } : { kind: 'solved' };

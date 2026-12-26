@@ -27,6 +27,8 @@ export const VISUAL_TITLE: Record<string, string> = {
   graphLab: 'Graph lab: BFS, DFS and Dijkstra',
   famLab: 'Flexible array member lab',
   implLab: 'Build-it-yourself lab',
+  syntaxExplorer: 'Syntax explorer',
+  intInspector: 'Integer inspector',
 };
 
 export type LabKind = 'Interactive lab' | 'Step-through trace' | 'Preprocessor output' | 'Multi-file build' | 'Recorded tool session';

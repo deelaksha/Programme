@@ -191,7 +191,9 @@ export function ExerciseBlock({ id, kind, title, task, starter, solution, tests,
             <p className={passed === tests.length ? 'ex-pass' : 'ex-fail'}>{passed === tests.length ? <Check size={14} /> : <X size={14} />} {passed} of {tests.length} test{tests.length === 1 ? '' : 's'} passed</p>
             {summary?.kind === 'solved' && !stale && <p className="ex-pass"><Check size={14} /> Solved: your program passes every test. This exercise now counts as complete.</p>}
             {summary?.kind === 'assisted' && !stale && <p className="ex-stale">Every test passes, but the reference solution is loaded in this editor, so this is recorded as “checked with the solution”, not solved. Press Reset and write it yourself, or “Restore my code” to continue your own version.</p>}
-            {summary?.kind === 'warnings' && !stale && <p className="ex-stale">Every test passes, but the program compiles with warnings, which this exercise asks you to fix. Not solved yet.</p>}
+            {summary?.kind === 'warnings' && !stale && (summary.serious?.length
+              ? <p className="ex-stale">Every test passes, but gcc reports a problem that makes the program wrong even though the output matches: {summary.serious.join('; ')}. Not solved yet.</p>
+              : <p className="ex-stale">Every test passes, but the program compiles with warnings, which this exercise asks you to fix. Not solved yet.</p>)}
             {summary?.kind === 'requirement' && !stale && <div className="ex-stale"><p>The output is right, but the task asks the code itself to do the work. Not solved yet:</p><ul>{summary.unmet.map((m, i) => <li key={i}><Inline text={m} /></li>)}</ul></div>}
             {outcomes.map((r, i) => r === null ? (
               <p key={i} className="ex-test pending muted small">· {testLabel(tests[i], i)}: {checking ? 'waiting' : 'not run'}</p>

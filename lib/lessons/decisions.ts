@@ -30,6 +30,7 @@ export const lesson: Lesson = {
       'If its value is **non-zero**, `statement` runs. If it is **zero**, `statement` is skipped and execution continues after it ([[truthiness]]).',
       '`statement` is one statement. To run several, group them in a **compound statement** (a block): `{ … }`.',
     ] },
+    { t: 'visual', name: 'syntaxExplorer', preset: 'condition' },
     { t: 'trace', id: 'decisions-trace-if', title: 'An if with a block', stdin: '-4\n',
       explain: 'The input is -4, so the condition `n < 0` is true and both statements in the block run. Edit the program, change the input to 7, and the block is skipped.',
       code: `#include <stdio.h>
@@ -394,6 +395,7 @@ int main(void)
       ['two `if`s instead of `else if`', 'both may run; or the second undoes the first', '`else if` when the cases exclude each other'],
       ['missing braces with two statements', 'only the first is controlled', 'braces on every branch'],
     ] },
+    { t: 'visual', name: 'syntaxExplorer', preset: 'condition-assign' },
     { t: 'example', id: 'decisions-mistakes-1', title: 'Three bugs, side by side', explain: 'Each line has the bug and its fix. gcc warns about the first two with `-Wall -Wextra`: read the warnings in the output panel.',
       code: `#include <stdio.h>
 

@@ -3,7 +3,7 @@ import { unsignedAssessment } from '../assessments/unsigned';
 
 export const lesson: Lesson = {
     id: 'unsigned',
-    group: 'Characters & integers',
+    group: 'Data representation',
     title: 'signed, unsigned and overflow',
     icon: 'Binary',
     color: '#d6336c',

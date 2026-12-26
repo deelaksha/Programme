@@ -7,7 +7,7 @@ int divide(int a, int b)   { return a / b; }`;
 
 export const lesson: Lesson = {
   id: 'function-pointers',
-  group: 'C in depth',
+  group: 'Advanced C',
   title: 'Function pointers and callbacks',
   icon: 'Workflow',
   color: '#2b8a3e',

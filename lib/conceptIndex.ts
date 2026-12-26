@@ -6,6 +6,26 @@ export const CONCEPTS: Record<string, Concept> = {
   "href": "/learn/headers",
   "kind": "lesson"
  },
+ "standard-library": {
+  "title": "The C standard library",
+  "href": "/learn/headers/the-c-standard-library",
+  "kind": "concept"
+ },
+ "custom-headers": {
+  "title": "Your own headers, <> versus \"\", and search paths",
+  "href": "/learn/headers/custom-headers-and-search-paths",
+  "kind": "concept"
+ },
+ "declaration-vs-definition": {
+  "title": "Declarations: telling the compiler the types",
+  "href": "/learn/headers/declarations-telling-the-compiler-the-types",
+  "kind": "concept"
+ },
+ "header-include-guards": {
+  "title": "Include guards and conditional inclusion",
+  "href": "/learn/headers/include-guards-and-conditional-inclusion",
+  "kind": "concept"
+ },
  "compilation-pipeline": {
   "title": "From source code to a program",
   "href": "/learn/headers/from-source-code-to-a-program",
@@ -16,19 +36,9 @@ export const CONCEPTS: Record<string, Concept> = {
   "href": "/learn/headers/include-pastes-a-file",
   "kind": "concept"
  },
- "declaration-vs-definition": {
-  "title": "Declarations: telling the compiler the types",
-  "href": "/learn/headers/declarations-telling-the-compiler-the-types",
-  "kind": "concept"
- },
  "linking": {
   "title": "Linking: finding the missing code",
   "href": "/learn/headers/linking-finding-the-missing-code",
-  "kind": "concept"
- },
- "standard-library": {
-  "title": "The C standard library",
-  "href": "/learn/headers/the-c-standard-library",
   "kind": "concept"
  },
  "lesson:main": {
@@ -471,6 +481,46 @@ export const CONCEPTS: Record<string, Concept> = {
   "href": "/learn/conversions/floating-integer-conversions",
   "kind": "concept"
  },
+ "lesson:io": {
+  "title": "Input and output",
+  "href": "/learn/io",
+  "kind": "lesson"
+ },
+ "standard-streams": {
+  "title": "stdin, stdout and stderr",
+  "href": "/learn/io/standard-streams",
+  "kind": "concept"
+ },
+ "printf-output": {
+  "title": "printf in depth",
+  "href": "/learn/io/printf-in-depth",
+  "kind": "concept"
+ },
+ "scanf-input": {
+  "title": "Reading values with scanf",
+  "href": "/learn/io/reading-values-with-scanf",
+  "kind": "concept"
+ },
+ "char-io": {
+  "title": "One character at a time: getchar and putchar",
+  "href": "/learn/io/one-character-at-a-time",
+  "kind": "concept"
+ },
+ "line-input": {
+  "title": "Reading whole lines with fgets",
+  "href": "/learn/io/reading-lines-with-fgets",
+  "kind": "concept"
+ },
+ "input-buffer": {
+  "title": "Mixing scanf and fgets: the leftover newline",
+  "href": "/learn/io/mixing-scanf-and-fgets",
+  "kind": "concept"
+ },
+ "input-validation": {
+  "title": "Reading input safely",
+  "href": "/learn/io/reading-input-safely",
+  "kind": "concept"
+ },
  "lesson:operators": {
   "title": "Operators and expressions",
   "href": "/learn/operators",
@@ -529,46 +579,6 @@ export const CONCEPTS: Record<string, Concept> = {
  "expressions-evaluation": {
   "title": "Expressions, side effects and evaluation order",
   "href": "/learn/operators/expressions-and-evaluation-order",
-  "kind": "concept"
- },
- "lesson:io": {
-  "title": "Input and output",
-  "href": "/learn/io",
-  "kind": "lesson"
- },
- "standard-streams": {
-  "title": "stdin, stdout and stderr",
-  "href": "/learn/io/standard-streams",
-  "kind": "concept"
- },
- "printf-output": {
-  "title": "printf in depth",
-  "href": "/learn/io/printf-in-depth",
-  "kind": "concept"
- },
- "scanf-input": {
-  "title": "Reading values with scanf",
-  "href": "/learn/io/reading-values-with-scanf",
-  "kind": "concept"
- },
- "char-io": {
-  "title": "One character at a time: getchar and putchar",
-  "href": "/learn/io/one-character-at-a-time",
-  "kind": "concept"
- },
- "line-input": {
-  "title": "Reading whole lines with fgets",
-  "href": "/learn/io/reading-lines-with-fgets",
-  "kind": "concept"
- },
- "input-buffer": {
-  "title": "Mixing scanf and fgets: the leftover newline",
-  "href": "/learn/io/mixing-scanf-and-fgets",
-  "kind": "concept"
- },
- "input-validation": {
-  "title": "Reading input safely",
-  "href": "/learn/io/reading-input-safely",
   "kind": "concept"
  },
  "lesson:decisions": {

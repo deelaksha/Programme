@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 
 export const lesson: Lesson = {
   id: 'dynamic-memory',
-  group: 'Memory management',
+  group: 'User-defined types and dynamic memory',
   title: 'Dynamic memory',
   icon: 'Database',
   color: '#5c940d',

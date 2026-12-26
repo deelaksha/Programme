@@ -3,7 +3,7 @@ import { floatAssessment } from '../assessments/float';
 
 export const lesson: Lesson = {
     id: 'float',
-    group: 'Real numbers, bool & void',
+    group: 'Data representation',
     title: 'float, double, long double',
     icon: 'Pi',
     color: '#0c8599',

@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 
 export const lesson: Lesson = {
   id: 'advanced-memory',
-  group: 'C in depth',
+  group: 'Advanced C',
   title: 'Advanced memory management',
   icon: 'Cpu',
   color: '#5c940d',

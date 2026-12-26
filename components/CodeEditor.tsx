@@ -6,6 +6,7 @@ import { highlightC } from '@/lib/highlight';
 import { slug } from '@/lib/slug';
 import { EXPECTED_ENV } from '@/lib/expected';
 import { progress } from '@/lib/progress';
+import { seriousWarnings } from '@/lib/exerciseCheck';
 import type { RunnerInfo, RunResult as ApiResult } from '@/lib/runner/types';
 
 type RunResult = Exclude<ApiResult, { stage: 'error' }> | { stage: 'error'; message: string; cancelled?: boolean; retry?: boolean };
@@ -181,9 +182,16 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
     // It must also be this example's program: with the original input and arguments, the output has to be the
     // recorded one (unless the output legitimately varies between runs). An unrelated program that just returns 0
     // does not count; edits that keep the behaviour do.
+    // A serious warning (a missing header, a wrong printf argument, ...) means the program is wrong even when its
+    // output happens to match, so such a run never counts. No example in the course warns this way as written.
+    // A changed program (code, input or arguments) that compiles cleanly and ends normally is an experiment: it
+    // counts as practising the example, whatever it prints, because changing the example is the point.
+    if (!track || next.stage !== 'run' || seriousWarnings(next.warnings).length) return;
     const sameInput = snapshot.stdin === (initialStdin ?? '') && snapshot.args === (initialArgs ?? '');
-    const sameOutput = expected === undefined || outcome?.varies || (next.stage === 'run' && next.stdout === expected);
-    if (track && endedAsIntended(next, outcome) && sameInput && sameOutput) progress.exampleSucceeded(id);
+    const sameCode = snapshot.code === initialCode;
+    const sameOutput = expected === undefined || outcome?.varies || next.stdout === expected;
+    if (sameCode && sameInput) { if (endedAsIntended(next, outcome) && sameOutput) progress.exampleSucceeded(id); }
+    else if (endedAsIntended(next, outcome) || (!next.timedOut && !next.signal && next.exitCode === 0)) progress.exampleModified(id);
   }
 
   /** Hands the code, input and arguments to /playground, with the way back to this editor. */
@@ -353,6 +361,7 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
       <Output result={result} running={running} diags={diags} showHint={!!showHint} info={info} outcome={outcome}
         stale={stale}
         onRetry={run} onClear={() => { setResult(null); setRanWith(null); }} onDiag={goToLine}
+        track={track} changedRun={!!ranWith && (ranWith.code !== initialCode || ranWith.stdin !== (initialStdin ?? '') || ranWith.args !== (initialArgs ?? ''))}
         match={result?.stage === 'run' && expected !== undefined && !outcome?.varies && !edited && stdin === (initialStdin ?? '') && args === (initialArgs ?? '') ? result.stdout === expected : undefined} />
     </div>
   );
@@ -361,13 +370,15 @@ export function CodeEditor({ id, lessonId, initialCode, initialStdin, initialArg
 type OutputProps = {
   result: RunResult | null; running: boolean; diags: Diag[]; showHint: boolean; match?: boolean; stale: boolean; outcome?: ExpectedOutcome;
   info: RunnerInfo | null; onRetry: () => void; onClear: () => void; onDiag: (line: number) => void;
+  /** progress is recorded for this editor; the shown run used changed code, input or arguments */
+  track?: boolean; changedRun?: boolean;
 };
 
 function Output(props: OutputProps) {
   return <div className="output-region" aria-live="polite" aria-busy={props.running}><OutputBody {...props} /></div>;
 }
 
-function OutputBody({ result, running, diags, showHint, match, stale, info, outcome, onRetry, onClear, onDiag }: OutputProps) {
+function OutputBody({ result, running, diags, showHint, match, stale, info, outcome, onRetry, onClear, onDiag, track, changedRun }: OutputProps) {
   const where = info?.thirdParty ? <> on <a href={info.url} target="_blank" rel="noreferrer">{info.label}</a></> : null;
   if (running && (!result || result.stage === 'error')) return <div className="output"><div className="out-status muted"><span className="spinner dark" /> Compiling and running with gcc{where}…</div></div>;
   if (!result) return (
@@ -401,12 +412,13 @@ function OutputBody({ result, running, diags, showHint, match, stale, info, outc
   }
 
   const warns = diags.filter(d => d.kind === 'warning');
+  const serious = seriousWarnings(result.warnings);
   const intended = endedAsIntended(result, outcome);
   const exitOk = result.exitCode === 0 || intended;
   return (
     <div className={`output ${running || stale ? 'stale' : ''}`}>
       <div className="out-head">
-        <SquareTerminal size={14} /><span>Your program&apos;s output</span>
+        <SquareTerminal size={14} /><span>Program output <small className="muted">(stdout)</small></span>
         <span className="spacer" />
         {result.timedOut ? <span className="badge bad"><CircleX size={12} /> stopped: time limit reached</span>
           : result.signal ? <span className={`badge ${intended ? 'warn' : 'bad'}`} title={SIGNALS[result.signal] ?? 'The program was killed by the operating system'}><CircleX size={12} /> crashed: {result.signal}{intended && ' (as intended)'}</span>
@@ -419,10 +431,20 @@ function OutputBody({ result, running, diags, showHint, match, stale, info, outc
       </div>
       {staleNote}
       <pre className="terminal">{result.stdout || <span className="muted">(no output)</span>}{result.truncated && <span className="muted">{'\n'}… output cut off</span>}</pre>
-      {result.stderr && <pre className="terminal err" aria-label="standard error">{result.stderr}</pre>}
+      {result.stderr && <><div className="out-sec">Runtime diagnostics <small>(stderr: messages the program or the C library wrote to standard error)</small></div>
+        <pre className="terminal err" aria-label="standard error">{result.stderr}</pre></>}
       {result.timedOut && <div className="crash"><TriangleAlert size={14} /> The program ran too long and was stopped. Look for a loop that never ends, or a <code>scanf</code> waiting for input you did not give.</div>}
       {result.signal && <div className="crash"><TriangleAlert size={14} /> The program {intended ? 'stopped, as this example intends, ' : 'crashed '}with <b>{result.signal}</b>: {SIGNALS[result.signal] ?? 'it was killed by the operating system'}.</div>}
-      {warns.length > 0 && <DiagList diags={warns} title="Compiler warnings (the program still ran)" onDiag={onDiag} />}
+      <div className="out-sec">Compiler diagnostics</div>
+      {warns.length > 0 ? <DiagList diags={warns} title="Warnings (the program still compiled and ran)" onDiag={onDiag} />
+        : <p className="out-clean"><CircleCheck size={13} /> No warnings with <code>-Wall -Wextra</code>.</p>}
+      <div className="out-exit">
+        <span className="out-sec-inline">Exit status</span>
+        {result.timedOut ? 'none: the program was stopped' : result.signal ? `killed by ${result.signal}` : <><code>{result.exitCode}</code> {result.exitCode === 0 ? '(main returned 0: success)' : '(non-zero: the program reports a failure)'}</>}
+      </div>
+      {track && serious.length > 0 && !stale && <div className="crash" role="note"><TriangleAlert size={14} /> Not counted as practice: {serious.join('; ')}. The output can look right while the program is still wrong.</div>}
+      {track && !serious.length && !stale && changedRun && (intended || result.exitCode === 0) && !result.timedOut && !result.signal &&
+        <div className="out-note good"><CircleCheck size={13} /> Experiment recorded: your changed program compiled cleanly and ran. It counts as practising this example.</div>}
     </div>
   );
 }

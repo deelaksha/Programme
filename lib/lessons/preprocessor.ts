@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 
 export const lesson: Lesson = {
   id: 'preprocessor',
-  group: 'Building programs',
+  group: 'Advanced C',
   title: 'Preprocessor and multiple files',
   icon: 'FileCog',
   color: '#495057',

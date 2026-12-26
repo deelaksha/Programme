@@ -2,7 +2,144 @@ import type { Block } from '../lessons';
 
 export const headersAssessment: Block[] = [
   { t: 'h', slug: 'headers-practice-and-assessment', text: 'Practice and assessment' },
-  { t: 'p', text: 'This page checks that you can use `#include`, prototypes, definitions and macros: what the compiler needs to know before a call, and what the preprocessor pastes in. Each exercise is graded by compiling your program with `gcc -std=c17 -Wall -Wextra`, running it and comparing its output and exit status with the reference solution.' },
+  { t: 'p', text: 'These exercises are about headers only: which one to include, and how to write the line. Each is graded by compiling your program with `gcc -std=c17 -Wall -Wextra` and running it. A program that only works because of an implicit declaration is never accepted, even when its output matches.' },
+
+  { t: 'exercise', id: 'asm-headers-ex-add-stdio', kind: 'fix', level: 'easy', title: 'Add the missing header',
+    task: 'This program prints two lines, but its first line is missing. gcc 13 still builds it, with an "implicit declaration of function" warning, so the output even looks right. Add the header that declares `printf` so the program compiles **without any warning**.',
+    starter: `int main(void)
+{
+    printf("Headers declare tools.\\n");
+    printf("This one is printf.\\n");
+    return 0;
+}
+`,
+    solution: `#include <stdio.h>
+
+int main(void)
+{
+    printf("Headers declare tools.\\n");
+    printf("This one is printf.\\n");
+    return 0;
+}
+`,
+    tests: [{ label: 'prints both lines' }], noWarnings: true,
+    requires: [{ pattern: '#\\s*include\\s*<stdio\\.h>', message: 'Include `<stdio.h>`, the header that declares `printf`.' }, { pattern: '\\bprintf\\s*\\(', min: 2, message: 'Keep both `printf` calls: the exercise is about the header, not the output.' }],
+    hints: ['Read the `note:` line under the warning: gcc names the header.', 'Write `#include <stdio.h>` on the very first line.'],
+    explain: 'Without the header the compiler guesses what `printf` is. The guess happens to work for `printf` on this platform, which is why output alone cannot tell a correct program from a lucky one.' },
+
+  { t: 'exercise', id: 'asm-headers-ex-limits', kind: 'complete', level: 'easy', title: 'Which header declares INT_MAX?',
+    task: 'The program prints the largest and the smallest `int`, but it does not compile: `INT_MAX` and `INT_MIN` are undeclared. Add the one header that defines them. On the reference platform (32-bit `int`) it prints:\n\n```\nlargest int : 2147483647\nsmallest int: -2147483648\n```',
+    starter: `#include <stdio.h>
+/* TODO: add the header that defines INT_MAX and INT_MIN */
+
+int main(void)
+{
+    printf("largest int : %d\\n", INT_MAX);
+    printf("smallest int: %d\\n", INT_MIN);
+    return 0;
+}
+`,
+    solution: `#include <stdio.h>
+#include <limits.h>
+
+int main(void)
+{
+    printf("largest int : %d\\n", INT_MAX);
+    printf("smallest int: %d\\n", INT_MIN);
+    return 0;
+}
+`,
+    tests: [{ label: 'prints both limits' }],
+    requires: [{ pattern: '#\\s*include\\s*<limits\\.h>', message: 'Include `<limits.h>`.' }, { pattern: '\\bINT_MAX\\b', message: 'Print `INT_MAX` itself, not its value typed by hand.' }, { pattern: '\\bINT_MIN\\b', message: 'Print `INT_MIN` itself, not its value typed by hand.' }],
+    hints: ['The names end in `_MAX` and `_MIN`: they describe the *limits* of a type.', '`#include <limits.h>`'],
+    explain: '`<limits.h>` defines a macro for the range of every integer type. Using the macro instead of typing 2147483647 keeps the program right on a machine where `int` has a different size.' },
+
+  { t: 'exercise', id: 'asm-headers-ex-two-mistakes', kind: 'fix', level: 'medium', title: 'Two mistakes in two #include lines',
+    task: 'The program should print `bits in a byte: 8` and `largest char: 127`, but both `#include` lines are wrong. Fix them so the program compiles without any warning. Change only the `#include` lines.',
+    starter: `#include <studio.h>
+#include <limits.h>;
+
+int main(void)
+{
+    printf("bits in a byte: %d\\n", CHAR_BIT);
+    printf("largest char: %d\\n", CHAR_MAX);
+    return 0;
+}
+`,
+    solution: `#include <stdio.h>
+#include <limits.h>
+
+int main(void)
+{
+    printf("bits in a byte: %d\\n", CHAR_BIT);
+    printf("largest char: %d\\n", CHAR_MAX);
+    return 0;
+}
+`,
+    tests: [{ label: 'prints both values' }], noWarnings: true,
+    requires: [{ pattern: '#\\s*include\\s*<stdio\\.h>', message: 'Include `<stdio.h>` (check the spelling).' }, { pattern: '\\bCHAR_BIT\\b', message: 'Keep `CHAR_BIT`.' }, { pattern: '\\bCHAR_MAX\\b', message: 'Keep `CHAR_MAX`.' }],
+    hints: ['The first error stops everything: read the file name in it letter by letter.', 'A directive never ends with a semicolon.'],
+    explain: '`studio.h` does not exist, so preprocessing stops. The semicolon after `<limits.h>` is an extra token: gcc warns and ignores it, but it is still wrong. (`CHAR_MAX` is 127 here because plain `char` is signed on x86-64 Linux; on ARM Linux it is 255.)' },
+
+  { t: 'exercise', id: 'asm-headers-ex-three-headers', kind: 'write', level: 'medium', title: 'Three headers, three lines',
+    task: 'Write a program that prints exactly:\n\n```\nCHAR_BIT = 8\nsqrt(81) = 9.0\nlength of "header" = 6\n```\n\nUse `CHAR_BIT` from `<limits.h>`, `sqrt(81.0)` from `<math.h>` printed with `%.1f`, and `strlen("header")` from `<string.h>` printed with `%zu`. Include every header you use, and nothing should be typed as a number by hand.',
+    starter: `#include <stdio.h>
+
+int main(void)
+{
+    return 0;
+}
+`,
+    solution: `#include <stdio.h>
+#include <limits.h>
+#include <math.h>
+#include <string.h>
+
+int main(void)
+{
+    printf("CHAR_BIT = %d\\n", CHAR_BIT);
+    printf("sqrt(81) = %.1f\\n", sqrt(81.0));
+    printf("length of \\"header\\" = %zu\\n", strlen("header"));
+    return 0;
+}
+`,
+    tests: [{ label: 'prints all three lines' }], noWarnings: true,
+    requires: [
+      { pattern: '#\\s*include\\s*<limits\\.h>', message: 'Include `<limits.h>` for `CHAR_BIT`.' },
+      { pattern: '#\\s*include\\s*<math\\.h>', message: 'Include `<math.h>` for `sqrt`.' },
+      { pattern: '#\\s*include\\s*<string\\.h>', message: 'Include `<string.h>` for `strlen`.' },
+      { pattern: '\\bCHAR_BIT\\b', message: 'Print `CHAR_BIT`.' }, { pattern: '\\bsqrt\\s*\\(', message: 'Call `sqrt`.' }, { pattern: '\\bstrlen\\s*\\(', message: 'Call `strlen`.' }],
+    hints: ['Three tools, three headers: one `#include` line each, under `<stdio.h>`.', 'Copy the format of each line from the task and put the call where the number goes.'],
+    explain: 'Each standard header declares its own group of tools. The order of the `#include` lines does not matter for standard headers.' },
+
+  { t: 'quiz', id: 'asm-headers-quiz', title: 'Header files: beginner check', questions: [
+    { q: 'What does the preprocessor do with the line `#include <stdio.h>`?',
+      options: ['It replaces the line with the entire text of the file `stdio.h`', 'It links the compiled code of `printf` into the program', 'It tells the compiler to load the functions only when they are called', 'It checks that every function you call exists'],
+      answer: 0,
+      why: 'The preprocessor is a text tool: it pastes the header in place of the directive ([[include-directive]]). For an 8-line hello.c that makes about 820 lines.',
+      wrong: ['', 'Linking is stage 4, done by `ld`; a header contains declarations, not the compiled code.', 'Nothing is loaded on demand by `#include`; the text is pasted before compilation.', 'The preprocessor does not understand C at all; checking calls is the compiler\'s job.'] },
+    { q: 'Which of these is written correctly?',
+      options: ['`#include <stdio.h>` on its own line, with no semicolon', '`#include <stdio.h>;`', '`#include <stdio.h> #include <math.h>` on one line', '`#include <studio.h>`'],
+      answer: 0,
+      why: 'A directive is not a C statement: no semicolon, one directive per line, and the file name must be spelt exactly.',
+      wrong: ['', 'The semicolon is not part of the directive; gcc warns about extra tokens.', 'Each directive must be on its own line.', 'There is no `studio.h`; preprocessing stops with "No such file or directory".'] },
+    { q: 'You delete `#include <stdio.h>` and gcc 13 prints `warning: implicit declaration of function ‘printf’`. The program still runs and prints the right text. What should you do?',
+      options: ['Put `#include <stdio.h>` back: the program is wrong even though the output is right', 'Nothing: a warning is harmless when the output is right', 'Add `-w` to hide the warning', 'Rename `printf` to `puts`'],
+      answer: 0,
+      why: 'C99 and later require a declaration before a call. gcc 13 guesses the types and is lucky with `printf`; gcc 14 and clang 16 reject the program outright.',
+      wrong: ['', 'The output is right by luck; a function taking a `double` would print garbage with the same mistake.', 'Hiding a warning does not fix the program.', '`puts` is declared in the same header; it would have the same problem.'] },
+    { q: 'Which statement about standard headers is true?',
+      options: ['They can be included in any order, and more than once, with the same effect', '`<stdio.h>` must always be the last `#include`', 'Including a standard header twice is a compile error', 'A header must be included inside `main`'],
+      answer: 0,
+      why: 'C17 7.1.2 guarantees it for the standard headers. Your own headers get the same property from an include guard.',
+      wrong: ['', 'The order of standard headers does not matter.', 'Each standard header protects itself against a second inclusion.', 'Headers are included at the top of the file, outside any function.'] },
+  ] },
+];
+
+/** Optional practice for the intermediate and advanced pages: it uses functions you write yourself. */
+export const headersIntermediatePractice: Block[] = [
+  { t: 'h', slug: 'headers-intermediate-practice', text: 'Practice: prototypes, macros and linking' },
+  { t: 'p', text: 'These exercises use functions you write yourself and `scanf`, so they belong after the Functions and Input lessons. Each is graded by compiling your program with `gcc -std=c17 -Wall -Wextra`, running it and comparing its output and exit status with the reference solution.' },
 
   { t: 'exercise', id: 'asm-headers-ex-cube', kind: 'complete', level: 'easy', title: 'Write the definition behind a prototype',
     task: 'The prototype `int cube(int x);` is already declared above `main`, and `main` already calls it. Complete the **definition** at the bottom so that the program prints:\n\n```\ncube(2) = 8\ncube(-3) = -27\ncube(10) = 1000\n```',
@@ -196,66 +333,7 @@ int main(void)
     hints: ['`sqrt` is declared in `<math.h>`; the code comes from libm (the editor links it with `-lm`).', 'Read with `scanf("%lf %lf", &a, &b)` and check that it returns 2.'],
     explain: '`<math.h>` gives the prototype `double sqrt(double)`, so the compiler passes and receives a `double`. The linker finds the code in libm.' },
 
-  { t: 'exercise', id: 'asm-headers-ex-compounding', kind: 'write', level: 'hard', title: 'Yearly versus monthly compound interest',
-    task: 'A bank offers the same yearly rate compounded either once a year or every month. Write a program that reads a deposit, a yearly interest rate in percent and a number of years, and prints a comparison. For the input `10000 6 10` it prints exactly:\n\n```\nDeposit            :   10000.00\nYearly compounding :   17908.48\nMonthly compounding:   18193.97\nDifference         :     285.49\n```\n\nEvery label is padded to 19 characters before the colon, and each number is printed with `%10.2f` after `: `. Yearly: `deposit * pow(1 + r, years)`; monthly: `deposit * pow(1 + r / 12, 12 * years)`, where `r` is the percent divided by 100. Put each formula in its own function, declared with a prototype above `main` and defined after it: `double yearly(double deposit, double percent, int years);` and `double monthly(double deposit, double percent, int years);`. If the input is not two numbers followed by a whole number, print `usage: deposit percent years` and return 1.',
-    starter: `#include <stdio.h>
-
-int main(void)
-{
-    return 0;
-}
-`,
-    solution: `#include <stdio.h>
-#include <math.h>
-
-double yearly(double deposit, double percent, int years);
-double monthly(double deposit, double percent, int years);
-
-int main(void)
-{
-    double deposit, percent;
-    int years;
-    if (scanf("%lf %lf %d", &deposit, &percent, &years) != 3) {
-        printf("usage: deposit percent years\\n");
-        return 1;
-    }
-    double y = yearly(deposit, percent, years);
-    double m = monthly(deposit, percent, years);
-
-    printf("Deposit            : %10.2f\\n", deposit);
-    printf("Yearly compounding : %10.2f\\n", y);
-    printf("Monthly compounding: %10.2f\\n", m);
-    printf("Difference         : %10.2f\\n", m - y);
-    return 0;
-}
-
-double yearly(double deposit, double percent, int years)
-{
-    return deposit * pow(1 + percent / 100, years);
-}
-
-double monthly(double deposit, double percent, int years)
-{
-    return deposit * pow(1 + percent / 100 / 12, 12 * years);
-}
-`,
-    tests: [
-      { stdin: '10000 6 10\n', label: '10 000 at 6% for 10 years' },
-      { stdin: '2500 3.5 1\n', label: 'one year' },
-      { stdin: '1000 0 30\n', label: 'zero interest' },
-      { stdin: '500 12 0\n', label: 'zero years' },
-      { stdin: '1000 5 ten\n', label: 'years is not a number' },
-      { stdin: '', label: 'no input' },
-    ],
-    hints: ['`pow(base, exponent)` is declared in `<math.h>`. With the prototype in view the compiler converts the `int` exponent to `double` for you.', 'Write the two prototypes above `main`, the two definitions below it, and call each function once in `main`.'],
-    explain: 'Both functions call `pow`; monthly compounding uses a twelfth of the rate twelve times as often, so it earns slightly more. The prototypes let `main` call the functions before their definitions and convert the `int` years where a `double` is needed.' },
-
-  { t: 'quiz', id: 'asm-headers-quiz', title: 'Header files: assessment', questions: [
-    { q: 'What does the preprocessor do with the line `#include <stdio.h>`?',
-      options: ['It replaces the line with the entire text of the file `stdio.h`', 'It links the compiled code of `printf` into the program', 'It tells the compiler to load the functions only when they are called', 'It checks that every function you call exists'],
-      answer: 0,
-      why: 'The preprocessor is a text tool: it pastes the header in place of the directive ([[include-directive]]). For an 8-line hello.c that makes about 820 lines.',
-      wrong: ['', 'Linking is stage 4, done by `ld`; a header contains declarations, not the compiled code.', 'Nothing is loaded on demand by `#include`; the text is pasted before compilation.', 'The preprocessor does not understand C at all; checking calls is the compiler\'s job.'] },
+  { t: 'quiz', id: 'asm-headers-quiz-2', title: 'Header files: prototypes, macros and linking', questions: [
     { q: 'What does this program print?',
       code: `#include <stdio.h>
 
@@ -319,20 +397,15 @@ int main(void)
       answer: 0,
       why: 'A prototype ending in `;` states the name and types and produces no machine code ([[declaration-vs-definition]]).',
       wrong: ['', 'The body in braces makes this a definition: it produces the function\'s instructions.', 'This is a macro: the preprocessor replaces text, the compiler never sees a function.', 'This is a preprocessor directive that pastes a file; it is neither.'] },
-    { q: 'What is the difference between `#include <util.h>` and `#include "util.h"`?',
-      options: ['`"util.h"` first searches the folder of the file that contains the `#include`, then the system folders; `<util.h>` searches only the system folders (and `-I` folders)', '`<util.h>` is for C files and `"util.h"` is for C++ files', '`"util.h"` copies the file only once; `<util.h>` can copy it many times', 'There is no difference; both search the same folders in the same order'],
+    { q: 'With gcc, what is the difference between `#include <util.h>` and `#include "util.h"`?',
+      options: ['`"util.h"` first searches the folder of the file that contains the `#include`, then everything `<util.h>` searches; `<util.h>` searches `-I` folders, then the system folders', '`<util.h>` is for C files and `"util.h"` is for C++ files', '`"util.h"` copies the file only once; `<util.h>` can copy it many times', '`<util.h>` can only ever find files in the system folders'],
       answer: 0,
-      why: 'The quoted form adds the including file\'s own folder at the front of the search, which is why it is used for your own headers.',
-      wrong: ['', 'Both forms are plain C; the language is not involved.', 'Neither form prevents repeated inclusion; that is what include guards are for.', 'The quoted form looks in one extra place first.'] },
+      why: 'The quoted form adds the including file\'s own folder at the front of the search, which is why it is used for your own headers ([[custom-headers]]). ISO C leaves the exact places to the implementation; this is gcc\'s (and clang\'s) order.',
+      wrong: ['', 'Both forms are plain C; the language is not involved.', 'Neither form prevents repeated inclusion; that is what include guards are for.', 'Folders added with `-I` are searched for `<…>` too, before the system folders.'] },
     { q: 'Why does every header start with an include guard such as `#ifndef MATHUTILS_H` / `#define MATHUTILS_H`?',
       options: ['So that a header included twice in one file is pasted only once, avoiding duplicate definitions such as a repeated `struct`', 'So that the linker can find the header\'s functions', 'So that the header compiles faster on the first include', 'So that the macros in the header become local to one function'],
       answer: 0,
       why: 'The first time, the marker macro is defined; the next time it already exists and the preprocessor skips the whole file.',
       wrong: ['', 'The linker never sees headers; it works on object files and libraries.', 'The first inclusion is processed in full either way; the guard only skips later ones.', 'Macros are never local to a function; they apply from their `#define` to the end of the file.'] },
-    { q: 'Which of these is written correctly?',
-      options: ['`#include <stdio.h>` on its own line, with no semicolon', '`#include <stdio.h>;`', '`#include <stdio.h> #include <math.h>` on one line', '`#include <studio.h>`'],
-      answer: 0,
-      why: 'A directive is not a C statement: no semicolon, one directive per line, and the file name must be spelt exactly.',
-      wrong: ['', 'The semicolon is not part of the directive; gcc warns about extra tokens.', 'Each directive must be on its own line.', 'There is no `studio.h`; preprocessing stops with "No such file or directory".'] },
   ] },
 ];

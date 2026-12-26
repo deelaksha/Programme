@@ -36,6 +36,8 @@ const GraphLab = dynamic(() => import('./GraphLab').then(m => m.GraphLab), { loa
 const VarargLab = dynamic(() => import('./VarargLab').then(m => m.VarargLab), { loading });
 const FamLab = dynamic(() => import('./FamLab').then(m => m.FamLab), { loading });
 const ImplLab = dynamic(() => import('./ImplLab').then(m => m.ImplLab), { loading });
+const IntInspector = dynamic(() => import('./IntInspector').then(m => m.IntInspector), { loading });
+const SyntaxExplorer = dynamic(() => import('./SyntaxExplorer').then(m => m.SyntaxExplorer), { loading });
 
 const VIZ_TITLE: Record<string, string> = {
   pipeline: 'From source code to running program', mainAnatomy: 'Anatomy of main()', sizes: 'Size of each type in memory',
@@ -61,6 +63,8 @@ const VIZ_TITLE: Record<string, string> = {
   graphLab: 'Graph lab: matrix, lists, BFS, DFS and Dijkstra, step by step',
   famLab: 'Flexible array member lab: size and layout of the allocation',
   implLab: 'Build-it-yourself lab: pointers and bytes, step by step',
+  syntaxExplorer: 'Syntax explorer: change any part, click any token, run it',
+  intInspector: 'Integer inspector: one value, every representation',
 };
 
 export function Visual({ name, preset }: { name: string; preset?: string }) {
@@ -109,6 +113,8 @@ export function Visual({ name, preset }: { name: string; preset?: string }) {
       case 'graphLab': return <GraphLab preset={preset} />;
       case 'famLab': return <FamLab preset={preset} />;
       case 'implLab': return <ImplLab preset={preset} />;
+      case 'syntaxExplorer': return <SyntaxExplorer preset={preset} />;
+      case 'intInspector': return <IntInspector preset={preset} />;
       default: return null;
     }
   })();

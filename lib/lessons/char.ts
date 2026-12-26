@@ -3,7 +3,7 @@ import { charAssessment } from '../assessments/char';
 
 export const lesson: Lesson = {
     id: 'char',
-    group: 'Characters & integers',
+    group: 'Data representation',
     title: 'char: characters',
     icon: 'CaseSensitive',
     color: '#f08c00',

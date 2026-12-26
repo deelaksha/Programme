@@ -249,7 +249,7 @@ await check('progress: opening is not completing; running every example complete
   await p.close();
 });
 
-await check('progress: an intended non-zero exit counts; an edited program that returns 0 instead does not', async () => {
+await check('progress: an intended non-zero exit counts; an edited program that returns 0 is an experiment, not a run of the example; a missing header counts as neither', async () => {
   const p = await page();
   await go(p, '/learn/main/the-return-value-exit-status');
   const editors = await p.$$('.lesson .editor');
@@ -263,6 +263,72 @@ await check('progress: an intended non-zero exit counts; an edited program that 
   await p.click('.lesson .editor .run');
   await p.waitForFunction(() => /exit code 0/.test(document.querySelector('.lesson .out-head')?.innerText ?? ''), { timeout: 60000 });
   assert(!((await progressOf(p))?.examples ?? []).includes('main-20'), 'an unrelated program counted as the example');
+  assert(((await progressOf(p))?.experiments ?? []).includes('main-20'), 'a changed program that compiled cleanly and ran was not recorded as an experiment');
+  assert(/Experiment recorded/.test(await text(p, '.lesson .output')), 'no experiment message');
+  // The same output without its header: gcc 13 still builds it, with a warning. It must not count.
+  await go(p, '/learn/headers/your-first-program');
+  await p.evaluate(() => localStorage.removeItem('clearn:progress:v3')); await p.reload({ waitUntil: 'networkidle0' });
+  await p.$eval('.lesson .editor textarea', e => { const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(e, e.value.replace('#include <stdio.h>\n', '')); e.dispatchEvent(new Event('input', { bubbles: true })); });
+  await p.click('.lesson .editor .run');
+  await p.waitForSelector('.lesson .out-head', { timeout: 60000 });
+  const pr = await progressOf(p);
+  assert(!(pr?.examples ?? []).includes('headers-16') && !(pr?.experiments ?? []).includes('headers-16'), 'a program with an implicit declaration counted as practice');
+  assert(/Not counted as practice/.test(await text(p, '.lesson .output')), 'no explanation why the run does not count');
+  await p.close();
+});
+
+await check('syntax explorer: a token explains itself in context; changing a part updates the code, the steps and the result', async () => {
+  const p = await page();
+  await go(p, '/learn/decisions/the-if-statement');
+  await p.waitForSelector('.sx .sx-tok', { timeout: 30000 });
+  const toks = await p.$$('.sx .sx-tok');
+  await toks[0].click();
+  assert(/runs the next statement only when/.test(await text(p, '.sx-explain')), 'the if token does not explain itself');
+  assert(/true branch/.test(await text(p, '.sx-result')), 'default 7 > 5 is not true');
+  await p.select('.sx select[aria-label="Condition operator"]', '=');
+  assert(/suggest parentheses/.test(await text(p, '.sx-expect')), 'assignment in a condition not flagged');
+  const tok = await p.$$eval('.sx .sx-tok', bs => bs.map(b => b.textContent));
+  assert(tok.some(t => t.trim() === '='), 'the statement did not change to =');
+  const code = await p.$eval('.sx .editor textarea', e => e.value);
+  assert(/if \(a = b\)/.test(code), 'generated program not updated');
+  await p.click('.sx .sx-compare button');
+  await p.select('.sx select[aria-label="Condition operator"]', '==');
+  assert((await p.$$('.sx-compare-grid > div')).length === 2, 'comparison not shown');
+  await go(p, '/learn/operators/arithmetic-operators');
+  await p.waitForSelector('.sx input[aria-label="Value of b"]', { timeout: 30000 });
+  await p.$eval('.sx input[aria-label="Value of b"]', e => { const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(e, '0'); e.dispatchEvent(new Event('input', { bubbles: true })); });
+  await p.select('.sx select[aria-label="Operator"]', '/');
+  assert(/undefined behaviour/.test(await text(p, '.sx-result')), 'division by zero not reported as undefined behaviour');
+  assert(!p.errors.length, p.errors.join('\n'));
+  await p.close();
+});
+
+await check('compile and link lab: each scenario shows its stages; a mistake is reported at the stage that catches it', async () => {
+  const p = await page();
+  await go(p, '/labs/build');
+  await p.waitForFunction(() => /Recorded output|Built just now/.test(document.querySelector('.bl')?.innerText ?? ''), { timeout: 30000 });
+  assert((await p.$$('.bl-stage')).length === 8, 'not eight stages');
+  await p.select('.bl select[aria-label="Scenario"]', 'missing-object');
+  await p.waitForFunction(() => document.querySelector('.bl-stage.on')?.textContent?.includes('Linking'), { timeout: 10000 });
+  assert(/undefined reference to `add'/.test(await text(p, '.bl-panel')), 'link error not shown');
+  assert(await p.$('.bl-stage.st-bad'), 'failing stage not marked');
+  await p.select('.bl select[aria-label="Scenario"]', 'correct');
+  await p.evaluate(() => [...document.querySelectorAll('.bl-stage')].find(b => /Object files/.test(b.textContent)).click());
+  const panel = await text(p, '.bl-panel');
+  assert(/U add/.test(panel) && /t clamp/.test(panel), 'nm output missing');
+  assert(!p.errors.length, p.errors.join('\n'));
+  await p.close();
+});
+
+await check('practice page: several exercises are shown one at a time, with a list and next/previous', async () => {
+  const p = await page();
+  await go(p, '/learn/headers/headers-practice-and-assessment');
+  await p.waitForSelector('.ex-stepper', { timeout: 30000 });
+  assert((await p.$$('.ex-stepper .editor')).length === 1, 'more than one exercise editor shown at once');
+  const first = await text(p, '.ex-stepper');
+  await p.evaluate(() => [...document.querySelectorAll('.ex-stepper-nav button')].find(b => /Next exercise/.test(b.textContent)).click());
+  assert(/Exercise 2 of 4/.test(await text(p, '.ex-stepper-count')), 'did not move to exercise 2');
+  assert((await text(p, '.ex-stepper')) !== first, 'exercise did not change');
   await p.close();
 });
 
@@ -590,8 +656,8 @@ await check('quiz: a wrong first pick is listed for review on /progress', async 
   await p.close();
 });
 
-const WIDTHS = [320, 360, 375, 390, 414, 768, 1024, 1280, 1440, 1920];
-const LAYOUT_VIEWS = ['/', '/learn/pointers/reading-pointer-declarations', '/practice/headers/asm-headers-ex-missing-prototype', '/playground', '/progress', '/ref/functions/printf', '/learn/structs/memory-layout-and-padding', '/projects'];
+const WIDTHS = [320, 360, 375, 390, 414, 768, 1024, 1280, 1366, 1440, 1920];
+const LAYOUT_VIEWS = ['/', '/labs/build', '/learn/headers/introduction', '/learn/operators/arithmetic-operators', '/learn/pointers/reading-pointer-declarations', '/practice/headers/asm-headers-ex-missing-prototype', '/playground', '/progress', '/ref/functions/printf', '/learn/structs/memory-layout-and-padding', '/projects'];
 await check(`responsive: ${LAYOUT_VIEWS.length} key views at ${WIDTHS.length} widths, light and dark, no page-level horizontal overflow`, async () => {
   const bad = [];
   for (const theme of ['light', 'dark']) for (const w of WIDTHS) {

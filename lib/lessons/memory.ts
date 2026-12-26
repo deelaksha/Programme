@@ -3,7 +3,7 @@ import { memoryAssessment } from '../assessments/memory';
 
 export const lesson: Lesson = {
   id: 'memory',
-  group: 'Data type foundations',
+  group: 'Data representation',
   title: 'Bits, bytes and memory',
   icon: 'MemoryStick',
   color: '#1098ad',
@@ -865,6 +865,7 @@ printf("x uses %zu bytes\\n", sizeof x);   // 4 on gcc / x86-64` },
 
     { t: 'h', slug: 'byte-order-endianness', text: 'Byte order: endianness', id: 'endianness' },
     { t: 'p', text: 'A 4-byte value such as `0x12345678` consists of the bytes `12`, `34`, `56` and `78` (two hex digits per byte). `12` is the **most significant** byte (it holds the biggest place values) and `78` the **least significant**. When the value is stored at addresses 1000–1003, which byte goes first? Machines disagree:' },
+    { t: 'visual', name: 'intInspector', preset: 'unsigned int' },
     { t: 'table', head: ['Address', '1000', '1001', '1002', '1003'], rows: [
       ['**Little-endian** (x86-64, ARM in practice, RISC-V)', '`78`', '`56`', '`34`', '`12`'],
       ['**Big-endian** (network protocols, IBM z, older PowerPC)', '`12`', '`34`', '`56`', '`78`'],

@@ -3,7 +3,7 @@ import { stdintAssessment } from '../assessments/stdint';
 
 export const lesson: Lesson = {
     id: 'stdint',
-    group: 'Characters & integers',
+    group: 'Data representation',
     title: 'Exact-width types and size_t',
     icon: 'Ruler',
     color: '#2f9e44',

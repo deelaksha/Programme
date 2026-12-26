@@ -3,7 +3,7 @@ import { mainAssessment } from '../assessments/main';
 
 export const lesson: Lesson = {
     id: 'main',
-    group: 'Program structure',
+    group: 'Introduction',
     title: 'The main() function',
     icon: 'Rocket',
     color: '#1c7ed6',

@@ -3,7 +3,7 @@ import { boolAssessment } from '../assessments/bool';
 
 export const lesson: Lesson = {
     id: 'bool',
-    group: 'Real numbers, bool & void',
+    group: 'Data representation',
     title: '_Bool and bool',
     icon: 'ToggleRight',
     color: '#ae3ec9',

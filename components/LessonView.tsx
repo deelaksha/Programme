@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Bookmark, BookOpen, Check, ChevronRight, Clock, Code2, FlaskConical, Info, Layers, Lightbulb, ListChecks, MousePointerClick, Play, Table2, Target, TriangleAlert, Trophy, Zap } from 'lucide-react';
 import { EXPECTED, EXPECTED_META } from '@/lib/expected';
 import { LESSONS, type Block, type Lesson } from '@/lib/lessons';
@@ -231,10 +231,13 @@ export function PartView({ lesson, partSlug }: { lesson: Lesson; partSlug: strin
             <div className="keypoints-title"><ListChecks size={18} /> Key points to remember</div>
             <ol>{lesson.keyPoints.map((k, i) => <li key={i}><Inline text={k} /></li>)}</ol>
           </section>
-        ) : part.blocks.map(({ b, idx }) => (
+        ) : segments(part.blocks).map(seg => seg.length > 1 ? (
+          <ExerciseStepper key={`${lesson.id}-ex-${seg[0].idx}`} items={seg} prog={prog}
+            render={({ b, idx }) => <BlockView key={`${lesson.id}-${idx}`} b={b} id={`${lesson.id}-${idx}`} lessonId={lesson.id} n={0} showHint={false} />} />
+        ) : seg.map(({ b, idx }) => (
           <BlockView key={`${lesson.id}-${idx}`} b={b} id={b.t === 'example' ? b.id : `${lesson.id}-${idx}`} lessonId={lesson.id}
             n={b.t === 'example' ? exampleNo.get(b.id) ?? 0 : 0} showHint={idx === firstExampleOnPage} />
-        ))}
+        )))}
 
         <PageComplete lesson={lesson} part={part} prog={prog} />
 
@@ -285,6 +288,47 @@ export function PartView({ lesson, partSlug }: { lesson: Lesson; partSlug: strin
   );
 }
 
+type PageBlock = { b: Block; idx: number };
+/** Splits a page into runs: consecutive exercises form one run (shown one at a time); every other block is its own run. */
+function segments(blocks: PageBlock[]): PageBlock[][] {
+  const out: PageBlock[][] = [];
+  for (const x of blocks) {
+    const last = out[out.length - 1];
+    if (x.b.t === 'exercise' && last?.[0].b.t === 'exercise') last.push(x); else out.push([x]);
+  }
+  return out;
+}
+
+/** Several exercises on one page: one editor at a time, with the list of exercises and which are solved. */
+function ExerciseStepper({ items, prog, render }: { items: PageBlock[]; prog: ReturnType<typeof useProgress>; render: (x: PageBlock) => ReactNode }) {
+  const ids = items.map(x => (x.b as Extract<Block, { t: 'exercise' }>).id);
+  const [i, setI] = useState(0);
+  const ex = items[i].b as Extract<Block, { t: 'exercise' }>;
+  const go = (n: number) => { setI(n); document.getElementById('exercise-stepper')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+  return (
+    <section className="ex-stepper" id="exercise-stepper" aria-label="Exercises">
+      <div className="ex-stepper-bar" role="tablist" aria-label={`${items.length} exercises`}>
+        {items.map((x, k) => {
+          const id = ids[k], solved = prog.solved.includes(id), tried = prog.attempted.includes(id);
+          const t = x.b as Extract<Block, { t: 'exercise' }>;
+          return (
+            <button key={id} role="tab" aria-selected={k === i} className={`ex-stepper-tab ${k === i ? 'on' : ''} ${solved ? 'solved' : tried ? 'tried' : ''}`} onClick={() => go(k)}
+              title={`${t.title}${solved ? ' (solved)' : tried ? ' (attempted)' : ''}`}>
+              {solved ? <Check size={13} strokeWidth={3} aria-label="solved" /> : k + 1}<span className="ex-stepper-lvl">{t.level ?? ''}</span>
+            </button>
+          );
+        })}
+        <span className="ex-stepper-count">Exercise {i + 1} of {items.length} · {ids.filter(id => prog.solved.includes(id)).length} solved</span>
+      </div>
+      <div key={ex.id}>{render(items[i])}</div>
+      <div className="ex-stepper-nav">
+        <button className="ghost" disabled={i === 0} onClick={() => go(i - 1)}><ArrowLeft size={14} /> Previous exercise</button>
+        {i < items.length - 1 && <button className="ghost" onClick={() => go(i + 1)}>Next exercise <ArrowRight size={14} /></button>}
+      </div>
+    </section>
+  );
+}
+
 /** Advanced pages: say they are optional, what they build on, and where the main path continues. */
 function AdvancedNote({ lesson, parts, pi }: { lesson: Lesson; parts: Part[]; pi: number }) {
   const sec = sectionsOf(lesson).find(s => s.title === parts[pi].section);
@@ -293,7 +337,7 @@ function AdvancedNote({ lesson, parts, pi }: { lesson: Lesson; parts: Part[]; pi
     <aside className="note info adv-note">
       <span className="note-icon"><Info size={18} strokeWidth={2.2} /></span>
       <div>
-        <div className="note-title">Advanced, optional lab</div>
+        <div className="note-title">Advanced, optional page</div>
         <p>{sec?.note ? <Inline text={sec.note} /> : 'You can skip this page and return to it later.'}{' '}
           {resume && <>The main path continues at <Link href={partHref(lesson.id, resume.slug)}>{resume.title}</Link>.</>}</p>
       </div>

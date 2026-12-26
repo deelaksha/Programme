@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 
 export const lesson: Lesson = {
   id: 'files',
-  group: 'Files',
+  group: 'Advanced C',
   title: 'File handling',
   icon: 'FolderOpen',
   color: '#087f5b',

@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 
 export const lesson: Lesson = {
   id: 'language-extras',
-  group: 'C in depth',
+  group: 'Advanced C',
   title: 'Translation phases, predefined macros and other details',
   icon: 'Settings2',
   color: '#495057',

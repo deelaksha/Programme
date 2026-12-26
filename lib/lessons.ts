@@ -113,7 +113,7 @@ export type VisualName =
   | 'numberBases' | 'memoryBytes' | 'twosComplement' | 'rangeBuilder' | 'intMachine' | 'conversionLab' | 'includeTrace' | 'floatEncode' | 'bitwiseLab' | 'exprLab' | 'inputLab'
   | 'layoutLab' | 'heapLab' | 'loopLab' | 'flowLab' | 'arrayLab' | 'stringLab'
   | 'storageLab' | 'declLab' | 'initLab' | 'lvalueLab' | 'fnPtrLab' | 'varargLab' | 'famLab' | 'implLab' | 'formatLab'
-  | 'searchLab' | 'listLab' | 'hashLab' | 'treeLab' | 'sortLab' | 'graphLab' | 'routeLab';
+  | 'searchLab' | 'listLab' | 'hashLab' | 'treeLab' | 'sortLab' | 'graphLab' | 'routeLab' | 'syntaxExplorer' | 'intInspector';
 
 export type Lesson = {
   id: string;
@@ -127,27 +127,24 @@ export type Lesson = {
   blocks: Block[];
 };
 
+/**
+ * The learning phases, in course order. Each lesson's `group` names its phase; the sidebar, the home page and the
+ * breadcrumbs number them. Optional tracks follow the ten phases.
+ */
 export const GROUPS: Record<string, string> = {
-  'Program structure': 'How a C file is put together and where it starts.',
-  'Data type foundations': 'What a type is, and how to name and fix values.',
-  'Characters & integers': 'Whole-number types, from 1-byte chars to 64-bit integers.',
-  'Real numbers, bool & void': 'Decimals, true/false and the empty type.',
-  'Mixing types': 'What happens when different types meet.',
-  'Operators & expressions': 'Computing with values: every operator, and the rules that decide what an expression means.',
-  'Input & output': 'Talking to the user: printing, reading values, characters and lines, safely.',
-  'Control flow': 'Choosing which statements run, and repeating them.',
-  'Functions': 'Splitting a program into named, reusable pieces.',
-  'Arrays & strings': 'Many values in a row, and text as an array of characters.',
-  'Pointers': 'Working with addresses: the key to functions that change data, arrays, strings and memory.',
-  'Structures': 'Your own types: grouping related data, and how it is laid out in memory.',
-  'Memory management': 'Memory whose size and lifetime you control: the heap.',
-  'Building programs': 'The preprocessor, multiple source files, and how they are built.',
-  'Files': 'Keeping data after the program ends: reading and writing files.',
-  'Debugging': 'Finding and fixing bugs with the compiler, gdb and sanitizers.',
-  'C in depth': 'The exact rules behind names, declarations, objects and expressions, and the advanced features real C programs rely on.',
-  'Data structures & algorithms': 'Containers and algorithms built from scratch in C, measured rather than assumed.',
+  'Introduction': 'What a program is, your first program, headers, main() and comments.',
+  'Data representation': 'Bits and bytes, number systems, variables, every data type, sizes, ranges and conversions.',
+  'Input and output': 'printf and scanf in depth, characters, lines, buffering and the three standard streams.',
+  'Operators': 'Every operator, precedence, associativity, short-circuit evaluation and promotions.',
+  'Control flow': 'if, else, switch and the three loops, with break, continue and goto.',
+  'Functions': 'Declarations, definitions, parameters, return values, the call stack and recursion.',
+  'Arrays and strings': 'Many values in a row, and text as an array of characters.',
+  'Pointers': 'Addresses, dereferencing, pointer arithmetic and how arrays and pointers relate.',
+  'User-defined types and dynamic memory': 'Structures, unions, enums and bit-fields, then memory you allocate and free yourself.',
+  'Advanced C': 'Preprocessor, files, debugging, linkage, exact rules of the language and multi-file builds.',
+  'Data structures & algorithms': 'Optional track: containers and algorithms built from scratch in C, measured rather than assumed.',
   'Practice': 'Programs to write yourself, by topic and difficulty, each checked with the real compiler.',
 };
 
 /** Lessons in course order. Each lesson lives in lib/lessons/<id>.ts. */
-export const LESSONS: Lesson[] = [headersLesson, mainLesson, memoryLesson, typesOverviewLesson, variablesLesson, charLesson, intLesson, unsignedLesson, stdintLesson, floatLesson, boolLesson, voidLesson, conversionsLesson, operatorsLesson, ioLesson, decisionsLesson, loopsLesson, functionsLesson, arraysLesson, stringsLesson, pointersLesson, structsLesson, dynamicMemoryLesson, preprocessorLesson, filesLesson, debuggingLesson, scopeLinkageLesson, declarationsLesson, initializationLesson, lvaluesLesson, functionPointersLesson, variadicLesson, advancedStructsLesson, advancedMemoryLesson, behaviorLesson, languageExtrasLesson, modularCLesson, complexityLesson, linearStructuresLesson, hashTablesLesson, treesLesson, sortingLesson, graphsLesson, practiceNumbersLesson, practicePatternsLesson, practiceArraysLesson, practiceStringsLesson, practiceMatricesLesson, practiceBitwiseLesson, practiceNetworkingLesson, buildYourOwnLesson, projectsLesson];
+export const LESSONS: Lesson[] = [headersLesson, mainLesson, memoryLesson, typesOverviewLesson, variablesLesson, charLesson, intLesson, unsignedLesson, stdintLesson, floatLesson, boolLesson, voidLesson, conversionsLesson, ioLesson, operatorsLesson, decisionsLesson, loopsLesson, functionsLesson, arraysLesson, stringsLesson, pointersLesson, structsLesson, dynamicMemoryLesson, preprocessorLesson, filesLesson, debuggingLesson, scopeLinkageLesson, declarationsLesson, initializationLesson, lvaluesLesson, functionPointersLesson, variadicLesson, advancedStructsLesson, advancedMemoryLesson, behaviorLesson, languageExtrasLesson, modularCLesson, complexityLesson, linearStructuresLesson, hashTablesLesson, treesLesson, sortingLesson, graphsLesson, practiceNumbersLesson, practicePatternsLesson, practiceArraysLesson, practiceStringsLesson, practiceMatricesLesson, practiceBitwiseLesson, practiceNetworkingLesson, buildYourOwnLesson, projectsLesson];

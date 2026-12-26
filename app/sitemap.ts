@@ -16,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/progress',
     '/playground',
     '/labs',
+    '/labs/build',
     '/ref',
     '/projects',
     ...CATALOGS.flatMap(c => [catalogHref(c.id), ...flatItems(c).map(it => itemHref(c.id, it.slug))]),

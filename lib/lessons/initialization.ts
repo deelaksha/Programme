@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 
 export const lesson: Lesson = {
   id: 'initialization',
-  group: 'C in depth',
+  group: 'Advanced C',
   title: 'Initialization in depth',
   icon: 'ListOrdered',
   color: '#0b7285',

@@ -3,7 +3,7 @@ import { variablesAssessment } from '../assessments/variables';
 
 export const lesson: Lesson = {
     id: 'variables',
-    group: 'Data type foundations',
+    group: 'Data representation',
     title: 'Variables, literals and constants',
     icon: 'Variable',
     color: '#5c940d',
@@ -27,6 +27,7 @@ int a = 1, b = 2, c;  // several variables of one type on one line` },
 
       { t: 'h', slug: 'declaration-reserving-bytes', text: 'Declaration: reserving bytes', id: 'declaration' },
       { t: 'p', text: 'A declaration such as `int count;` tells the compiler two things: a name, and its type. For a variable declared inside a function (a **local** variable) the compiler then reserves `sizeof(int)` bytes for it (4 on x86-64 Linux), typically in the function\'s **stack frame**: a block of memory that each running function gets for its locals and gives back when it returns. (The C standard never mentions a stack; it is how gcc and most compilers implement locals, and with optimisation a local may live only in a register.)' },
+      { t: 'visual', name: 'syntaxExplorer', preset: 'declaration' },
       { t: 'p', text: 'The name is a compile-time convenience. While compiling, the compiler keeps a table from each name to a location, for example "`count` is 8 bytes below the frame base". In the generated machine code there is no `count` at all, only that location. Here is what gcc (without optimisation, on x86-64) produces for two locals:' },
       { t: 'code', caption: 'int count = 7;  int copy = count;  compiled by gcc -O0', code: `movl   $7, -8(%rbp)       # count lives at frame base - 8: store 7 there
 movl   -8(%rbp), %eax     # load count into the register eax

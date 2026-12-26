@@ -58,6 +58,7 @@ export const progress = {
   visitRef: (href: string, title: string) => write(M.visitRef(read(), href, title, Date.now())),
   setComplete: (pageKey: string, done: boolean) => write(M.setPageComplete(read(), pageKey, done)),
   exampleSucceeded: (id: string) => { const p = read(); const n = M.exampleSucceeded(p, id); if (n !== p) write(n); },
+  exampleModified: (id: string) => { const p = read(); const n = M.exampleModified(p, id); if (n !== p) write(n); },
   visualUsed: (id: string) => { const p = read(); const n = M.visualUsed(p, id); if (n !== p) write(n); },
   exerciseAttempted: (id: string) => write(M.exerciseAttempted(read(), id)),
   exerciseSolved: (id: string) => write(M.exerciseSolved(read(), id)),

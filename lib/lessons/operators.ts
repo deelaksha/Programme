@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 
 export const lesson: Lesson = {
   id: 'operators',
-  group: 'Operators & expressions',
+  group: 'Operators',
   title: 'Operators and expressions',
   icon: 'Calculator',
   color: '#5f3dc4',
@@ -36,6 +36,7 @@ export const lesson: Lesson = {
     /* ───────────────────────── arithmetic ───────────────────────── */
     { t: 'h', slug: 'arithmetic-operators', text: 'Arithmetic operators', id: 'arith-operators' },
     { t: 'p', text: 'The arithmetic operators compute a new value from their operands without changing them. The binary forms take two operands, `left op right`; the unary forms take one, `op operand`.' },
+    { t: 'visual', name: 'syntaxExplorer', preset: 'expression' },
     { t: 'table', head: ['Expression', 'Value', 'Type', 'Why'], rows: [
       ['`5 + 2`', '7', '`int`', 'both operands are `int` constants'],
       ['`5 - 2`', '3', '`int`', ''],
@@ -588,6 +589,7 @@ int main(void)
       '**Associativity**: among operators of the same precedence, the grouping goes left to right for most operators (`10 - 5 - 2` is `(10 - 5) - 2` = 3) and right to left for unary operators, `?:` and assignment (`a = b = c` is `a = (b = c)`).',
       '**Parentheses** override both: `(2 + 3) * 4` is 20.',
     ] },
+    { t: 'visual', name: 'syntaxExplorer', preset: 'expression-precedence' },
     { t: 'table', head: ['Level', 'Operators', 'Associativity'], rows: [
       ['1', '`()` `[]` `.` `->` postfix `++` `--`', 'left to right'],
       ['2', 'prefix `++` `--`, unary `+` `-` `!` `~`, `(type)`, `*` `&`, `sizeof`', 'right to left'],

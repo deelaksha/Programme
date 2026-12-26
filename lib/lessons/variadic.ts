@@ -98,7 +98,7 @@ int mini_printf(const char *fmt, ...)
 
 export const lesson: Lesson = {
   id: 'variadic',
-  group: 'C in depth',
+  group: 'Advanced C',
   title: 'Variadic functions and stdarg.h',
   icon: 'Ellipsis',
   color: '#e8590c',

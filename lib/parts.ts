@@ -103,7 +103,10 @@ export function readingMinutes(lesson: Lesson) {
 
 /* ───────── progress rules (pure, shared by every progress display) ───────── */
 
-type ProgressLike = { completed: string[]; incomplete?: string[]; examples: string[]; solved?: string[]; quizzes?: string[] };
+type ProgressLike = { completed: string[]; incomplete?: string[]; examples: string[]; experiments?: string[]; solved?: string[]; quizzes?: string[] };
+
+/** An example counts as practised when it ran as written, or when the learner changed it and the changed program ran cleanly. */
+const practised = (p: ProgressLike, id: string) => p.examples.includes(id) || !!p.experiments?.includes(id);
 
 /** Editor ids of the runnable examples on one page (the same ids CodeEditor records). */
 export const pageExamples = (lesson: Lesson, part: Part) =>
@@ -115,7 +118,7 @@ export const pageQuizzes = (part: Part) => part.blocks.flatMap(x => (x.b.t === '
  * What completes a page, by the kind of activity on it:
  *   practice  (exercises or a quiz)  every exercise solved and every quiz answered fully correctly;
  *                                    examples on such a page are optional, and marking it complete by hand does not count
- *   examples  (runnable examples)    every example ran as intended, or the learner marked it complete
+ *   examples  (runnable examples)    every example ran as intended or was changed and ran cleanly, or the learner marked it complete
  *   reading   (nothing to run)       the learner marked it complete
  * "Not complete" chosen by the learner always wins until they change it.
  */
@@ -123,7 +126,7 @@ export type PageKind = 'practice' | 'examples' | 'reading';
 export function pageStatus(p: ProgressLike, lesson: Lesson, part: Part) {
   const key = partKey(lesson.id, part.slug);
   const examples = pageExamples(lesson, part), exercises = pageExercises(part), quizzes = pageQuizzes(part);
-  const ran = examples.filter(id => p.examples.includes(id)).length;
+  const ran = examples.filter(id => practised(p, id)).length;
   const solved = exercises.filter(id => (p.solved ?? []).includes(id)).length;
   const passed = quizzes.filter(id => (p.quizzes ?? []).includes(id)).length;
   const kind: PageKind = exercises.length || quizzes.length ? 'practice' : examples.length ? 'examples' : 'reading';
@@ -149,7 +152,7 @@ export function lessonStats(p: ProgressLike, lesson: Lesson) {
     pages: required.length, done, complete: done === required.length,
     exercises: exercises.length, solved: exercises.filter(id => (p.solved ?? []).includes(id)).length,
     optional: optional.length, optionalDone: optional.filter(part => isPageDone(p, lesson, part)).length,
-    examples: examples.length, examplesRun: examples.filter(id => p.examples.includes(id)).length,
+    examples: examples.length, examplesRun: examples.filter(id => practised(p, id)).length,
   };
 }
 

@@ -4,11 +4,12 @@
 //   POST /batch         { code, inputs: [{ stdin, args }] } → newline-delimited JSON events (compile once, run each input)
 //   POST /trace         { code, stdin, args, addrs? } → a live gdb recording (same JSON as the site's /api/trace)
 //   POST /gdb           { code, stdin, args, commands } → a gdb session transcript (same JSON as the site's /api/gdb)
+//   POST /build         { files: { main.c, math_utils.c, math_utils.h }, linkUtils } → the compile-and-link lab's stages
 //   GET  /health        → { ok, active } (liveness: no tools run)
 //   GET  /capabilities  → { gcc, gdb, sanitize, trace } as measured by running the tools
 // Every POST needs `Authorization: Bearer $RUNNER_TOKEN` when RUNNER_TOKEN is set (it should be, in production).
 import http from 'node:http';
-import { LIMITS, gdbLocal, parseRequest, probeCapabilities, runBatchLocal, runLocal, traceLocal } from '../lib/runner/local.mjs';
+import { LIMITS, buildLabLocal, gdbLocal, parseBuildLabRequest, parseRequest, probeCapabilities, runBatchLocal, runLocal, traceLocal } from '../lib/runner/local.mjs';
 
 const PORT = Number(process.env.PORT ?? 8080);
 const TOKEN = process.env.RUNNER_TOKEN ?? '';
@@ -29,7 +30,7 @@ const server = http.createServer((req, res) => {
     return probeCapabilities().then((c) => send(res, 200, c), () => send(res, 500, { gcc: null, gdb: null, sanitize: false, trace: false }));
   }
   const route = req.url;
-  if (req.method !== 'POST' || !['/run', '/batch', '/trace', '/gdb'].includes(route)) return send(res, 404, { stage: 'error', message: 'Not found' });
+  if (req.method !== 'POST' || !['/run', '/batch', '/trace', '/gdb', '/build'].includes(route)) return send(res, 404, { stage: 'error', message: 'Not found' });
   if (TOKEN && req.headers.authorization !== `Bearer ${TOKEN}`) return send(res, 401, { stage: 'error', message: 'Unauthorized' });
   if (active >= MAX_PARALLEL) return send(res, 429, { stage: 'error', message: 'The runner is busy. Please try again.', infra: true });
 
@@ -39,6 +40,14 @@ const server = http.createServer((req, res) => {
     if (tooBig) return;
     let body;
     try { body = JSON.parse(raw); } catch { return send(res, 400, { stage: 'error', message: 'Invalid JSON' }); }
+    if (route === '/build') {
+      const b = parseBuildLabRequest(body);
+      if (!b.req) return send(res, 400, { stage: 'error', message: b.error });
+      active++;
+      try { return send(res, 200, await buildLabLocal(b.req)); }
+      catch { return send(res, 500, { stage: 'error', message: 'Internal runner error', infra: true }); }
+      finally { active--; }
+    }
     const parsed = parseRequest(body);
     if (!parsed.req) return send(res, parsed.status, { stage: 'error', message: parsed.error });
     // A client that goes away (Stop pressed, request timed out) stops the work.

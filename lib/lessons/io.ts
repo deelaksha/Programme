@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 
 export const lesson: Lesson = {
   id: 'io',
-  group: 'Input & output',
+  group: 'Input and output',
   title: 'Input and output',
   icon: 'Keyboard',
   color: '#0b7285',

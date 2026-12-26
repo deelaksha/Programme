@@ -288,7 +288,7 @@ int main(void)
 
 export const modularC: Lesson = {
   id: 'modular-c',
-  group: 'C in depth',
+  group: 'Advanced C',
   title: 'Modular C: building and testing a real program',
   icon: 'Package',
   color: '#2b8a3e',

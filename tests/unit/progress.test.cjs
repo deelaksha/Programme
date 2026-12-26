@@ -67,7 +67,7 @@ test('counters agree and a new learner gets no completion', () => {
   assert.equal(c.complete, false);
   assert.equal(c.pagesDone, 0);
   assert.equal(c.pages + c.optional, LESSONS.reduce((n, l) => n + lessonParts(l).length, 0));
-  assert.equal(c.optional, 4);     // the memory lesson's applied labs and the historical-features reference
+  assert.equal(c.optional, 14);    // the memory lesson's applied labs, the historical-features reference, and headers' intermediate and advanced pages
   assert.ok(c.examples > 150);     // required pages only
   let p = M.EMPTY;
   for (const part of lessonParts(headers)) p = M.setPageComplete(p, `headers/${part.slug}`, true);
@@ -83,8 +83,8 @@ test('optional lab pages never block course completion', () => {
   const { lessonParts, courseStats, partKey } = require(`${process.env.LIB}/parts.js`);
   const required = LESSONS.flatMap(l => lessonParts(l).filter(p => !p.advanced).map(p => partKey(l.id, p.slug)));
   // reading and example pages by marking them; practice pages only by solving every exercise and passing every quiz
-  const all = LESSONS.flatMap(l => l.blocks);
-  const p = { visited: [], completed: required, incomplete: [], examples: [], visuals: [], solved: all.filter(b => b.t === 'exercise').map(b => b.id), quizzes: all.filter(b => b.t === 'quiz').map(b => b.id) };
+  const onRequired = LESSONS.flatMap(l => lessonParts(l).filter(p => !p.advanced).flatMap(p => p.blocks.map(x => x.b)));
+  const p = { visited: [], completed: required, incomplete: [], examples: [], visuals: [], solved: onRequired.filter(b => b.t === 'exercise').map(b => b.id), quizzes: onRequired.filter(b => b.t === 'quiz').map(b => b.id) };
   const c = courseStats(p, LESSONS);
   assert.ok(c.optional >= 3, 'memory has optional labs');
   assert.equal(c.optionalDone, 0);
@@ -195,4 +195,24 @@ test('course totals: all = required + optional, and progress uses the required t
   assert.equal(t.requiredExamples, c.examples);
   assert.equal(t.pages, LESSONS.reduce((n, l) => n + lessonParts(l).length, 0));
   assert.equal(t.examples, LESSONS.flatMap(l => l.blocks).filter(b => b.t === 'example').length);
+});
+
+test('experiments: v2 and older v3 saves migrate with none; recording is idempotent; they count as practising', () => {
+  assert.deepEqual(M.migrate(V2).experiments, []);
+  const old3 = { ...M.EMPTY }; delete old3.experiments;
+  assert.deepEqual(M.migrate(old3).experiments, []);
+  const p = M.exampleModified(M.migrate(V2), 'headers-40');
+  assert.deepEqual(p.experiments, ['headers-40']);
+  assert.equal(M.exampleModified(p, 'headers-40'), p);
+  assert.deepEqual(M.migrate(JSON.parse(JSON.stringify(p))), p, 'migration keeps experiments and is stable');
+  // A page whose examples were all changed-and-run counts as practised, like running them unchanged.
+  const headers = LESSONS.find(l => l.id === 'headers');
+  const part = lessonParts(headers).find(x => pageExamples(headers, x).length);
+  const ids = pageExamples(headers, part);
+  let q = { ...M.EMPTY };
+  assert.equal(isPageDone(q, headers, part), false);
+  for (const id of ids) q = M.exampleModified(q, id);
+  assert.equal(isPageDone(q, headers, part), true);
+  // forgetting the lesson forgets its experiments
+  assert.deepEqual(M.forgetLesson(q, 'headers', { examples: ids, exercises: [], quizzes: [] }).experiments, []);
 });

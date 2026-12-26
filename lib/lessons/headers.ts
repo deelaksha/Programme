@@ -1,32 +1,34 @@
 import type { Lesson } from '../lessons';
-import { headersAssessment } from '../assessments/headers';
+import { headersAssessment, headersIntermediatePractice } from '../assessments/headers';
 
 export const lesson: Lesson = {
     id: 'headers',
-    group: 'Program structure',
+    group: 'Introduction',
     title: 'Header files',
     icon: 'FileCode2',
     color: '#7048e8',
-    tagline: 'How #include gives your program ready-made tools like printf, and how source text becomes a running program.',
+    tagline: 'What a header file is, why every program starts with #include <stdio.h>, and what goes wrong without it.',
     minutes: 14,
     keyPoints: [
-      "gcc turns `hello.c` into a program in four stages: preprocess (`.i`), compile (`.s`), assemble (`.o`), link (executable).",
-      "`#include` pastes the header's text into your file before compilation: 8 lines of `hello.c` become about 820.",
-      "`<...>` searches only the system folders; `\"...\"` searches your file's folder first.",
-      "Headers hold **declarations**, macros and typedefs. The **definitions** (the machine code) live in the library.",
-      "A prototype lets the compiler check each call and convert the arguments to the right types.",
-      "The linker fills in the missing addresses: `printf` comes from libc automatically, `sqrt` from libm only with `-lm`.",
-      "No semicolon after `#include`, one directive per line.",
+      "A header file (`.h`) declares ready-made tools, such as `printf` in `<stdio.h>`, so the compiler knows their names and types before you use them.",
+      "`#include <stdio.h>`: one directive per line, no semicolon, exact lower-case spelling, at the top of the file.",
+      "A missing header gives `implicit declaration of function` (a warning in gcc 13, an error in gcc 14 and clang 16). A misspelt one stops the build with `No such file or directory`.",
+      "Standard headers can be included in any order and more than once. Your own headers need an include guard to allow that.",
+      "With gcc, `\"name.h\"` searches the including file's folder first, then everything `<name.h>` searches; `<name.h>` searches `-I` folders, then the system folders.",
+      "Headers mostly hold declarations, macros and types; the compiled code of `printf` is in the C library, and the linker connects your call to it.",
     ],
     blocks: [
-      { t: 'p', text: 'C itself is a small language. It does not know how to print text, read the keyboard, or compute a square root. Those abilities live in the **standard library**, and you tell the compiler about them by including a **header file**.' },
-      { t: 'code', caption: 'The first line of almost every C program', code: '#include <stdio.h>' },
+      { t: 'p', text: 'A **header file** is a text file, with a name ending in `.h`, that tells the compiler about ready-made tools so your program can use them. The most used one is `<stdio.h>`, which makes `printf` available for printing text.' },
+      { t: 'sub', text: 'Why it is needed' },
+      { t: 'p', text: 'C itself has no command for printing, reading the keyboard or computing a square root. Those tools come with every C compiler as the **standard library**. Before your code can call one, the compiler must know its name, what it needs and what it gives back. A header provides exactly that, and one line brings it in.' },
+      { t: 'sub', text: 'Syntax' },
+      { t: 'visual', name: 'syntaxExplorer', preset: 'include' },
       { t: 'list', items: [
         '`#` marks a **preprocessor directive**: an instruction handled *before* real compilation starts.',
         '`include` means "copy the contents of this file here".',
-        '`<stdio.h>` is the file: **st**an**d**ard **i**nput/**o**utput **h**eader. It declares `printf`, `scanf`, `puts`, `getchar` and more.',
+        '`<stdio.h>` is the file: **st**an**d**ard **i**nput/**o**utput **h**eader. It declares `printf`, `puts`, `scanf`, `getchar` and more.',
       ] },
-      { t: 'p', text: 'To see why that one line is needed, you first need to know what gcc does with your file. The compilation page follows `hello.c` from text to a running program ([[compilation-pipeline]]); first, run it.' },
+      { t: 'note', tone: 'info', title: 'Reference platform', text: 'Recorded outputs and compiler messages in this course come from Linux x86-64, gcc 13 and the C17 standard (`-std=c17 -Wall -Wextra`). Where another compiler or system behaves differently, the page says so.' },
 
       // ───── compilation-pipeline ─────
       { t: 'h', slug: 'from-source-code-to-a-program', text: 'From source code to a program', id: 'compilation-pipeline' },
@@ -67,8 +69,8 @@ $ nm hello.o
       { t: 'h', slug: 'your-first-program', text: 'Your first program' },
       { t: 'p', text: 'Run the program below first, then read what each line does. Every line gets its own full page later; the links take you there.' },
       { t: 'table', head: ['Line', 'What it does', 'Full explanation'], rows: [
-        ['`#include <stdio.h>`', 'Pastes in the declaration of `printf`, so the compiler knows its name and types.', '[[include-directive]]'],
-        ['`int main(void)`', 'Where your code starts. On Linux the kernel starts the C runtime startup code, which sets things up and then calls `main`; when `main` returns, that code passes its value on as the exit status.', '[[main-function]]'],
+        ['`#include <stdio.h>`', 'Makes `printf` known to the compiler.', 'this lesson'],
+        ['`int main(void)`', 'Where your program starts running. Every C program has exactly one `main`.', '[[main-function]]'],
         ['`printf("Hello, C!\\n");`', 'Prints the text. `\\n` ends the line. The code of `printf` comes from the C library.', '[[fn:printf]]'],
         ['`return 0;`', 'Ends `main` and reports *success* to whoever started the program.', '[[exit-status]]'],
       ] },
@@ -80,7 +82,7 @@ int main(void)
     printf("Hello, C!\\n");
     return 0;
 }
-`, tryThis: ['Delete the #include line and press Run. gcc 13 warns "implicit declaration of function \'printf\'" and even suggests the missing #include (gcc 14 makes it an error).', 'Change the message and add a second printf.'] },
+`, tryThis: ['Change the message and add a second printf. A changed program that compiles cleanly counts as an experiment.', 'Delete the #include line and press Run. Read the warning: the next page explains it.'] },
 
       // ───── include-directive ─────
       { t: 'h', slug: 'include-pastes-a-file', text: '#include pastes a file', id: 'include-directive' },
@@ -97,11 +99,7 @@ int main(void)
     printf("x = %d\\n", x);
     return 0;
 }` },
-      { t: 'sub', text: 'Where the preprocessor looks: <> vs ""' },
-      { t: 'table', head: ['Form', 'Where it searches, in order', 'Used for'], rows: [
-        ['`#include <stdio.h>`', 'Only the system include folders (and any added with `-I dir`)', 'Standard library and installed libraries'],
-        ['`#include "myutils.h"`', 'First the folder of the file that contains the `#include`, then the same system folders', 'Headers you write yourself'],
-      ] },
+      { t: 'p', text: 'Where the preprocessor finds the file, and how `<…>` and `"…"` differ, is on [[custom-headers]]. The system folders gcc searches for `<…>` on this platform:' },
       { t: 'code', caption: 'The system folders on gcc 13, x86-64 Ubuntu (echo | gcc -E -v -)', code: `#include <...> search starts here:
  /usr/lib/gcc/x86_64-linux-gnu/13/include     <- gcc's own headers (stddef.h, stdarg.h, ...)
  /usr/local/include                           <- libraries you installed yourself
@@ -125,16 +123,7 @@ extern FILE *stdout;        /* Standard output stream.  */` },
 typedef __fpos_t fpos_t;
 typedef __ssize_t ssize_t;` },
       { t: 'p', text: 'The parameter names start with `__` (as in `__format`) on purpose. Names starting with two underscores are reserved for the implementation, so your own macros can never clash with them. `extern` means "defined somewhere else"; `...` means `printf` takes a variable number of arguments (see [[varargs]]).' },
-      { t: 'sub', text: 'Include guards' },
-      { t: 'p', text: 'One header is often included many times: `stdio.h` is pulled in by your file and also by other headers. Pasting the same `struct` definition twice in one file is a compile error (C17 allows repeating an identical `typedef`, but older standards and other declarations do not), so every header protects itself with an **include guard**: the first time, it defines a marker macro; the next time, the marker already exists and the preprocessor skips the whole file.' },
-      { t: 'code', caption: 'mathutils.h: a header you write yourself, with the same pattern stdio.h uses (#ifndef _STDIO_H)', code: `#ifndef MATHUTILS_H      // skip everything if already defined
-#define MATHUTILS_H      // first visit: define the marker
-
-#define PI 3.14159        // a macro
-int square(int x);        // a declaration (prototype)
-
-#endif                    // end of the skipped part` },
-      { t: 'p', text: 'Most compilers also accept the shorter `#pragma once` at the top of the file. It is not in the C standard, but gcc, clang and MSVC all support it.' },
+      { t: 'p', text: '`stdio.h` starts with `#ifndef _STDIO_H` / `#define _STDIO_H`: an include guard, explained on [[header-include-guards]].' },
 
       { t: 'h', slug: 'watching-the-preprocessor-work', text: 'Watching the preprocessor work' },
       { t: 'p', text: 'You cannot run `gcc -E` in the editor here, but you can make the program print what the preprocessor did. The `#` operator inside a macro turns its argument into a string, so `XSTR(EOF)` becomes the text that `EOF` was replaced with.' },
@@ -313,10 +302,6 @@ int main(void)
 }
 `, tryThis: ['Change the input to `apple 2`.', 'Add pow(n, 3) from <math.h>.', 'Use isdigit on word[0] from <ctype.h> and print the result.'] },
 
-      ...headersAssessment,
-
-      { t: 'h', slug: 'real-world-use', text: 'Real-world use' },
-      { t: 'uses', items: [{"icon": "Cpu", "title": "Device drivers & firmware", "text": "Chip makers ship headers such as `stm32f4xx.h` that declare every register and function of a microcontroller."}, {"icon": "Database", "title": "Libraries you can reuse", "text": "SQLite, OpenSSL and zlib are used through one header each (`sqlite3.h`, `zlib.h`) plus `-lsqlite3`, `-lssl` or `-lz` at link time; you never read their source."}, {"icon": "Boxes", "title": "Large projects", "text": "The Linux kernel splits millions of lines into `.c` files that share declarations through thousands of headers, each with an include guard."}] },
       { t: 'example', id: 'headers-70', title: "Savings calculator", stdin: '10000 7 5\n', explain: "A practical program that only works because `<math.h>` declares `pow` and libm defines it. Input: deposit, yearly interest in percent, number of years.",
         code: `#include <stdio.h>
 #include <math.h>
@@ -337,5 +322,169 @@ int main(void)
     return 0;
 }
 `, tryThis: ["Set years to 30. How much does compounding add?", "Try 0 percent."] },
+
+      // ═════ Beginner: using headers ═════
+      { t: 'h', slug: 'when-a-header-is-missing', text: 'When a header is missing' },
+      { t: 'p', text: 'Delete `#include <stdio.h>` from a program that calls `printf`, and the compiler meets the name `printf` without knowing what it is. Since C99 the language requires a function to be declared before it is called. What happens next depends on the compiler, so it is worth seeing once.' },
+      { t: 'tool', id: 'headers-tool-missing-stdio', tool: 'warnings', title: 'printf without #include <stdio.h> (recorded)', explain: 'gcc 13 still builds the program, for the sake of very old code, but warns twice and even names the missing header. gcc 14 and clang 16 refuse to compile it at all. On this site a run with this warning never counts as practice, because the program is wrong even if the output looks right.',
+        code: `int main(void)
+{
+    printf("Hello, C!\\n");
+    return 0;
+}
+` },
+      { t: 'p', text: 'The same happens with any header. `strlen` (it counts the characters of a text) is declared in `<string.h>`. Forget that header and gcc again says exactly what is missing:' },
+      { t: 'tool', id: 'headers-tool-missing-string', tool: 'warnings', title: 'strlen without #include <string.h> (recorded)', explain: 'Read the `note:` line: gcc knows where `strlen` is declared and suggests the fix. `%zu` is the printf code for the type `strlen` returns; the printf lesson covers it.',
+        code: `#include <stdio.h>
+
+int main(void)
+{
+    printf("%zu\\n", strlen("header"));
+    return 0;
+}
+` },
+      { t: 'p', text: 'A header name that does not exist is worse: the preprocessor stops at once and nothing is compiled.' },
+      { t: 'tool', id: 'headers-tool-misspelt', tool: 'warnings', title: 'A misspelt header name (recorded)', explain: '`fatal error` means the build stopped here. There is no file called `studio.h`.',
+        code: `#include <studio.h>
+
+int main(void)
+{
+    printf("Hello\\n");
+    return 0;
+}
+` },
+      { t: 'table', head: ['What you see', 'Which tool', 'What it means', 'Fix'], rows: [
+        ['`implicit declaration of function ‘printf’`', 'compiler (warning in gcc 13, error in gcc 14 and clang 16)', 'A function is used, but no header declared it', 'Add the header named in the `note:` line'],
+        ['`fatal error: studio.h: No such file or directory`', 'preprocessor', 'The header file was not found', 'Fix the spelling, or the folder for your own headers'],
+      ] },
+      { t: 'note', tone: 'warn', title: 'Never ignore this warning', text: 'A program that compiles with "implicit declaration" may still print the right text, as `printf` does here. It works by luck: the compiler guessed the function\'s types. For a function that takes or returns a `double`, the guess is wrong and the result is garbage.' },
+
+      { t: 'h', slug: 'using-several-headers', text: 'Using several headers' },
+      { t: 'p', text: 'Each header declares a different group of tools. A program includes every header it needs, one `#include` per line, usually at the top of the file. `<limits.h>` names the smallest and largest values of each integer type.' },
+      { t: 'example', id: 'headers-80', title: 'Two headers, two kinds of tool', explain: '`printf` comes from `<stdio.h>`; `INT_MAX`, `INT_MIN` and `CHAR_BIT` come from `<limits.h>`. `%d` in the text tells `printf` to print a whole number there (the printf lesson explains these codes). The values are from the reference platform, Linux x86-64 with gcc, where an `int` has 32 bits. The C standard only guarantees at least 16 bits for `int` and at least 8 for a byte (`CHAR_BIT`).',
+        code: `#include <stdio.h>
+#include <limits.h>
+
+int main(void)
+{
+    printf("largest int : %d\\n", INT_MAX);
+    printf("smallest int: %d\\n", INT_MIN);
+    printf("bits in a byte: %d\\n", CHAR_BIT);
+    return 0;
+}
+`, tryThis: ['Delete `#include <limits.h>` and run. This time it is an error, not a warning: `INT_MAX` is a name the compiler has never heard of.', 'Print `SHRT_MAX` (the largest `short`) as well.'] },
+      { t: 'example', id: 'headers-81', title: 'Order and repeats do not matter for standard headers', explain: 'The C standard says the standard headers may be included in any order, and more than once, with the same effect (C17 7.1.2). Each one protects itself against being pasted twice; you will write the same protection, an include guard, for your own headers later.',
+        code: `#include <limits.h>
+#include <stdio.h>
+#include <stdio.h>
+
+int main(void)
+{
+    printf("largest char: %d\\n", CHAR_MAX);
+    return 0;
+}
+`, tryThis: ['Swap the order of the headers again. Nothing changes.', 'Move `#include <limits.h>` below `main`. Now `CHAR_MAX` is used before it is defined: read the error.'] },
+      { t: 'table', head: ['Header', 'A few things it declares', 'Taught in'], rows: [
+        ['`<stdio.h>`', '`printf`, `puts`, `scanf`, `getchar`', 'Input and output'],
+        ['`<limits.h>`', '`INT_MAX`, `INT_MIN`, `CHAR_BIT`', 'Data types'],
+        ['`<string.h>`', '`strlen`, `strcpy`, `strcmp`', 'Strings'],
+        ['`<math.h>`', '`sqrt`, `pow`', 'Real numbers'],
+        ['`<stdlib.h>`', '`malloc`, `free`, `exit`', 'Memory'],
+      ] },
+
+      { t: 'h', slug: 'header-mistakes', text: 'Common mistakes with #include' },
+      { t: 'p', text: 'A `#include` line is not a C statement: the preprocessor reads it before the compiler does, so the usual rules (semicolons, several things on one line) do not apply. These are the mistakes beginners make most often, each compiled for real:' },
+      { t: 'files', id: 'headers-files-mistakes', title: 'Five broken #include lines (recorded gcc session)', explain: 'Each file has one mistake. A semicolon only causes a warning; the other four stop the build. On Linux file names are case-sensitive, so `Stdio.h` is a different (missing) file; on Windows and macOS the default file systems ignore case, so the same line may work there and fail on Linux.',
+        files: [
+          { name: 'semicolon.c', code: '#include <stdio.h>;\n\nint main(void)\n{\n    printf("hi\\n");\n    return 0;\n}\n' },
+          { name: 'oneline.c', code: '#include <stdio.h> #include <limits.h>\n\nint main(void)\n{\n    printf("%d\\n", INT_MAX);\n    return 0;\n}\n' },
+          { name: 'capital.c', code: '#include <Stdio.h>\n\nint main(void)\n{\n    printf("hi\\n");\n    return 0;\n}\n' },
+          { name: 'nobrackets.c', code: '#include stdio.h\n\nint main(void)\n{\n    printf("hi\\n");\n    return 0;\n}\n' },
+          { name: 'toolate.c', code: 'int main(void)\n{\n    printf("%d\\n", INT_MAX);\n    return 0;\n}\n\n#include <limits.h>\n#include <stdio.h>\n' },
+        ],
+        commands: [
+          'gcc -std=c17 -Wall -Wextra -c semicolon.c',
+          'gcc -std=c17 -Wall -Wextra -c oneline.c',
+          'gcc -std=c17 -Wall -Wextra -c capital.c',
+          'gcc -std=c17 -Wall -Wextra -c nobrackets.c',
+          'gcc -std=c17 -Wall -Wextra -c toolate.c',
+        ] },
+      { t: 'table', head: ['Mistake', 'Write instead'], rows: [
+        ['`#include <stdio.h>;`', '`#include <stdio.h>` (no semicolon)'],
+        ['two directives on one line', 'one `#include` per line'],
+        ['`<Stdio.h>`, `<studio.h>`', '`<stdio.h>`: exact spelling, lower case'],
+        ['`#include stdio.h`', '`#include <stdio.h>` (brackets or quotes are required)'],
+        ['`#include` after the code that uses it', 'all `#include` lines at the top of the file'],
+      ] },
+
+      // ═════ Intermediate: your own headers ═════
+      { t: 'h', slug: 'custom-headers-and-search-paths', text: 'Your own headers, <> versus "", and search paths', id: 'custom-headers' },
+      { t: 'p', text: 'A program split over several files shares its declarations through a header you write yourself: `greet.h` declares the function, `greet.c` defines it, and every file that calls it includes `greet.h`. Your own headers are usually included with double quotes.' },
+      { t: 'files', id: 'headers-files-custom', title: 'A header of your own (recorded gcc session)', explain: 'With quotes, gcc finds `greet.h` in the folder of the file that includes it. With angle brackets it does not look there, so `main_angle.c` fails until `-I.` adds the current folder (`.`) to the search list.',
+        files: [
+          { name: 'greet.h', code: '#ifndef GREET_H\n#define GREET_H\n\nvoid greet(const char *name);   /* declaration */\n\n#endif\n' },
+          { name: 'greet.c', code: '#include <stdio.h>\n#include "greet.h"\n\nvoid greet(const char *name)    /* definition */\n{\n    printf("Hello, %s!\\n", name);\n}\n' },
+          { name: 'main.c', code: '#include "greet.h"\n\nint main(void)\n{\n    greet("header");\n    return 0;\n}\n' },
+          { name: 'main_angle.c', code: '#include <greet.h>\n\nint main(void)\n{\n    greet("angle brackets");\n    return 0;\n}\n' },
+        ],
+        commands: [
+          'gcc -std=c17 -Wall -Wextra main.c greet.c -o prog && ./prog',
+          'gcc -std=c17 -Wall -Wextra main_angle.c greet.c -o prog2',
+          'gcc -std=c17 -Wall -Wextra -I. main_angle.c greet.c -o prog2 && ./prog2',
+        ] },
+      { t: 'sub', text: 'Where the preprocessor looks' },
+      { t: 'p', text: 'The C standard leaves the search places to the implementation. It only says that if the search for a `"name"` fails, it is repeated as if you had written `<name>`. The order below is gcc\'s (clang uses the same one):' },
+      { t: 'table', head: ['Form', 'gcc searches, in order', 'Used for'], rows: [
+        ['`#include "greet.h"`', '1. the folder of the file containing the `#include` 2. folders given with `-iquote` 3. everything `<…>` searches', 'Headers that belong to your project'],
+        ['`#include <stdio.h>`', '1. folders given with `-I` 2. the system folders (`-isystem`, then the standard ones)', 'The standard library and installed libraries'],
+      ] },
+      { t: 'p', text: 'So angle brackets do **not** search only system folders: any folder you add with `-I` is searched first. Large projects often keep their headers in an `include/` folder and build with `-Iinclude`. To see the exact list on your machine, run `echo | gcc -E -v -`.' },
+
+      { t: 'h', slug: 'include-guards-and-conditional-inclusion', text: 'Include guards and conditional inclusion', id: 'header-include-guards' },
+      { t: 'p', text: 'A header can reach the same file twice: `main.c` includes `shapes.h` and `colors.h`, and both include `util.h`. Pasting a definition twice in one file is an error. An **include guard** makes the second paste empty: the first time, it defines a marker macro; the next time, the marker exists and the preprocessor skips to `#endif`.' },
+      { t: 'files', id: 'headers-files-guard', title: 'The same header pasted twice, without and with a guard (recorded)', explain: '`noguard.h` defines a function, so pasting it twice defines `twice` twice: an error. `guard.h` is identical except for the three guard lines, and builds.',
+        files: [
+          { name: 'noguard.h', code: 'int twice(int x) { return 2 * x; }\n' },
+          { name: 'guard.h', code: '#ifndef GUARD_H\n#define GUARD_H\nint twice(int x) { return 2 * x; }\n#endif\n' },
+          { name: 'bad.c', code: '#include <stdio.h>\n#include "noguard.h"\n#include "noguard.h"   /* e.g. pulled in again by another header */\n\nint main(void)\n{\n    printf("%d\\n", twice(21));\n    return 0;\n}\n' },
+          { name: 'good.c', code: '#include <stdio.h>\n#include "guard.h"\n#include "guard.h"\n\nint main(void)\n{\n    printf("%d\\n", twice(21));\n    return 0;\n}\n' },
+        ],
+        commands: ['gcc -std=c17 -Wall -Wextra bad.c -o bad', 'gcc -std=c17 -Wall -Wextra good.c -o good && ./good'] },
+      { t: 'p', text: 'Most compilers also accept `#pragma once` as the first line instead. It is not part of ISO C, but gcc, clang and MSVC support it.' },
+      { t: 'sub', text: 'Conditional inclusion' },
+      { t: 'p', text: 'The same directives that build a guard (`#if`, `#ifdef`, `#ifndef`, `#else`, `#endif`) can choose code by the compiler, the C version or the operating system. Which macros exist is up to each implementation: `__linux__` is predefined by gcc and clang on Linux, `__STDC_VERSION__` by every C99-or-later compiler.' },
+      { t: 'example', id: 'headers-82', title: 'Choosing code before compilation', explain: '`__STDC_VERSION__` is `201710L` for C17. `__has_include` is standard only from C23; gcc and clang accept it earlier as an extension, so it is guarded by `#ifdef __has_include`. Lines in a branch that is not taken are removed by the preprocessor: the compiler never sees them.',
+        code: `#include <stdio.h>
+
+int main(void)
+{
+#if __STDC_VERSION__ >= 201710L
+    printf("C17 or later: %ld\\n", __STDC_VERSION__);
+#else
+    printf("older than C17\\n");
+#endif
+
+#ifdef __linux__
+    printf("compiled for Linux\\n");
+#else
+    printf("compiled for another system\\n");
+#endif
+
+#ifdef __has_include
+#  if __has_include(<threads.h>)
+    printf("<threads.h> is available\\n");
+#  else
+    printf("<threads.h> is not available\\n");
+#  endif
+#endif
+    return 0;
+}
+`, tryThis: ['Change `201710L` to `202311L` (C23) and run.', 'Ask about a header that does not exist, such as `<nothing.h>`.'] },
+
+      ...headersAssessment,
+      ...headersIntermediatePractice,
+
+      { t: 'h', slug: 'real-world-use', text: 'Real-world use' },
+      { t: 'uses', items: [{"icon": "Cpu", "title": "Device drivers & firmware", "text": "Chip makers ship headers such as `stm32f4xx.h` that declare every register and function of a microcontroller."}, {"icon": "Database", "title": "Libraries you can reuse", "text": "SQLite, OpenSSL and zlib are used through one header each (`sqlite3.h`, `zlib.h`) plus `-lsqlite3`, `-lssl` or `-lz` at link time; you never read their source."}, {"icon": "Boxes", "title": "Large projects", "text": "The Linux kernel splits millions of lines into `.c` files that share declarations through thousands of headers, each with an include guard."}] },
     ],
   };

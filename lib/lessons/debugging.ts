@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 
 export const lesson: Lesson = {
   id: 'debugging',
-  group: 'Debugging',
+  group: 'Advanced C',
   title: 'Debugging and GDB',
   icon: 'Bug',
   color: '#c92a2a',

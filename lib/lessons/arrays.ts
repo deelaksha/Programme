@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 
 export const lesson: Lesson = {
   id: 'arrays',
-  group: 'Arrays & strings',
+  group: 'Arrays and strings',
   title: 'Arrays',
   icon: 'Grid3x3',
   color: '#c2255c',

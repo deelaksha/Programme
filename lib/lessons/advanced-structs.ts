@@ -2,7 +2,7 @@ import type { Lesson } from '../lessons';
 
 export const lesson: Lesson = {
   id: 'advanced-structs',
-  group: 'C in depth',
+  group: 'Advanced C',
   title: 'Advanced structures and flexible arrays',
   icon: 'Package',
   color: '#862e9c',

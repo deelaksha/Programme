@@ -4,7 +4,7 @@ const CATEGORIES = ['Defined behavior', 'Undefined behavior', 'Unspecified behav
 
 export const lesson: Lesson = {
   id: 'behavior',
-  group: 'C in depth',
+  group: 'Advanced C',
   title: 'Defined, undefined and unspecified behavior',
   icon: 'TriangleAlert',
   color: '#c92a2a',
